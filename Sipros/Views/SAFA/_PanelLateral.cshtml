@@ -1,0 +1,44 @@
+﻿<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4>Acciones</h4>
+
+            <div>
+                <div class="list-group list-group-root well">
+                    @*<a href="#resumen" class="list-group-item"><i class="fa fa-bars"></i> Resumen</a>*@
+                    <a class="list-group-item" href="@Url.Action("Mantenedor", "SAFA", new { })" onclick="abrirCargando()"><i class="fa fa-file-text-o"></i> Nueva Solicitud</a>
+                    <a class="list-group-item" href="@Url.Action("Listado", "SAFA", new { })" onclick="abrirCargando()"><i class="fa fa-list"></i> Listado</a>
+
+                    @*<a href="#mSAFA" class="list-group-item" data-toggle="collapse"><i class="fa fa-pencil-square-o"></i> SAFA <i class="fa fa-chevron-down fa-pull-right"></i></a>
+
+                    <div class="list-group collapse" id="mSAFA">
+
+                        <a class="list-group-item" href="@Url.Action("Listado", "SAFA", new { })" onclick="abrirCargando()"><i class="fa fa-list"></i> Listado</a>
+                        <a class="list-group-item" href="@Url.Action("Mantenedor", "SAFA", new { })" onclick="abrirCargando()"><i class="fa fa-file-text-o"></i> Crear</a>
+
+                    </div>*@
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4>Panel Ejemplo 1</h4>
+            Ejemplo visualización...
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4>Panel Ejemplo 2</h4>
+            Ejemplo visualización...
+        </div>
+    </div>
+</div>

@@ -1,0 +1,158 @@
+﻿@using LibreriaBaseSma.DiccionarioService;
+
+@{
+    ViewBag.Title = "Buscador de Medidas Provisionales";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="row">
+                <div class="panel panel-default box-servicio">
+                    <div class="panel-body">
+                        <div class="titulo hidden-mobile">
+                            <img src="~/Images/ico-04.png" width="98" height="98" />
+                            <h3>Medidas Provisionales</h3>
+                        </div>
+                        <p>
+                            Esta sección presenta información sobre las medidas provisionales adoptadas por la SMA para el resguardo del medio ambiente y/o la salud de las personas. Cabe destacar que la SMA puede aplicar medidas tanto dentro de un procedimiento sancionatorio, como de forma previa a su inicio, en caso de urgencia.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="row">
+                <div class="panel panel-default panel-busqueda">
+                    <div class="panel-body">
+                        <h3>Búsqueda</h3>
+                        @using (Html.BeginForm("Resultado", "MedidaProvisional", FormMethod.Post, new { id = "frmBuscarMedidaProvisional", @class = "form-horizontal" }))
+                        {
+                            <div class="form-group">
+                                @Html.Label("txtNombre", "Nombre Unidad Fiscalizable", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtNombre", null, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("ddlRegion", "Región", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("ddlRegion", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("ddlComuna", "Comuna", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <select id='ddlComuna' name='ddlComuna' class="selectpicker" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-actions-box="true" data-selected-text-format="count > 2">
+                                        @foreach (Region r in ViewBag.ListadoRegion)
+                                        {
+                                            <optgroup label='@r.Nombre'>
+                                                @foreach (Comuna c in ViewBag.ListadoComuna)
+                                                {
+                                                    if (c.RegionId == r.RegionId)
+                                                    {
+                                                        <option value='@c.ComunaId'>@c.Nombre</option>
+                                                    }
+                                                }
+                                            </optgroup>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtMedidaProvisional", "Expediente Medida Provisional", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtMedidaProvisional", null, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                </div>
+                            </div>
+
+                            <button class="btn btn-default pull-right" type="button" id="btnLimpiar">Reiniciar Búsqueda</button>
+                            <button class="btn btn-default pull-right hidden-mobile" id="btnEnviar">Buscar</button>
+                            <div class="clearfix"></div>
+                        }
+                    </div>
+                    <span class="nota-buscador">* Si no selecciona ningún filtro, el resultado de la búsqueda puede tardar más de lo normal.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Información</h4>
+            </div>
+            <div class="modal-body">
+                <p>No ha seleccionado ningun filtro, por lo que el resultado de la búsqueda puede tardar unos minutos. ¿Esta seguro(a) de realizar esta búsqueda?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmBuscarMedidaProvisional').submit()"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegion", "Home")';
+        $('#btnLimpiar').click(function() {
+            $("#txtNombre").val("");
+            $('.selectpicker').selectpicker('deselectAll');
+            $("#txtMedidaProvisional").val("");
+        });
+        $('#ddlRegion').change(function () {
+            var regiones = $("#ddlRegion").val(), info = "";
+            if (regiones != null) {
+                for (var i = 0; i < regiones.length; i++) {
+                    $("#ddlComuna").empty();
+                    $.ajax({
+                        type: "post",
+                        url: urlComuna,
+                        data: { regionId: regiones[i] },
+                        async: false,
+                        success: function (data) {
+                            $('#ddlComuna').empty();
+                            var inicio = true;
+                            $.each(data.listadoComuna, function (i, item) {
+                                debugger;
+                                var grupo = "";
+                                if (!inicio && i === 0) {
+                                    grupo += '</optgroup>';
+                                }
+                                if (i === 0) {
+                                    grupo += '<optgroup label="' + item.Region.Nombre + '">';
+                                }
+                                grupo += '<option value="' + item.ComunaId + '">' + item.Nombre + '</option>';
+                                inicio = false;
+                                info = info + grupo;
+                            });
+                            info += '</optgroup>';
+                        }
+                    });
+                }
+            }
+            $("#ddlComuna").html(info);
+            $("#ddlComuna").selectpicker('refresh');
+        });
+        $('#btnEnviar').click(function(e) {
+            if ($("#txtNombre").val() === "" && $("#ddlRegion").val() === null && $("#ddlComuna").val() === null && $("#txtMedidaProvisional").val() === "") {
+                $('#myModal').modal();
+                e.preventDefault();
+            } else {
+                $('#frmBuscarMedidaProvisional').submit();
+            }
+        });
+        $('#frmBuscarMedidaProvisional').submit(function () {
+            abrirCargando();
+        });
+    });
+    $(document).keypress(function (e) {
+        if (e.which == 13) {
+            $('#btnEnviar').trigger('click');
+        }
+    });
+</script>

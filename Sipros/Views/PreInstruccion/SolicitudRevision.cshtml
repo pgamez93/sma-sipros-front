@@ -1,0 +1,185 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Solicitud Revisión de Informe a DFZ";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <h4><i class="fa fa-retweet"></i> @ViewBag.Title - Tipo: @SmaHelper.UltimoTipoPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId)</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                @using (Html.BeginForm("SolicitudRevision", "PreInstruccion", FormMethod.Post, new { id = "frmSolicitudRevision", @class = "form-horizontal", enctype = "multipart/form-data", @autocomplete = "off" }))
+                {
+                    @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                    <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <div class="padding-10">
+                                                <div class="form-group">
+                                                    @Html.Label("txtNumero", "N° / Año", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-4">
+                                                        <input type="number" class="form-control" id="txtNumero" name="txtNumero" />
+                                                    </div>
+                                                    <div class="col-sm-1" style="padding-top: 7px;">
+                                                        <label class="control-label">/</label>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <input type="number" class="form-control" id="txtAño" name="txtAño" value="@DateTime.Now.Year" />
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    @Html.Label("txtFechaDocumento", "Fecha Documento", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group date" id="datetimepicker">
+                                                            @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                                            <span class="input-group-addon">
+                                                                <span class="glyphicon glyphicon-calendar"></span>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    @Html.Label("flDocumento", "Documento", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-8">
+                                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <div class="padding-10">
+                                                <div class="form-group">
+                                                    @Html.Label("txtDetalle", "Detalle", new { @class = "col-sm-2 control-label" })
+                                                    <div class="col-sm-10">
+                                                        @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <button class="btn btn-default pull-right top-buffer" type="submit">@ViewBag.Title</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#datetimepicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            disabledDates: [
+                moment("12/25/2017"),
+            ],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es',
+        });
+        function validarNumero() {
+            if ($('#txtNumero').val().length < 1) {
+                mensajeErrorTooltip('txtNumero', 'Campo Obligatorio.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNumero', '', false);
+                return true;
+            }
+        }
+        $('#txtNumero').blur(validarNumero);
+        function validarAnno() {
+            if ($('#txtAño').val().length < 1) {
+                mensajeErrorTooltip('txtAño', 'Campo Obligatorio.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtAño', '', false);
+                return true;
+            }
+        }
+        $('#txtAño').blur(validarAnno);
+        function validarFile() {
+            if ($('#flDocumento').val().length == 0) {
+                mensajeErrorTooltip('flDocumento', 'Favor de adjuntar un documento.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('flDocumento', '', false);
+                return true;
+            }
+        }
+        function validarDetalle() {
+            if ($('#txtDetalle').val().length < 4) {
+                mensajeErrorTooltip('txtDetalle', 'Mínimo 4 caracteres.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtDetalle', '', false);
+                return true;
+            }
+        }
+        $('#txtDetalle').blur(validarDetalle);
+        $('#frmSolicitudRevision').submit(function (e) {
+            if (validarNumero() && validarAnno() && validarFile() && validarDetalle())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) { RedimensionarColumnas(); }).on('filecleared', function (event) { });
+    });
+</script>

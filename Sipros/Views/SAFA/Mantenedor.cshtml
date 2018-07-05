@@ -1,0 +1,1070 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Servicios
+@{
+//var esAdministrador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.Administrador);
+//var esAdminSAFA = SmaHelper.ValidarListadoPerfiles(RolesSAFA.GestorSAFA);
+//var esAprobador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.AprobadorSAFA);
+//var esSolicitante = SmaHelper.ValidarListadoPerfiles(RolesSAFA.SolicitanteSAFA);
+}
+
+<div class="container contenido">
+
+    <div class="row">
+        <div class="col-md-12">
+            @{ Html.RenderAction("_PanelSuperior", "SAFA", new { Titulo = ViewBag.Title }); }
+        </div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-2">
+                @{ Html.RenderAction("_PanelLateral", "SAFA", new { }); }
+            </div>*@
+
+        <div class="col-md-12">
+
+            <div class="row" data-contenedor="resumen">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-inbox" aria-hidden="true"></i>&nbsp;@( ViewBag.safaId != 0 ? "Editar" : "Nuevo") SAFA</h4>
+                        <div id="dMantenedorSafa">
+
+                            @using (Html.BeginForm("GuardarSafa", "SAFA", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", @id = "formGuardarSafa" }))
+                            {
+                                <div class="panel with-nav-tabs panel-template">
+                                    <div class="panel-heading">
+                                        <ul class="nav nav-tabs nav-justified responsive">
+                                            <li class="@( ViewBag.pasoId == 1 ? "active" : "")">
+                                                <a href="#paso1" data-toggle="tab">
+                                                    <i class="fa fa-file-text-o fa-lg" aria-hidden="true"></i> Información Básica
+                                                </a>
+                                            </li>
+                                            <li class="@( ViewBag.pasoId == 2 ? "active" : "") @( ViewBag.safaId == 0 ? "disabled" : "")">
+                                                <a href="#@( ViewBag.safaId == 0 ? "" : "paso2")" data-toggle="tab">
+                                                    <i class="fa fa-pencil fa-lg" aria-hidden="true"></i> Antecedentes
+                                                </a>
+                                            </li>
+                                            <li class="@( ViewBag.pasoId == 3 ? "active" : "") @( ViewBag.safaId == 0 ? "disabled" : "")">
+                                                <a href="#@( ViewBag.safaId == 0 ? "" : "paso3")" data-toggle="tab">
+                                                    <i class="fa fa-file-o fa-lg" aria-hidden="true"></i> Observaciones
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="tab-content responsive">
+                                            <div id="paso1" class="tab-pane @( ViewBag.pasoId == 1 ? "active" : "")">
+                                                <div class="panel panel-default">
+                                                    <div class="panel-body">
+
+                                                        <div class="row">
+                                                            <input type="hidden" id="safaId" name="safaId" value="@ViewBag.safaId">
+                                                            <input type="hidden" id="pasoId" name="pasoId" value="@ViewBag.pasoId">
+                                                            <input type="hidden" id="etapaCod" name="etapaCod" value="@ViewBag.etapaCod">
+                                                            <input type="hidden" id="safaorigenId" name="safaorigenId" value="@ViewBag.safaorigenId">
+
+                                                            <h4><i class="fa fa-wpforms" aria-hidden="true"></i> Información Básica </h4>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaSafaOrigen"> Origen de la solicitud </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaSafaOrigen", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10", @onChange = "cargarTipoAntecedente()" })
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="unidadFiscalizable"> Unidad Fiscalizable </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    <div class="input-group">
+                                                                        <input type="text" id="unidadFiscalizable" name="unidadFiscalizable" placeholder="Unidad Fiscalizable" disabled class="form-control" value="@ViewBag.listaUF">
+                                                                        <input type="hidden" id="unidadFiscalizableId" name="unidadFiscalizableId" value="@ViewBag.UF">
+                                                                        <input type="hidden" id="UFRegionId" name="UFRegionId" value="@ViewBag.listaUFRegionId">
+                                                                        <span class="input-group-btn">
+                                                                            <button class="btn btn-default pull-left" type="button" id="BtnBuscarUnidadFiscalizable" onClick="buscarUnidadFiscalizable()">@*<i class="fa fa-search" aria-hidden="true"></i>*@ Buscar </button>
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaRegion"> Región </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaRegion", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10", @onChange = "cambiarRegionModalUF()" })
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group" id="dCausaSolicitud" style="display:none;">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="causaSolicitud"> Causa Solicitud </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.TextArea("causaSolicitud", (string)@ViewBag.causaSolicitud, new { @class = "form-control", rows = "3", placeholder = "Ingrese la causa de la solicitud", onkeypress = "return vletrasnumeros(event)", onblur = "return vTextPaste(this)" })
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group" id="dFechaLimite" style="display:none;">
+                                                                <div id="cFechaLimite">
+                                                                    <label class="col-xs-3 col-sm-3 col-md-3 control-label" for="diasLimite"> Fecha Límite </label>
+                                                                    <div class="col-xs-2 col-sm-1 col-md-1">
+                                                                        <input type="text" id="diasLimite" name="diasLimite" placeholder="N°" class="form-control" value="@ViewBag.diasLimite" onkeyup="cambiarFechaLimite(this.value, 'd')" onkeypress="return vnumero(event)" maxlength="3" onpaste="return false">
+                                                                    </div>
+                                                                    <label class="col-xs-1 col-sm-1 col-md-1 control-label" for="fechaLimite" style="font-weight: normal !important;"> Días </label>
+                                                                    <div class="col-xs-6 col-sm-7 col-md-7">
+                                                                        <div class='input-group date datetimepicker' id="divFechaLimite">
+                                                                            <input type='search' id="fechaLimite" name="fechaLimite" class="form-control" placeholder="Seleccione" value="@ViewBag.fechaLimite" style="cursor: pointer; cursor: hand;" readonly>
+                                                                            <label class="input-group-addon">
+                                                                                <span class="fa fa-calendar-check-o"></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="descripcion"> Descripción </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.TextArea("descripcion", (string)@ViewBag.descripcion, new { @class = "form-control", rows = "5", placeholder = "Ingrese una descripción breve del proyecto", onkeypress = "return vletrasnumeros(event)", onblur = "return vTextPaste(this)" })
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaActividadFiscalizacionTipo"> Actividad Propuesta </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaActividadFiscalizacionTipo", null, null, new { @class = "selectpicker show-tick", @data_width = "100%", @multiple = "multiple", @data_actions_box = "true" })
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaMesInicio"> Propuesta Mes Inicio </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaMesInicio", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="row">&nbsp;</div>
+                                                        <div class="row">
+                                                            <button type="button" class="btn btn-default pull-right" id="btnGuardarSafa1" onClick="guardarSAFA(1)"><i class="fa fa-floppy-o" aria-hidden="true"></i> Guardar SAFA </button>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="paso2" class="tab-pane @( ViewBag.pasoId == 2 ? "active" : "")">
+                                                <div class="panel panel-default">
+                                                    <div class="panel-body">
+
+                                                        <div class="row" id="rowAntecedentes" style="display: none">
+                                                            <h4 data-toggle="collapse" data-target="#cAntecedentes"><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="cAntecedentes" class="collapse in">
+
+                                                                <div id="dAntecedentes" style="display: none; max-height:300px; overflow-y: auto;">
+
+                                                                </div>
+                                                                <button type="button" class="btn btn-default btn-sm" id="btnAntecendentes" onclick="mostrarModalAntecedente()"><i class="fa fa-plus"></i> Nuevo Antecedente</button>
+                                                                <input type="hidden" id="antecedentes" name="antecedentes" value="@ViewBag.antecedentes">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowMedidaProvisional" style="display: none">
+                                                            <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaMedidaProvisional"> Medida Provisional </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaMedidaProvisional", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowMedidaUrgenteTransitoria" style="display: none">
+                                                            <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaMedidaUrgenteTransitoria"> Medida Urgente y Transitoria </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaMedidaUrgenteTransitoria", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowProgramaCumplimiento" style="display: none">
+                                                            <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaProgramaCumplimiento"> Programa de Cumplimiento </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaProgramaCumplimiento", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowOficio" style="display: none">
+                                                            <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes</h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaMotivos"> Motivo del Oficio</label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    <label class="input-group">
+                                                                        <select name="listaMotivos" id="listaMotivos" class="selectpicker show-tick" data-live-search="true" data-width="100%" data-size="10" onChange="cargarProcesoSancionatorio()"></select>
+                                                                        <button type="button" class="btn btn-default" id="btnMotivos" onClick="mostrarModal('mMotivo')"><i class="fa fa-plus"></i> Nuevo Motivo</button>
+                                                                    </label>
+
+                                                                    <input type="hidden" id="motivos" name="motivos" value="@ViewBag.motivos">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowSanciones" style="display: none">
+                                                            <h4 data-toggle="collapse" data-target="#cSanciones"><i class="fa fa-gavel" aria-hidden="true"></i> Procesos Sancionatorios <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="cSanciones" class="collapse in">
+
+                                                                <div id="dSanciones" style="display: none; max-height:300px; overflow-y: auto;">
+
+                                                                </div>
+                                                                <button type="button" class="btn btn-default btn-sm" id="btnSanciones" onclick="mostrarModalSancion()"><i class="fa fa-plus"></i> Nuevo Antecedente</button>
+                                                                <input type="hidden" id="sanciones" name="sanciones" value="@ViewBag.antecedentes">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowOrganismo" style="display: none">
+                                                            <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaOrganismo"> Institución(es) </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaOrganismo", null, null, new {@class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @multiple = "multiple", @data_size = "10", @data_selected_text_format = "count > 2", @data_actions_box = "true"})
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-sm-offset-3 col-md-offset-3 col-sm-9 col-md-9 alert alert-warning" id="dMensajeInstrumentos">
+                                                                <i class="fa fa-info-circle"></i>&nbsp;<span>En el caso de no encontrar los antecedentes que necesita relacionar, se debe comunicar con la División de Fiscalización (Sección de Programación y Control).</span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row" id="rowDocAntecedentes" style="display: none">
+                                                            <h4 data-toggle="collapse" data-target="#cDocAntecedentes"><i class="fa fa-list-alt" aria-hidden="true"></i> Documentos Antecedentes <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="cDocAntecedentes" class="collapse in">
+
+                                                                <div id="dDocAntecedentes" style="display: none; max-height:300px; overflow-y: auto;">
+
+                                                                </div>
+                                                                <input type="hidden" id="hDocAntecedentes" name="hDocAntecedentes" value="">
+                                                                <button type="button" class="btn btn-default btn-sm" id="btnDocAntecedentes" onClick="mostrarDocumento('SAFA', 'GuardarDocumentoAntecedente')"><i class="fa fa-plus"></i> Nuevo Documento</button>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="row">
+                                                            <h4><i class="fa fa-wrench" aria-hidden="true"></i> Instrumentos </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaInstrumento"> Instrumento(s) </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    <select name="listaInstrumento" id="listaInstrumento" class="selectpicker show-tick justified-selection" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-selected-text-format="count > 0" data-actions-box = "true">
+                                                                        <option value=''>Seleccione...</option>
+                                                                    </select>
+                                                                    <input type="hidden" id="instrumentos" name="instrumentos" value="@ViewBag.instrumentos">
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-sm-offset-3 col-md-offset-3 col-sm-9 col-md-9 alert alert-warning" id="dMensajeSoloPDC">
+                                                                <i class="fa fa-info-circle"></i>&nbsp;<span>En caso que el SAFA incluya solo PDC, NO seleccionar ningún otro instrumento en este menú.</span>
+                                                            </div>
+                                                            <div class="col-sm-offset-3 col-md-offset-3 col-sm-9 col-md-9 alert alert-warning" id="dMensajeSinInstrumentos">
+                                                                <i class="fa fa-info-circle"></i>&nbsp;<span>En el caso de no encontrar los instrumentos que necesita relacionar, se debe comunicar con la División de Fiscalización (Sección de Programación y Control).</span>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="row">
+                                                            <h4><i class="fa fa-wrench" aria-hidden="true"></i> Elusión </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="chkElusion"> ¿Es una elusión? </label>
+                                                                <div class="col-sm-9 col-md-9">
+
+                                                                    <div class="checkbox">
+                                                                        <label class="input-group">
+                                                                            <input id="chkElusion" name="chkElusion" type="checkbox" @(ViewBag.esElusion ? "checked" : "")>
+                                                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span> Sí, corresponde a una elusión
+                                                                        </label>
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        @*<div class="row">
+                                                            <h4><i class="fa fa-book" aria-hidden="true"></i> Materias </h4>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-3 col-md-3 control-label" for="listaMateriaFiscalizacion"> Materias Objeto de Fiscalización </label>
+                                                                <div class="col-sm-9 col-md-9">
+                                                                    @Html.DropDownList("listaMateriaFiscalizacion", null, null, new {@class = "selectpicker show-tick justified-selection", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 2", @data_actions_box = "true"})
+                                                                </div>
+                                                            </div>
+                                                        </div>*@
+
+                                                        <div class="row">
+                                                            <div class="col-sm-offset-3 col-md-offset-3 col-sm-9 col-md-9 alert alert-warning" id="dMensajeInstrumentos">
+                                                                <i class="fa fa-info-circle"></i>&nbsp;<span>En el caso de no encontrar los antecedentes que necesita relacionar, se debe comunicar con la División de Fiscalización (Sección de Programación y Control).</span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <button type="button" class="btn btn-default pull-right" id="btnGuardarSafa2" onClick="@( ViewBag.safaId != 0 ? "guardarSAFA(2)" : "#")"><i class="fa fa-floppy-o" aria-hidden="true"></i> Guardar SAFA </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="paso3" class="tab-pane @( ViewBag.pasoId == 3 ? "active" : "")">
+                                                <div class="panel panel-default">
+                                                    <div class="panel-body">
+
+                                                        @if (ViewBag.listadoObservacionesDVL.Count > 0)
+                                                        {
+                                                            <div class="row">
+                                                                <h4 data-toggle="collapse" data-target="#cObservacionesDVL"><i class="fa fa-commenting-o" aria-hidden="true"></i> Observaciones Devolución <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                                <div id="cObservacionesDVL" class="collapse in">
+
+                                                                    <div id="dObservacionesDVL" style="display: @( ViewBag.listadoObservacionesDVL.Count > 0 ? "block" : "none"); max-height:200px; overflow-y: auto;">
+                                                                        <table id="tListadoObservacionesDVL" style="width: 100%" class="table table-bordered table-condensed table-striped table-hover">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>Observación</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @foreach (var obs in ViewBag.listadoObservacionesDVL)
+                                                                                {
+                                                                                    <tr id="trObs_@obs.SafaRepositorioObservacionId">
+                                                                                        <td><span id="spanObs_@obs.SafaRepositorioObservacionId">@obs.Observacion</span></td>
+                                                                                    </tr>
+                                                                                }
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                            <br />
+                                                        }
+
+                                                        <div class="row">
+                                                            <h4 data-toggle="collapse" data-target="#cObservaciones"><i class="fa fa-commenting-o" aria-hidden="true"></i> Observaciones <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="cObservaciones" class="collapse in">
+
+                                                                <div id="dObservaciones" style="display: @( ViewBag.listadoObservaciones.Count > 0 ? "block" : "none"); max-height:300px; overflow-y: auto;">
+                                                                    <table id="tListadoObservaciones" style="width: 100%" class="table table-bordered table-condensed table-striped table-hover">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Observación</th>
+                                                                                <th width="100px">Acciones</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @foreach (var obs in ViewBag.listadoObservaciones)
+                                                                            {
+                                                                                <tr id="trObs_@obs.SafaRepositorioObservacionId">
+                                                                                    <td><span id="spanObs_@obs.SafaRepositorioObservacionId">@obs.Observacion</span></td>
+                                                                                    <td>
+                                                                                        <a href="#" onclick="mostrarModal('mObservacion_@obs.SafaRepositorioObservacionId')" title="Editar" class="btn btn-default btn-xs">
+                                                                                            <i class="fa fa-pencil fa-xs" aria-hidden="true"></i>
+                                                                                        </a>
+                                                                                        <a href="#" onclick="modalGeneric('Confirmación', '¿Esta segura/o que desea eliminar el registro seleccionado?', '', 'eliminarObservacion(@obs.SafaRepositorioObservacionId)')" title="Eliminar" class="btn btn-danger btn-xs">
+                                                                                            <i class="fa fa-trash-o fa-xs" aria-hidden="true"></i>
+                                                                                        </a>
+                                                                                    </td>
+                                                                                </tr>
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <button type="button" class="btn btn-default btn-sm" id="btnObservaciones" onClick="@( ViewBag.safaId != 0 ? "mostrarModal('mObservacion_0')" : "#")"><i class="fa fa-plus"></i> Nueva Observación</button>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">&nbsp;</div>
+                                                        <div class="row">
+                                                            <h4 data-toggle="collapse" data-target="#cDocumentos"><i class="fa fa-list-alt" aria-hidden="true"></i> Documentos <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="cDocumentos" class="collapse in">
+
+                                                                <div id="dDocumentos" style="display: none; max-height:300px; overflow-y: auto;">
+
+                                                                </div>
+                                                                <input type="hidden" id="hDocumentos" name="hDocumentos" value="">
+                                                                <button type="button" class="btn btn-default btn-sm" id="btnDocumentos" onClick="@( ViewBag.safaId != 0 ? "mostrarDocumento('SAFA','GuardarDocumento')" : "#")"><i class="fa fa-plus"></i> Nuevo Documento</button>
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="row">&nbsp;</div>
+                                                        <div class="row">
+                                                            <button type="button" class="btn btn-default pull-right" id="btnGuardarSafa3" onClick="@( ViewBag.safaId != 0 ? "guardarSAFA(3)" : "#")"><i class="fa fa-floppy-o" aria-hidden="true"></i> Guardar y Enviar SAFA </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @{ Html.RenderAction("_Modal", "UnidadFiscalizable"); }
+    @{ Html.RenderAction("_Denuncia", "Busqueda"); }
+    @{ Html.RenderAction("_Sancion", "Busqueda"); }
+    @{ Html.RenderAction("_Modal", "Documento", new { idRelacion = ViewBag.safaId }); }
+    @{ Html.RenderAction("_Motivo", "SAFA", new { safaId = ViewBag.safaId, pasoId = ViewBag.pasoId }); }
+    @{ Html.RenderAction("_Observacion", "SAFA", new { safaId = ViewBag.safaId, pasoId = ViewBag.pasoId, listaObservaciones = ViewBag.listadoObservaciones }); }
+
+</div>
+
+<script>
+
+    $(document).ready(function() {
+
+        cargarTipoAntecedente();
+
+        $('#mBuscarUnidadFiscalizable').on('hidden.bs.modal', function() {
+            var UFRegionId = $('#UFRegionId').val();
+
+            if (UFRegionId != 0 && UFRegionId != "") {
+                $('#listaRegion').selectpicker('val', UFRegionId);
+            }
+        });
+
+        $('#mListadoDenuncia').on('hidden.bs.modal', function() {
+            cargarAntecedentes();
+        });
+
+        $('#mListadoSancion').on('hidden.bs.modal', function() {
+            cargarProcesoSanciones();
+        });
+
+        $('#mDocumento').on('hidden.bs.modal', function() {
+            limpiarDocumento();
+            cargarDocumentosSAFA();
+        });
+
+        $('#mMotivo').on('hidden.bs.modal', function() {
+            cargarListaMotivos();
+        });
+
+        $("#divFechaLimite").datetimepicker({
+            format: 'DD-MM-YYYY',
+            allowInputToggle: true,
+            locale: 'es',
+            daysOfWeekDisabled: [0, 6],
+            minDate: moment(),
+            ignoreReadonly: true
+            //disabledDates: [moment()]
+        });
+
+        //$('#FechaLimite').parent('div.input-group').on('dp.change', function (e) {
+        $('#divFechaLimite').on('dp.change', function(e) {
+            cambiarFechaLimite(e.date.format("DD-MM-YYYY"), 'f');
+        });
+
+        if ($("#diasLimite").val() == '') {
+            $("#fechaLimite").val('');
+        }
+
+        window.onload = function() {
+            seleccionarUnicoOrigen();
+            RedimensionarColumnas();
+        }
+    });
+
+    function seleccionarUnicoOrigen() {
+        var unico = 0;
+        var contar = 0;
+
+        $("#listaSafaOrigen option").each(function () {
+            if ($(this).attr('value') != '' && $(this).attr('value') != null) {
+                unico = $(this).attr('value');
+                contar++;
+            }
+        });
+
+        if (isNaN(unico)) {
+            unico = 0;
+        }
+
+        if (unico > 0 && contar == 1) {
+            $("#listaSafaOrigen").selectpicker('val', unico);
+            cargarTipoAntecedente();
+        }
+    }
+
+    function cargarTipoAntecedente() {
+        
+        //Habilita textbox Causa Solicitud
+        var origenId = $('#listaSafaOrigen option:selected').val();
+
+        var pCausaSolicitud = (origenId == 2 || origenId == 6);
+
+        if (pCausaSolicitud) {
+            $("#dCausaSolicitud").show();
+        } else {
+            $("#causaSolicitud").val("");
+            $("#dCausaSolicitud").hide();
+        }
+
+        //Habilita textbox Fecha Limite
+        var pFechaLimite = (origenId == 3 || origenId == 4);
+
+        if (pFechaLimite) {
+            $("#dFechaLimite").show();
+        } else {
+            $("#fechaLimite").val("");
+            $("#dFechaLimite").hide();
+        }
+
+        $("#rowAntecedentes").hide();
+        $("#rowMedidaProvisional").hide();
+        $("#rowMedidaUrgenteTransitoria").hide();
+        $("#rowProgramaCumplimiento").hide();
+        $("#rowOficio").hide();
+        $("#rowSanciones").hide();
+        $("#rowOrganismo").hide();
+        $("#rowDocAntecedentes").hide();
+        $("#dMensajeInstrumentos").hide();
+        $("#dMensajeSoloPDC").hide();
+
+        if (origenId == 1) {
+            cargarAntecedentes();
+
+            $("#rowAntecedentes").show();
+        }
+        else if (origenId == 3) {
+            $("#rowMedidaProvisional").show();
+            $("#dMensajeInstrumentos").show();
+        }
+        else if (origenId == 4) {
+            $("#rowMedidaUrgenteTransitoria").show();
+            $("#dMensajeInstrumentos").show();
+        }
+        else if (origenId == 5) {
+            $("#rowProgramaCumplimiento").show();
+            $("#dMensajeSoloPDC").show();
+            //$("#dMensajeInstrumentos").show();
+        }
+        else if (origenId == 2) {
+            cargarListaMotivos();
+            cargarProcesoSancionatorio();
+
+            $("#rowOficio").show();
+        }
+        else if (origenId == 6) {
+            $("#rowOrganismo").show();
+            $("#rowDocAntecedentes").show();
+        }
+
+        habilitarSelect("listaRegion", pCausaSolicitud);
+
+        cargarDocumentosSAFA();
+
+        cargarInstrumentos(origenId);
+
+        RedimensionarColumnas();
+    }
+
+    function cargarProcesoSancionatorio() {
+        var codigo = obtenerSoloCodigo($('#listaMotivos option:selected').text());
+
+        if (codigo == "RS") {
+            cargarProcesoSanciones();
+            $("#rowSanciones").show();
+        }
+        else {
+            $("#rowSanciones").hide();
+        }
+    }
+
+    function cargarDocumentosSAFA() {
+        obtenerDocumentos('dDocAntecedentes', 'tDocAntecedentes', 'hDocAntecedentes', '@Url.Action("ObtenerDocAntecedentes", "SAFA")', 'EliminarDocAntecedentes');
+        obtenerDocumentos('dDocumentos', 'tDocumentos', 'hDocumentos', '@Url.Action("ObtenerDocumentos", "SAFA")', 'EliminarDocumento');
+    }
+
+    function habilitarSelect(nombre, evento) {
+        $('#' + nombre).prop('disabled', !evento);
+        $('#' + nombre).selectpicker('refresh');
+    }
+
+    function cargarAntecedentes() {
+        abrirCargando();
+
+        var antecedentes = $('[id*=antecedentes]').val();
+        buscarDenunciasFiltros(true, antecedentes, 'dAntecedentes', 'tAntecedentes', false);
+
+        cerrarCargando();
+
+        RedimensionarColumnas();
+    }
+
+    function cargarProcesoSanciones() {
+        abrirCargando();
+
+        var sanciones = $('[id*=sanciones]').val();
+        buscarSancionesFiltros(true, sanciones, 'dSanciones', 'tSanciones', false);
+
+        cerrarCargando();
+
+        RedimensionarColumnas();
+    }
+
+    function mostrarModalAntecedente() {
+        mostrarModal('mListadoDenuncia');
+    }
+
+    function mostrarModalSancion() {
+        mostrarModal('mListadoSancion');
+    }
+
+    function guardarSAFA(pasoId) {
+
+        if (validarFormulario(pasoId)) {
+
+            $("#pasoId").val(pasoId);
+
+            if (pasoId == 3) {
+                modalGeneric('Confirmación', '¿Está seguro/a que desea guardar y enviar el SAFA?', '', "enviarSAFA()");
+            }
+            else {
+                enviarSAFA();
+            }
+        }
+    }
+
+    function enviarSAFA() {
+        abrirCargando();
+        $("#formGuardarSafa").submit();
+    }
+
+    function cargarInstrumentos(safaOrigen) {
+
+        $('#listaInstrumento').empty();
+
+        var instrumentos = $("#instrumentos").val();
+        var ufId = $('#unidadFiscalizableId').val() == "" ? 0 : $('#unidadFiscalizableId').val();
+
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("ObtenerInstrumentos", "SAFA")',
+            data: { safaorigenId: safaOrigen, unidadFiscalizableId: ufId },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                if (data != null) {
+
+                    var info = "";
+                    var agrupacion = "";
+
+                    $("#dMensajeSinInstrumentos").hide();
+
+                    $.each(data, function (i, item) {
+
+                        var grupo = "";
+                        var marcar = false;
+
+                        if (agrupacion !== item.TipoInstrumento) {
+                            agrupacion = item.TipoInstrumento;
+                            grupo += "<optgroup label='" + item.TipoInstrumento + "'>";
+                        }
+
+                        if (i !== 0 && agrupacion !== item.TipoInstrumento) {
+                            grupo += "</optgroup>";
+                        }
+
+                        marcar = (instrumentos.indexOf(item.InstrumentoSmaId) >= 0);
+
+                        grupo += "<option value='" + item.InstrumentoSmaId + "'" + (marcar ? " selected" : "") + ">" + item.DescripcionLarga + "</option>";
+                        info = info + grupo;
+                    });
+
+                    if (info !== "") {
+                        info += "</optgroup>";
+
+                        $("#listaInstrumento").html(info);
+                        $("#listaInstrumento").selectpicker('refresh');
+                    }
+                    else {
+                        $("#dMensajeSinInstrumentos").show();
+                    }
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function cargarListaMotivos() {
+
+        $('#listaMotivos').empty();
+
+        var motivos = $("#motivos").val();
+
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("ObtenerMotivos", "SAFA")',
+            data: { nombreMotivo: "" },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                if (data != null) {
+
+                    var info = "";
+
+                    $.each(data, function (i, item) {
+
+                        var grupo = "";
+                        var marcar = false;
+
+                        marcar = (motivos.indexOf(item.SafaMotivoId) >= 0);
+
+                        grupo += "<option value='" + item.SafaMotivoId + "'" + (marcar ? " selected" : "") + ">" + (item.CodigoSafaMotivo !== "" ? "[" + item.CodigoSafaMotivo + "] " : "") + item.NombreSafaMotivo + "</option>";
+                        info = info + grupo;
+                    });
+
+                    if (info !== "") {
+
+                        $("#listaMotivos").html(info);
+                        $("#listaMotivos").selectpicker('refresh');
+                    }
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function cambiarRegionModalUF() {
+        var regionId = $('#listaRegion option:selected').val();
+        $('#Regiones').selectpicker('val', regionId);
+    }
+
+    function validarFormulario(pasoId) {
+
+        var paso1 = true;
+        var paso2 = true;
+        var paso3 = true;
+
+        var origenId = $('#listaSafaOrigen option:selected').val();
+
+        if (pasoId >= 1) {
+
+            if ($('#listaSafaOrigen option:selected').val() == "") {
+                mensajeErrorTooltip('listaSafaOrigen', "Debe seleccionar el origen", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('listaSafaOrigen', "", false);
+            }
+
+            if ($('#unidadFiscalizableId').val() == "") {
+                mensajeErrorTooltip('unidadFiscalizable', "Debe seleccionar al menos una unidad fiscalizable", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('unidadFiscalizable', "", false);
+            }
+
+            if ($('#listaRegion option:selected').val() == "") {
+                mensajeErrorTooltip('listaRegion', "Debe seleccionar la región", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('listaRegion', "", false);
+            }
+
+            if ($('#descripcion').val() == "") {
+                mensajeErrorTooltip('descripcion', "Debe ingresar una descripcion", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('descripcion', "", false);
+            }
+
+            if ($('#listaActividadFiscalizacionTipo').val() == null || $('#listaActividadFiscalizacionTipo option:selected').val() == "") {
+                mensajeErrorTooltip('listaActividadFiscalizacionTipo', "Debe seleccionar al menos una actividad propuesta", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('listaActividadFiscalizacionTipo', "", false);
+            }
+
+            if ((origenId == 2 || origenId == 6) && $('#causaSolicitud').val() == "") {
+                mensajeErrorTooltip('causaSolicitud', "Debe ingresar una causa de solicitud", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('causaSolicitud', "", false);
+            }
+
+            if ((origenId == 3 || origenId == 4) && ($('#diasLimite').val() == "" || $('#fechaLimite').val() == "")) {
+                mensajeErrorTooltip('cFechaLimite', "Debe ingresar los días o seleccionar la fecha límite", true);
+                paso1 = false;
+            } else {
+                mensajeErrorTooltip('cFechaLimite', "", false);
+            }
+
+            //if ($('#listaMesInicio option:selected').val() == "") {
+            //    mensajeErrorTooltip('listaMesInicio', "Debe seleccionar el Mes Inicio", true);
+            //    paso1 = false;
+            //} else {
+            //    mensajeErrorTooltip('listaMesInicio', "", false);
+            //}
+        }
+
+        if (pasoId >= 2) {
+
+            if (origenId == 1 && $('#antecedentes').val() == "") {
+                mensajeErrorTooltip('cAntecedentes', "Debe seleccionar al menos un antecedente", true);
+                paso2 = false;
+            } else {
+                mensajeErrorTooltip('cAntecedentes', "", false);
+            }
+
+            if (origenId == 3 && ($('#listaMedidaProvisional').val() == null || $('#listaMedidaProvisional').val() == "")) {
+                mensajeErrorTooltip('listaMedidaProvisional', "Debe seleccionar la medida provisional", true);
+                paso2 = false;
+            } else {
+                mensajeErrorTooltip('listaMedidaProvisional', "", false);
+            }
+
+            if (origenId == 4 && ($('#listaMedidaUrgenteTransitoria').val() == null || $('#listaMedidaUrgenteTransitoria').val() == "")) {
+                mensajeErrorTooltip('listaMedidaUrgenteTransitoria', "Debe seleccionar la medida urgente y transitoria", true);
+                paso2 = false;
+            } else {
+                mensajeErrorTooltip('listaMedidaUrgenteTransitoria', "", false);
+            }
+
+            if (origenId == 5 && ($('#listaProgramaCumplimiento').val() == null || $('#listaProgramaCumplimiento').val() == "")) {
+                mensajeErrorTooltip('listaProgramaCumplimiento', "Debe seleccionar el programa de cumplimiento", true);
+                paso2 = false;
+            } else {
+                mensajeErrorTooltip('listaProgramaCumplimiento', "", false);
+            }
+
+            if (origenId == 2) {
+                mensajeErrorTooltip('listaMotivos', "", false);
+                mensajeErrorTooltip('cSanciones', "", false);
+
+                if ($('#listaMotivos').val() == null || $('#listaMotivos').val() == "" || $('#listaMotivos').val() == "0") {
+                    mensajeErrorTooltip('listaMotivos', "Debe seleccionar el motivo del oficio", true);
+                    paso2 = false;
+                }
+                else if (obtenerSoloCodigo($('#listaMotivos option:selected').text()) == "RS" && ($('#sanciones').val() == "" || $('#sanciones').val() == null)) {
+                    mensajeErrorTooltip('cSanciones', "Debe seleccionar al menos una resolución sancionatoria", true);
+                    paso2 = false;
+                }
+            }
+
+            if (origenId == 6) {
+                mensajeErrorTooltip('listaOrganismo', "", false);
+                mensajeErrorTooltip('hDocAntecedentes', "", false);
+
+                if ($('#listaOrganismo').val() == null || $('#listaOrganismo').val() == "" || $('#listaOrganismo').val() == "0") {
+                    mensajeErrorTooltip('listaOrganismo', "Debe seleccionar al menos una institución", true);
+                    paso2 = false;
+                }
+                else if (($('#hDocAntecedentes').val() == "" || $('#hDocAntecedentes').val() == null)) {
+                    mensajeErrorTooltip('cDocAntecedentes', "Debe seleccionar al menos un documento como antecedente", true);
+                    paso2 = false;
+                }
+            }
+
+            if (($('#listaInstrumento').val() == null || $('#listaInstrumento').val() == "") && origenId !== 5) {
+
+                if (!$('#chkElusion').is(":checked")) {
+                    mensajeErrorTooltip('listaInstrumento', "Debe seleccionar al menos un instrumento", true);
+                    paso2 = false;
+                }
+                else {
+                    mensajeErrorTooltip('listaInstrumento', "", false);
+                }
+
+            } else {
+                mensajeErrorTooltip('listaInstrumento', "", false);
+            }
+
+            if (!paso1) {
+                paso2 = false;
+                modalGeneric('Información', 'Usted posee observaciones en el paso anterior.', 'danger');
+            }
+        }
+
+        if (pasoId >= 3) {
+
+            var contador = 0;
+            $("#tListadoObservaciones tbody tr").each(function () {
+                contador++;
+            });
+
+            if (contador == 0) {
+                mensajeErrorTooltip('cObservaciones', "Debe ingresar al menos una observación", true);
+                paso3 = false;
+            } else {
+                mensajeErrorTooltip('cObservaciones', "", false);
+            }
+
+            if (!paso2) {
+                paso3 = false;
+                modalGeneric('Información', 'Usted posee observaciones en el paso anterior.', 'danger');
+            }
+        }
+
+        RedimensionarColumnas();
+
+        return (paso1 && paso2 && paso3);
+    }
+
+    function obtenerSoloCodigo(texto) {
+
+        var valor = "";
+
+        ini = texto.indexOf('[') + 1;
+        fin = texto.indexOf(']');
+
+        if (ini > 0 && fin > 0) {
+            valor = texto.substring(ini, fin).trim();
+        }
+        else {
+            valor = "";
+        }
+
+        if (valor == null) {
+            valor = "";
+        }
+
+        return valor;
+    }
+
+    //function obtenerSoloTexto(texto) {
+
+    //    var valor = "";
+
+    //    ini = texto.indexOf(']') + 1;
+    //    fin = texto.length;
+
+    //    valor = texto.substring(ini, fin).trim();
+
+    //    if (valor == null) {
+    //        valor = "";
+    //    }
+
+    //    return valor;
+    //}
+
+    function cambiarFechaLimite(valor, tipo) {
+
+        //var selectedDate = $("#datetimepicker").find(".active").data("day");
+
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("ObtenerFecha", "SAFA")',
+            data: { valor: valor, tipo: tipo },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                if (data != null) {
+                    if (tipo == "d") {
+                        $("#fechaLimite").val(data);
+                    }
+                    else if (tipo == "f") {
+                        $("#diasLimite").val(data);
+                    }
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function eliminarDocumento(safaId, documentoId, nombreEliminacion) {
+
+        if (!isNaN(safaId) && !isNaN(documentoId)) {
+
+            if (safaId != 0 && documentoId != 0) {
+
+                var url = "@Url.Action("Action", "SAFA")";
+                url = url.replace("Action", nombreEliminacion);
+
+                $.ajax({
+                    type: "post",
+                    url: url,
+                    data: { safaId: safaId, documentoId: documentoId },
+                    async: false,
+                    global: true,
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != 0) {
+                            cargarDocumentosSAFA();
+                        }
+                    },
+                    beforeSend: function () {
+                        abrirCargando();
+                    },
+                    complete: function () {
+                        cerrarCargando();
+                    },
+                    error: function (xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+
+                RedimensionarColumnas();
+            }
+        }
+    }
+
+    function obtenerDocumentos(nombreDiv, nombreTabla, nombreHidden, nombreObtencion, nombreEliminacion) {
+
+        $('#' + nombreDiv).html('');
+
+        var safaId = $("#safaId").val();
+
+        $.ajax({
+            type: "post",
+            url: nombreObtencion,
+            data: { safaId: safaId },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                if (data != null) {
+                    if (data.length > 0) {
+                        crearCabeceraDocumentos(nombreDiv, nombreTabla);
+                        cargarDocumento(nombreDiv, nombreTabla, nombreHidden, nombreEliminacion, data);
+                    }
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+</script>

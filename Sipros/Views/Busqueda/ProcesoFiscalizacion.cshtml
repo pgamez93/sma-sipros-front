@@ -1,0 +1,306 @@
+﻿@using SISFA.Models.Constante
+@model List<DataTransferObject.Fiscalizacion.ProcesoFiscalizacionConHtml>
+@{
+    ViewBag.Title = "Buscar Proceso Fiscalizacion";
+    string id = "";
+    if (ViewBag.ProcesoId > 0)
+    {
+        id = ViewBag.ProcesoId.ToString();
+    }
+    
+    int totalProcesos = 0;
+    if (Model != null)
+    {
+        totalProcesos = Model.Count;
+    }
+    bool existeResultado = (totalProcesos > 0);
+}
+
+<div class="container contenido">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4>@ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+
+                    <h4 data-toggle="collapse" data-target="#dBusqueda"><i class="fa fa-search" aria-hidden="true"></i> Buscar <i class="fa fa-chevron-circle-@((existeResultado)? "down": "up") fa-pull-right" aria-hidden="true"></i></h4>
+                    <div id="dBusqueda" class="collapse @((!existeResultado) ? "in" : "")">
+
+                        @using (Html.BeginForm("FiltrarBusquedaProcesoFiscalizacion", "Fiscalizacion", FormMethod.Post, new {enctype = "multipart/form-data", @class = "form-horizontal", @id = "formCalendario"}))
+                        {
+                            <input type="hidden" name="tipoResultado" value="tabla"/>
+                            <input type="hidden" name="PrimeraBusqueda" id="PrimeraBusqueda" value="1"/>
+                            <div class="row equal">
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Proceso Fiscalización</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label"> #Id </label>
+                                                <div class="col-md-4">@Html.TextBox("ProcesoFiscalizacionId", id, new { rows = "5", @class = "form-control", style = "width: 100%;", onkeypress = "return vnumero(event)" })</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="AgnoCalendario"> Año </label>
+                                                <div class="col-md-4">@Html.DropDownList("AgnoCalendario", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_selected_text_format = "count > 3" }) </div>
+
+                                                <label class="col-md-2 control-label" for="MesCalendario"> Mes </label>
+                                                <div class="col-md-4">@Html.DropDownList("MesCalendario", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_selected_text_format = "count > 3" }) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="Etapa"> Etapa</label>
+                                                <div class="col-md-4">@Html.DropDownList("Etapa", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple"}) </div>
+                                                <label class="col-md-2 control-label" for="Estado"> Condición  </label>
+                                                <div class="col-md-4">@Html.DropDownList("Estado", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple"}) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="Expediente"> Expediente </label>
+                                                <div class="col-md-10">@Html.TextBox("Expediente", (string)@ViewBag.Expediente, new { rows = "5", @class = "form-control", style = "width: 100%; " })</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="Origen"> Origen </label>
+                                                <div class="col-md-10">@Html.DropDownList("Origen", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_width = "100%", @data_size = "10", multiple = "multiple" }) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="Funcionario"> Funcionario </label>
+                                                <div class="col-md-10">
+                                                    @Html.DropDownList("Funcionario", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_selected_text_format = "count > 2"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="OrganismoSectorial"> Organismo Público </label>
+                                                <div class="col-md-10">@Html.DropDownList("OrganismoSectorial", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_actions_box = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple"}) </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Unidad Fiscalizable</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="unidadFiscalizable"> Unidad Fiscalizable </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input type="text" id="unidadFiscalizable" name="unidadFiscalizable" value="@ViewBag.UfNombre" placeholder="Unidad Fiscalizable" class="form-control" readonly>
+                                                        <input type="hidden" id="unidadFiscalizableId" name="unidadFiscalizableId" value="@ViewBag.UfId">
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="BtnBuscarUnidadFiscalizable" onClick="buscarUnidadFiscalizable()">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Region"> Región </label>
+                                                <div class="col-md-4">@Html.DropDownList("Region", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <label class="col-md-1 control-label" for="Comuna"> Comuna </label>
+                                                <div class="col-md-4">@Html.DropDownList("Comuna", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Categoria"> Categoría Económica</label>
+                                                <div class="col-md-9">@Html.DropDownList("Categoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="SubCategoria"> SubCategoría</label>
+                                                <div class="col-md-9">@Html.DropDownList("SubCategoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+
+                                            <h4>Instrumento</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Nombreproyecto"> Nombre Proyecto </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreProyecto", (string) ViewBag.NombreProyecto, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="idSea"> ID SEIA </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input class="form-control" id="idSea" name="idSea" placeholder="Ingresar datos" type="text" value="@ViewBag.IdSeaTexto" readonly>
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="btnBuscarRca" onClick="levantarModalRCA('idSea')">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="TipoInstrumento"> Tipo Instrumento </label>
+                                                <div class="col-md-9">@Html.DropDownList("TipoInstrumento", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_actions_box = "true" }) </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr/>
+                            <button type="button" class="btn btn-default" onclick="LimpiarBusqueda()"><i class="fa fa-paint-brush"></i> Limpiar </button>
+                            <button type="button" class="btn btn-default" onclick="busquedaProcesoFiscalizacion()"><i class="fa fa-search"></i> Buscar </button>
+                        }
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (existeResultado)
+{
+    <div class="row" id="rResultado">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4 data-toggle="collapse" data-target="#dResultado"><i class="fa fa-table" aria-hidden="true"></i> Resultado de la búsqueda <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                        <div id="dResultado" class="collapse in">
+
+                            <table id="resultado" data-dataTable="true" data-export="true" class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                <tr>
+                                    <th style="width: 1%">#</th>
+                                    <th style="width: 25%">Unidad Fiscalizable</th>
+                                    <th nowrap>Expediente</th>
+                                    <th style="width: 1%">Tipo Programa</th>
+                                    <th style="width: 1%">Mes</th>
+                                    <th style="width: 1%">Año</th>
+                                    <th style="width: 1%">Organismo Sectorial</th>
+                                    <th style="width: 1%">Región</th>
+                                    <th style="width: 25%">Funcionario</th>
+                                    <th style="width: 1%">Etapa</th>
+                                    <th style="width: 1%">Condición</th>
+                                    <th style="width: 1%">Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+                                @foreach (var proceso in Model)
+                                {
+                                    <tr>
+                                        <td>@proceso.Codigo</td>
+                                        <td>@Html.Raw(proceso.UnidadFiscalizableHtml)</td>
+                                        <td nowrap>@proceso.Expediente</td>
+                                        <td>@Html.Raw(proceso.OrigenHtml)</td>
+                                        <td>@LibreriaBaseSma.Base.Mes.ObtenerNombre(proceso.MesCalendario).ToUpper()</td>
+                                        <td>@proceso.AnoCalendario</td>
+                                        <td>@Html.Raw(proceso.OrganismoPublicoHtml)</td>
+                                        <td>@Html.Raw(proceso.RegionHtml)</td>
+                                        <td>@Html.Raw(proceso.PersonaHtml)</td>
+                                        <td>@proceso.NombreEtapa</td>
+                                        <td>@proceso.NombreEstado</td>
+                                        @*<td nowrap><a href='@Url.Action("Expediente", "Fiscalizacion", new {id = proceso.ProcesoFiscalizacionId})' title='Ver Expediente' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-folder-open-o'></i></a></td>*@
+                                        <td><a href='@Url.Action("Expediente", "Fiscalizacion", new {id = proceso.ProcesoFiscalizacionId})' title='Ver Ficha' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-folder-open-o'></i></a></td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.PrimeraBusqueda == 1 && !existeResultado)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="alert alert-info">
+                            No se encontraron resultados
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+
+@{Html.RenderAction("_Modal", "UnidadFiscalizable", new { simple = false }); }
+
+<script>
+    $('#Region').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'Region', 'Comuna');
+    });
+
+    $('#Categoria').change(function () {
+        var urlSubCategoria = '@Url.Action("ObtenerSubCategoriasPorCategorias", "Busqueda")';
+        actualizarSubCategoriasPorCategoria(urlSubCategoria, 'Categoria', 'SubCategoria');
+    });
+
+    $('#Etapa').change(function() {
+        var etapas = $("#Etapa").val();
+        $("#Estado").empty();
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("ObtenerEstadoPorEtapaId", "Fiscalizacion")',
+            data: { etapas: etapas },
+            async: false,
+            success: function(data) {
+                $.each(data, function(i, item) {
+                    $('#Estado').append($('<option>', {
+                        value: item.ProcesoFiscalizacionEstadoId,
+                        text: item.NombreEstado
+                    }));
+                });
+            },
+            beforeSend: function() {
+                abrirCargando();
+            },
+            complete: function() {
+                cerrarCargando();
+            },
+            error: function(xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+
+        $("#Estado").selectpicker('refresh');
+    });
+
+
+    function busquedaProcesoFiscalizacion() {
+        abrirCargando();
+        $("#PrimeraBusqueda").val(1);
+        $("#formCalendario").submit();
+    }
+
+    function LimpiarBusqueda() {
+        $("#ProcesoFiscalizacionId").val('');
+        $("#Expediente").val('');
+        $("#AgnoCalendario").selectpicker('val', '');
+        $("#MesCalendario").selectpicker('val', '');
+        $("#Funcionario").selectpicker('val', '');
+        $("#Etapa").selectpicker('val', '');
+        $("#Estado").selectpicker('val', '');
+        $("#Origen").selectpicker('val', '');
+        $("#OrganismoSectorial").selectpicker('val', '');
+
+        $("#unidadFiscalizableId").val('');
+        $("#unidadFiscalizable").val('');
+        $("#Region").selectpicker('val', '');
+        $("#Comuna").selectpicker('val', '');
+        $("#Categoria").selectpicker('val', '');
+        $("#SubCategoria").selectpicker('val', '');
+        $("#NombreProyecto").val('');
+        $("#idSea").val('');
+        $("#TipoInstrumento").selectpicker('val', '');
+        $("#rResultado").hide();
+    }
+
+</script>

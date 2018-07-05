@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" />
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd3" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject.General" />
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" />
+  <xs:element name="NuevoProcesoFiscalizacion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="proceso" nillable="true" type="q1:ProcesoFiscalizacionDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="NuevoProcesoFiscalizacionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="NuevoProcesoFiscalizacionResult" nillable="true" type="q2:ProcesoFiscalizacionDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarOrigenTipo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="principal" type="xs:boolean" />
+        <xs:element minOccurs="0" name="procesoFiscalizacionOrigenId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarOrigenTipoResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="AsociarOrigenTipoResult" nillable="true" type="q3:ProcesoFiscalizacionOrigenTipoDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarUnidadFiscalizable">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="unidadFiscalizableId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarUnidadFiscalizableResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="AsociarUnidadFiscalizableResult" nillable="true" type="q4:ProcesoFiscalizacionUnidadFiscalizableDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarOrganismoSectorial">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element xmlns:q5="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="organismos" nillable="true" type="q5:ArrayOfint" />
+        <xs:element minOccurs="0" name="organismoSectorialIdResponsable" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarOrganismoSectorialResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="AsociarOrganismoSectorialResult" nillable="true" type="q6:ArrayOfProcesoFiscalizacionOrganismoSectorialDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarPersona">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="funcionarioId" type="xs:int" />
+        <xs:element minOccurs="0" name="tipoParticipacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="tipoRevisionId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarPersonaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q7="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="AsociarPersonaResult" nillable="true" type="q7:ProcesoFiscalizacionPersonaDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AvanzarEtapaLineaTiempo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q8="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="procesoFiscalizacionFecha" nillable="true" type="q8:ProcesoFiscalizacionFechaDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AvanzarEtapaLineaTiempoResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AvanzarEtapaLineaTiempoResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarInstrumentoSma">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q9="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="procesoFiscalizacionInstrumentoSmaDto" nillable="true" type="q9:ProcesoFiscalizacionInstrumentoSmaDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarInstrumentoSmaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q10="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="AsociarInstrumentoSmaResult" nillable="true" type="q10:ProcesoFiscalizacionInstrumentoSmaDto" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaDerivacionSancion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="antecedenteProcesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="estadogeneralId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaDerivacionSancionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q11="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="RespuestaDerivacionSancionResult" nillable="true" type="q11:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DevolucionSancion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="antecedenteProcesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="preInstruccionDevolucionId" type="xs:int" />
+        <xs:element minOccurs="0" name="tipoDevolucionId" type="xs:int" />
+        <xs:element minOccurs="0" name="devolucionMotivoId" type="xs:int" />
+        <xs:element minOccurs="0" name="descripcion" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DevolucionSancionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q12="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="DevolucionSancionResult" nillable="true" type="q12:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ActualizarEstadoDerivacion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="antecedenteProcesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="estadogeneralId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ActualizarEstadoDerivacionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q13="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="ActualizarEstadoDerivacionResult" nillable="true" type="q13:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PublicarProcesoFiscalizacion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PublicarProcesoFiscalizacionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q14="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="PublicarProcesoFiscalizacionResult" nillable="true" type="q14:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RechazarEncomendacion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="organismoPublicoId" type="xs:int" />
+        <xs:element xmlns:q15="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" minOccurs="0" name="listadoActividadIdAntecedenteId" nillable="true" type="q15:ArrayOfActividadIdAntecedenteId" />
+        <xs:element minOccurs="0" name="motivo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="documentoTipoId" type="xs:int" />
+        <xs:element minOccurs="0" name="guid" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="fileName" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="contentType" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="contentLength" type="xs:int" />
+        <xs:element minOccurs="0" name="numeroDocumento" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="fechaDocumento" nillable="true" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="esComprimido" type="xs:boolean" />
+        <xs:element minOccurs="0" name="email" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RechazarEncomendacionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q16="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="RechazarEncomendacionResult" nillable="true" type="q16:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SolicitarAmpliacionPlazo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="organismoPublicoId" type="xs:int" />
+        <xs:element xmlns:q17="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" minOccurs="0" name="listadoActividadIdAntecedenteId" nillable="true" type="q17:ArrayOfActividadIdAntecedenteId" />
+        <xs:element minOccurs="0" name="documentoTipoId" type="xs:int" />
+        <xs:element minOccurs="0" name="guid" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="fileName" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="contentType" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="contentLength" type="xs:int" />
+        <xs:element minOccurs="0" name="numeroDocumento" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="fechaDocumento" nillable="true" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="esComprimido" type="xs:boolean" />
+        <xs:element minOccurs="0" name="email" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SolicitarAmpliacionPlazoResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q18="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="SolicitarAmpliacionPlazoResult" nillable="true" type="q18:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaEncomendacion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="organismoPublicoId" type="xs:int" />
+        <xs:element xmlns:q19="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" minOccurs="0" name="listadoActividadIdAntecedenteId" nillable="true" type="q19:ArrayOfActividadIdAntecedenteId" />
+        <xs:element xmlns:q20="http://schemas.datacontract.org/2004/07/DataTransferObject.Dto" minOccurs="0" name="documentos" nillable="true" type="q20:ArrayOfDocumentoDto" />
+        <xs:element minOccurs="0" name="email" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaEncomendacionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q21="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="RespuestaEncomendacionResult" nillable="true" type="q21:RespuestaProceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

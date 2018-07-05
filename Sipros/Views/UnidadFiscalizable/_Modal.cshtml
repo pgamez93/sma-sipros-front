@@ -1,0 +1,366 @@
+﻿
+
+<div class="modal fade" id="mBuscarUnidadFiscalizable" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscar Unidad Fiscalizable</h4>
+            </div>
+            <div class="modal-body">
+                @{Html.RenderAction("_Buscar", "UnidadFiscalizable", new {simple = ViewBag.Simple }); }
+
+                <input type="hidden" id="ufRespuestaNombre" value="unidadFiscalizable">
+                <input type="hidden" id="ufRespuestaId" value="unidadFiscalizableId">
+                <input type="hidden" id="ufRespuestaRegionId" value="UFRegionId">
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="restablecerSeleccionUF()"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onclick="verificarSeleccionUF()"><i class="fa fa-check"></i> Seleccionar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mBuscarRca" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscar RCA</h4>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="idSeaValor"/>
+                <div class="panel-body">
+                    <div class="row equal">
+                        <div class="col-md-3">
+                            <div class="panel panel-modal-interior">
+                                @using (Html.BeginForm("buscarRCA", "UnidadFiscalizable", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", @id = "formBuscarRCA" }))
+                                {
+                                    <h4>Filtros</h4>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="idSeaModal"> ID SEIA </label>
+                                            <div class="col-md-9">
+                                                <input class="form-control" id="idSeaModal" name="idSeaModal" placeholder="Ingresar datos" type="text" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="numero"> Número</label>
+                                            <div class="col-md-9">
+                                                <input class="form-control" id="numero" name="numero" placeholder="Ingresar datos" type="text" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="agno"> Año </label>
+                                            <div class="col-md-9">
+                                                <input class="form-control" id="agno" name="agno" placeholder="Ingresar datos" type="text" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="autoridad"> Autoridad </label>
+                                            <div class="col-md-9">
+                                                @Html.DropDownList("autoridad", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="agno"> Nombre Proyecto </label>
+                                            <div class="col-md-9">
+                                                <input class="form-control" id="nombreProyecto" name="nombreProyecto" placeholder="Ingresar datos" type="text" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="col-md-3 control-label" for="region"> Región </label>
+                                            <div class="col-md-9">
+                                                @Html.DropDownList("region", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="btn btn-default" onclick="limpiarRca()"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                        <button type="button" class="btn btn-default" onclick="buscarRCA()"><i class="fa fa-search"></i> Buscar</button>
+                                }
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-9">
+                            <div class="panel panel-modal-interior">
+                                <div class="panel-body">
+                                    <h4>Resultado</h4>
+                                    <div id="resultadoRCA" style="max-height: 300px; overflow-y: scroll;">
+                                        <div id="sinResultadoRCA">
+                                            <div class="panel panel-info" style="height: 100%">
+                                                <div class="panel-heading">Información: </div>
+                                                <div style="padding: 20px;">No se han encontrado resultados</div>
+                                            </div>
+                                        </div>
+                                        <div id="sinFiltrosRCA" style="display: none;">
+                                            <div class="panel panel-danger" style="height: 100%">
+                                                <div class="panel-heading">Falta información: </div>
+                                                <div style="padding: 20px;">Debe seleccionar un filtro de búsqueda</div>
+                                            </div>
+                                        </div>
+                                        <div id="conResultadoRCA" style="display: none;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onclick="verificarSeleccionRCA()"><i class="fa fa-check"></i> Seleccionar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $("#mBuscarUnidadFiscalizable").on("shown.bs.modal", function () {
+            google.maps.event.trigger(map, "resize");
+        });
+    });
+
+    function limpiarRca() {
+       
+        $("#idSeaModal").val('');
+        $("#numero").val('');
+        $("#agno").val('');
+        $("#region").val('');
+        $("#autoridad").val('');
+        $("#nombreProyecto").val('');
+
+        $('#sinResultadoRCA').show();
+        $('#conResultadoRCA').html('');
+        $('#conResultadoRCA').hide();
+        $('#sinFiltrosRCA').hide();
+    }
+
+    function buscarUnidadFiscalizable() {
+        //mensajeErrorTooltip($("#ufRespuestaNombre").val(), '', false);
+        $('#mBuscarUnidadFiscalizable').modal();
+    }
+
+    function restablecerSeleccionUF()
+    {
+        $("#ufRespuestaNombre").val('unidadFiscalizable');
+        $("#ufRespuestaId").val('unidadFiscalizableId');
+        $("#ufRespuestaRegionId").val('UFRegionId');
+
+        limpiarBuscadorUF();
+    }
+
+    function verificarSeleccionUF() {
+        var isRegionNull = false;
+       
+        var t = $('input[name=uf]:checked').length;
+        if (t > 0) {
+
+            var nombres = '';
+            var ids = '';
+            var regs = '';
+            $('input[name=uf]:checked').each(function (a, b) {
+                var id = $(this).val();
+
+                var ufId = $('#ufId_' + id).html();
+                var ufNombre = $('#ufNombre_' + id).html();
+                var ufRegionId = $('#ufRegionId_' + id).val();
+
+                if (ufRegionId == null || ufRegionId == "null" || ufRegionId == "") {
+                    isRegionNull = true;
+                }
+                else {
+                    if (t > 1) {
+                        if ((a + 1) < t) {
+                            nombres += ufId + " - " + ufNombre + "; ";
+                            ids += ufId + ',';
+                            regs += ufRegionId + ",";
+                        }
+                        else {
+                            nombres += ufId + " - " + ufNombre;
+                            ids += ufId;
+                            regs += ufRegionId;
+                        }
+                    }
+                    else {
+                        nombres = ufId + " - " + ufNombre;
+                        ids = ufId;
+                        regs = ufRegionId;
+                    }
+                }
+            });
+
+            if (!isRegionNull) {
+
+                var nom = $('#ufRespuestaNombre').val();
+                var id = $('#ufRespuestaId').val();
+                var reg = $('#ufRespuestaRegionId').val();
+
+                $('[id*=' + nom + ']').val(nombres);
+                $('[id*=' + id + ']').val(ids);
+                $('[id*=' + reg + ']').val(regs);
+
+                $('[id*=hdnUnidadFiscalizableId]').val(ids).change();
+                $('[id*=hdnUnidadFiscalizableTemp]').val(ids).change();
+
+                $('#mBuscarUnidadFiscalizable').modal('hide');
+
+                restablecerSeleccionUF();
+           }
+            else {
+                modalGeneric('Información', 'La Unidad Fiscalizable seleccionada no posee una región asociada<br/>Por favor, contacte al encargado de las actualizaciones de las Unidades Fiscalizables.', '');
+            }
+        }
+        else {
+            modalGeneric('Información', 'Para continuar debe de seleccionar una Unidad Fiscalizable.', '');
+        }
+    }
+    function verificarSeleccionRCA() {
+
+        var tam = $('input[id=rca]:checked').length;
+        if (tam > 0) {
+            var resultado = "";
+            $('input[id=rca]:checked').each(function (i) {
+                if (this.checked) {
+                    resultado += (i < tam - 1) ? $(this).val() + ', ' : $(this).val();
+                }
+            });
+            $('#' + $("#idSeaValor").val()).val(resultado);
+            $('#mBuscarRca').modal('hide');
+        }
+        else {
+            modalGeneric('Información', 'Para continuar debe de seleccionar una Resolución de Calificación Ambiental.', '');
+        }
+    }
+
+    function levantarModalRCA(id) {
+        limpiarRca();
+
+        $("#idSeaValor").val(id);
+        $('#mBuscarRca').modal();
+    }
+
+    function verificarFormularioRCA() {
+        var ids = $("#idSeaModal").val();
+        var nro = $("#numero").val();
+        var año = $("#agno").val();
+        var autoridad = $("#autoridad option:selected").val();
+        var proyecto = $("#nombreProyecto").val();
+        var region = $("#region option:selected").val();
+
+        ids = ids == null ? "" : ids;
+        nro = nro == null ? "" : nro;
+        año = año == null ? "" : año;
+        autoridad = autoridad == null ? "" : autoridad;
+        proyecto = proyecto == null ? "" : proyecto;
+        region = region == null ? "" : region;
+
+        if (ids !== "" || nro !== "" || año !== "" || autoridad !== "" || proyecto !== "" || region !== "")
+            return true;
+        return false;
+    }
+
+    function buscarRCA() {
+        
+        if (verificarFormularioRCA()) {
+            var conDatos = false;
+            $('#conResultadoRCA').html('');
+
+            $.ajax({
+                type: "post",
+                url: '@Url.Action("BuscarRCA", "UnidadFiscalizable")',
+                data: $("form#formBuscarRCA").serialize(),
+                async: false,
+                global: true,
+                dataType: "json",
+                success: function (data) {
+
+                    var html = crearTablaResultadoRca(data);
+                    $('#conResultadoRCA').html(html);
+                    if (html !== "") {
+                        conDatos = true;
+                    }
+                },
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            });
+
+            if (conDatos)
+            {
+                $('#sinResultadoRCA').hide();                
+                $('#conResultadoRCA').show();
+                $('#sinFiltrosRCA').hide();
+            }
+            else
+            {
+                $('#sinResultadoRCA').show();
+                $('#conResultadoRCA').hide();
+                $('#sinFiltrosRCA').hide();
+            }
+        }
+        else {
+            $('#sinResultadoRCA').hide();
+            $('#conResultadoRCA').html('');
+            $('#conResultadoRCA').hide();
+            $('#sinFiltrosRCA').show();
+        }
+    }
+
+    function crearTablaResultadoRca(data) {
+        
+        var tabla = "";
+        if (data.length > 0) {
+            tabla += "<table class='table table-bordered table-condensed table-striped table-hover'>";
+            tabla += "<thead>";
+            tabla += "<tr>";
+            tabla += "<th style='width:5%'>Id Sea</th>";
+            tabla += "<th style='width:5%'>Numero</th>";
+            tabla += "<th style='width:5%'>Año</th>";
+            tabla += "<th>Nombre</th>";
+            tabla += "<th style='width:5%'>Fecha Publicación</th>";
+            tabla += "<th style='width:10%'>Nombre Autoridad</th>";
+            tabla += "<th style='width:5%'>Region Autoridad</th>";
+            tabla += "<th style='width:5%'>Seleccionar</th>";
+            tabla += "</tr>";
+            tabla += "</thead>";
+            tabla += "<tbody>";
+
+            $.each(data, function (index, data) {
+                tabla += "<tr>";
+                tabla += "<td>" + data['IdSea'] + "</td>";
+                var numero = (data['Numero'] !== null) ? data['Numero'] : "";
+                tabla += "<td>" + numero + "</td>";
+                var año = (data['Año'] !== null) ? data['Año'] : "";
+                tabla += "<td>" + año + "</td>";
+                tabla += "<td>" + data['NombreProyecto'] + "</td>";
+                tabla += "<td>" + convertJsonToDate(data['FechaPublicacion']) + "</td>";
+                var autoridad = (data['NombreAutoridad'] !== null) ? data['NombreAutoridad'] : ""
+                tabla += "<td>" + autoridad + "</td>";
+                tabla += "<td>" + convertJsonRegionToSigla(data['RegionNombre']) + "</td>";
+                tabla += "<td> <div class='checkbox'> <label><input name='rca' id='rca' type='checkbox' value='" + data['IdSea'] + "' /> <span class='cr'><i class='cr-icon fa fa-check'></i></span> </label></div></td>";
+                tabla += "</tr>";
+            });
+
+            tabla += "</tbody>";
+            tabla += "</table>";
+        }
+        return tabla;
+    }
+
+</script>

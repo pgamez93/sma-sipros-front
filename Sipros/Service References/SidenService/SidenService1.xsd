@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject.General" />
+  <xs:complexType name="Proceso">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Mensaje" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Respuesta" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Proceso" nillable="true" type="tns:Proceso" />
+  <xs:complexType name="Documento">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ContentLength" type="xs:int" />
+      <xs:element minOccurs="0" name="ContentType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExtensionDocumento" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FechaDocumento" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="InternalFileName" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Documento" nillable="true" type="tns:Documento" />
+  <xs:complexType name="ArrayOfDenuncia">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Denuncia" nillable="true" type="tns:Denuncia" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfDenuncia" nillable="true" type="tns:ArrayOfDenuncia" />
+  <xs:complexType name="Denuncia">
+    <xs:sequence>
+      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/DataTransferObject.General" minOccurs="0" name="Comuna" nillable="true" type="q1:ArrayOfComuna" />
+      <xs:element minOccurs="0" name="DenunciaId" type="xs:int" />
+      <xs:element minOccurs="0" name="Estado" nillable="true" type="tns:Estado" />
+      <xs:element minOccurs="0" name="Expediente" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FechaIngreso" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Georreferencia" nillable="true" type="tns:Georreferencia" />
+      <xs:element minOccurs="0" name="MateriaAmbientalEmisor" nillable="true" type="tns:ArrayOfMateriaAmbientalEmisor" />
+      <xs:element minOccurs="0" name="MateriaAmbientalReceptor" nillable="true" type="tns:ArrayOfMateriaAmbientalReceptor" />
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ProcesoFiscalizacion" nillable="true" type="tns:ArrayOfProcesoFiscalizacion" />
+      <xs:element minOccurs="0" name="Tipologia" nillable="true" type="tns:Tipologia" />
+      <xs:element minOccurs="0" name="Titular" nillable="true" type="tns:ArrayOfPersona" />
+      <xs:element minOccurs="0" name="UnidadFiscalizable" nillable="true" type="tns:ArrayOfUnidadFiscalizable" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Denuncia" nillable="true" type="tns:Denuncia" />
+  <xs:complexType name="Estado">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="EstadoId" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Estado" nillable="true" type="tns:Estado" />
+  <xs:complexType name="Georreferencia">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ComunaId" type="xs:int" />
+      <xs:element minOccurs="0" name="GeorreferenciaId" type="xs:int" />
+      <xs:element minOccurs="0" name="Latitud" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Longitud" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Georreferencia" nillable="true" type="tns:Georreferencia" />
+  <xs:complexType name="ArrayOfMateriaAmbientalEmisor">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MateriaAmbientalEmisor" nillable="true" type="tns:MateriaAmbientalEmisor" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMateriaAmbientalEmisor" nillable="true" type="tns:ArrayOfMateriaAmbientalEmisor" />
+  <xs:complexType name="MateriaAmbientalEmisor">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="MateriaAmbientalEmisorId" type="xs:int" />
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MateriaAmbientalEmisor" nillable="true" type="tns:MateriaAmbientalEmisor" />
+  <xs:complexType name="ArrayOfMateriaAmbientalReceptor">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MateriaAmbientalReceptor" nillable="true" type="tns:MateriaAmbientalReceptor" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMateriaAmbientalReceptor" nillable="true" type="tns:ArrayOfMateriaAmbientalReceptor" />
+  <xs:complexType name="MateriaAmbientalReceptor">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="MateriaAmbientalReceptorId" type="xs:int" />
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MateriaAmbientalReceptor" nillable="true" type="tns:MateriaAmbientalReceptor" />
+  <xs:complexType name="ArrayOfProcesoFiscalizacion">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ProcesoFiscalizacion" nillable="true" type="tns:ProcesoFiscalizacion" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfProcesoFiscalizacion" nillable="true" type="tns:ArrayOfProcesoFiscalizacion" />
+  <xs:complexType name="ProcesoFiscalizacion">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Estado" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Expediente" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FechaRegistro" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ProcesoFiscalizacionId" type="xs:int" />
+      <xs:element minOccurs="0" name="ProcesoPublico" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ProcesoFiscalizacion" nillable="true" type="tns:ProcesoFiscalizacion" />
+  <xs:complexType name="Tipologia">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TipologiaId" type="xs:unsignedByte" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Tipologia" nillable="true" type="tns:Tipologia" />
+  <xs:complexType name="ArrayOfPersona">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Persona" nillable="true" type="tns:Persona" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPersona" nillable="true" type="tns:ArrayOfPersona" />
+  <xs:complexType name="Persona">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PersonaId" type="xs:int" />
+      <xs:element minOccurs="0" name="Rut" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Persona" nillable="true" type="tns:Persona" />
+  <xs:complexType name="ArrayOfUnidadFiscalizable">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="UnidadFiscalizable" nillable="true" type="tns:UnidadFiscalizable" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfUnidadFiscalizable" nillable="true" type="tns:ArrayOfUnidadFiscalizable" />
+  <xs:complexType name="UnidadFiscalizable">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="UnidadFiscalizableId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="UnidadFiscalizable" nillable="true" type="tns:UnidadFiscalizable" />
+  <xs:complexType name="DenunciaPropuesta">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Denuncia" nillable="true" type="tns:ArrayOfDenunciaExpediente" />
+      <xs:element minOccurs="0" name="DenunciaPropuestaId" type="xs:int" />
+      <xs:element minOccurs="0" name="DenunciaPropuestaTipoId" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="Detalle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetalleResolucion" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="EstadoRegistroId" type="xs:boolean" />
+      <xs:element minOccurs="0" name="FechaIngreso" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="FechaResolucion" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="GlosaPropuestaTipo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Propuesta" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Resolucion" nillable="true" type="xs:boolean" />
+      <xs:element minOccurs="0" name="ResponsableId" type="xs:int" />
+      <xs:element minOccurs="0" name="ResponsableResolucionId" nillable="true" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="DenunciaPropuesta" nillable="true" type="tns:DenunciaPropuesta" />
+  <xs:complexType name="ArrayOfDenunciaExpediente">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="DenunciaExpediente" nillable="true" type="tns:DenunciaExpediente" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfDenunciaExpediente" nillable="true" type="tns:ArrayOfDenunciaExpediente" />
+  <xs:complexType name="DenunciaExpediente">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DenunciaId" type="xs:int" />
+      <xs:element minOccurs="0" name="Estado" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Expediente" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FechaIngreso" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Nombre" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="DenunciaExpediente" nillable="true" type="tns:DenunciaExpediente" />
+</xs:schema>

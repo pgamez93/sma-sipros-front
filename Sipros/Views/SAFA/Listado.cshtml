@@ -1,0 +1,248 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Servicios
+@{
+    List<int> personasLista = ViewBag.PersonasLista;
+    List<LibreriaBaseSma.SafaService.SafaOrigenDto> listadoSafaOrigen = ViewBag.ListadoSafaOrigen;
+
+    int totalFRM = ViewBag.TotalFRM;
+    int totalDVL = ViewBag.TotalDVL;
+    int totalVAL = ViewBag.TotalVAL;
+    int totalASG = ViewBag.TotalASG;
+    int totalFIN = ViewBag.TotalFIN;
+    int totalRZD = ViewBag.TotalRZD;
+}
+
+<div class="container contenido">
+
+    <div class="row">
+        <div class="col-md-12">
+            @{ Html.RenderAction("_PanelSuperior", "SAFA", new { Titulo = ViewBag.Title }); }
+        </div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-2">
+            @{ Html.RenderAction("_PanelLateral", "SAFA", new { }); }
+        </div>*@
+
+        <div class="col-md-12">
+
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-inbox" aria-hidden="true"></i> Listado SAFA</h4>
+                        <div id="dResultadoListadoSafa">
+
+                            <div class="panel with-nav-tabs panel-template">
+                                <div class="panel-heading">
+                                    <ul class="nav nav-tabs nav-justified responsive">
+                                        <li class="active">
+                                            <a href="#FRM" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Formulado&nbsp;
+                                                <span class="badge@(totalFRM > 0 ? " badge-background" : "")">@totalFRM</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#DVL" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Devuelto&nbsp;
+                                                <span class="badge@(totalDVL > 0 ? " badge-background" : "")">@totalDVL</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#VAL" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Validado&nbsp;
+                                                <span class="badge@(totalVAL > 0 ? " badge-background" : "")">@totalVAL</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#ASG" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Asignado&nbsp;
+                                                <span class="badge@(totalASG > 0 ? " badge-background" : "")">@totalASG</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#FIN" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Terminado&nbsp;
+                                                <span class="badge@(totalFIN > 0 ? " badge-background" : "")">@totalFIN</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#RZD" data-toggle="tab">
+                                                <span class="fa fa-file-text-o"></span>
+                                                &nbsp;Rechazado&nbsp;
+                                                <span class="badge@(totalRZD > 0 ? " badge-background" : "")">@totalRZD</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="tab-content responsive">
+                                        <div id="FRM" class="tab-pane fade in active">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "FRM", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                        <div id="DVL" class="tab-pane fade">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "DVL", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                        <div id="VAL" class="tab-pane fade">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "VAL", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                        <div id="ASG" class="tab-pane fade">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "ASG", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                        <div id="FIN" class="tab-pane fade">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "FIN", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                        <div id="RZD" class="tab-pane fade">
+                                            @{ Html.RenderAction("_ListadoSafa", "SAFA", new { etapaCod = "RZD", personasLista = personasLista, listadoSafaOrigen = listadoSafaOrigen }); }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalFicha" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none; overflow:hidden;">
+    <div class="modal-dialog" style="width: 75%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Ficha SAFA</h4>
+            </div>
+            <div class="modal-body">
+                <div id="dFrameFicha"></div>
+                @*<div class="embed-container">
+                    <iframe id="iFrameFicha" frameborder="0" allowtransparency="true" allowfullscreen="true"></iframe>
+                </div>*@
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAccion" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none; overflow: hidden;">
+    <div class="modal-dialog" style="width: 50%" role="document">
+        <div class="modal-content justified-modal">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Acción SAFA</h4>
+            </div>
+            <div class="modal-body">
+                <div id="dFrameAccion"></div>
+                @*<div class="embed-container">
+                    <iframe id="iFrameAccion" frameborder="0" allowtransparency="true" allowfullscreen="true"></iframe>
+                </div>*@
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mRedirigir" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none; overflow: hidden;">
+    <div class="modal-dialog" style="width: 30%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Información</h4>
+            </div>
+            <div class="modal-body">
+                <div id="divProcesoGenerado" class="input-group-addon alert alert-success"></div>
+                <input type="hidden" id="procesoIdNuevo" name="procesoIdNuevo" value="" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onClick="redirigirAccion(0)"><i class="fa fa-arrow-down"></i> Ir a Listado SAFA</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" onClick="redirigirAccion(1)"><i class="fa fa-arrow-right"></i> Ir a Expediente Proceso Fiscalización</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mProcesoFiscalizacion" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%; max-height: 98%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Búsqueda de Proceso Fiscalización</h4>
+            </div>
+            <div class="modal-body">
+                @*@{Html.RenderAction("_Buscar", "Proceso"); }*@
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="guardarPFSAFA('tResultadoBusquedaPF')"><i class="fa fa-check"></i> Seleccionar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{ Html.RenderAction("_Modal", "UnidadFiscalizable"); }
+
+<script>
+
+    $(document).ready(function() {
+
+        window.onload = function() {
+            RedimensionarColumnas();
+        }
+
+        //$('#modalFicha').on('hidden.bs.modal', function () {
+        //    $('#dFrameFicha').attr('src', "");
+        //});
+
+        //$('#modalFicha').on('show.bs.modal', function () {
+        //    $(this).find('.embed-container').css({ height: '800px' });
+        //});
+
+        //$('#modalAccion').on('hidden.bs.modal', function () {
+        //    $('#dFrameAccion').attr('src', "");
+        //});
+
+        //$('#modalAccion').on('show.bs.modal', function () {
+        //    $(this).find('.embed-container').css({ height: '600px' });
+        //});
+    });
+
+    function eliminarSafa(safaId) {
+
+        if (!isNaN(safaId)) {
+
+            if (safaId != 0) {
+
+                $.ajax({
+                    type: "post",
+                    url: '@Url.Action("EliminarSafa", "SAFA")',
+                    data: { safaId: safaId },
+                    async: false,
+                    global: true,
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != 0) {
+                            $("#trSafa_" + safaId).remove();
+                        }
+                    },
+                    beforeSend: function () {
+                        abrirCargando();
+                    },
+                    complete: function () {
+                        cerrarCargando();
+                    },
+                    error: function (xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+
+                RedimensionarColumnas();
+            }
+        }
+    }
+
+</script>

@@ -1,0 +1,280 @@
+﻿@using DataTransferObject.Model;
+@using DataTransferObject.Dto;
+@model DatoMedidaProvisional
+
+@{
+    ViewBag.Title = "Editar Documento de Medida Provisional";
+    MedidaProvisionalDocumentoDto documento = ViewBag.documento;
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Medida Provisional</button>
+            <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Medida Provisional</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default panel-resumen">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4>Resumen Medida Provisional</h4>
+                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                <thead>
+                                    <tr>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul>
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i>
+                                                    @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul>
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i>
+                                                    @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                <ul class="sin-orden">
+                                                    @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                    {
+                                                        <li>@region</li>
+                                                    }
+                                                </ul>
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            @if (Model.Estado.Any())
+                                            {
+                                                <ul class="sin-orden">
+                                                    @foreach (string e in Model.Estado.Select(f => f.Nombre).Distinct().ToList())
+                                                    {
+                                                        <li>@e</li>
+                                                    }
+                                                </ul>
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="top-buffer"></div>
+                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha Asignación</th>
+                                        <th>Instructor Titular</th>
+                                        <th>Instructor Suplente</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Encargados.Any())
+                                    {
+                                        foreach (var item in Model.Encargados)
+                                        {
+                                            <tr>
+                                                <td data-label="Fecha Asignación">
+                                                    @item.FechaRegistro.ToShortDateString()
+                                                </td>
+                                                <td data-label="Instructor Titular">
+                                                    @(!string.IsNullOrEmpty(item.Titular) ? item.Titular : "-")
+                                                </td>
+                                                <td data-label="Instructor Suplente">
+                                                    @(!string.IsNullOrEmpty(item.Suplente) ? item.Suplente : "-")
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4><i class="fa fa-file-text-o"></i> @ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @using (Html.BeginForm("EditarDocumento", "MedidaProvisional", FormMethod.Post, new { id = "frmEditarDocumento", @class = "form-horizontal", enctype = "multipart/form-data" }))
+                    {
+                        @Html.Hidden("hdnMedidaProvisional", Model.MedidaProvisional.MedidaProvisionalId)
+                        @Html.Hidden("hdnDocumentoId", documento.MedidaProvisionalDocumentoId)
+                        @Html.Hidden("hdnFechaDocumento", documento.FechaDocumento.ToShortDateString())
+                        <div class="form-group">
+                            @Html.Label("txtOrden", "Orden", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                @Html.TextBox("txtOrden", documento.Orden, new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                @Html.DropDownList("ddlTipoDocumento", null, "-", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtFechaDocumento", "Fecha Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                <div class="input-group date" id="datetimepicker">
+                                    @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control", @readonly = "readonly" })
+                                    <span class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                @Html.TextBox("txtNombre", documento.NombreDocumento, new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                            </div>
+                        </div>
+                        <button class="btn btn-default pull-right" id="btnEnviar">@ViewBag.Title</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#datetimepicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        /* Se crea el valor formato fecha del documento para precargarlo en la vista del datepicker*/
+        var month = @documento.FechaDocumento.Month;
+        var day = @documento.FechaDocumento.Day;
+        var year = @documento.FechaDocumento.Year;
+        var date = day + "/" + month + "/" + year;
+        $('#txtFechaDocumento').val(date);
+        function validarTipoDocumento() {
+            if (isNaN(parseInt($('#ddlTipoDocumento').val()))) {
+                mensajeErrorTooltip('ddlTipoDocumento', 'Seleccione un Tipo de Documento.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('ddlTipoDocumento', '', false);
+                return true;
+            }
+        }
+        $('#ddlTipoDocumento').blur(validarTipoDocumento);
+        function validarNombreDocumento() {
+            if ($('#txtNombre').val().length < 4) {
+                mensajeErrorTooltip('txtNombre', 'Mínimo 4 caracteres.', true);
+                return false;
+            } else if (!$('#txtNombre').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                mensajeErrorTooltip('txtNombre', 'El nombre del documento contiene caracteres no válidos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNombre', '', false);
+                return true;
+            }
+        }
+        $('#txtNombre').blur(validarNombreDocumento);
+        function validarDocumento() {
+            if ($('#flDocumento').val().length == 0) {
+                mostrarVentanaError('Favor de adjuntar un documento.');
+                return false;
+            } else
+                return true;
+        }
+        $('#btnEnviar').click(function (e) {
+            if (validarTipoDocumento() && validarNombreDocumento() && validarDocumento())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombre").val() === "") {
+                $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento();
+            }
+        }).on('filecleared', function (event) {});
+    });
+</script>

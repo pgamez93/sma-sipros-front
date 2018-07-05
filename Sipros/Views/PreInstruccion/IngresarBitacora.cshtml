@@ -1,0 +1,82 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Ingresar Bitácora";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-pencil-square-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @using (Html.BeginForm("IngresarBitacora", "PreInstruccion", FormMethod.Post, new { id = "frmIngresarBitacora", @class = "form-horizontal" }))
+                        {
+                            @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                            <div class="form-group">
+                                @Html.Label("txtDetalle", "Detalle", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                </div>
+                            </div>
+                            <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        function validarDetalle() {
+            if ($('#txtDetalle').val().length < 4) {
+                mostrarVentanaInformacion('Detalle: Mínimo 4 caracteres.');
+                return false;
+            } else
+                return true;
+        }
+        $('#frmIngresarBitacora').submit(function (e) {
+            if (validarDetalle())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+    });
+</script>

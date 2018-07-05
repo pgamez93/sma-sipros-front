@@ -1,0 +1,1688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props" Condition="Exists('..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{E277163E-6492-4E21-B6B7-BF699F84F709}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Sipros</RootNamespace>
+    <AssemblyName>Sipros</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <TargetFrameworkProfile />
+    <TypeScriptToolsVersion>1.8</TypeScriptToolsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutenticacionSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\AutenticacionSma.dll</HintPath>
+    </Reference>
+    <Reference Include="DocX">
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\DocX.dll</HintPath>
+    </Reference>
+    <Reference Include="dotless.Core, Version=1.5.2.0, Culture=neutral, PublicKeyToken=96b446c9e63eae34, processorArchitecture=MSIL">
+      <HintPath>..\packages\dotless.1.5.2\lib\dotless.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DropDownList_Optgroup, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\DropDownList.Optgroup.MVC.1.0.0\lib\net40\DropDownList_Optgroup.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="itextsharp">
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\itextsharp.dll</HintPath>
+    </Reference>
+    <Reference Include="LibreriaBaseSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Optimization.Less, Version=1.3.0.0, Culture=neutral, PublicKeyToken=9b7581e0240fe480, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Web.Optimization.Less.1.3.4\lib\net40\System.Web.Optimization.Less.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http">
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.3\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.3\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.5.2\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.4.1.9004\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\packages\Newtonsoft.Json.6.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.1\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Owin">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.1\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin">
+      <HintPath>..\packages\Microsoft.Owin.3.0.1\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.3.0.1\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security">
+      <HintPath>..\packages\Microsoft.Owin.Security.3.0.1\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Facebook">
+      <HintPath>..\packages\Microsoft.Owin.Security.Facebook.3.0.1\lib\net45\Microsoft.Owin.Security.Facebook.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies">
+      <HintPath>..\packages\Microsoft.Owin.Security.Cookies.3.0.1\lib\net45\Microsoft.Owin.Security.Cookies.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.OAuth">
+      <HintPath>..\packages\Microsoft.Owin.Security.OAuth.3.0.1\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Google">
+      <HintPath>..\packages\Microsoft.Owin.Security.Google.3.0.1\lib\net45\Microsoft.Owin.Security.Google.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Twitter">
+      <HintPath>..\packages\Microsoft.Owin.Security.Twitter.3.0.1\lib\net45\Microsoft.Owin.Security.Twitter.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.MicrosoftAccount">
+      <HintPath>..\packages\Microsoft.Owin.Security.MicrosoftAccount.3.0.1\lib\net45\Microsoft.Owin.Security.MicrosoftAccount.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\LessTransform.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\General\AccountController.cs" />
+    <Compile Include="Controllers\DenunciaController.cs" />
+    <Compile Include="Controllers\General\DocumentoController.cs" />
+    <Compile Include="Controllers\Universal\FichaController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\Universal\InstrumentoController.cs" />
+    <Compile Include="Controllers\MedidaProvisionalController.cs" />
+    <Compile Include="Controllers\Universal\PersonaController.cs" />
+    <Compile Include="Controllers\PreInstruccionController.cs" />
+    <Compile Include="Controllers\ProcesoFiscalizacionController.cs" />
+    <Compile Include="Controllers\ProcesoSancionController.cs" />
+    <Compile Include="Controllers\PropuestaController.cs" />
+    <Compile Include="Controllers\ReporteriaController.cs" />
+    <Compile Include="Controllers\Universal\UnidadFiscalizableController.cs" />
+    <Compile Include="Controllers\Universal\BusquedaController.cs" />
+    <Compile Include="Controllers\Universal\SAFAController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Constante\General.cs" />
+    <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
+    <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
+    <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
+    <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\Enum\EnumDestino.cs" />
+    <Compile Include="Models\Enum\EnumDevolucionMotivo.cs" />
+    <Compile Include="Models\Enum\EnumEstadoProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Enum\EnumModuloTipoDocumento.cs" />
+    <Compile Include="Models\Enum\EnumMedidaProvisionalTipoDocumento.cs" />
+    <Compile Include="Models\Enum\EnumModeloSancionEstado.cs" />
+    <Compile Include="Models\Enum\EnumNotificacionTipo.cs" />
+    <Compile Include="Models\Enum\EnumOrigenHecho.cs" />
+    <Compile Include="Models\Enum\EnumPerfil.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionAntecedenteTipo.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionEstado.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionSubTipoPropuesta.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionTipoAccion.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionTipoDocumento.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionTipoFecha.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionTipoPropuesta.cs" />
+    <Compile Include="Models\Enum\EnumProcesoFiscalizacionEstado.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionCuestionario.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionEstado.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipo.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipoDocumento.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipoFecha.cs" />
+    <Compile Include="Models\Enum\EnumRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\Enum\EnumSancion.cs" />
+    <Compile Include="Models\Enum\EnumSistema.cs" />
+    <Compile Include="Models\Enum\EnumTipoDevolucion.cs" />
+    <Compile Include="Models\Enum\EnumTipoInstrumento.cs" />
+    <Compile Include="Models\Enum\EnumTipoReceptorAfectado.cs" />
+    <Compile Include="Models\Enum\EnumRequerimientoInformacionTipo.cs" />
+    <Compile Include="Models\IRepository\IAntecedente.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteDenuncia.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteMedidaProvisional.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IBeneficioEconomicoCategoria.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionBeneficioEconomicoDetalle.cs" />
+    <Compile Include="Models\IRepository\ICategoriaAfectacion.cs" />
+    <Compile Include="Models\IRepository\ICategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\IRepository\ICircunstanciaValorSeriedad.cs" />
+    <Compile Include="Models\IRepository\IClasificacionInfraccion.cs" />
+    <Compile Include="Models\IRepository\IMedidaProvisional.cs" />
+    <Compile Include="Models\IRepository\IMedidaProvisionalDocumento.cs" />
+    <Compile Include="Models\IRepository\IMedidaProvisionalDocumentoProcesoPublico.cs" />
+    <Compile Include="Models\IRepository\IMedidaProvisionalDocumentoTipo.cs" />
+    <Compile Include="Models\IRepository\IMedidaProvisionalFecha.cs" />
+    <Compile Include="Models\IRepository\IModeloSancion.cs" />
+    <Compile Include="Models\IRepository\IHistorialPublicacionDocumento.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionBeneficioEconomico.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionComponenteAfectacion.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionComponenteAfectacionCircunstancia.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionFactorDisminucion.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionFactorIncremento.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionHecho.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionHechoInstrumento.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionPersona.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionCuestionario.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHechoMulta.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHistorialPublico.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionInstructorFiscalia.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionInstrumento.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\IRepository\IProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\IRepository\IRelProcesoSancionPreInstruccion.cs" />
+    <Compile Include="Models\IRepository\ISancion.cs" />
+    <Compile Include="Models\IRepository\ISiden.cs" />
+    <Compile Include="Models\IRepository\IEliminar.cs" />
+    <Compile Include="Models\IRepository\IHistorialDescargaDocumento.cs" />
+    <Compile Include="Models\IRepository\IInfraccion.cs" />
+    <Compile Include="Models\IRepository\INotificacion.cs" />
+    <Compile Include="Models\IRepository\INotificacionPersona.cs" />
+    <Compile Include="Models\IRepository\INotificacionTipo.cs" />
+    <Compile Include="Models\IRepository\IParametro.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionAccion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionAntecedente.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionBitacora.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDevolucion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDocumento.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionEstado.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionFecha.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionHecho.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionHechoInstrumento.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionInstructor.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionPropuesta.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionPropuestaAgrupacion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionPropuestaAntecedente.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionRequerimientoInformacion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionReservaExpediente.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionSubTipoPropuesta.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionTipoDocumento.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionTipoPropuesta.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancion.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionAntecedente.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionBitacora.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionDocumento.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionEstado.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionFecha.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHecho.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionInstructor.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionPersona.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionTipo.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionTipoDocumento.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionUnidadFiscalizable.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionVersion.cs" />
+    <Compile Include="Models\IRepository\IRelPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\IRepository\IRelPreInstruccionPersona.cs" />
+    <Compile Include="Models\IRepository\IRelPreInstruccionUnidadFiscalizable.cs" />
+    <Compile Include="Models\IRepository\IRelPropuestaPreInstruccion.cs" />
+    <Compile Include="Models\IRepository\IRelPropuestaPreInstruccionTipo.cs" />
+    <Compile Include="Models\IRepository\IRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\IRepository\ISisfa.cs" />
+    <Compile Include="Models\IRepository\IUniversal.cs" />
+    <Compile Include="Models\Repository\RAntecedente.cs" />
+    <Compile Include="Models\Repository\RAntecedenteDenuncia.cs" />
+    <Compile Include="Models\Repository\RAntecedenteMedidaProvisional.cs" />
+    <Compile Include="Models\Repository\RAntecedenteProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\RBeneficioEconomicoCategoria.cs" />
+    <Compile Include="Models\Repository\RModeloSancionBeneficioEconomicoDetalle.cs" />
+    <Compile Include="Models\Repository\RCategoriaAfectacion.cs" />
+    <Compile Include="Models\Repository\RCategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\Repository\RCircunstanciaValorSeriedad.cs" />
+    <Compile Include="Models\Repository\RClasificacionInfraccion.cs" />
+    <Compile Include="Models\Repository\RMedidaProvisional.cs" />
+    <Compile Include="Models\Repository\RMedidaProvisionalDocumento.cs" />
+    <Compile Include="Models\Repository\RMedidaProvisionalDocumentoProcesoPublico.cs" />
+    <Compile Include="Models\Repository\RMedidaProvisionalDocumentoTipo.cs" />
+    <Compile Include="Models\Repository\RMedidaProvisionalFecha.cs" />
+    <Compile Include="Models\Repository\RModeloSancion.cs" />
+    <Compile Include="Models\Repository\RHistorialPublicacionDocumento.cs" />
+    <Compile Include="Models\Repository\RModeloSancionBeneficioEconomico.cs" />
+    <Compile Include="Models\Repository\RModeloSancionComponenteAfectacion.cs" />
+    <Compile Include="Models\Repository\RModeloSancionComponenteAfectacionCircunstancia.cs" />
+    <Compile Include="Models\Repository\RModeloSancionFactorDisminucion.cs" />
+    <Compile Include="Models\Repository\RModeloSancionFactorIncremento.cs" />
+    <Compile Include="Models\Repository\RModeloSancionHecho.cs" />
+    <Compile Include="Models\Repository\RModeloSancionHechoInstrumento.cs" />
+    <Compile Include="Models\Repository\RModeloSancionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\Repository\RModeloSancionPersona.cs" />
+    <Compile Include="Models\Repository\RModeloSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionCuestionario.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHechoMulta.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHistorialPublico.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionInstructorFiscalia.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionInstrumento.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\Repository\RProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\Repository\RRelProcesoSancionPreInstruccion.cs" />
+    <Compile Include="Models\Repository\RSancion.cs" />
+    <Compile Include="Models\Repository\RSiden.cs" />
+    <Compile Include="Models\Repository\REliminar.cs" />
+    <Compile Include="Models\Repository\RHistorialDescargaDocumento.cs" />
+    <Compile Include="Models\Repository\RInfraccion.cs" />
+    <Compile Include="Models\Repository\RNotificacionTipo.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionAccion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionAntecedente.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDevolucion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionFecha.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionHecho.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionHechoInstrumento.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionPropuesta.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionPropuestaAgrupacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionPropuestaAntecedente.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionRequerimientoInformacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionReservaExpediente.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionSubTipoPropuesta.cs" />
+    <Compile Include="Models\Repository\RNotificacion.cs" />
+    <Compile Include="Models\Repository\RNotificacionPersona.cs" />
+    <Compile Include="Models\Repository\RParametro.cs" />
+    <Compile Include="Models\Repository\RPreInstruccion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionBitacora.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDocumento.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionEstado.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionInstructor.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionTipoDocumento.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionTipoPropuesta.cs" />
+    <Compile Include="Models\Repository\RProcesoSancion.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionAntecedente.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionBitacora.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionDocumento.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionEstado.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionFecha.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHecho.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHechoMateriaReceptor.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionInstructor.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionPersona.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionTipo.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionTipoDocumento.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionUnidadFiscalizable.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionVersion.cs" />
+    <Compile Include="Models\Repository\RRelPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\Repository\RRelPreInstruccionPersona.cs" />
+    <Compile Include="Models\Repository\RRelPreInstruccionUnidadFiscalizable.cs" />
+    <Compile Include="Models\Repository\RRelPropuestaPreInstruccion.cs" />
+    <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
+    <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\Repository\RSisfa.cs" />
+    <Compile Include="Models\Repository\RUniversal.cs" />
+    <Compile Include="Models\Xml\Antecedente.cs" />
+    <Compile Include="Models\Xml\Encargado.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Service References\SidenService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Service References\SisfaService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="SmaHelper.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\componente.css" />
+    <Content Include="Content\dashboard\custom.css" />
+    <Content Include="Content\dashboard\dc.css" />
+    <Content Include="Content\dashboard\keen-dashboards.css" />
+    <Content Include="Content\loading.css" />
+    <Content Include="Content\progress-wizard.min.css" />
+    <Content Include="Content\sistema.css" />
+    <Content Include="favicon.ico" />
+    <Content Include="Fonts\fontawesome-webfont.svg" />
+    <Content Include="Fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Global.asax" />
+    <Content Include="Images\bg-select.png" />
+    <Content Include="Images\dataTable\sort_asc.png" />
+    <Content Include="Images\dataTable\sort_asc_disabled.png" />
+    <Content Include="Images\dataTable\sort_both.png" />
+    <Content Include="Images\dataTable\sort_desc.png" />
+    <Content Include="Images\dataTable\sort_desc_disabled.png" />
+    <Content Include="Images\flecha-abajo.png" />
+    <Content Include="Images\cabecera.png" />
+    <Content Include="Images\ico-01.png" />
+    <Content Include="Images\ico-02.png" />
+    <Content Include="Images\ico-03.png" />
+    <Content Include="Images\ico-04.png" />
+    <Content Include="Images\ico-05.png" />
+    <Content Include="Images\icon-marker-chico.png" />
+    <Content Include="Images\icon-marker.png" />
+    <Content Include="Images\icono-sma.svg" />
+    <Content Include="Images\img1.jpg" />
+    <Content Include="Images\img3.jpg" />
+    <Content Include="Images\logo-gob_memo.png" />
+    <Content Include="Images\logo-pie.png" />
+    <Content Include="Images\logo-pie2.png" />
+    <Content Include="Images\logo.svg" />
+    <Content Include="Images\logoSMA_memo.png" />
+    <Content Include="Images\mapa-expediente.png" />
+    <Content Include="Images\mapa-full.png" />
+    <Content Include="Images\mapa.png" />
+    <Content Include="Images\mapa_no_disponible.png" />
+    <Content Include="Images\perfil.png" />
+    <Content Include="Images\sello-enviado-dsc.png" />
+    <Content Include="Images\sipros-logo.png" />
+    <Content Include="Images\switch.png" />
+    <Content Include="Content\color.less" />
+    <Content Include="Content\componente.less" />
+    <Content Include="Content\CirclePercentage\circle.less" />
+    <Content Include="Content\CirclePercentage\mixins.less" />
+    <None Include="Properties\PublishProfiles\SG.pubxml" />
+    <Content Include="Scripts\bootstrap-daterangepicker\daterangepicker.css" />
+    <Content Include="Scripts\bootstrap-daterangepicker\daterangepicker.js" />
+    <Content Include="Scripts\bootstrap-daterangepicker\moment.js" />
+    <Content Include="Scripts\bootstrap-daterangepicker\moment.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\css\fileinput-rtl.css" />
+    <Content Include="Scripts\bootstrap-fileinput\css\fileinput-rtl.min.css" />
+    <Content Include="Scripts\bootstrap-fileinput\css\fileinput.css" />
+    <Content Include="Scripts\bootstrap-fileinput\css\fileinput.min.css" />
+    <Content Include="Scripts\bootstrap-fileinput\img\loading-sm.gif" />
+    <Content Include="Scripts\bootstrap-fileinput\img\loading.gif" />
+    <Content Include="Scripts\bootstrap-fileinput\js\fileinput.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\fileinput.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\locales\es.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\locales\LANG.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\canvas-to-blob.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\canvas-to-blob.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\piexif.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\piexif.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\purify.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\purify.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\sortable.js" />
+    <Content Include="Scripts\bootstrap-fileinput\js\plugins\sortable.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer-fa\theme.css" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer-fa\theme.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer-fa\theme.min.css" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer-fa\theme.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer\theme.css" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer\theme.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer\theme.min.css" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\explorer\theme.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\fa\theme.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\fa\theme.min.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\gly\theme.js" />
+    <Content Include="Scripts\bootstrap-fileinput\themes\gly\theme.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\css\bootstrap-select.css" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\css\bootstrap-select.min.css" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\bootstrap-select.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\bootstrap-select.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ar_AR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ar_AR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-bg_BG.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-bg_BG.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-cro_CRO.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-cro_CRO.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-cs_CZ.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-cs_CZ.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-da_DK.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-da_DK.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-de_DE.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-de_DE.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-en_US.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-en_US.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-es_CL.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-es_CL.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-es_ES.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-es_ES.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-eu.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-eu.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fa_IR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fa_IR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fi_FI.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fi_FI.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fr_FR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-fr_FR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-hu_HU.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-hu_HU.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-id_ID.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-id_ID.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-it_IT.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-it_IT.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ko_KR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ko_KR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-lt_LT.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-lt_LT.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-nb_NO.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-nb_NO.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-nl_NL.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-nl_NL.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pl_PL.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pl_PL.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pt_BR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pt_BR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pt_PT.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-pt_PT.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ro_RO.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ro_RO.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ru_RU.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ru_RU.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sk_SK.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sk_SK.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sl_SI.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sl_SI.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sv_SE.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-sv_SE.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-tr_TR.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-tr_TR.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ua_UA.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-ua_UA.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-zh_CN.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-zh_CN.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-zh_TW.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\i18n\defaults-zh_TW.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\css\bootstrap-select.css" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\css\bootstrap-select.min.css" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\js\bootstrap-select.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\js\bootstrap-select.min.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\js\i18n\defaults-es_CL.js" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\js\i18n\defaults-es_CL.min.js" />
+    <Content Include="Scripts\bootstrap-tab\responsive-tabs.js" />
+    <Content Include="Scripts\bootstrap-timepicker\bootstrap-timepicker.css" />
+    <Content Include="Scripts\bootstrap-timepicker\bootstrap-timepicker.js" />
+    <Content Include="Scripts\bootstrap-timepicker\bootstrap-timepicker.min.css" />
+    <Content Include="Scripts\bootstrap-timepicker\bootstrap-timepicker.min.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\css\bootstrap-year-calendar.css" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\css\bootstrap-year-calendar.min.css" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\bootstrap-year-calendar.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\bootstrap-year-calendar.min.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.ca.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.cs.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.de.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.es.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.fr.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.hr.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.id.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.is.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.it.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.ja.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.lt.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.nl.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.pl.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.pt.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.ru.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.tr.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.ua.js" />
+    <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.uk.js" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-datetimepicker-build.less" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-theme.css.map" />
+    <Content Include="Scripts\bootstrap\css\bootstrap.css.map" />
+    <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.eot" />
+    <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.ttf" />
+    <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.woff" />
+    <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.woff2" />
+    <Content Include="Scripts\bootstrap\css\_bootstrap-datetimepicker.less" />
+    <Content Include="Scripts\bootstrap\fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Scripts\bootstrap\fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Scripts\bootstrap\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Scripts\bootstrap\fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Scripts\bootstrap-daterangepicker\daterangepicker.scss" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\css\bootstrap-select.css.map" />
+    <Content Include="Scripts\bootstrap-select-1.12.2\js\bootstrap-select.js.map" />
+    <Content Include="Scripts\bootstrap-timepicker\timepicker.less" />
+    <Content Include="Scripts\Chart\Chart.js" />
+    <Content Include="Scripts\Chart\Chart.min.js" />
+    <Content Include="Scripts\Chart\ChartColor.js" />
+    <Content Include="Scripts\Chart\loader.js" />
+    <Content Include="Scripts\Chart\OrgChart\css\jquery.orgchart.css" />
+    <Content Include="Scripts\Chart\OrgChart\js\jquery.orgchart.js" />
+    <Content Include="Scripts\Chart\OrgChart\js\jsapi.js" />
+    <Content Include="Scripts\dashboard\crossfilter.js" />
+    <Content Include="Scripts\dashboard\d3.js" />
+    <Content Include="Scripts\dashboard\dc.js" />
+    <Content Include="Scripts\dashboard\FileSaver.js" />
+    <Content Include="Scripts\dashboard\graficar.js" />
+    <Content Include="Scripts\dashboard\keen.min.js" />
+    <Content Include="Scripts\dashboard\queue.js" />
+    <Content Include="Scripts\dashboard\reductio.js" />
+    <Content Include="Scripts\dashboard\update_page.js" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap-theme.css.map" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap.css.map" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\common.scss" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\mixins.scss" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\locales\Spanish.json" />
+    <Content Include="Scripts\datatable\jQuery-1.12.4\jquery-1.12.4.js" />
+    <Content Include="Scripts\datatable\jQuery-1.12.4\jquery-1.12.4.min.js" />
+    <Content Include="Scripts\datatable\Sorting\datetime-moment.js" />
+    <Content Include="Scripts\font-awesome\fonts\fontawesome-webfont.eot" />
+    <Content Include="Scripts\font-awesome\fonts\fontawesome-webfont.ttf" />
+    <Content Include="Scripts\font-awesome\fonts\fontawesome-webfont.woff" />
+    <Content Include="Scripts\font-awesome\fonts\fontawesome-webfont.woff2" />
+    <Content Include="Scripts\font-awesome\fonts\FontAwesome.otf" />
+    <Content Include="Scripts\font-awesome\less\animated.less" />
+    <Content Include="Scripts\font-awesome\less\bordered-pulled.less" />
+    <Content Include="Scripts\font-awesome\less\core.less" />
+    <Content Include="Scripts\font-awesome\less\fixed-width.less" />
+    <Content Include="Scripts\font-awesome\less\font-awesome.less" />
+    <Content Include="Scripts\font-awesome\less\icons.less" />
+    <Content Include="Scripts\font-awesome\less\larger.less" />
+    <Content Include="Scripts\font-awesome\less\list.less" />
+    <Content Include="Scripts\font-awesome\less\mixins.less" />
+    <Content Include="Scripts\font-awesome\less\path.less" />
+    <Content Include="Scripts\font-awesome\less\rotated-flipped.less" />
+    <Content Include="Scripts\font-awesome\less\screen-reader.less" />
+    <Content Include="Scripts\font-awesome\less\stacked.less" />
+    <Content Include="Scripts\font-awesome\less\variables.less" />
+    <Content Include="Scripts\font-awesome\scss\font-awesome.scss" />
+    <Content Include="Scripts\font-awesome\scss\_animated.scss" />
+    <Content Include="Scripts\font-awesome\scss\_bordered-pulled.scss" />
+    <Content Include="Scripts\font-awesome\scss\_core.scss" />
+    <Content Include="Scripts\font-awesome\scss\_fixed-width.scss" />
+    <Content Include="Scripts\font-awesome\scss\_icons.scss" />
+    <Content Include="Scripts\font-awesome\scss\_larger.scss" />
+    <Content Include="Scripts\font-awesome\scss\_list.scss" />
+    <Content Include="Scripts\font-awesome\scss\_mixins.scss" />
+    <Content Include="Scripts\font-awesome\scss\_path.scss" />
+    <Content Include="Scripts\font-awesome\scss\_rotated-flipped.scss" />
+    <Content Include="Scripts\font-awesome\scss\_screen-reader.scss" />
+    <Content Include="Scripts\font-awesome\scss\_stacked.scss" />
+    <Content Include="Scripts\font-awesome\scss\_variables.scss" />
+    <Content Include="Scripts\jquery-sortable\jquery-sortable-min.js" />
+    <Content Include="Scripts\jquery-ui\package.json" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\css\bootstrap-select.css.map" />
+    <Content Include="Scripts\bootstrap-select-1.12.4\js\bootstrap-select.js.map" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-datetimepicker.css" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-datetimepicker.min.css" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-theme.css" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-theme.min.css" />
+    <Content Include="Scripts\bootstrap\css\bootstrap.css" />
+    <Content Include="Scripts\bootstrap\css\bootstrap.min.css" />
+    <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.svg" />
+    <Content Include="Scripts\bootstrap\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Scripts\bootstrap\js\bootstrap-datetimepicker.js" />
+    <Content Include="Scripts\bootstrap\js\bootstrap-datetimepicker.min.js" />
+    <Content Include="Scripts\bootstrap\js\bootstrap.js" />
+    <Content Include="Scripts\bootstrap\js\bootstrap.min.js" />
+    <Content Include="Scripts\bootstrap\js\npm.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.bootstrap.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.dataTables.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.dataTables.min.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.foundation.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.foundation.min.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.jqueryui.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.semanticui.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\css\autoFill.semanticui.min.css" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.bootstrap.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.bootstrap.min.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.foundation.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.foundation.min.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.jqueryui.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.jqueryui.min.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.semanticui.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\autoFill.semanticui.min.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\dataTables.autoFill.js" />
+    <Content Include="Scripts\datatable\AutoFill-2.2.0\js\dataTables.autoFill.min.js" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap-theme.css" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap-theme.min.css" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap.css" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\css\bootstrap.min.css" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\js\bootstrap.js" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\js\bootstrap.min.js" />
+    <Content Include="Scripts\datatable\Bootstrap-3.3.7\js\npm.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.bootstrap.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.dataTables.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.dataTables.min.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.foundation.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.foundation.min.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.jqueryui.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.semanticui.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\css\buttons.semanticui.min.css" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.bootstrap.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.bootstrap.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.colVis.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.colVis.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.flash.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.flash.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.foundation.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.foundation.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.html5.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.html5.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.jqueryui.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.jqueryui.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.print.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.print.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.semanticui.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\buttons.semanticui.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\dataTables.buttons.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\js\dataTables.buttons.min.js" />
+    <Content Include="Scripts\datatable\Buttons-1.3.1\swf\flashExport.swf" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.bootstrap.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.dataTables.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.dataTables.min.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.foundation.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.foundation.min.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.jqueryui.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\css\colReorder.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\js\dataTables.colReorder.js" />
+    <Content Include="Scripts\datatable\ColReorder-1.3.3\js\dataTables.colReorder.min.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.bootstrap.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.foundation.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.foundation.min.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.jqueryui.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.semanticui.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\dataTables.semanticui.min.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\jquery.dataTables.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\jquery.dataTables.min.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\css\jquery.dataTables_themeroller.css" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\images\sort_asc.png" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\images\sort_asc_disabled.png" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\images\sort_both.png" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\images\sort_desc.png" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\images\sort_desc_disabled.png" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.bootstrap.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.bootstrap.min.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.foundation.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.foundation.min.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.jqueryui.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.jqueryui.min.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.semanticui.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\dataTables.semanticui.min.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\jquery.dataTables.js" />
+    <Content Include="Scripts\datatable\DataTables-1.10.15\js\jquery.dataTables.min.js" />
+    <Content Include="Scripts\datatable\datatables.css" />
+    <Content Include="Scripts\datatable\datatables.js" />
+    <Content Include="Scripts\datatable\datatables.min.css" />
+    <Content Include="Scripts\datatable\datatables.min.js" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.bootstrap.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.dataTables.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.dataTables.min.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.foundation.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.foundation.min.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.jqueryui.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\css\fixedColumns.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\js\dataTables.fixedColumns.js" />
+    <Content Include="Scripts\datatable\FixedColumns-3.2.2\js\dataTables.fixedColumns.min.js" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.bootstrap.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.dataTables.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.dataTables.min.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.foundation.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.foundation.min.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.jqueryui.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\css\fixedHeader.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\js\dataTables.fixedHeader.js" />
+    <Content Include="Scripts\datatable\FixedHeader-3.1.2\js\dataTables.fixedHeader.min.js" />
+    <Content Include="Scripts\datatable\JSZip-3.1.3\jszip.js" />
+    <Content Include="Scripts\datatable\JSZip-3.1.3\jszip.min.js" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.bootstrap.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.dataTables.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.dataTables.min.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.foundation.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.foundation.min.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.jqueryui.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.semanticui.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\css\keyTable.semanticui.min.css" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\js\dataTables.keyTable.js" />
+    <Content Include="Scripts\datatable\KeyTable-2.2.1\js\dataTables.keyTable.min.js" />
+    <Content Include="Scripts\datatable\pdfmake-0.1.27\build\pdfmake.js" />
+    <Content Include="Scripts\datatable\pdfmake-0.1.27\build\pdfmake.min.js" />
+    <Content Include="Scripts\datatable\pdfmake-0.1.27\build\vfs_fonts.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.bootstrap.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.dataTables.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.dataTables.min.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.foundation.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.foundation.min.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.jqueryui.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\css\responsive.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\dataTables.responsive.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\dataTables.responsive.min.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.bootstrap.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.bootstrap.min.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.foundation.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.foundation.min.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.jqueryui.js" />
+    <Content Include="Scripts\datatable\Responsive-2.1.1\js\responsive.jqueryui.min.js" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.bootstrap.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.bootstrap4.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.bootstrap4.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.dataTables.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.dataTables.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.foundation.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.foundation.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.jqueryui.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.semanticui.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\css\rowGroup.semanticui.min.css" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\js\dataTables.rowGroup.js" />
+    <Content Include="Scripts\datatable\RowGroup-1.0.0\js\dataTables.rowGroup.min.js" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.bootstrap.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.dataTables.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.dataTables.min.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.foundation.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.foundation.min.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.jqueryui.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.semanticui.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\css\rowReorder.semanticui.min.css" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\js\dataTables.rowReorder.js" />
+    <Content Include="Scripts\datatable\RowReorder-1.2.0\js\dataTables.rowReorder.min.js" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.bootstrap.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.dataTables.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.dataTables.min.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.foundation.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.foundation.min.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.jqueryui.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\css\scroller.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\js\dataTables.scroller.js" />
+    <Content Include="Scripts\datatable\Scroller-1.4.2\js\dataTables.scroller.min.js" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.bootstrap.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.bootstrap.min.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.dataTables.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.dataTables.min.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.foundation.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.foundation.min.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.jqueryui.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.jqueryui.min.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.semanticui.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\css\select.semanticui.min.css" />
+    <Content Include="Scripts\datatable\Select-1.2.2\js\dataTables.select.js" />
+    <Content Include="Scripts\datatable\Select-1.2.2\js\dataTables.select.min.js" />
+    <Content Include="Scripts\font-awesome\css\font-awesome.css" />
+    <Content Include="Scripts\font-awesome\css\font-awesome.min.css" />
+    <Content Include="Scripts\font-awesome\fonts\fontawesome-webfont.svg" />
+    <Content Include="Scripts\font-awesome\HELP-US-OUT.txt" />
+    <Content Include="Scripts\html5shiv.min.js" />
+    <Content Include="Scripts\jquery-sortable\jquery-sortable.css" />
+    <Content Include="Scripts\jquery-sortable\jquery-sortable.js" />
+    <Content Include="Scripts\jquery-ui\AUTHORS.txt" />
+    <Content Include="Scripts\jquery-ui\external\jquery\jquery.js" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_444444_256x240.png" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_555555_256x240.png" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_777620_256x240.png" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_777777_256x240.png" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="Scripts\jquery-ui\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jquery-ui\index.html" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.css" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.js" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.min.css" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.min.js" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.structure.css" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.structure.min.css" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.theme.css" />
+    <Content Include="Scripts\jquery-ui\jquery-ui.theme.min.css" />
+    <Content Include="Scripts\jquery-ui\LICENSE.txt" />
+    <Content Include="Scripts\jquery.Rut\jquery.Rut.js" />
+    <Content Include="Scripts\jquery.Rut\jquery.Rut.min.js" />
+    <Content Include="Scripts\jquery\jquery-2.2.4.js" />
+    <Content Include="Scripts\jquery\jquery-2.2.4.min.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.cs-CZ.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.de-DE.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.en-CA.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.en-US.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.fr-FR.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.he-IL.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.hr-HR.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.hu-HU.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.it-IT.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.ja-JP.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.lt.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.ru-RU.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.culture.sa-IN.js" />
+    <Content Include="Scripts\jqwidgets\globalization\globalize.js" />
+    <Content Include="Scripts\jqwidgets\jqx-all.js" />
+    <Content Include="Scripts\jqwidgets\jqxangular.js" />
+    <Content Include="Scripts\jqwidgets\jqxbargauge.js" />
+    <Content Include="Scripts\jqwidgets\jqxbulletchart.js" />
+    <Content Include="Scripts\jqwidgets\jqxbuttongroup.js" />
+    <Content Include="Scripts\jqwidgets\jqxbuttons.js" />
+    <Content Include="Scripts\jqwidgets\jqxcalendar.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.annotations.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.api.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.core.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.rangeselector.js" />
+    <Content Include="Scripts\jqwidgets\jqxchart.waterfall.js" />
+    <Content Include="Scripts\jqwidgets\jqxcheckbox.js" />
+    <Content Include="Scripts\jqwidgets\jqxcolorpicker.js" />
+    <Content Include="Scripts\jqwidgets\jqxcombobox.js" />
+    <Content Include="Scripts\jqwidgets\jqxcomplexinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxcore.elements.js" />
+    <Content Include="Scripts\jqwidgets\jqxcore.js" />
+    <Content Include="Scripts\jqwidgets\jqxdata.export.js" />
+    <Content Include="Scripts\jqwidgets\jqxdata.js" />
+    <Content Include="Scripts\jqwidgets\jqxdatatable.js" />
+    <Content Include="Scripts\jqwidgets\jqxdate.js" />
+    <Content Include="Scripts\jqwidgets\jqxdatetimeinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxdocking.js" />
+    <Content Include="Scripts\jqwidgets\jqxdockinglayout.js" />
+    <Content Include="Scripts\jqwidgets\jqxdockpanel.js" />
+    <Content Include="Scripts\jqwidgets\jqxdragdrop.js" />
+    <Content Include="Scripts\jqwidgets\jqxdraw.js" />
+    <Content Include="Scripts\jqwidgets\jqxdropdownbutton.js" />
+    <Content Include="Scripts\jqwidgets\jqxdropdownlist.js" />
+    <Content Include="Scripts\jqwidgets\jqxeditor.js" />
+    <Content Include="Scripts\jqwidgets\jqxexpander.js" />
+    <Content Include="Scripts\jqwidgets\jqxfileupload.js" />
+    <Content Include="Scripts\jqwidgets\jqxformattedinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxgauge.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.aggregates.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.columnsreorder.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.columnsresize.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.edit.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.export.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.filter.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.grouping.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.pager.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.selection.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.sort.js" />
+    <Content Include="Scripts\jqwidgets\jqxgrid.storage.js" />
+    <Content Include="Scripts\jqwidgets\jqxinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxkanban.js" />
+    <Content Include="Scripts\jqwidgets\jqxknob.js" />
+    <Content Include="Scripts\jqwidgets\jqxknockout.js" />
+    <Content Include="Scripts\jqwidgets\jqxlayout.js" />
+    <Content Include="Scripts\jqwidgets\jqxlistbox.js" />
+    <Content Include="Scripts\jqwidgets\jqxlistmenu.js" />
+    <Content Include="Scripts\jqwidgets\jqxloader.js" />
+    <Content Include="Scripts\jqwidgets\jqxmaskedinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxmenu.js" />
+    <Content Include="Scripts\jqwidgets\jqxnavbar.js" />
+    <Content Include="Scripts\jqwidgets\jqxnavigationbar.js" />
+    <Content Include="Scripts\jqwidgets\jqxnotification.js" />
+    <Content Include="Scripts\jqwidgets\jqxnumberinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxpanel.js" />
+    <Content Include="Scripts\jqwidgets\jqxpasswordinput.js" />
+    <Content Include="Scripts\jqwidgets\jqxpopover.js" />
+    <Content Include="Scripts\jqwidgets\jqxprogressbar.js" />
+    <Content Include="Scripts\jqwidgets\jqxradiobutton.js" />
+    <Content Include="Scripts\jqwidgets\jqxrangeselector.js" />
+    <Content Include="Scripts\jqwidgets\jqxrating.js" />
+    <Content Include="Scripts\jqwidgets\jqxresponse.js" />
+    <Content Include="Scripts\jqwidgets\jqxresponsivepanel.js" />
+    <Content Include="Scripts\jqwidgets\jqxribbon.js" />
+    <Content Include="Scripts\jqwidgets\jqxscheduler.api.js" />
+    <Content Include="Scripts\jqwidgets\jqxscheduler.js" />
+    <Content Include="Scripts\jqwidgets\jqxscrollbar.js" />
+    <Content Include="Scripts\jqwidgets\jqxscrollview.js" />
+    <Content Include="Scripts\jqwidgets\jqxslider.js" />
+    <Content Include="Scripts\jqwidgets\jqxsortable.js" />
+    <Content Include="Scripts\jqwidgets\jqxsplitter.js" />
+    <Content Include="Scripts\jqwidgets\jqxswitchbutton.js" />
+    <Content Include="Scripts\jqwidgets\jqxtabs.js" />
+    <Content Include="Scripts\jqwidgets\jqxtagcloud.js" />
+    <Content Include="Scripts\jqwidgets\jqxtextarea.js" />
+    <Content Include="Scripts\jqwidgets\jqxtoolbar.js" />
+    <Content Include="Scripts\jqwidgets\jqxtooltip.js" />
+    <Content Include="Scripts\jqwidgets\jqxtouch.js" />
+    <Content Include="Scripts\jqwidgets\jqxtree.js" />
+    <Content Include="Scripts\jqwidgets\jqxtreegrid.js" />
+    <Content Include="Scripts\jqwidgets\jqxtreemap.js" />
+    <Content Include="Scripts\jqwidgets\jqxvalidator.js" />
+    <Content Include="Scripts\jqwidgets\jqxwindow.js" />
+    <Content Include="Scripts\jqwidgets\styles\images\backgroundTop.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\backImage.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_blackhover.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_blackhover_horizontal.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_blackpressed.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_blackpressed_horizontal.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_black_horizontal.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_blueenergy.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_darkblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_darkbluehover.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\bg_darkbluepressed.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\blackbackground.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\black_gradient.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_blue_indeterminate.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_disabled.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_indeterminate_black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_indeterminate_disabled.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_indeterminate_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_lightblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_lightblue_indeterminate.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\check_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\close.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\close_black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\close_blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\close_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\bar-hue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\bar-saturation.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\map-hue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\map-saturation-overlay.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\map-saturation.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\colorpicker\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\common.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\crosshair-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\crosshair.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_flat_30_cccccc_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_flat_50_5c5c5c_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_glass_20_555555_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_glass_40_0078a3_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_glass_40_ffc73d_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_gloss-wave_25_333333_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_highlight-soft_80_eeeeee_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_inset-soft_25_000000_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-bg_inset-soft_30_f58400_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-icons_222222_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-icons_4b8e0b_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-icons_a83300_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-icons_cccccc_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkness\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\darkred_gradient.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\drag.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\dragcancel.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\error.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\filter.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\html_editor.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\html_editor_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-calendar-light.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-calendar-metro-light.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-calendar-metro-yellow-light.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-calendar-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-calendar.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-cancel-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-cancel.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-delete-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-delete.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-down-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-down-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-down-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-down.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-edit-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-edit.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-first-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-first-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-first-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-first.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-last-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-last-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-last-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-last.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-left-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-left-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-left-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-left.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-menu-minimized-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-menu-minimized.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-plus-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-plus.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-recurrence-exception-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-recurrence-exception.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-recurrence-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-recurrence.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-right-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-right-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-right-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-right.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-save-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-save.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-showpassword-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-showpassword.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-time-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-time.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-up-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-up-transparent.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-up-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\icon-up.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\info.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_diagonals-small_0_aaaaaa_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_diagonals-thick_15_444444_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_diagonals-thick_95_ffdc2e_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_glass_55_fbf5d0_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_highlight-hard_30_285c00_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_highlight-soft_33_3a8104_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_highlight-soft_50_4eb305_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_highlight-soft_60_4ca20b_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-bg_inset-soft_10_285c00_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-icons_4eb305_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-icons_72b42d_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\le-frog\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\icon-first.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\icon-last.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_diagonals-thick_18_b81900_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_diagonals-thick_20_666666_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_flat_10_000000_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_glass_100_f6f6f6_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_glass_100_fdf5ce_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_gloss-wave_35_f6a828_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-icons_222222_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-icons_228ef1_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-icons_ef8c08_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-icons_ffd27a_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\lightness\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\loader-small.gif" />
+    <Content Include="Scripts\jqwidgets\styles\images\loader.gif" />
+    <Content Include="Scripts\jqwidgets\styles\images\mail.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\menubutton.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-down-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-down.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-first-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-first.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-last-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-last.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-left-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-left.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-right - Copy.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-right-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-right.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-up-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\metro-icon-up.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\multi-arrow.gif" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-down.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-first.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-last.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-left.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-right.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\office-icon-up.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_flat_0_aaaaaa_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_flat_0_eeeeee_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_flat_55_c0402a_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_flat_55_eeeeee_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_glass_100_f8f8f8_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_glass_35_dddddd_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_glass_60_eeeeee_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_inset-hard_75_999999_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-bg_inset-soft_50_c9c9c9_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-icons_3383bb_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-icons_454545_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-icons_70b2e1_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-icons_999999_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\overcast\ui-icons_fbc856_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin-black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin-lightblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin-yellow.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pin.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned-black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned-blue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned-lightblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned-white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned-yellow.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pinned.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\plus.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\plus_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\pointer.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\rangebar_classic.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\rangebar_darkblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\rangebar_shinyblack.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\rangebar_summer.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\icon-first.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\icon-last.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_flat_0_aaaaaa_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_flat_55_fbec88_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_glass_75_d0e5f5_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_glass_85_dfeffc_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_gloss-wave_55_5c9ccc_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_inset-hard_100_f5f8f9_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-bg_inset-hard_100_fcfdfd_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_217bc0_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_2e83ff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_469bdd_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_6da8d5_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_d8e7f3_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\redmond\ui-icons_f9bd01_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\red_arrow_down.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\red_arrow_up.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\red_gradient.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_check_black.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_check_disabled.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_check_indeterminate.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_check_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_classic_hover.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_classic_normal.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\roundbg_disabled.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\search.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\search_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_flat_0_aaaaaa_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_flat_75_ffffff_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_glass_55_fbf9ee_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_glass_75_dadada_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_glass_75_e6e6e6_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-bg_highlight-soft_75_cccccc_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-icons_222222_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-icons_2e83ff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-icons_454545_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-icons_888888_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\smoothness\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sortasc.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sortascbutton.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sortdesc.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sortdescbutton.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sortremove.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\star.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_flat_55_999999_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_flat_75_aaaaaa_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_glass_45_0078ae_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_glass_55_f8da4e_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_glass_75_79c9ec_1x400.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_gloss-wave_45_e14f1c_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_gloss-wave_50_6eac2c_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_gloss-wave_75_2191c0_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-bg_inset-hard_100_fcfdfd_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_0078ae_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_056b93_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_d8e7f3_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_e0fdff_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_f5e175_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_f7a50d_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\start\ui-icons_fcd113_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\star_disabled.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\star_hover.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\stripes.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\success.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ReadMe.txt" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_diagonals-medium_20_d34d17_40x40.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_flat_30_cccccc_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_flat_50_5c5c5c_40x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_gloss-wave_45_817865_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_gloss-wave_60_fece2f_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_gloss-wave_70_ffdd57_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_gloss-wave_90_fff9e5_500x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_highlight-soft_100_feeebd_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-bg_inset-soft_30_ffffff_1x100.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_3d3d3d_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_bd7b00_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_d19405_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_eb990f_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_ed9f26_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_fadc7a_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\sunny\ui-icons_ffe180_256x240.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\tick.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\time.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\track_classic.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\track_darkblue.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\track_shinyblack.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\track_summer.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\warning.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\wp_check_indeterminate_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\images\wp_check_white.png" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.android.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.arctic.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.base.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.black.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.blackberry.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.bootstrap.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.classic.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.dark.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.darkblue.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.energyblue.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.flat.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.fresh.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.glacier.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.highcontrast.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.light.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.metro.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.metrodark.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.mobile.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.office.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.orange.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.shinyblack.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.summer.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-darkness.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-le-frog.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-lightness.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-overcast.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-redmond.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-smoothness.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-start.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.ui-sunny.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.web.css" />
+    <Content Include="Scripts\jqwidgets\styles\jqx.windowsphone.css" />
+    <Content Include="Scripts\less\less.min.js" />
+    <Content Include="Scripts\local\funciones.js" />
+    <Content Include="Scripts\local\google-map.js" />
+    <Content Include="Scripts\local\sistema.js" />
+    <Content Include="Scripts\local\universal.js" />
+    <Content Include="Scripts\moment\moment-with-locales.js" />
+    <Content Include="Scripts\moment\moment-with-locales.min.js" />
+    <Content Include="Scripts\moment\moment.js" />
+    <Content Include="Scripts\moment\moment.min.js" />
+    <Content Include="Scripts\pnotify\pnotify.custom.min.css" />
+    <Content Include="Scripts\pnotify\pnotify.custom.min.js" />
+    <Content Include="Scripts\respond.min.js" />
+    <Content Include="Scripts\geojson\lim2.json" />
+    <Content Include="Scripts\geojson\regiones.topojson" />
+    <None Include="Service References\SidenService\Service1.wsdl" />
+    <None Include="Service References\SidenService\SidenService.disco" />
+    <Content Include="Service References\SidenService\Sipros.SidenService.Denuncia.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SidenService\Sipros.SidenService.DenunciaPropuesta.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SidenService\Sipros.SidenService.Proceso.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SidenService\Sipros.SidenService.Propuesta.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SidenService\Sipros.SidenService.PropuestaRespondida.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <None Include="Service References\SidenService\SidenService.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SidenService\SidenService1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SidenService\SidenService2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SidenService\SidenService3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SidenService\SidenService4.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SidenService\SidenService5.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\configuration91.svcinfo" />
+    <None Include="Service References\SisfaService\configuration.svcinfo" />
+    <None Include="Service References\SisfaService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Service References\SidenService\configuration91.svcinfo" />
+    <None Include="Service References\SidenService\configuration.svcinfo" />
+    <None Include="Service References\SidenService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionInstrumentoSmaDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <None Include="Service References\SisfaService\Sisfa1.wsdl" />
+    <None Include="Service References\SisfaService\SisfaService.disco" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\CambiarClave.cshtml" />
+    <Content Include="Views\Account\AccesoDenegado.cshtml" />
+    <Content Include="Views\ProcesoSancion\Index.cshtml" />
+    <Content Include="Views\ProcesoSancion\Resultado.cshtml" />
+    <Content Include="Views\PreInstruccion\Index.cshtml" />
+    <Content Include="Views\ProcesoSancion\Ficha.cshtml" />
+    <Content Include="Views\PreInstruccion\Ficha.cshtml" />
+    <Content Include="Views\PreInstruccion\Resultado.cshtml" />
+    <Content Include="Views\PreInstruccion\AsignarEncargado.cshtml" />
+    <Content Include="Views\PreInstruccion\AgregarDocumento.cshtml" />
+    <Content Include="Views\PreInstruccion\IngresarBitacora.cshtml" />
+    <Content Include="Views\PreInstruccion\GenerarPropuesta.cshtml" />
+    <Content Include="Views\PreInstruccion\ReservarRol.cshtml" />
+    <Content Include="Views\PreInstruccion\ListadoReservaRol.cshtml" />
+    <Content Include="Views\PreInstruccion\AgruparPreInstruccion.cshtml" />
+    <Content Include="Views\PreInstruccion\FormularCargos.cshtml" />
+    <Content Include="Views\Persona\_Ingresar.cshtml" />
+    <Content Include="Views\Persona\_Buscar.cshtml" />
+    <Content Include="Views\PreInstruccion\AsociarTitular.cshtml" />
+    <Content Include="Views\PreInstruccion\RequerimientoInformacion.cshtml" />
+    <Content Include="Views\PreInstruccion\ArchivoProvisional.cshtml" />
+    <Content Include="Views\PreInstruccion\SolicitudRevision.cshtml" />
+    <Content Include="Views\Propuesta\Pendiente.cshtml" />
+    <Content Include="Views\Propuesta\Index.cshtml" />
+    <Content Include="Views\Propuesta\Detalle.cshtml" />
+    <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\PreInstruccion\AgregarAntecedente.cshtml" />
+    <Content Include="Views\Denuncia\_Buscar.cshtml" />
+    <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
+    <Content Include="Views\PreInstruccion\DevolucionDefinitiva.cshtml" />
+    <Content Include="Views\PreInstruccion\DerivacionMasiva.cshtml" />
+    <Content Include="Views\MedidaProvisional\Solicitud.cshtml" />
+    <Content Include="Views\PreInstruccion\Infraccion.cshtml" />
+    <Content Include="Views\Instrumento\_Buscar.cshtml" />
+    <Content Include="Views\Instrumento\_BuscarSinRestriccion.cshtml" />
+    <Content Include="Views\PreInstruccion\Nuevo.cshtml" />
+    <Content Include="Views\ProcesoFiscalizacion\_Buscar.cshtml" />
+    <Content Include="Views\PreInstruccion\AsistenciaCorreccionTemprana.cshtml" />
+    <Content Include="Views\PreInstruccion\EliminarAntecedente.cshtml" />
+    <Content Include="Views\PreInstruccion\AsignarProcesoFiscalizacion.cshtml" />
+    <Content Include="Views\Shared\Success.cshtml" />
+    <Content Include="Views\Propuesta\DetallePropuestaDenuncia.cshtml" />
+    <Content Include="Views\Propuesta\RespuestaPropuestaDenuncia.cshtml" />
+    <Content Include="Views\ProcesoSancion\AgregarDocumento.cshtml" />
+    <Content Include="Views\ProcesoSancion\AsignarEncargado.cshtml" />
+    <Content Include="Views\ProcesoSancion\IngresarBitacora.cshtml" />
+    <Content Include="Views\ProcesoSancion\AgregarAntecedente.cshtml" />
+    <Content Include="Views\ProcesoSancion\ReformularCargos.cshtml" />
+    <Content Include="Views\ProcesoSancion\EditarDocumento.cshtml" />
+    <Content Include="Views\ProcesoFiscalizacion\Index.cshtml" />
+    <Content Include="Views\ProcesoFiscalizacion\Resultado.cshtml" />
+    <Content Include="Views\ProcesoSancion\DeterminarSancion.cshtml" />
+    <Content Include="Views\MedidaProvisional\Index.cshtml" />
+    <Content Include="Views\MedidaProvisional\Resultado.cshtml" />
+    <Content Include="Views\MedidaProvisional\Ficha.cshtml" />
+    <Content Include="Views\MedidaProvisional\AgregarDocumento.cshtml" />
+    <Content Include="Views\UnidadFiscalizable\_Buscar.cshtml" />
+    <Content Include="Views\UnidadFiscalizable\_Modal.cshtml" />
+    <Content Include="Views\Home\Glosario.cshtml" />
+    <Content Include="Views\MedidaProvisional\EditarDocumento.cshtml" />
+    <Content Include="Views\Reporteria\Index.cshtml" />
+    <Content Include="Views\Ficha\_Denuncia.cshtml" />
+    <Content Include="Views\SAFA\AccionSafa.cshtml" />
+    <Content Include="Views\SAFA\FichaSafa.cshtml" />
+    <Content Include="Views\SAFA\Index.cshtml" />
+    <Content Include="Views\SAFA\Listado.cshtml" />
+    <Content Include="Views\SAFA\Mantenedor.cshtml" />
+    <Content Include="Views\SAFA\_ListadoSafa.cshtml" />
+    <Content Include="Views\SAFA\_Motivo.cshtml" />
+    <Content Include="Views\SAFA\_Observacion.cshtml" />
+    <Content Include="Views\SAFA\_PanelLateral.cshtml" />
+    <Content Include="Views\SAFA\_PanelSuperior.cshtml" />
+    <Content Include="Views\Shared\ErrorModal.cshtml" />
+    <Content Include="Views\Busqueda\_Denuncia.cshtml" />
+    <Content Include="Views\Busqueda\_Sancion.cshtml" />
+    <Content Include="Views\Ficha\IncidenteAmbiental.cshtml" />
+    <Content Include="Views\Ficha\RCA.cshtml" />
+    <Content Include="Views\Ficha\SeguimientoAmbiental.cshtml" />
+    <Content Include="Views\Ficha\UnidadFiscalizable.cshtml" />
+    <Content Include="Views\Ficha\_IncidenteAmbiental.cshtml" />
+    <Content Include="Views\Ficha\_RCA.cshtml" />
+    <Content Include="Views\Ficha\_SeguimientoAmbiental.cshtml" />
+    <Content Include="Views\Ficha\_UnidadFiscalizable.cshtml" />
+    <Content Include="Views\Documento\_Modal.cshtml" />
+    <Content Include="Views\Busqueda\DetalleInformeSeguimiento.cshtml" />
+    <Content Include="Views\Busqueda\IncidenteAmbiental.cshtml" />
+    <Content Include="Views\Busqueda\ProcesoFiscalizacion.cshtml" />
+    <Content Include="Views\Busqueda\RCA.cshtml" />
+    <Content Include="Views\Busqueda\SeguimientoAmbiental.cshtml" />
+    <Content Include="Views\Busqueda\UnidadFiscalizable.cshtml" />
+    <Content Include="Views\Ficha\Denuncia.cshtml" />
+    <Content Include="Views\Ficha\ProcesoSancion.cshtml" />
+    <Content Include="Views\Ficha\ProcesoFiscalizacion.cshtml" />
+    <Content Include="Views\Ficha\_ProcesoFiscalizacion.cshtml" />
+    <Content Include="Views\Ficha\_ProcesoSancion.cshtml" />
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionOrganismoSectorialDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionOrigenTipoDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionPersonaDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionUnidadFiscalizableDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Service References\SisfaService\Sipros.SisfaService.RespuestaProceso.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Views\Ficha\MedidaProvisional.cshtml" />
+    <Content Include="Views\Ficha\_MedidaProvisional.cshtml" />
+    <None Include="Service References\SisfaService\SisfaService.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\SisfaService1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\SisfaService2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\SisfaService3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\SisfaService4.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\SisfaService\SisfaService5.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <Content Include="Views\Home\DescargarArchivoInterno.cshtml" />
+    <Content Include="Views\Denuncia\Index.cshtml" />
+    <Content Include="Views\Denuncia\Resultado.cshtml" />
+    <Content Include="Views\PreInstruccion\_Resumen.cshtml" />
+    <Content Include="Views\Busqueda\Denuncia.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="packages.config" />
+    <Content Include="Fonts\fontawesome-webfont.eot" />
+    <Content Include="Fonts\fontawesome-webfont.ttf" />
+    <Content Include="Fonts\fontawesome-webfont.woff" />
+    <Content Include="Fonts\fontawesome-webfont.woff2" />
+    <Content Include="Fonts\FontAwesome.otf" />
+    <Content Include="Fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Views\Shared\MenuDesktop.cshtml" />
+    <Content Include="Views\Shared\MenuMobile.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Service References\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj">
+      <Project>{c90802a3-341b-45f2-bc3e-3357865b22ec}</Project>
+      <Name>DataAccessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DataTransferObject\DataTransferObject.csproj">
+      <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>
+      <Name>DataTransferObject</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadataStorage Include="Service References\SidenService\" />
+    <WCFMetadataStorage Include="Service References\SisfaService\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>64890</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:64890/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+</Project>

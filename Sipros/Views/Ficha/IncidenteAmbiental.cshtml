@@ -1,0 +1,14 @@
+﻿@{
+    ViewBag.Title = TempData["title"];
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+
+            @{ Html.RenderAction("_IncidenteAmbiental", "Ficha", new { id = ViewBag.Id }); }
+
+        </div>
+    </div>
+</div>
+

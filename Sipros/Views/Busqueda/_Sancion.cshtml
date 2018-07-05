@@ -1,0 +1,333 @@
+﻿<div class="modal fade" id="mListadoSancion" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 80%; max-height: 98%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Búsqueda de Proceso Sanción</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row equal">
+                    <div class="col-md-3">
+                        <div class="panel panel-modal-interior">
+                            <div class="panel-body">
+                                <form class="form-horizontal">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h4>Proceso Sanción</h4>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="sUnidadFiscalizableNombre"> UF </label>
+                                                <div class="col-sm-8">
+                                                    <input type="hidden" id="sUnidadFiscalizableId" name="sUnidadFiscalizableId" value="">
+                                                    <input type="text" id="sUnidadFiscalizableNombre" name="sUnidadFiscalizableNombre" value="" class="form-control" disabled>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="sExpedienteSancion"> Expediente </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="sExpedienteSancion" name="sExpedienteSancion" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="sEstadoSancion"> Estado </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="sEstadoSancion" name="sEstadoSancion" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                            <h4>Titular</h4>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="sRutTitular"> Rut </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="sRutTitular" name="sRutTitular" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="sNombreTitular"> Nombre </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="sNombreTitular" name="sNombreTitular" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                            <button type="button" class="btn btn-default" onclick="limpiarSanciones()"><i class="fa fa-paint-brush" aria-hidden="true"></i> Limpiar</button>
+                                            <button type="button" class="btn btn-default" onclick="buscarSanciones()"><i class="fa fa-search" aria-hidden="true"></i> Buscar</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="panel panel-modal-interior">
+                            <div class="panel-body">
+                                <h4>Resultado</h4>
+
+                                <div id="resultadoSanciones" style="height:100%; overflow-y: auto;">
+                                    @*<div id="sinResultadosSanciones" style="display:none;">
+                                        <div class="panel panel-info" style="height:100%">
+                                            <div class="panel-heading">Información: </div>
+                                            <div style="padding:20px;"> No se han encontrado resultados</div>
+                                        </div>
+                                    </div>*@
+
+                                    <div id="dResultadosSanciones" style="max-height:400px; overflow-y: auto; border-bottom:1px solid #ccc">
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onClick="GuardarSanciones('tResultadosSanciones')"><i class="fa fa-check" aria-hidden="true"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        window.onload = function () {
+            RedimensionarColumnas();
+        }
+
+        var unidadFiscalizable = $('[id*=unidadFiscalizable]').val();
+        var unidadFiscalizableRegion = $('[id*=UFRegionId]').val();
+
+        if (unidadFiscalizable != null && unidadFiscalizable != "") {
+            if (unidadFiscalizable.includes("|")) {
+                var unidadFiscalizableSplit = unidadFiscalizable.split("|");
+
+                if (unidadFiscalizableSplit.length > 0) {
+                    $('#sUnidadFiscalizableId').val(unidadFiscalizableSplit[0]);
+                    $('#sUnidadFiscalizableNombre').val(unidadFiscalizableSplit[1]);
+                }
+            }
+        }
+    })
+
+    function limpiarSanciones() {
+        $('#sExpedienteSancion').val('');
+        $('#sEstadoSancion').val('');
+
+        $('#sRutTitular').val('');
+        $('#sNombreTitular').val('');
+
+        $('#dResultadosSanciones').html('');
+    }
+
+    function buscarSanciones() {
+        buscarSancionesFiltros(false, '', 'dResultadosSanciones', 'tResultadosSanciones', true);
+    }
+
+    function buscarSancionesFiltros(activarSanciones, sanciones, nombreDiv, nombreTabla, checkbox) {
+
+        $('#' + nombreDiv).html('');
+
+        var conResultados = false;
+
+        var sUF = activarSanciones ? 0 : $('#sUnidadFiscalizableId').val();
+        var sRutTitular = $("#sRutTitular").val().trim();
+        var sNombreTitular = $("#sNombreTitular").val().trim();
+        var sExpedienteSancion = $("#sExpedienteSancion").val().trim();
+        var sEstadoSancion = $("#sEstadoSancion").val().trim();
+
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("ObtenerSanciones", "Busqueda")',
+            data: {
+                activarSanciones: activarSanciones, sanciones: sanciones, unidadFiscalizable: sUF, rutTitular: sRutTitular,
+                nombreTitular: sNombreTitular, expedienteSancion: sExpedienteSancion, estadoSancion: sEstadoSancion
+            },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                if (data != null) {
+                    if (data.length > 0) {
+                        crearCabeceraSanciones(nombreDiv, nombreTabla);
+                        conResultados = cargarSanciones(nombreTabla, data, checkbox);
+                    }
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+
+        if (conResultados) {
+            $('#' + nombreDiv).show();
+        }
+        else {
+            if (!activarSanciones) {
+                modalGeneric('Información', 'No se han encontrado resultados', '');
+            }
+
+            $('#' + nombreDiv).hide();
+        }
+    }
+
+    function crearCabeceraSanciones(destino, tabla) {
+        var html = "";
+
+        html += "<table id='" + tabla + "' class='table table-bordered table-condensed table-striped table-hover'>";
+        html += "<thead>";
+        html += "<tr>";
+        html += "<th>Expediente</th>";
+        html += "<th>Estado</th>";
+        html += "<th>Fecha Inicio</th>";
+        html += "<th>Fecha Término</th>";
+        html += "<th>Nombre Titular</th>";
+        html += "<th>Documentos</th>";
+        html += "<th width='50px'>Acciones</th>";
+        html += "</tr>";
+        html += "</thead>";
+        html += "<tbody>";
+        html += "</tbody>";
+        html += "</table>";
+
+        $('#' + destino).html(html);
+        $('#' + destino).show();
+    }
+
+    function cargarSanciones(tabla, data, checkbox) {
+
+        var html = "";
+
+        if (tabla != "" && data != null) {
+
+            var sanciones = $('[id*=sanciones]').val().split(",");
+
+            $.each(data, function (index, data) {
+
+                var marcar = false;
+
+                html += "<tr id='trSancion" + (checkbox ? "" : "Lis") + "_" + data['SancionId'] + "'>";
+                html += "<td>" + data['Expediente'] + "</td>";
+                html += "<td>" + data['Estado'] + "</td>";
+                html += "<td>" + data['FechaInicio'] + "</td>";
+                html += "<td>" + data['FechaTermino'] + "</td>";
+
+                if (data['NombreTitular'] === undefined || data['NombreTitular'] === null) {
+                    html += "<td>&nbsp;</td>";
+                }
+                else {
+                    html += "<td>" + data['NombreTitular'] + "</td>";
+                }
+
+                html += "<td>" + data['Documentos'] + "</td>";
+
+                if (checkbox) {
+                    marcar = $.inArray(data['SancionId'].toString().trim(), sanciones) >= 0;
+
+                    html += "<td>";
+                    html += "<div class='checkbox'>";
+                    html += "<label>";
+                    html += "<input id='chk" + data['SancionId'] + "' name='chk" + data['SancionId'] + "' type='checkbox' " + (marcar ? " checked" : "") + ">";
+                    html += "<span class='cr'><i class='cr-icon fa fa-check'></i></span>";
+                    html += "</label>";
+                    html += "</div>";
+                    html += "</td>";
+                }
+                else {
+                    html += "<td><a href='#' onclick='eliminarSancion(" + data['SancionId'] + ")' title='Eliminar' class='btn btn-danger btn-xs'><i class='fa fa-trash-o fa-xs' aria-hidden='true'></i></a></td>";
+                }
+
+                html += "</tr>";
+            });
+
+            $('#' + tabla + ' tbody').append(html);
+        }
+
+        return (html != "");
+    }
+
+    //function recorrerTablaSanciones(tabla) {
+    //    var sanciones = [];
+
+    //    $("#" + tabla + " tbody tr td input[type=checkbox]").each(function () {
+
+    //        if ($(this).is(":checked")) {
+    //            sanciones.push($(this).attr('id').replace('chk', ''));
+    //        }
+    //    });
+
+    //    return sanciones.join(',');
+    //}
+
+    function GuardarSanciones(nombreTabla) {
+
+        //var sanciones = recorrerTablaSanciones(nombreTabla);
+        var sanciones = recorrerTabla(nombreTabla, 'checkbox', 'chk');
+
+        if (sanciones != "") {
+            modalGeneric('Confirmación', '¿Esta segura/o que desea guardar la selección realizada?', '', "GuardarSancionesSeleccionadas('" + nombreTabla + "')");
+        }
+        else {
+            modalGeneric('Información', 'Debe seleccionar al menos un proceso sancionatorio.', '');
+        }
+    }
+
+    function GuardarSancionesSeleccionadas(nombreTabla) {
+
+        var antecedentes = $('[id*=sanciones]').val();
+        //var sanciones = recorrerTablaSanciones(nombreTabla);
+        var sanciones = recorrerTabla(nombreTabla, 'checkbox', 'chk');
+
+        if (antecedentes != "" && sanciones != "") {
+            antecedentes += "," + sanciones;
+        }
+        else if (antecedentes == "" && sanciones != "") {
+            antecedentes = sanciones;
+        }
+
+        var antecedentesSplit = antecedentes.split(",")
+
+        var antecedentesFilter = antecedentesSplit.filter(function (itm, i, antecedentesSplit) {
+            return i == antecedentesSplit.indexOf(itm);
+        });
+
+        $('[id*=sanciones]').val(antecedentesFilter.join(','));
+
+        limpiarSanciones();
+
+        $('#mListadoSancion').modal('hide');
+    }
+
+    function eliminarSancion(sancionId) {
+        modalGeneric('Confirmación', '¿Esta segura/o que desea eliminar el registro seleccionado?', '', "eliminarSancionConfirmacion('" + sancionId + "')");
+    }
+
+    function eliminarSancionConfirmacion(sancionId) {
+
+        var tabla = $("#trSancionLis_" + sancionId).parent().parent().attr("id");
+
+        $("#trSancionLis_" + sancionId).remove();
+
+        var antecedentes = $('[id*=sanciones]').val();
+        var antecedentesSplit = antecedentes.split(",")
+
+        index = antecedentesSplit.indexOf(sancionId);
+        antecedentesSplit.splice(index, 1);
+
+        $('[id*=sanciones]').val(antecedentesSplit.join(','));
+
+        if ($('[id*=sanciones]').val() == "") {
+            $('#' + tabla).html('');
+        }
+
+        RedimensionarColumnas();
+    }
+
+</script>

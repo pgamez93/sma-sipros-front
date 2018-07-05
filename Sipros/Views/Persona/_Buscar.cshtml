@@ -1,0 +1,271 @@
+﻿<div class="modal fade" id="modalBuscarPersona" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Persona</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarPersona" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="row">
+                                        <i class="fa fa-search"></i> <b>Buscador:</b> RUT o Nombre del Titular
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscador", null, new { @class = "form-control" })
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiar" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscar" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <table id="tblResultadoPersona" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>RUT del titular</th>
+                                                    <th>Nombre Titular</th>
+                                                    <th>Tipo Persona</th>
+                                                    <th>Tamaño Empresa</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                    @if (ViewBag.ResultadoTabla != 2)
+                                    {
+                                        <div class="row">
+                                            <div class="divider"></div>
+                                            <p>
+                                                ¿El titular sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
+                                            </p>
+                                        </div>
+                                    }
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarPersona" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarPersona" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscaPersona = '@Url.Action("BuscarPersona", "Persona")';
+        $('#btnLimpiar').click(function() {
+            $('#txtBuscador').val('');
+            $('#tblResultadoPersona tbody').empty();
+        });
+        $('#btnBuscar').click(function () {
+            if ($('#txtBuscador').val().length > 2) {
+                var html = "", cont = 1;
+                $('#tblResultadoPersona tbody').empty();
+                $.ajax({
+                    url: urlBuscaPersona,
+                    type: 'POST',
+                    data: { txtBuscador: $('#txtBuscador').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoPersona != null && data.listadoPersona.length > 0) {
+                                $.each(data.listadoPersona, function (i, persona) {
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td nowrap>" + persona.RutCompleto + "</td>";
+                                    html += "<td nowrap>" + persona.NombreRazonSocial + "</td>";
+                                    html += "<td>" + ((persona.TipoPersona != null) ? persona.TipoPersona.Nombre : 'Sin Información') + "</td>";
+                                    html += "<td>" + ((persona.PersonaTamano != null) ? persona.PersonaTamano.Tamano : 'Sin Información') + "</td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPersona' value='" + persona.PersonaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='6' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoPersona tbody').append(html);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar el titular. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        function setearBuscadorPersona() {
+            $('#txtBuscador').val('');
+            $('#tblResultadoPersona tbody').empty();
+            $('#modalBuscarPersona').modal('hide');
+        }
+        function obtenerPersonaId() {
+            var personaId = [];
+            if ($('#tblTitular tbody').find('tr').length) {
+                $('#tblTitular tbody tr').each(function (i, row) {
+                    personaId.push($(row).attr('id'));
+                });
+            } else {
+                personaId.push("0");
+            }
+            return personaId;
+        }
+        function validarPersonaIngresada() {
+            var resp = true, arregloPersonaActual = obtenerPersonaId();
+            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                var resultadoPersonaId = $(this).val();
+                var found = arregloPersonaActual.some(function (id) {
+                    return id === resultadoPersonaId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        $('#btnCancelarPersona').click(function () {
+            setearBuscadorPersona();
+        });
+        $('#frmBuscarPersona').keypress(function (e) {
+            if (e.which == 13) {
+                $('#frmBuscarPersona button#btnBuscar').trigger('click');
+            }
+        });
+        @{
+            if (ViewBag.ResultadoTabla == 0)
+            {
+                <text>
+                    $('#btnAceptarPersona').click(function () {
+                        if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
+                            if (validarPersonaIngresada()) {
+                                $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                                    var fila = $(this).closest("tr");
+                                    $('#tblTitular tbody')
+                                    .append($("<tr>")
+                                            .attr('id', fila.find('input[name=chbPersona]:checked').val())
+                                        .append($("<td data-label='#'>")
+                                            .append(($('#tblTitular tbody tr').length + 1)))
+                                        .append($("<td data-label='RUT Titular'>")
+                                            .append(fila.find('td:eq(1)').text()))
+                                        .append($("<td data-label='Nombre Titular'>")
+                                            .append(fila.find('td:eq(2)').text()))
+                                        .append($("<td data-label='Tamaño Empresa'>")
+                                            .append(fila.find('td:eq(3)').text()))
+                                        .append($("<td style='display:none'>")
+                                            .append($('<input>')
+                                                .attr('type', 'hidden')
+                                                .attr('id', 'hdnPersona')
+                                                .attr('name', 'hdnPersona')
+                                                .attr('value', fila.find('input[name=chbPersona]:checked').val())))
+                                        .append($("<td class='text-center' data-label='Acciones'>")
+                                            .append($('<a>')
+                                                .attr('class', 'eliminarTitular pointer')
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-trash'))
+                                                .append(' Eliminar'))));
+                                });
+                                setearBuscadorPersona();
+                            } else
+                                mostrarVentanaInformacion("Uno de los titulares que se quiere añadir ya se encuentra en el listado.");
+                        } else {
+                            mostrarVentanaInformacion("Debe escoger al menos un titular para añadirlo al formulario.");
+                        }
+                    });
+                </text>
+            }
+            if (ViewBag.ResultadoTabla == 1)
+            {
+                <text>
+                    $('#btnAceptarPersona').click(function () {
+                        if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
+                            if (validarPersonaIngresada()) {
+                                $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                                    var fila = $(this).closest("tr");
+                                    $('#tblTitular tbody')
+                                    .append($("<tr>")
+                                            .attr('id', fila.find('input[name=chbPersona]:checked').val())
+                                        .append($("<td data-label='#'>")
+                                            .append(($('#tblTitular tbody tr').length + 1)))
+                                        .append($("<td data-label='RUT Titular'>")
+                                            .append(fila.find('td:eq(1)').text()))
+                                        .append($("<td data-label='Nombre Titular'>")
+                                            .append(fila.find('td:eq(2)').text()))
+                                        .append($("<td data-label='Tipo Persona'>")
+                                            .append(fila.find('td:eq(3)').text()))
+                                        .append($("<td data-label='Tamaño Empresa'>")
+                                            .append(fila.find('td:eq(4)').text()))
+                                        .append($("<td data-label='Seleccionar'>")
+                                            .append($("<div class='checkbox'>")
+                                                .append($("<label>")
+                                                    .append($('<input>')
+                                                        .attr('type', 'checkbox')
+                                                        .attr('name', 'chbPersona')
+                                                        .attr("checked", "checked")
+                                                        .attr('value', fila.find('input[name=chbPersona]:checked').val()))
+                                                    .append($("<span class='cr'>")
+                                                        .append($("<i class='cr-icon fa fa-check'>")))))));
+                                });
+                                setearBuscadorPersona();
+                            } else
+                                mostrarVentanaInformacion("Uno de los titulares que se quiere añadir ya se encuentra en el listado.");
+                        } else
+                            mostrarVentanaInformacion("Debe escoger al menos un titular para añadirlo al formulario.");
+                    });
+                </text>
+            }
+            if (ViewBag.ResultadoTabla == 2)
+            {
+                <text>
+                $('#btnAceptarPersona').click(function () {
+                    if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
+                        if (validarPersonaIngresada()) {
+                            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                                var fila = $(this).closest("tr");
+                                var $nuevaFila = $('.template-titular tbody tr:first').clone();
+                                $nuevaFila.attr("id", fila.find('input[name=chbPersona]:checked').val());
+                                $nuevaFila.find('td:eq(0)').text(($('#tblTitular tbody tr').length + 1));
+                                $nuevaFila.find('td:eq(1)').text(fila.find('td:eq(1)').text());
+                                $nuevaFila.find('td:eq(2)').text(fila.find('td:eq(2)').text());
+                                $nuevaFila.find("input[name='hdnPersona']").val(fila.find('input[name=chbPersona]:checked').val());
+                                if (fila.find('td:eq(4)').text().trim() != "Sin Información")
+                                    $nuevaFila.find("select[name='ddlTipoPersonaTamano']").val($("#ddlTipoPersonaTamano option:contains('" + fila.find('td:eq(4)').text().trim() + "')").val());
+                                $nuevaFila.find("select[name='ddlActividadEconomica_']").attr("name", "ddlActividadEconomica_" + ($('#tblTitular tbody tr').length + 1)).addClass("selectpicker").selectpicker('render');
+                                if (totalUnidadFiscalizable > 1)
+                                    $nuevaFila.find("select[name='ddlUnidadFiscalizable']").addClass("selectpicker").selectpicker('render');
+                                else
+                                    $nuevaFila.find("input[name='hdnCantidadUnidadFiscalizable']").val('1');
+                                $("#tblTitular tbody").append($nuevaFila.fadeIn());
+                            });
+                            setearBuscadorPersona();
+                            actualizarResumenTitular();
+                        } else
+                            mostrarVentanaInformacion("Uno de los titulares que se quiere añadir ya se encuentra en el listado.");
+                    } else {
+                        mostrarVentanaInformacion("Debe escoger al menos un titular para añadirlo al formulario.");
+                    }
+                });
+                </text>
+            }
+        }
+    });
+</script>

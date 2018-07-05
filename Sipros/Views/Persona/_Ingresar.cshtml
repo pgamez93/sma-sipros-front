@@ -1,0 +1,553 @@
+﻿<div class="modal fade" id="modalIngresarPersona" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Crear Persona</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmIngresarPersona" method="post" autocomplete="off">
+                    <div class="contenido sin-padding-bottom">
+                        <div class="row">
+                            <div id="divInformacion" class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4><i class="fa fa-address-card-o" aria-hidden="true"></i> Información General</h4>
+                                            <div class="row top-buffer">
+                                                <div class="form-group">
+                                                    @Html.Label("ddlTipoPersona", "Tipo Persona", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-8">
+                                                        @Html.DropDownList("ddlTipoPersona", null, "-", new { @class = "form-control" })
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    @Html.Label("txtRut", "RUT", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-8">
+                                                        @Html.TextBox("txtRut", null, new { @class = "form-control", @placeholder = "RUT" })
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    @Html.Label("txtNombre", "Nombre o Razón Social", new {id = "lblNombre", @class = "col-sm-4 control-label"})
+                                                    <div class="col-sm-8">
+                                                        @Html.TextBox("txtNombre", null, new {@class = "form-control", @placeholder = "Nombre o Razón Social"})
+                                                    </div>
+                                                </div>
+                                                <div id="divPaterno" style="display: none;"  class="form-group">
+                                                    @Html.Label("txtPaterno", "Apellido Paterno", new {@class = "col-sm-4 control-label"})
+                                                    <div class="col-sm-8">
+                                                        @Html.TextBox("txtPaterno", null, new {@class = "form-control", @placeholder = "Apellido Paterno" })
+                                                    </div>
+                                                </div>
+                                                <div id="divMaterno" style="display: none;"  class="form-group">
+                                                    @Html.Label("txtMaterno", "Apellido Materno", new {@class = "col-sm-4 control-label"})
+                                                    <div class="col-sm-8">
+                                                        @Html.TextBox("txtMaterno", null, new {@class = "form-control", @placeholder = "Apellido Materno" })
+                                                    </div>
+                                                </div>
+                                                <div id="divGenero" style="display: none;" class="form-group">
+                                                    @Html.Label("ddlGenero", "Género", new { @class = "col-sm-4 control-label" })
+                                                    <div class="col-sm-8">
+                                                        @Html.DropDownList("ddlGenero", null, "-", new { @class = "form-control" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="divContacto" class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4><i class="fa fa-envelope-o" aria-hidden="true"></i> Email</h4>
+                                            <div class="row correo">
+                                                <div class="col-md-12">
+                                                    <div class="row">
+                                                        <div class="input-group">
+                                                            @Html.TextBox("txtEmail", null, new {@class = "form-control", @placeholder = "Email"})
+                                                            <span class="input-group-btn">
+                                                                <a class="btn btn-default pull-left pointer btnAgregarCorreo" role="button"><i class="fa fa-plus"></i></a>
+                                                                <a class="btn btn-default hidden pointer btnEliminarCorreo" role="button"><i class="fa fa-trash"></i></a>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="top-buffer"></div>
+                                            <h4><i class="fa fa-phone" aria-hidden="true"></i> Teléfono</h4>
+                                            <div class="row fono">
+                                                <div class="col-md-12">
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group">
+                                                                @Html.Label("ddlTipoTelefono", "Tipo", new {@class = "col-sm-4 control-label"})
+                                                                <div class="col-sm-8">
+                                                                    @Html.DropDownList("ddlTipoTelefono", null, "-", new {@class = "form-control"})
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-5">
+                                                            <div class="form-group">
+                                                                @Html.Label("txtCodigoArea", "Cód. Área", new {@class = "col-sm-6 control-label"})
+                                                                <div class="col-sm-6">
+                                                                    <input type="number" class="form-control" id="txtCodigoArea" name="txtCodigoArea" placeholder="Código Área"/>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-2"></div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group">
+                                                                @Html.Label("txtTelefono", "Número", new {@class = "col-sm-4 control-label"})
+                                                                <div class="col-sm-8">
+                                                                    <input type="number" class="form-control" id="txtTelefono" name="txtTelefono" placeholder="Número"/>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-5">
+                                                            <div class="form-group">
+                                                                @Html.Label("txtExtension", "Extensión", new {@class = "col-sm-6 control-label"})
+                                                                <div class="col-sm-6">
+                                                                    <input type="number" class="form-control" id="txtExtension" name="txtExtension" placeholder="Extensión"/>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-1">
+                                                            <a class="btn btn-default pointer btnAgregarTelefono" role="button"><i class="fa fa-plus"></i></a>
+                                                            <a class="btn btn-default hidden pointer btnEliminarTelefono" role="button"><i class="fa fa-minus"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4 data-toggle="collapse" data-target="#divDireccion"><i class="fa fa-location-arrow" aria-hidden="true"></i> Dirección <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                            <div id="divDireccion" class="collapse">
+                                                <div class="row direccion">
+                                                    <div class="col-md-10">
+                                                        <div class="row">
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    @Html.Label("ddlTipoDireccion", "Tipo", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.DropDownList("ddlTipoDireccion", null, "-", new {@class = "form-control"})
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtComplemento", "Complemento", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.TextBox("txtComplemento", null, new {@class = "form-control", @placeholder = "Complemento"})
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtCalle", "Calle", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.TextBox("txtCalle", null, new {@class = "form-control", @placeholder = "Calle"})
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    @Html.Label("ddlComuna", "Comuna", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.DropDownList("ddlComuna", null, "-", new {@class = "form-control"})
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtNumeroDireccion", "Número", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.TextBox("txtNumeroDireccion", null, new {@class = "form-control", @placeholder = "Número"})
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtCodigoPostal", "Código Postal", new {@class = "col-sm-4 control-label"})
+                                                                    <div class="col-sm-8">
+                                                                        @Html.TextBox("txtCodigoPostal", null, new {@class = "form-control", @placeholder = "Código Postal"})
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <div class="row">
+                                                            <a class="btn btn-default pull-right pointer btnAgregarDireccion" role="button"><i class="fa fa-plus"></i> Agregar</a>
+                                                            <a class="btn btn-default pull-right hidden pointer btnEliminarDireccion" role="button"><i class="fa fa-minus"></i> Eliminar</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarIngresoPersona" class="btn btn-default"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnIngresarPersona" class="btn btn-default"><i class="fa fa-check"></i> Ingresar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlIngresarPersona = '@Url.Action("IngresarPersona", "Persona")';
+        function validarTipoPersona() {
+            if (isNaN(parseInt($('#ddlTipoPersona').val()))) {
+                mensajeErrorTooltip('ddlTipoPersona', 'Seleccione el Tipo de Persona', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('ddlTipoPersona', '', false);
+                return true;
+            }
+        }
+        $('#ddlTipoPersona').blur(validarTipoPersona);
+        $('#ddlTipoPersona').change(function () {
+            if ($(this).val() == "1") {
+                $('#divGenero').show();
+                $('#divPaterno').show();
+                $('#divMaterno').show();
+                $("#ddlGenero").val($("#ddlGenero option:first").val());
+                $('#lblNombre').text('Nombre');
+                RedimensionarColumnas();
+            } else {
+                $('#divGenero').hide();
+                $('#divPaterno').hide();
+                $('#divMaterno').hide();
+                $("#ddlGenero").val(9);
+                $("#txtPaterno").val('');
+                $("#txtMaterno").val('');
+                $('#lblNombre').text('Nombre Razón Social');
+                RedimensionarColumnas();
+            }
+        });
+        function validarRut() {
+            var sRut = $.Rut.quitarFormato($('#txtRut').val());
+            var sRutLimpio = sRut.substring(0, sRut.length - 1);
+            var sDig = $.Rut.getDigito(sRutLimpio);
+            if ($('#txtRut').val().length > 0) {
+                if (!$.Rut.validar(sRut)) {
+                    $('#txtRut').val($.Rut.formatear(sRut, sDig));
+                    mensajeErrorTooltip('txtRut', 'RUT no válido', true);
+                    return false;
+                } else {
+                    $('#txtRut').val($.Rut.formatear(sRut, sDig));
+                    mensajeErrorTooltip('txtRut', '', false);
+                    return true;
+                }
+            } else {
+                mensajeErrorTooltip('txtRut', 'Campo Obligatorio', true);
+                return false;
+            }
+        }
+        $('#txtRut').blur(validarRut);
+        $('#txtRut').keyup(validarRut);
+        function validarNombreRazonSocial() {
+            if ($('#txtNombre').val().length < 4) {
+                mensajeErrorTooltip('txtNombre', 'Mínimo 4 caracteres', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNombre', '', false);
+                return true;
+            }
+        }
+        $('#txtNombre').blur(validarNombreRazonSocial);
+        $('#txtNombre').keyup(validarNombreRazonSocial);
+        function validarPaterno() {
+            if ($("#ddlTipoPersona option:selected").val() === "1") {
+                if ($('#txtPaterno').val().length < 4) {
+                    mensajeErrorTooltip('txtPaterno', 'Mínimo 4 caracteres', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('txtPaterno', '', false);
+                    return true;
+                }
+            } else
+                return true;
+        }
+        $('#txtPaterno').blur(validarPaterno);
+        $('#txtPaterno').keyup(validarPaterno);
+        function validarMaterno() {
+            if ($("#ddlTipoPersona option:selected").val() === "1") {
+                if ($('#txtMaterno').val().length < 4) {
+                    mensajeErrorTooltip('txtMaterno', 'Mínimo 4 caracteres', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('txtMaterno', '', false);
+                    return true;
+                }
+            } else
+                return true;
+        }
+        $('#txtMaterno').blur(validarMaterno);
+        $('#txtMaterno').keyup(validarMaterno);
+        function validarGenero() {
+            if ($("#ddlTipoPersona option:selected").val() === "1") {
+                if (isNaN(parseInt($('#ddlGenero').val()))) {
+                    mensajeErrorTooltip('ddlGenero', 'Seleccione el Género', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('ddlGenero', '', false);
+                    return true;
+                }
+            } else {
+                mensajeErrorTooltip('ddlGenero', '', false);
+                return true;
+            }
+        }
+        $('#ddlGenero').blur(validarGenero);
+        function validarEmail(txtEmail) {
+            if (txtEmail.val().length > 0) {
+                return validarEmailGenerico(txtEmail);
+            } else {
+                return true;
+            }
+        }
+        function validarInputEmailMasivo() {
+            var resp = true;
+            $('#divContacto .row.correo').each(function (i, row) {
+                resp = validarEmail($(row).find('#txtEmail'));
+                if (!resp)
+                    return false;
+            });
+            return resp;
+        }
+        function validarTipologiaTelefono(ddlTipoTelefono) {
+            if (isNaN(parseInt(ddlTipoTelefono.val()))) {
+                mensajeErrorTooltipInput(ddlTipoTelefono, 'Seleccione una tipología', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput(ddlTipoTelefono, '', false);
+                return true;
+            }
+        }
+        function validarInputNumericoObligatorio(campoNumerico) {
+            if (campoNumerico.val().length < 1) {
+                mensajeErrorTooltipInput(campoNumerico, 'Campo Obligatorio', true);
+                return false;
+            } else if (isNaN(parseInt(campoNumerico.val()))) {
+                mensajeErrorTooltipInput(campoNumerico, 'Solo se admiten números', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput(campoNumerico, '', false);
+                return true;
+            }
+        }
+        function validarInputNumerico(campoNumerico) {
+            if (campoNumerico.val().length > 0) {
+                if (isNaN(parseInt(campoNumerico.val()))) {
+                    mensajeErrorTooltipInput(campoNumerico, 'Solo se admiten números', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltipInput(campoNumerico, '', false);
+                    return true;
+                }
+            } else {
+                mensajeErrorTooltipInput(campoNumerico, '', false);
+                return true;
+            }
+        }
+        function validarCodigoArea(txtCodigoArea) {
+            var codigosArea = ['58', '57', '55', '52', '51', '53', '32', '33', '34', '35', '2', '72', '71', '73', '75', '41', '42', '43', '45', '63', '65', '64', '67', '61', '9', '02', '09'];
+            if ($.inArray(txtCodigoArea.val().trim(), codigosArea) !== -1) {
+                mensajeErrorTooltipInput(txtCodigoArea, '', false);
+                return true;
+            } else {
+                mensajeErrorTooltipInput(txtCodigoArea, 'Código no válido', true);
+                return false;
+            }
+        }
+        function validarInputTelefonoMasivo() {
+            var resp = true;
+            $('#divContacto .row.fono').each(function (i, row) {
+                if ((isNaN(parseInt($(row).find('#ddlTipoTelefono option:selected').val())) === false) || $(row).find('#txtCodigoArea').val().length > 0 || $(row).find('#txtTelefono').val().length > 0 || $(row).find('#txtExtension').val().length > 0) {
+                    resp = validarTipologiaTelefono($(row).find('#ddlTipoTelefono option:selected'));
+                    if (!resp)
+                        return false;
+                    resp = ((validarInputNumericoObligatorio($(row).find('#txtCodigoArea'))) && (validarCodigoArea($(row).find('#txtCodigoArea'))));
+                    if (!resp)
+                        return false;
+                    resp = validarInputNumericoObligatorio($(row).find('#txtTelefono'));
+                    if (!resp)
+                        return false;
+                    resp = validarInputNumerico($(row).find('#txtExtension'));
+                    if (!resp)
+                        return false;
+                } else {
+                    return true;
+                }
+            });
+            return resp;
+        }
+        function validarMedioContacto() {
+            var existeCorreo = true;
+            var existeFono = true;
+            $('#divContacto .row.correo').each(function (i, row) {
+                if ($(row).find('#txtEmail').val().length === 0) {
+                    existeCorreo = false;
+                    return false;
+                }
+            });
+            $('#divContacto .row.fono').each(function (i, row) {
+                if ($(row).find('#txtTelefono').val().length === 0) {
+                    existeFono = false;
+                    return false;
+                }
+            });
+            var resp = (existeCorreo || existeFono);
+            if (resp === false) {
+                mostrarVentanaInformacion("Debe ingresar un e-mail o un teléfono de contacto de la persona.");
+            }
+            return resp;
+        }
+
+        //Validar Direccion
+
+        $('.btnAgregarCorreo').click(function () {
+            var divCorreo = $(this).closest('.correo');
+            var cloned = divCorreo.clone(true);
+            cloned.insertAfter(divCorreo);
+            cloned.find("input[name='txtEmail']").val('');
+            cloned.find('.btnAgregarCorreo').remove();
+            cloned.find('.btnEliminarCorreo').removeClass('hidden');
+            RedimensionarColumnas();
+        });
+        $('#divContacto').on("click", ".btnEliminarCorreo", function () {
+            $(this).closest('.correo').remove();
+            RedimensionarColumnas();
+        });
+        $('.btnAgregarTelefono').click(function () {
+            var divFono = $(this).closest('.fono');
+            var cloned = divFono.clone(true);
+            cloned.insertAfter(divFono);
+            cloned.find("input[name='ddlTipoTelefono']").val(cloned.find("input[name='ddlTipoTelefono']").find('option:first').val());
+            cloned.find("input[name='txtCodigoArea']").val('');
+            cloned.find("input[name='txtTelefono']").val('');
+            cloned.find("input[name='txtExtension']").val('');
+            cloned.find('.btnAgregarTelefono').remove();
+            cloned.find('.btnEliminarTelefono').removeClass('hidden');
+            cloned.prepend($("<div class='divider' style='margin-top: -5px;'></div>"));
+            RedimensionarColumnas();
+        });
+        $('#divContacto').on("click", ".btnEliminarTelefono", function () {
+            $(this).closest('.fono').remove();
+            RedimensionarColumnas();
+        });
+        $('.btnAgregarDireccion').click(function () {
+            var divDireccion = $(this).closest('.direccion');
+            var cloned = divDireccion.clone(true);
+            cloned.insertAfter(divDireccion);
+            cloned.find("input[name='ddlTipoDireccion']").val(cloned.find("input[name='ddlTipoDireccion']").find('option:first').val());
+            cloned.find("input[name='txtComplemento']").val('');
+            cloned.find("input[name='txtCalle']").val('');
+            cloned.find("input[name='ddlComuna']").val(cloned.find("input[name='ddlComuna']").find('option:first').val());
+            cloned.find("input[name='txtNumeroDireccion']").val('');
+            cloned.find("input[name='txtCodigoPostal']").val('');
+            cloned.prepend($("<div class='divider' style='margin-top: -5px;'></div>"));
+            cloned.find('.btnAgregarDireccion').remove();
+            cloned.find('.btnEliminarDireccion').removeClass('hidden');
+            RedimensionarColumnas();
+        });
+        $('#divDireccion').on("click", ".btnEliminarDireccion", function () {
+            $(this).closest('.direccion').remove();
+            RedimensionarColumnas();
+        });
+        function setearFormularioPersona() {
+            $("#ddlTipoPersona").val($("#ddlTipoPersona option:first").val());
+            $('#txtRut').val('');
+            $('#txtNombre').val('');
+            $("#txtPaterno").val('');
+            $("#txtMaterno").val('');
+            $('#divGenero').hide();
+            $('#divPaterno').hide();
+            $('#divMaterno').hide();
+            $("#ddlGenero").val($("#ddlGenero option:first").val());
+            var contCorreo = 1, cantCorreo = $('#divContacto .row.correo').length;
+            $('#divContacto .row.correo').each(function (i, row) {
+                if (contCorreo == cantCorreo) {
+                    $(row).find('#txtEmail').val('');
+                } else {
+                    $(this).remove();
+                    contCorreo++;
+                }
+            });
+            var contFono = 1, cantFono = $('#divContacto .row.fono').length;
+            $('#divContacto .row.fono').each(function (i, row) {
+                if (contFono == cantFono) {
+                    $("#ddlTipoTelefono").val($("#ddlTipoTelefono option:first").val());
+                    $(row).find('#txtCodigoArea').val('');
+                    $(row).find('#txtTelefono').val('');
+                    $(row).find('#txtExtension').val('');
+                } else {
+                    $(this).remove();
+                    contFono++;
+                }
+            });
+            var contDireccion = 1, cantDireccion = $('#divDireccion .row.direccion').length;
+            $('#divDireccion .row.direccion').each(function (i, row) {
+                if (contDireccion === cantDireccion) {
+                    $(row).find("#ddlTipoDireccion").val($("#ddlTipoDireccion option:first").val());
+                    $(row).find('#txtCalle').val('');
+                    $(row).find('#txtNumeroDireccion').val('');
+                    $(row).find('#txtComplemento').val('');
+                    $(row).find("#ddlComuna").val($("#ddlComuna option:first").val());
+                    $(row).find('#txtCodigoPostal').val('');
+                } else {
+                    $(this).remove();
+                    contDireccion++;
+                }
+            });
+            RedimensionarColumnas();
+        }
+        $('#btnCancelarIngresoPersona').click(function () {
+            $('#modalIngresarPersona').modal('hide');
+            setearFormularioPersona();
+        });
+        $('#btnIngresarPersona').click(function (e) {
+            if (validarTipoPersona() && validarRut() && validarNombreRazonSocial() && validarPaterno() && validarMaterno() && validarGenero() && validarMedioContacto() && validarInputEmailMasivo() && validarInputTelefonoMasivo()) {
+                $.ajax({
+                    url: urlIngresarPersona,
+                    data: $("form#frmIngresarPersona").serialize(),
+                    dataType: 'json',
+                    type: 'POST',
+                    success: function (data) {
+                        if (data.Success === "True") {
+                            var html = "";
+                            html += "<tr>";
+                            html += "<td>" + ($('#tblTitular tbody tr').length + 1) + "</td>";
+                            html += "<td nowrap>" + data.Persona.RutCompleto + "</td>";
+                            html += "<td nowrap>" + data.Persona.NombreRazonSocial + "</td>";
+                            html += "<td>" + ((data.Persona.TipoPersona != null) ? data.Persona.TipoPersona.Nombre : 'Sin Información') + "</td>";
+                            html += "<td>" + ((data.Persona.PersonaTamano != null) ? data.Persona.PersonaTamano.Tamano : 'Sin Información') + "</td>";
+                            html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPersona' value='" + data.Persona.PersonaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                            html += "</tr>";
+                            $('#tblTitular tbody').append(html);
+                            $('#modalIngresarPersona').modal('hide');
+                            $('#modalBuscarPersona').modal('hide');
+                            setearFormularioPersona();
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al crear el titular. Favor de intentarlo nuevamente.");
+                    }
+                });
+            }
+        });
+    });
+</script>

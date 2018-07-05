@@ -1,0 +1,393 @@
+﻿@using Sipros.Models.Enum;
+@using Sipros.SidenService;
+@using DataTransferObject.Dto;
+@model IList<VWS_ListadoPropuestaDto>
+
+@{
+    ViewBag.Title = "Listado de Propuestas Respondidas";
+    int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1, contadorDenuncia = 1;
+    var listadoPropuestaAccion = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
+    var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
+    IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionRespondida;
+    IList<PropuestaRespondida> listadoDenunciaRespondida = ViewBag.DenunciaRespondida;
+}
+
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (IsPost)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <button class="btn btn-default btn-mostrar-busqueda" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Búsqueda</button>
+                    <button class="btn btn-default btn-ocultar-busqueda" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Búsqueda</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default panel-busqueda-realizada">
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h4>Búsqueda Realizada:</h4>
+                                    @using (Html.BeginForm("Index", "Propuesta", FormMethod.Post, new { id = "frmFiltrarPropuesta", @class = "form-horizontal" }))
+                                    {
+                                        <div class="form-group">
+                                            @Html.Label("ddlAño", "Año", new { @class = "col-sm-5 control-label" })
+                                            <div class="col-sm-7">
+                                                @Html.DropDownList("ddlAño", null, "-", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-default pull-right hidden-mobile" id="btnEnviar">Buscar</button>
+                                        <div class="clearfix"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                <ul class="nav nav-tabs responsive">
+                                    <li class="active"><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-o"></i> Acciones de Pre-Instrucción (@Model.Count(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))</a></li>
+                                    <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
+                                    <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
+                                    <li><a data-toggle="tab" href="#denuncia"><i class="fa fa-file-text-o"></i> Denuncias (@listadoDenunciaRespondida.Count)</a></li>
+                                </ul>
+                                <div class="tab-content responsive">
+                                    <div id="preinstruccion" class="tab-pane fade in active">
+                                        @if (Model.Any(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))
+                                        {
+                                            <div class="top-buffer"></div>
+                                            <table id="btlPreInstruccion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Pre-Instrucción</th>
+                                                        <th>Fecha</th>
+                                                        <th>Propuesta</th>
+                                                        <th>Responsable</th>
+                                                        <th>Fecha Resolución</th>
+                                                        <th>Resolutor</th>
+                                                        <th>Resolución</th>
+                                                        @*<th>Detalle Resolución</th>*@
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (VWS_ListadoPropuestaDto item in Model.Where(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorPreInstruccion</td>
+                                                            <td data-label="Pre-Instrucción">
+                                                                <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                            </td>
+                                                            <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Propuesta">@item.TipoPropuesta</td>
+                                                            <td data-label="Responsable">@item.Responsable</td>
+                                                            <td data-label="Fecha Resolución">@(item.FechaResolucion != null ? item.FechaResolucion.Value.ToShortDateString() : string.Empty)</td>
+                                                            <td data-label="Resolutor">@item.Resolutor</td>
+                                                            <td data-label="Resolución">@((item.Resolucion == true) ? "Aprobado" : "Rechazado")</td>
+                                                            @*<td data-label="Detalle Resolución">
+                                                                @if (item.DetalleResolucion.Length > 40)
+                                                                {
+                                                                    @item.DetalleResolucion.Substring(0, 40)
+                                                                    @: <span title="@item.DetalleResolucion">...</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.DetalleResolucion
+                                                                }
+                                                            </td>*@
+                                                            <td data-label="Ver Detalle" nowrap>
+                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorPreInstruccion++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info top-buffer" role="alert">
+                                                No existen propuestas por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="antecedente" class="tab-pane fade in">
+                                        @if (Model.Any(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))
+                                        {
+                                            <div class="top-buffer"></div>
+                                            <table id="tblPreInstruccionAntecedente" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Pre-Instrucción</th>
+                                                        <th>Fecha</th>
+                                                        <th>Propuesta</th>
+                                                        <th>Responsable</th>
+                                                        <th>Fecha Resolución</th>
+                                                        <th>Resolutor</th>
+                                                        <th>Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (VWS_ListadoPropuestaDto item in Model.Where(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorAntecedente</td>
+                                                            <td data-label="Pre-Instrucción">
+                                                                <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                            </td>
+                                                            <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Propuesta">@item.TipoPropuesta</td>
+                                                            <td data-label="Responsable">@item.Responsable</td>
+                                                            <td data-label="Fecha Resolución">@item.FechaResolucion.Value.ToShortDateString()</td>
+                                                            <td data-label="Resolutor">@item.Resolutor</td>
+                                                            <td data-label="Resolución">@((item.Resolucion == true) ? "Aprobado" : "Rechazado")</td>
+                                                            <td data-label="Ver Detalle" nowrap>
+                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorAntecedente++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info top-buffer" role="alert">
+                                                No existen propuestas por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="agrupacion-preinstruccion" class="tab-pane fade in">
+                                        @if (Model.Any(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))
+                                        {
+                                            <div class="top-buffer"></div>
+                                            <table id="tblPreInstruccionAgrupacion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Pre-Instrucción</th>
+                                                        <th>Fecha</th>
+                                                        <th>Detalle</th>
+                                                        <th>Responsable</th>
+                                                        <th>Fecha Resolución</th>
+                                                        <th>Resolutor</th>
+                                                        <th>Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto item in listadoAgrupacionPendiente)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorAgrupacion</td>
+                                                            <td data-label="Pre-Instrucción">
+                                                                @if (item.PreInstruccionId.Contains(","))
+                                                                {
+                                                                    <ul class="fa-ul">
+                                                                        @foreach (string id in item.PreInstruccionId.Split(','))
+                                                                        {
+                                                                            <li><a href="@Url.Action("Ficha", "PreInstruccion", new {id = id})" target="_blank"><i class="fa-li fa fa-book"></i> @id</a></li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                                }
+                                                            </td>
+                                                            <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Detalle">
+                                                                @if (item.Detalle.Length > 40)
+                                                                {
+                                                                    @item.Detalle.Substring(0, 40)
+                                                                    @: <span title="@item.Detalle">...</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.Detalle
+                                                                }
+                                                            </td>
+                                                            <td data-label="Responsable">@item.Responsable</td>
+                                                            <td data-label="Fecha Resolución">@item.FechaResolucion.Value.ToShortDateString()</td>
+                                                            <td data-label="Resolutor">@item.Resolutor</td>
+                                                            <td data-label="Resolución">@((item.Resolucion == true) ? "Aprobado" : "Rechazado")</td>
+                                                            <td data-label="Ver Detalle" nowrap>
+                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorAgrupacion++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info top-buffer" role="alert">
+                                                No existen propuestas por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="denuncia" class="tab-pane fade in">
+                                        @if (listadoDenunciaRespondida.Any())
+                                        {
+                                            <div class="top-buffer"></div>
+                                            <table id="tblDenuncia" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Fecha</th>
+                                                        <th>Expediente</th>
+                                                        <th>Detalle</th>
+                                                        <th>Responsable</th>
+                                                        <th>Fecha Resolución</th>
+                                                        <th>Resolutor</th>
+                                                        <th>Resolución</th>
+                                                        <th>Detalle Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (PropuestaRespondida item in listadoDenunciaRespondida)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorDenuncia</td>
+                                                            <td data-label="Fecha" nowrap="nowrap">@item.FechaIngreso.ToShortDateString()</td>
+                                                            <td data-label="Expediente" nowrap="nowrap">
+                                                                <ul class="sin-orden">
+                                                                    @if (item.Expedientes.Contains(","))
+                                                                    {
+                                                                        foreach (var expediente in item.Expedientes.Split(','))
+                                                                        {
+                                                                            <li>@expediente</li>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <li>@item.Expedientes</li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
+                                                            <td data-label="Detalle">
+                                                                @if (item.Detalle.Length > 40)
+                                                                {
+                                                                    @item.Detalle.Substring(0, 40)
+                                                                    @: <span title="@item.Detalle">...</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.Detalle
+                                                                }
+                                                            </td>
+                                                            <td data-label="Responsable">@item.Responsable</td>
+                                                            <td data-label="Fecha Resolución">@item.FechaResolucion.Value.ToShortDateString()</td>
+                                                            <td data-label="Resolutor">@item.ResponsableResolucion</td>
+                                                            <td data-label="Resolución">@((item.Resolucion == true) ? "Aprobado" : "Rechazado")</td>
+                                                            <td data-label="Detalle Resolución">
+                                                                @if (item.DetalleResolucion.Length > 40)
+                                                                {
+                                                                    @item.DetalleResolucion.Substring(0, 40)
+                                                                    @: <span title="@item.DetalleResolucion">...</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.DetalleResolucion
+                                                                }
+                                                            </td>
+                                                            <td data-label="Ver Detalle" nowrap>
+                                                                <a href="@Url.Action("DetallePropuestaDenuncia", "Propuesta", new {id = item.DenunciaPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorDenuncia++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info top-buffer" role="alert">
+                                                No existen propuestas por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                <h4>Filtro de Propuestas Respondidas</h4>
+                            </div>
+                            <div class="row">
+                                @using (Html.BeginForm("Index", "Propuesta", FormMethod.Post, new { id = "frmFiltrarPropuesta", @class = "form-horizontal" }))
+                                {
+                                    <div class="form-group">
+                                        @Html.Label("ddlAño", "Año", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.DropDownList("ddlAño", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-default pull-right" type="submit"><i class="fa fa-search"></i> Filtrar Listado</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        function validarAnno() {
+            if (isNaN(parseInt($('#ddlA_o').val()))) {
+                mostrarVentanaInformacion('Seleccione un año para realizar la búsqueda.');
+                return false;
+            } else
+                return true;
+        }
+        $('#frmFiltrarPropuesta').submit(function (e) {
+            if (validarAnno())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+    });
+</script>

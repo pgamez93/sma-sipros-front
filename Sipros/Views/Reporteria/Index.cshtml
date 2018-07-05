@@ -1,0 +1,223 @@
+﻿
+@{
+    ViewBag.Title = "Resumen General";
+}
+
+<!-- ESTILOS DASHBOARD -->
+<link rel="stylesheet" href="~/Content/dashboard/keen-dashboards.css">
+<link rel="stylesheet" href="~/Content/dashboard/dc.css">
+<link rel="stylesheet" href="~/Content/dashboard/custom.css">
+
+<!-- SCRIPT DASHBOARD-->
+<script src="~/Scripts/dashboard/d3.js"></script>
+<script src="~/Scripts/dashboard/queue.js"></script>
+<script src="~/Scripts/dashboard/crossfilter.js"></script>
+<script src="~/Scripts/dashboard/reductio.js"></script>
+<script src="~/Scripts/dashboard/dc.js"></script>
+<script src="~/Scripts/dashboard/keen.min.js"></script>
+<script src='~/Scripts/dashboard/graficar.js' type='text/javascript'></script>
+<script src="~/Scripts/dashboard/FileSaver.js"></script>
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <h4><i class="fa fa-bar-chart"></i> @ViewBag.Title</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div id="columna1" class="col-md-3">
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-4">
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" style="background-color: rgb(94, 158, 214);">
+                                                <span style="font-size: 13px; color: #ffffff; font-family: 'Open Sans', sans-serif; font-weight: 300;">Total Procedimientos Sancionatorios</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div id="nro-mp" style="font-family: 'Open Sans', sans-serif; font-weight: 700; font-size: 30px; color: rgb(94, 158, 214);"></div>
+                                                <i class="fa fa-gavel pull-right" style="font-size: 32px; margin-top: 4px; color: rgb(94, 158, 214);"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-4">
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" style="background-color: rgb(94, 158, 214);">
+                                                <span style="font-size: 13px; color: #ffffff; font-family: 'Open Sans', sans-serif; font-weight: 300;">del total Nacional</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div id="porc-mp" style="font-family: 'Open Sans', sans-serif; font-weight: 700; font-size: 30px; color: rgb(94, 158, 214);"></div>
+                                                <i class="fa fa-check pull-right" style="font-size: 32px; margin-top: 4px; color: rgb(94, 158, 214);"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-4">
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" style="background-color: rgb(94, 158, 214);">
+                                                <span style="font-size: 13px; color: #ffffff; font-family: 'Open Sans', sans-serif; font-weight: 300;">Unidades Fiscalizables</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div id="nro-uf" style="font-family: 'Open Sans', sans-serif; font-weight: 700; font-size: 30px; color: rgb(94, 158, 214);"></div>
+                                                <i class="fa fa-map-marker pull-right" style="font-size: 32px; margin-top: 4px; color: rgb(94, 158, 214);"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Procedimientos Sancionatorios iniciados por año
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="barra-año"></div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Procedimientos por Estados
+                                    </div>
+                                    <div class="chart-stage" style="height:700px">
+                                        <div class="table table-hover" id="tabla_resumen"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="columna2" class="col-md-3">
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Mapa Regiones
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="cl-chart"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="columna3" class="col-md-4">
+                                <div id="colregion" class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Procedimientos Sancionatorios por Región
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="barra-region"></div>
+                                    </div>
+                                </div>
+                                <div id="colcomuna" class="chart-wrapper" style="display: none">
+                                    <div class="chart-title">
+                                        Procedimientos Sancionatorios por Comuna
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="barra-comuna"></div>
+                                    </div>
+                                </div>
+                                <div id="colcategoria" class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Procedimientos Sancionatorios por Categoría
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="barra-categoria"></div>
+                                    </div>
+                                </div>
+                                <div id="colsubcat" class="chart-wrapper" style="display: none">
+                                    <div class="chart-title">
+                                        Procedimientos Sancionatorios por Subcategoría
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="barra-subcategoria"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="columna4" class="col-md-2">
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Región
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="mregion"></div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Comunas
+                                        @*<span class="field-tip">
+                                            (?)
+                                            <span class="tip-content">Si desea seleccionar varias comunas, usar Crtl + Click!</span>
+                                        </span>*@
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="mcomuna"></div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Categorías
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="mcat"></div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Subcategorías
+                                        @*<span class="field-tip">
+                                            (?)
+                                            <span class="tip-content">Si desea seleccionar varias subcategorías, usar Crtl + Click!</span>
+                                        </span>*@
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div id="msubcat"></div>
+                                    </div>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div class="chart-title">
+                                        Programas de Cumplimiento
+                                    </div>
+                                    <div class="chart-stage">
+                                        <div class='table table-hover' id="tabla_resumen_pdc"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a id="reset" class="pull-right" href="javascript:">Reset All</a>
+                                </div>
+                                @*<div style="clear: both; margin: 10px; float: right">
+                                    <div id="download-type" style="clear: both; float: right">
+                                        <div class="pull-right">
+                                            <label><input type=radio name="operation" value="raw" checked="true">&nbsp;Todos los Datos</label>
+                                            <label><input type=radio name="operation" value="table">&nbsp;Datos Seleccionados</label>
+                                        </div>
+                                    </div>
+                                    <div style="float: bottom">
+                                        <div class="btn btn-default pull-right" id="download">Descargar</div>
+                                    </div>
+                                </div>*@
+                            </div>
+                            <div class='actualizar'>
+                                Última actualización
+                                <p id="date"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        setTimeout(function(){
+            $('#mregion').find('select').addClass('form-control');
+            $('#mcat').find('select').addClass('form-control');
+            $('#mcomuna').closest('.chart-stage').css('overflow', 'initial').css('min-height', '45px');
+            $('#mcomuna').find('.dc-select-menu').attr('data-actions-box', 'true').attr('data-live-search', 'true').attr('data-selected-text-format', 'count > 1').attr('data-size', '5').attr('data-width', '100%').attr('multiple', 'multiple').addClass("selectpicker").selectpicker('refresh');
+            $('#msubcat').closest('.chart-stage').css('overflow', 'initial').css('min-height', '45px');
+            $('#msubcat').find('.dc-select-menu').attr('data-actions-box', 'true').attr('data-live-search', 'true').attr('data-selected-text-format', 'count > 1').attr('data-size', '5').attr('data-width', '100%').attr('multiple', 'multiple').addClass("selectpicker").selectpicker('refresh');
+        }, 500);
+    });
+</script>

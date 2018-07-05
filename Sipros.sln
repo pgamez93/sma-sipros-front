@@ -1,0 +1,96 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sipros", "Sipros\Sipros.csproj", "{E277163E-6492-4E21-B6B7-BF699F84F709}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Web", "Web", "{81662C9E-BFE6-4EE3-80A4-7E8582461D96}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Servicio", "Servicio", "{A03B11B8-6D7A-4B79-988A-41EDFD88CA17}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Datos", "Datos", "{103B1FD5-5107-4987-88B2-B533F2DDDCF3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataAccessLayer", "DataAccessLayer\DataAccessLayer.csproj", "{C90802A3-341B-45F2-BC3E-3357865B22EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataAccessObject", "DataAccessObject\DataAccessObject.csproj", "{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataTransferObject", "DataTransferObject\DataTransferObject.csproj", "{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logica", "Logica\Logica.csproj", "{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Servicio", "Servicio\Servicio.csproj", "{B8E41F0D-5E3C-4242-912A-8D219817B835}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E277163E-6492-4E21-B6B7-BF699F84F709}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E277163E-6492-4E21-B6B7-BF699F84F709}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E277163E-6492-4E21-B6B7-BF699F84F709}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E277163E-6492-4E21-B6B7-BF699F84F709}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C90802A3-341B-45F2-BC3E-3357865B22EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C90802A3-341B-45F2-BC3E-3357865B22EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C90802A3-341B-45F2-BC3E-3357865B22EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C90802A3-341B-45F2-BC3E-3357865B22EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E277163E-6492-4E21-B6B7-BF699F84F709} = {81662C9E-BFE6-4EE3-80A4-7E8582461D96}
+		{C90802A3-341B-45F2-BC3E-3357865B22EC} = {103B1FD5-5107-4987-88B2-B533F2DDDCF3}
+		{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31} = {103B1FD5-5107-4987-88B2-B533F2DDDCF3}
+		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0} = {103B1FD5-5107-4987-88B2-B533F2DDDCF3}
+		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
+		{B8E41F0D-5E3C-4242-912A-8D219817B835} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 7
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = http://tfs:8080/tfs
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = DataAccessLayer\\DataAccessLayer.csproj
+		SccProjectTopLevelParentUniqueName1 = Sipros.sln
+		SccProjectName1 = DataAccessLayer
+		SccLocalPath1 = DataAccessLayer
+		SccProjectUniqueName2 = DataAccessObject\\DataAccessObject.csproj
+		SccProjectTopLevelParentUniqueName2 = Sipros.sln
+		SccProjectName2 = DataAccessObject
+		SccLocalPath2 = DataAccessObject
+		SccProjectUniqueName3 = DataTransferObject\\DataTransferObject.csproj
+		SccProjectTopLevelParentUniqueName3 = Sipros.sln
+		SccProjectName3 = DataTransferObject
+		SccLocalPath3 = DataTransferObject
+		SccProjectUniqueName4 = Logica\\Logica.csproj
+		SccProjectTopLevelParentUniqueName4 = Sipros.sln
+		SccProjectName4 = Logica
+		SccLocalPath4 = Logica
+		SccProjectUniqueName5 = Servicio\\Servicio.csproj
+		SccProjectTopLevelParentUniqueName5 = Sipros.sln
+		SccProjectName5 = Servicio
+		SccLocalPath5 = Servicio
+		SccProjectUniqueName6 = Sipros\\Sipros.csproj
+		SccProjectTopLevelParentUniqueName6 = Sipros.sln
+		SccProjectName6 = Sipros
+		SccLocalPath6 = Sipros
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="b3fa531abb794b519fbca507f34336fb" Name="Diagram1" ZoomLevel="88">
+        <EntityTypeShape EntityType="SifModel.MedidaProvisional" Width="1.75" PointX="0.75" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="SifModel.MedidaProvisionalDocumentoTipo" Width="2.625" PointX="8.375" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="SifModel.MedidaProvisionalDocumentoProcesoPublico" Width="1.5" PointX="7.5" PointY="4.5" />
+        <EntityTypeShape EntityType="SifModel.MedidaProvisionalDocumento" Width="3.125" PointX="3.625" PointY="0.875" />
+        <AssociationConnector Association="SifModel.FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId" />
+        <AssociationConnector Association="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_3" />
+        <AssociationConnector Association="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_5" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

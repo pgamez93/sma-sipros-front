@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd2" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" />
+  <xs:import schemaLocation="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/DataTransferObject" />
+  <xs:element name="AsociarDenunciadoPorFormulacionCargos">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="denunciaId" nillable="true" type="q1:ArrayOfint" />
+        <xs:element xmlns:q2="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="personaId" nillable="true" type="q2:ArrayOfint" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AsociarDenunciadoPorFormulacionCargosResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="AsociarDenunciadoPorFormulacionCargosResult" nillable="true" type="q3:Proceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FinalizarDenunciaPorFormulacionCargos">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q4="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="denunciaId" nillable="true" type="q4:ArrayOfint" />
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="documento" nillable="true" type="q5:Documento" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FinalizarDenunciaPorFormulacionCargosResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="FinalizarDenunciaPorFormulacionCargosResult" nillable="true" type="q6:Proceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDenunciaById">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q7="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="denunciaId" nillable="true" type="q7:ArrayOfint" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDenunciaByIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q8="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="GetDenunciaByIdResult" nillable="true" type="q8:ArrayOfDenuncia" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDenunciaByUnidadFiscalizableIdRegionId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q9="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="unidadFiscalizableId" nillable="true" type="q9:ArrayOfint" />
+        <xs:element xmlns:q10="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="regionId" nillable="true" type="q10:ArrayOfint" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDenunciaByUnidadFiscalizableIdRegionIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q11="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="GetDenunciaByUnidadFiscalizableIdRegionIdResult" nillable="true" type="q11:ArrayOfDenuncia" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetPropuestaById">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="denunciaPropuestaId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetPropuestaByIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q12="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="GetPropuestaByIdResult" nillable="true" type="q12:DenunciaPropuesta" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GuardarComprobanteSafa">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q13="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="denunciaId" nillable="true" type="q13:ArrayOfint" />
+        <xs:element minOccurs="0" name="rutaDocumento" nillable="true" type="xs:string" />
+        <xs:element xmlns:q14="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="documento" nillable="true" type="q14:Documento" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GuardarComprobanteSafaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q15="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="GuardarComprobanteSafaResult" nillable="true" type="q15:Proceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GuardarExcepcionSistema">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="capaSistema" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="nombreClase" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="nombreMetodo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="tipoExcepcion" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="primerInnerException" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="segundoInnerException" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="mensajeExcepcion" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="trazaExcepcion" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GuardarExcepcionSistemaResponse">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListarPropuestaPendientePreInstruccion">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListarPropuestaPendientePreInstruccionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q16="http://schemas.datacontract.org/2004/07/DataTransferObject" minOccurs="0" name="ListarPropuestaPendientePreInstruccionResult" nillable="true" type="q16:ArrayOfPropuesta" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListarPropuestaPreInstruccion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="añoPropuesta" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListarPropuestaPreInstruccionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q17="http://schemas.datacontract.org/2004/07/DataTransferObject" minOccurs="0" name="ListarPropuestaPreInstruccionResult" nillable="true" type="q17:ArrayOfPropuestaRespondida" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaPropuestaPreInstruccion">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="denunciaPropuestaId" type="xs:int" />
+        <xs:element minOccurs="0" name="respuestaPropuesta" type="xs:boolean" />
+        <xs:element minOccurs="0" name="detalleResolucion" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaPropuestaPreInstruccionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q18="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="RespuestaPropuestaPreInstruccionResult" nillable="true" type="q18:Proceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaSafa">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q19="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="denunciaId" nillable="true" type="q19:ArrayOfint" />
+        <xs:element minOccurs="0" name="respuesta" type="xs:boolean" />
+        <xs:element minOccurs="0" name="numeroSafa" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="procesoFiscalizacionId" type="xs:int" />
+        <xs:element minOccurs="0" name="rutaDocumento" nillable="true" type="xs:string" />
+        <xs:element xmlns:q20="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="documento" nillable="true" type="q20:Documento" />
+        <xs:element minOccurs="0" name="usuarioId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RespuestaSafaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q21="http://schemas.datacontract.org/2004/07/DataTransferObject.Model" minOccurs="0" name="RespuestaSafaResult" nillable="true" type="q21:Proceso" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

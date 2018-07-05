@@ -1,0 +1,753 @@
+﻿@using System.Globalization
+@using System.Web.Configuration
+@using LibreriaBaseSma.BusquedaService
+@model FichaProcesoFiscalizacion
+@{
+    ViewBag.Title = TempData["title"];
+    var ofc = 0;
+    var den = 0;
+    var pdc = 0;
+    var mp = 0;
+    var req = 0;
+}
+
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <b class="b2">@Model.ProcesoFiscalizacionId - <i class='fa fa-folder-o' aria-hidden='true'></i> @Model.Expediente</b>
+            <h4 data-toggle="collapse" data-target="#dInformacion"><i class="fa fa-address-card-o" aria-hidden="true"></i> Información <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+            <div id="dInformacion" class="collapse in">
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div>
+
+                                <div>
+                                    <label class="col-sm-2 control-label" for="UnidadFiscalizable"> Unidad Fiscalizable </label>
+                                    <div class="col-sm-4">
+                                        @Html.Raw(Model.UnidadFiscalizableHtml)
+                                    </div>
+
+                                    <label class="col-sm-2 control-label" for="Expediente"> Expediente </label>
+                                    <div class="col-sm-4">@Model.Expediente</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div>
+
+                                <label class="col-sm-2 control-label" for="Region"> Región </label>
+                                <div class="col-sm-4">
+                                    @Html.Raw(Model.RegionHtml)
+                                </div>
+
+                                <label class="col-sm-2 control-label" for="Etapa"> Estado </label>
+                                <div class="col-sm-4">@Model.NombreEstadoGeneral </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Origen"> Origen </label>
+                                <div class="col-sm-4">
+                                    @Html.Raw(Model.OrigenHtml)
+                                </div>
+                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
+                                <div class="col-sm-4"> </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Mes"> Mes </label>
+                                <div class="col-sm-4"> @Model.NombreMesCalendario - @Model.AnoCalendario </div>
+                                <label class="col-sm-2 control-label" for="Mes"> Tiempo de Ejecución </label>
+                                <div class="col-sm-4"> </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Funcionarios"> Funcionarios </label>
+                                <div class="col-sm-4">
+                                    @Html.Raw(Model.PersonaHtml)
+                                </div>
+                                <label class="col-sm-2 control-label" for="Organismos"> Organismos </label>
+                                <div class="col-sm-4">
+                                    @Html.Raw(Model.OrganismoPublicoHtml)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="row">
+                            <div class="panel panel-default">
+                                <div class="panel-body" style="height: 100%;">
+                                    <h4>Mapa</h4>
+                                    <div id="mapa" style="height: 221px; padding-bottom: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*ACTIVIDADES*@
+@if (Model.ActividadEI.Any())
+{
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4 data-toggle="collapse" data-target="#dActividades"><i class="fa fa-share-alt" aria-hidden="true"></i> Actividades <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+                <div id="dActividades" class="collapse in">
+                    <div class="panel-body" style="height: 90%;">
+                        <div class="panel with-nav-tabs panel-template">
+                            <div class="panel-heading">
+                                <ul class="nav nav-tabs nav-justified responsive">
+                                    <li class="active"><a href="#p_10" data-toggle="tab"><i class="fa fa-search"></i> Inspección Ambiental</a></li>
+                                    <li><a href="#p_20" data-toggle="tab"><i class="fa fa-files-o"></i> Exámen de Información</a></li>
+                                    <li><a href="#p_30" data-toggle="tab"><i class="fa fa-flask"></i> Medición muestreo y análisis</a></li>
+                                </ul>
+                            </div>
+                            <div class="tab-content">
+                                <div class="tab-pane fade active in " id="p_10">
+                                    @if (Model.ActividadIA.Any())
+                                    {
+                                        <table id="tablaActividadIA" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                                            <thead>
+                                                <tr>
+
+                                                    @*<th>Actividad Id</th>*@
+                                                    <th>Fecha Inspección</th>
+                                                    <th>Hora Inicio</th>
+                                                    <th>Hora Término</th>
+                                                    <th>Fecha Planificado</th>
+                                                    <th>Ejecutado</th>
+                                                    <th>Funcionarios</th>
+                                                    <th>Organismos Públicos<br />Encomendados</th>
+                                                    <th>Fecha Ejecución</th>
+                                                    <th>Estaciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ActividadIA)
+                                                {
+                                                    <tr>
+
+                                                        @*<td>@item.ActividadFiscalizacionId</td>*@
+                                                        <td>@((item.FechaInspeccion != null) ? Convert.ToDateTime(item.FechaInspeccion).ToShortDateString() : "")</td>
+                                                        <td>@((item.HoraInicio != null) ? Convert.ToDateTime(item.HoraInicio).ToString() : "")</td>
+                                                        <td>@((item.HoraTermino != null) ? Convert.ToDateTime(item.HoraTermino).ToString(CultureInfo.InvariantCulture) : "")</td>
+                                                        <td>@((item.FechaPlanificado != null) ? Convert.ToDateTime(item.FechaPlanificado).ToShortDateString() : "")</td>
+                                                        <td>@(item.Ejecutado ? "SI" : "NO")</td>
+                                                        <td>@Html.Raw(item.PersonaHtml)</td>
+                                                        <td>@Html.Raw(item.OrganismoPublicoHtml)</td>
+                                                        <td>@((item.FechaEjecutado != null) ? Convert.ToDateTime(item.FechaEjecutado).ToShortDateString() : "")</td>
+                                                        <td>
+                                                            <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info" role="alert">No existen actividades de Inspeción Ambiental asociadas al Proceso de Fiscalización</div>
+                                    }
+                                </div>
+                                <div class="tab-pane fade " id="p_20">
+                                    <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                        <thead>
+                                            <tr>
+                                                @*<th>ActividadId </th>*@
+                                                <th>Fecha Planificación </th>
+                                                <th>Fecha Ejecución</th>
+                                                <th>Organismo Público <br />Encomendado </th>
+                                                <th>Tipo Reporte</th>
+                                                <th>Nombre Reporte<br />Descripción</th>
+                                                <th>Estado</th>
+                                                <th>Instrumentos</th>
+                                                <th>Unidad Fiscalizable</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var a in Model.ActividadEI)
+                                            {
+                                                <tr>
+                                                    @*<td>@a.ActividadFiscalizacionId</td>*@
+                                                    <td>@((a.FechaPlanificado != null) ? Convert.ToDateTime(a.FechaPlanificado).ToShortDateString() : "")</td>
+                                                    <td>@((a.FechaEjecutado != null) ? Convert.ToDateTime(a.FechaEjecutado).ToShortDateString() : "")</td>
+                                                    <td>@Html.Raw(a.OrganismoPublicoHtml)</td>
+                                                    <td nowrap>@a.GlosaAntecedenteTipo </td>
+                                                    <td><b>@a.NombreInforme</b><br />@a.Descripcion</td>
+                                                    <td>@a.NombreEstado</td>
+                                                    <td nowrap>@Html.Raw(a.InstrumentoCortoHtml)</td>
+                                                    <td>@Html.Raw(a.UnidadFiscalizableHtml)</td>
+                                                    <td>
+                                                        <a href='@Url.Action("SeguimientoAmbiental", "Ficha", new {id = @a.InformeId})' title='Ver Ficha' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="tab-pane fade " id="p_30">
+                                    @if (Model.ActividadMMA.Any())
+                                    {
+                                        <table id="tablaActividadMMA" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                                            <thead>
+                                                <tr>
+                                                    @*<th>Actividad Id</th>*@
+                                                    <th>Planificado</th>
+                                                    <th>Fecha Planificado</th>
+                                                    <th>Ejecutado</th>
+                                                    <th>Fecha Ejecución</th>
+                                                    <th>Encomendada</th>
+                                                    <th>Nombre Equipo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ActividadMMA)
+                                                {
+                                                    <tr>
+                                                        @*<td>@item.ActividadFiscalizacionId</td>*@
+                                                        <td>@(item.Planificado ? "SI" : "NO")</td>
+                                                        <td>@((item.FechaPlanificado != null) ? Convert.ToDateTime(item.FechaPlanificado).ToShortDateString() : "")</td>
+                                                        <td>@(item.Ejecutado ? "SI" : "NO")</td>
+                                                        <td>@((item.FechaEjecutado != null) ? Convert.ToDateTime(item.FechaEjecutado).ToShortDateString() : "")</td>
+                                                        <td>@(item.Encomendada ? "SI" : "NO")</td>
+                                                        <td>@item.NombreEquipo</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info" role="alert">No existen actividades de Medición Muestreo y Análisis asociadas al Proceso de Fiscalización</div>
+                                    }
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@if (Model.Safa.Any())
+{
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4 data-toggle="collapse" data-target="#dSafas"><i class="fa fa-tasks" aria-hidden="true"></i> SAFAS <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+                <div id="dSafas" class="collapse in">
+                    <div class="panel panel-default">
+                        <div class="panel-body" style="height: 90%;">
+                            <div class="panel with-nav-tabs panel-template">
+                                <div class="panel-heading">
+                                    <ul class="nav nav-tabs nav-justified responsive">
+                                        <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-eye"></i> Denuncia</a></li>
+                                        <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Oficio</a></li>
+                                        <li><a href="#p_3" data-toggle="tab"><i class="fa fa-cogs"></i> Programa Cumplimiento</a></li>
+                                        <li><a href="#p_4" data-toggle="tab"><i class="fa fa-cogs"></i> Medida Provisional</a></li>
+                                        <li><a href="#p_5" data-toggle="tab"><i class="fa fa-file"></i> Requerimiento Otra Institución</a></li>
+                                    </ul>
+                                </div>
+
+                                <div class="tab-content">
+                                    <div class="tab-pane fade active in" id="p_1">
+
+                                        @if (Model.Safa.Any())
+                                        {
+                                            if (Model.Safa.Any(f => f.DenunciaHtml != null))
+                                            {
+                                                <table id="tablaSafaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número SAFA </th>
+                                                            <th>Estado</th>
+                                                            <th>Origen </th>
+                                                            <th>Mes </th>
+                                                            <th>Fecha Limite </th>
+                                                            <th>Actividad </th>
+                                                            <th>Causa </th>
+                                                            <th>Descripción </th>
+                                                            <th>Denuncia</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var safa in Model.Safa)
+                                                        {
+                                                            <tr>
+                                                                <td>@safa.SafaNumero</td>
+                                                                <td>@safa.NombreSafaEstado</td>
+                                                                <td>@safa.NombreSafaOrigen</td>
+                                                                <td>@safa.NombreMes</td>
+                                                                <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                                <td>@safa.ActividadPropuesta</td>
+                                                                <td>@safa.CausaSolicitud</td>
+                                                                <td>@safa.Descripcion</td>
+                                                                <td>@Html.Raw(safa.DenunciaHtml)</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">No existen Denuncias asociadas al SAFA</div>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="tab-pane fade" id="p_2">
+                                        @if (Model.Safa.Any())
+                                        {
+                                            if (Model.Safa.Any(f => f.OficioHtml != null))
+                                            {
+                                                <table id="tablaSafaOficio" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número SAFA </th>
+                                                            <th>Estado</th>
+                                                            <th>Origen </th>
+                                                            <th>Mes </th>
+                                                            <th>Fecha Limite </th>
+                                                            <th>Actividad </th>
+                                                            <th>Causa </th>
+                                                            <th>Descripción </th>
+                                                            <th>Motivo Oficio </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var safa in Model.Safa)
+                                                        {
+                                                            <tr>
+                                                                <td>@safa.SafaNumero</td>
+                                                                <td>@safa.NombreSafaEstado</td>
+                                                                <td>@safa.NombreSafaOrigen</td>
+                                                                <td>@safa.NombreMes</td>
+                                                                <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                                <td>@safa.ActividadPropuesta</td>
+                                                                <td>@safa.CausaSolicitud</td>
+                                                                <td>@safa.Descripcion</td>
+                                                                <td>@Html.Raw(safa.OficioHtml)</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">No existen Oficios asociadas al SAFA</div>
+
+                                            }
+                                        }
+                                    </div>
+                                    <div class="tab-pane fade" id="p_3">
+                                        @if (Model.Safa.Any())
+                                        {
+                                            if (Model.Safa.Any(f => f.ProgramaCumplimientoHtml != null))
+                                            {
+                                                <table id="tablaSafaProgramaCumplimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número SAFA</th>
+                                                            <th>Estado</th>
+                                                            <th>Orígen </th>
+                                                            <th>Mes </th>
+                                                            <th>Fecha Limite </th>
+                                                            <th>Actividad </th>
+                                                            <th>Causa </th>
+                                                            <th>Descripción </th>
+                                                            <th>Programa Cumplimiento </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var safa in Model.Safa)
+                                                        {
+                                                            <tr>
+                                                                <td>@safa.SafaNumero</td>
+                                                                <td>@safa.NombreSafaEstado</td>
+                                                                <td>@safa.NombreSafaOrigen</td>
+                                                                <td>@safa.NombreMes</td>
+                                                                <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                                <td>@safa.ActividadPropuesta</td>
+                                                                <td>@safa.CausaSolicitud</td>
+                                                                <td>@safa.Descripcion</td>
+                                                                <td>@Html.Raw(safa.ProgramaCumplimientoHtml)</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                    }
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">No existen Programas de Cumplimiento asociados al SAFA</div>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="tab-pane fade" id="p_4">
+                                        @if (Model.Safa.Any())
+                                        {
+                                            if (Model.Safa.Any(f => f.MedidaProvisionalHtml != null))
+                                            {
+                                                <table id="tablaSafaMedidaProvisional" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número SAFA </th>
+                                                            <th>Estado</th>
+                                                            <th>Origen </th>
+                                                            <th>Mes </th>
+                                                            <th>Fecha Límite </th>
+                                                            <th>Actividad </th>
+                                                            <th>Causa </th>
+                                                            <th>Descripción </th>
+                                                            <th>Medida Provisional</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var safa in Model.Safa)
+                                                        {
+                                                            <tr>
+                                                                <td>@safa.SafaNumero</td>
+                                                                <td>@safa.NombreSafaEstado</td>
+                                                                <td>@safa.NombreSafaOrigen</td>
+                                                                <td>@safa.NombreMes</td>
+                                                                <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                                <td>@safa.ActividadPropuesta</td>
+                                                                <td>@safa.CausaSolicitud</td>
+                                                                <td>@safa.Descripcion</td>
+                                                                <td>@Html.Raw(safa.MedidaProvisionalHtml)</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">No existen Medidas Provisionales asociados al SAFA</div>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="tab-pane fade" id="p_5">
+                                        @if (Model.Safa.Any())
+                                        {
+                                            if (Model.Safa.Any(f => f.ReqOtraInstitucionHtml != null))
+                                            {
+                                                <table id="tablaSafaRequerimientoOtraInstitucion" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                                    <thead>
+                                                    <tr>
+                                                        <th>Número SAFA </th>
+                                                        <th>Estado</th>
+                                                        <th>Origen </th>
+                                                        <th>Mes </th>
+                                                        <th>Fecha Límite </th>
+                                                        <th>Actividad </th>
+                                                        <th>Causa </th>
+                                                        <th>Descripción </th>
+                                                        @*<th>Documento</th>*@
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    @foreach (var safa in Model.Safa)
+                                                    {
+                                                        <tr>
+                                                            <td>@safa.SafaNumero</td>
+                                                            <td>@safa.NombreSafaEstado</td>
+                                                            <td>@safa.NombreSafaOrigen</td>
+                                                            <td>@safa.NombreMes</td>
+                                                            <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                            <td>@safa.ActividadPropuesta</td>
+                                                            <td>@safa.CausaSolicitud</td>
+                                                            <td>@safa.Descripcion</td>
+                                                            @*<td>@Html.Raw(safa.ReqOtraInstitucionHtml)</td>*@
+                                                        </tr>
+                                                    }
+                                                    </tbody>
+                                                </table>
+                                            }
+
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">No existen requerimientos de informacion asociados al SAFA</div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+    @*DOCUMENTOS*@
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Expediente <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+                <div id="dDocumento" class="collapse in">
+                    <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                        <thead>
+                            <tr>
+                                <th>Tipo </th>
+                                <th>Titulo</th>
+                                <th>Fecha Documento</th>
+                                <th>Nombre </th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (Documento item in Model.Documento)
+                            {
+                                <tr>
+                                    <td>@item.TipoDocumento</td>
+                                    <td nowrap>@item.TituloDocumento </td>
+                                    <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                                    <td nowrap>@item.FileName </td>
+                                    <td>
+                                        <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="mEstaciones" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 50%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title">Estaciones </h4>
+                </div>
+                <div class="modal-body">
+                    <div id="mapaEstacion" style="height: 221px; padding-bottom: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        initMap();
+        var marker;
+        var map;
+        var infowindow;
+        var activeInfoWindow;
+        var bounds;
+
+        function levantarEstacion(id, tipoBusqueda) {
+            $('#mEstaciones').on('shown.bs.modal', function (e) {
+                setTimeout(function () { initMapEstacion(id, tipoBusqueda); }, 50);
+                //RedimensionarColumnas();
+            });
+
+            //initMapEstacion(id, tipoBusqueda);
+            mostrarModal("mEstaciones");
+        }
+
+        $('#dInformacion').on('shown.bs.collapse', function (e) {
+            initMap();
+        });
+
+
+        function initMap() {
+
+            var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
+            var mapOptions = {
+                zoom: 8, center: punto //,mapTypeId: 'satellite'
+            }
+            bounds = new google.maps.LatLngBounds();
+
+            map = new google.maps.Map(document.getElementById('mapa'), mapOptions);
+
+            searchMarker(bounds);
+
+            google.maps.event.trigger(map, 'resize');
+            google.maps.event.addDomListener(window, 'load', initMap);
+            google.maps.event.addDomListener(window, 'resize', function () {
+                map.fitBounds(bounds);
+                map.setCenter(bounds.getCenter());
+            });
+        }
+
+        function initMapEstacion(id, tipo) {
+            var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
+            var mapOptions = {
+                zoom: 8, center: punto //,mapTypeId: 'satellite'
+            }
+            bounds = new google.maps.LatLngBounds();
+
+            map = new google.maps.Map(document.getElementById('mapaEstacion'), mapOptions);
+
+            ObtenerCoordenadas(bounds, id, tipo);
+
+            google.maps.event.trigger(map, 'resize');
+            google.maps.event.addDomListener(window, 'load', initMap);
+            google.maps.event.addDomListener(window, 'resize', function () {
+                map.fitBounds(bounds);
+                map.setCenter(bounds.getCenter());
+            });
+        }
+
+
+
+        function ObtenerCoordenadas(bounds, id, tipo) {
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
+                data: { id: id, tipoBusqueda: tipo },
+                success: function (data) {
+
+                    $.each(data, function (i, item) {
+                        var infowindow;
+                        var image;
+
+                        if (item.EstacionTipoId == null) { //UF
+                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
+                                new google.maps.Size(58, 45),
+                                new google.maps.Point(0, 0),
+                                new google.maps.Point(15, 45)
+                            );
+                            infowindow = new google.maps.InfoWindow({
+                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b>"
+
+                            });
+                        } else {
+                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapEstacion"]",
+                                new google.maps.Size(58, 45),
+                                new google.maps.Point(0, 0),
+                                new google.maps.Point(15, 45)
+                            );
+                            infowindow = new google.maps.InfoWindow({
+                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b><br/>Nombre: <b>" + item.NombreEstacion + "</b><br/>Tipo: <b>" + item.GlosaEstacionTipo + "</b>"
+                            });
+                        }
+
+                        var marker = new google.maps.Marker({
+                            position: new google.maps.LatLng(item.Latitud, item.Longitud),
+                            map: map,
+                            icon: image,
+                            draggable: false
+                        });
+
+                        bounds.extend(marker.position);
+
+                        marker.addListener('click', function () {
+                            activeInfoWindow && activeInfoWindow.close();
+                            infowindow.open(map, marker);
+                            activeInfoWindow = infowindow;
+                        });
+
+                    });
+
+                    map.fitBounds(bounds);
+                    map.setCenter(bounds.getCenter());
+                },
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            });
+
+        }
+
+
+        function searchMarker(bounds) {
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
+                data: { id: '@Model.ProcesoFiscalizacionId', tipoBusqueda: 1 },
+                success: function (data) {
+
+                    $.each(data, function (i, item) {
+                        var infowindow;
+                        var image;
+
+                        if (item.EstacionTipoId == null) { //UF
+                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
+                                new google.maps.Size(58, 45),
+                                new google.maps.Point(0, 0),
+                                new google.maps.Point(15, 45)
+                            );
+                            infowindow = new google.maps.InfoWindow({
+                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b>"
+
+                            });
+                        } else {
+                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapEstacion"]",
+                                new google.maps.Size(58, 45),
+                                new google.maps.Point(0, 0),
+                                new google.maps.Point(15, 45)
+                            );
+                            infowindow = new google.maps.InfoWindow({
+                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b><br/>Nombre: <b>" + item.NombreEstacion + "</b><br/>Tipo: <b>" + item.GlosaEstacionTipo + "</b>"
+                            });
+                        }
+
+                        var marker = new google.maps.Marker({
+                            position: new google.maps.LatLng(item.Latitud, item.Longitud),
+                            map: map,
+                            icon: image,
+                            draggable: false
+                        });
+
+                        bounds.extend(marker.position);
+
+                        marker.addListener('click', function () {
+                            activeInfoWindow && activeInfoWindow.close();
+                            infowindow.open(map, marker);
+                            activeInfoWindow = infowindow;
+                        });
+
+                    });
+
+                    map.fitBounds(bounds);
+                    map.setCenter(bounds.getCenter());
+                },
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            });
+
+        }
+
+
+        $('#mapa').on('hidden.bs.collapse', function () {
+            initMap();
+        });
+
+        $('#mapa').on('shown.bs.collapse', function () {
+            initMap();
+        });
+
+    </script>

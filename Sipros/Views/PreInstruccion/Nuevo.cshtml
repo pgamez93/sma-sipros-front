@@ -1,0 +1,541 @@
+﻿
+@{
+    ViewBag.Title = "Crear Pre-Instrucción";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <h4><i class="fa fa-folder-open"></i> @ViewBag.Title</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                @using (Html.BeginForm("Nuevo", "PreInstruccion", FormMethod.Post, new { id = "frmCrearPreInstruccion", @class = "form-horizontal", @autocomplete = "off" }))
+                {
+                    <input type="hidden" id="hdnUnidadFiscalizableId" value="" />
+                    <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Paso N°1: Encargados</h4>
+                                            <div class="form-group top-buffer">
+                                                @Html.Label("ddlInstructor", "Instructor", new { @class = "col-sm-4 control-label" })
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                @Html.Label("ddlSuplente", "Suplente", new { @class = "col-sm-4 control-label" })
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                @Html.Label("ddlTecnico", "Técnico", new { @class = "col-sm-4 control-label" })
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Paso N°2: Unidad Fiscalizable</h4>
+                                            <a class="btn btn-default pointer btnAgregarUnidadFiscalizable" role="button"><i class="fa fa-plus"></i> Asociar Unidad Fiscalizable</a>
+                                            <div class="top-buffer"></div>
+                                            <div style="max-height: 180px; overflow-y: auto;">
+                                                <table id="tblUnidadFiscalizable" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Nombre</th>
+                                                            <th>Categoría</th>
+                                                            <th>Región</th>
+                                                            <th>Comuna</th>
+                                                            <th>&nbsp;</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <h4>Paso N°3: Antecedentes</h4>
+                                                <ul class="nav nav-tabs responsive">
+                                                    <li class="active"><a data-toggle="tab" href="#denuncia"><i class="fa fa-bullhorn"></i> Denuncias (0)</a></li>
+                                                    <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (0)</a></li>
+                                                    <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (0)</a></li>
+                                                    <li class="disabled"><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (0)</a></li>
+                                                </ul>
+                                                <div class="tab-content responsive">
+                                                    <div id="denuncia" class="tab-pane fade in active">
+                                                        <div class="top-buffer"></div>
+                                                        <table id="tblDenuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Nombre</th>
+                                                                <th>Fecha Derivación</th>
+                                                                <th>Estado</th>
+                                                                <th>Detalle</th>
+                                                                <th>Seleccionar</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="fiscalizacion" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        <table id="tblProcesoFiscalizacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Fecha Derivación</th>
+                                                                <th>Estado</th>
+                                                                <th>Detalle</th>
+                                                                <th>Seleccionar</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="medida" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        <table id="tblMedidaProvisional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Fecha Derivación</th>
+                                                                <th>Estado</th>
+                                                                <th>Detalle</th>
+                                                                <th>Seleccionar</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="reporte" class="tab-pane fade in">
+                                                        <div class="alert alert-danger top-buffer" role="alert">
+                                                            Funcionalidad en construcción.
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@{ Html.RenderAction("_Modal", "UnidadFiscalizable"); }
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlFichaDenuncia = '@Url.Action("Denuncia", "Ficha")';
+        var urlFichaMedidaProvisional = '@Url.Action("MedidaProvisional", "Ficha")';
+        var urlFichaProcesoFiscalizacion = '@Url.Action("ProcesoFiscalizacion", "Ficha")';
+        var urlAntecedente = '@Url.Action("ObtenerAntecedentePorUnidadFiscalizableId", "PreInstruccion")';
+        var urlUnidadFiscalizable = '@Url.Action("GetUnidadFiscalizableById", "UnidadFiscalizable")';
+        $('.btnAgregarUnidadFiscalizable').click(function () {
+            $('#mBuscarUnidadFiscalizable').modal();
+        });
+        function obtenerUnidadFiscalizableId() {
+            var unidadFiscalizableId = [];
+            if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
+                $('#tblUnidadFiscalizable tbody tr').each(function (i, row) {
+                    unidadFiscalizableId.push($(row).attr('id'));
+                });
+            } else {
+                unidadFiscalizableId.push("0");
+            }
+            return unidadFiscalizableId;
+        }
+        function validarUnidadFiscalizableIngresada(unidadFiscalizableId) {
+            var resp = true, arregloUnidadFiscalizable = obtenerUnidadFiscalizableId();
+            var found = arregloUnidadFiscalizable.some(function (id) {
+                return id === String(unidadFiscalizableId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
+        function numeracionUnidadFiscalizable() {
+            var contador = 0;
+            if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
+                $('#tblUnidadFiscalizable tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+        function obtenerDenunciaId() {
+            var denunciaId = [];
+            if ($('#tblDenuncia tbody').find('tr').length) {
+                $('#tblDenuncia tbody tr').each(function (i, row) {
+                    denunciaId.push($(row).attr('id'));
+                });
+            } else {
+                denunciaId.push("0");
+            }
+            return denunciaId;
+        }
+        function validarDenunciaIngresada(denunciaId) {
+            var resp = true, arregloDenuncia = obtenerDenunciaId();
+            var found = arregloDenuncia.some(function (id) {
+                return id === String(denunciaId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
+        function numeracionDenuncia() {
+            var contador = 0;
+            if ($('#tblDenuncia tbody').find('tr').length) {
+                $('#tblDenuncia tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+        function obtenerProcesoFiscalizacionId() {
+            var procesoFiscalizacionId = [];
+            if ($('#tblProcesoFiscalizacion tbody').find('tr').length) {
+                $('#tblProcesoFiscalizacion tbody tr').each(function (i, row) {
+                    procesoFiscalizacionId.push($(row).attr('id'));
+                });
+            } else {
+                procesoFiscalizacionId.push("0");
+            }
+            return procesoFiscalizacionId;
+        }
+        function validarProcesoFiscalizacionIngresado(procesoFiscalizacionId) {
+            var resp = true, arregloProcesoFiscalizacion = obtenerProcesoFiscalizacionId();
+            var found = arregloProcesoFiscalizacion.some(function (id) {
+                return id === String(procesoFiscalizacionId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
+        function numeracionProcesoFiscalizacion() {
+            var contador = 0;
+            if ($('#tblProcesoFiscalizacion tbody').find('tr').length) {
+                $('#tblProcesoFiscalizacion tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+        function obtenerMedidaProvisionalId() {
+            var medidaProvisionalId = [];
+            if ($('#tblMedidaProvisional tbody').find('tr').length) {
+                $('#tblMedidaProvisional tbody tr').each(function (i, row) {
+                    medidaProvisionalId.push($(row).attr('id'));
+                });
+            } else {
+                medidaProvisionalId.push("0");
+            }
+            return medidaProvisionalId;
+        }
+        function validarMedidaProvisionalIngresada(medidaProvisionalId) {
+            var resp = true, arregloMedidaProvisional = obtenerMedidaProvisionalId();
+            var found = arregloMedidaProvisional.some(function (id) {
+                return id === String(medidaProvisionalId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
+        function numeracionMedidaProvisional() {
+            var contador = 0;
+            if ($('#tblMedidaProvisional tbody').find('tr').length) {
+                $('#tblMedidaProvisional tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+        function agregarAntecedente(unidadFiscalizableId) {
+            $.ajax({
+                url: urlAntecedente,
+                type: 'POST',
+                data: { id: unidadFiscalizableId },
+                async: false,
+                success: function (data) {
+                    if (data.Success === "True") {
+                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional;
+                        if (data.listadoAntecedente != null && data.listadoAntecedente.length > 0) {
+                            $.each(data.listadoAntecedente, function (j, antecedente) {
+                                if (antecedente.Tipo === "DEN") {
+                                    if (validarDenunciaIngresada(antecedente.AntecedenteId)) {
+                                        htmlDenuncia += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "' procesofiscalizacion='" + (antecedente.ProcesoFiscalizacionId != null ? antecedente.ProcesoFiscalizacionId : "") + "' >";
+                                        htmlDenuncia += "<td></td>";
+                                        htmlDenuncia += "<td nowrap>" + antecedente.Expediente + "</td>";
+                                        htmlDenuncia += "<td>" + antecedente.Nombre + "</td>";
+                                        htmlDenuncia += "<td>" + antecedente.Fecha + "</td>";
+                                        htmlDenuncia += "<td>" + antecedente.Estado + "</td>";
+                                        htmlDenuncia += "<td><a href='" + urlFichaDenuncia + "/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                        htmlDenuncia += "<td><div class='checkbox'><label><input type='checkbox' name='chbDenuncia' value='" + antecedente.AntecedenteId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                        htmlDenuncia += "</tr>";
+                                        $('#tblDenuncia tbody').append(htmlDenuncia);
+                                        numeracionDenuncia();
+                                        htmlDenuncia = "";
+                                    }
+                                }
+                                if (antecedente.Tipo === "DFZ") {
+                                    if (validarProcesoFiscalizacionIngresado(antecedente.AntecedenteId)) {
+                                        htmlProcesoFiscalizacion += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "' denuncia='" + (antecedente.DenunciaId != null ? antecedente.DenunciaId : "") + "'>";
+                                        htmlProcesoFiscalizacion += "<td></td>";
+                                        htmlProcesoFiscalizacion += "<td nowrap>" + antecedente.Expediente + "</td>";
+                                        htmlProcesoFiscalizacion += "<td>" + antecedente.Fecha + "</td>";
+                                        htmlProcesoFiscalizacion += "<td>" + antecedente.Estado + "</td>";
+                                        htmlProcesoFiscalizacion += "<td><a href='" + urlFichaProcesoFiscalizacion + "/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                        htmlProcesoFiscalizacion += "<td><div class='checkbox'><label><input type='checkbox' name='chbProcesoFiscalizacion' value='" + antecedente.AntecedenteId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                        htmlProcesoFiscalizacion += "</tr>";
+                                        $('#tblProcesoFiscalizacion tbody').append(htmlProcesoFiscalizacion);
+                                        numeracionProcesoFiscalizacion();
+                                        htmlProcesoFiscalizacion = "";
+                                    }
+                                }
+                                if (antecedente.Tipo === "MP") {
+                                    if (validarMedidaProvisionalIngresada(antecedente.AntecedenteId)) {
+                                        htmlMedidaProvisional += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
+                                        htmlMedidaProvisional += "<td></td>";
+                                        htmlMedidaProvisional += "<td nowrap>" + antecedente.Expediente + "</td>";
+                                        htmlMedidaProvisional += "<td>" + antecedente.Fecha + "</td>";
+                                        htmlMedidaProvisional += "<td>" + antecedente.Estado + "</td>";
+                                        htmlMedidaProvisional += "<td><a href='" + urlFichaMedidaProvisional + "/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                        htmlMedidaProvisional += "<td><div class='checkbox'><label><input type='checkbox' name='chbMedidaProvisional' value='" + antecedente.AntecedenteId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                        htmlMedidaProvisional += "</tr>";
+                                        $('#tblMedidaProvisional tbody').append(htmlMedidaProvisional);
+                                        numeracionMedidaProvisional();
+                                        htmlMedidaProvisional = "";
+                                    }
+                                }
+                            });
+                            $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
+                            $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
+                            $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
+                        }
+                    } else
+                        mostrarVentanaError(data.Mensaje);
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener la información de las denuncias asociadas a la unidad fiscalizable.");
+                }
+            });
+        }
+        function agregarUnidadFiscalizable() {
+            if (validarUnidadFiscalizableIngresada($('#hdnUnidadFiscalizableId').val())) {
+                $.ajax({
+                    url: urlUnidadFiscalizable,
+                    type: 'POST',
+                    data: { id: $('#hdnUnidadFiscalizableId').val() },
+                    success: function (data) {
+                        abrirCargando();
+                        if (data.Success === "True") {
+                            var html = "";
+                            html += "<tr id='" + data.UnidadFiscalizable.UnidadFiscalizableId + "'>";
+                            html += "<td>" + ($('#tblUnidadFiscalizable tbody tr').length + 1) + "</td>";
+                            html += "<td>" + data.UnidadFiscalizable.Nombre + "</td>";
+                            html += "<td>" + obtenerSubcategoriaPrincipal(data.UnidadFiscalizable.SubCategoriaEconomica) + "</td>";
+                            html += "<td>" + data.UnidadFiscalizable.Region + "</td>";
+                            html += "<td>" + data.UnidadFiscalizable.Comuna + "</td>";
+                            html += "<td nowrap><a class='cursor-pointer eliminarUnidadFiscalizable'><i class='fa fa-trash'></i> Eliminar</a></td>";
+                            html += "<td style='display:none;'><input type='hidden' name='hdnUnidadFiscalizable' value='" + data.UnidadFiscalizable.UnidadFiscalizableId + "' /></td>";
+                            html += "</tr>";
+                            $('#tblUnidadFiscalizable tbody').append(html);
+                            $('#hdnUnidadFiscalizableId').val('');
+                            setInterval(agregarAntecedente(data.UnidadFiscalizable.UnidadFiscalizableId), 3000);
+                            RedimensionarColumnas();
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al obtener la información de la unidad fiscalizable.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("La unidad fiscalizable que se quiere añadir ya se encuentra incorporada en el listado.");
+            }
+        }
+        $('#hdnUnidadFiscalizableId').change(function (e) {
+            agregarUnidadFiscalizable();
+        });
+        $('#tblUnidadFiscalizable').on("click", ".eliminarUnidadFiscalizable", function () {
+            var $fila = $(this).closest('tr');
+            var unidadFiscalizableId = $fila.attr('id');
+            if ($('#tblDenuncia tbody').find('tr').length) {
+                $('#tblDenuncia tbody tr').each(function (i, row) {
+                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
+                        $(this).remove();
+                    }
+                });
+            }
+            if ($('#tblProcesoFiscalizacion tbody').find('tr').length) {
+                $('#tblProcesoFiscalizacion tbody tr').each(function (i, row) {
+                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
+                        $(this).remove();
+                    }
+                });
+            }
+            if ($('#tblMedidaProvisional tbody').find('tr').length) {
+                $('#tblMedidaProvisional tbody tr').each(function (i, row) {
+                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
+                        $(this).remove();
+                    }
+                });
+            }
+            numeracionDenuncia();
+            numeracionProcesoFiscalizacion();
+            numeracionMedidaProvisional();
+            $fila.remove();
+            numeracionUnidadFiscalizable();
+            RedimensionarColumnas();
+        });
+        $('#tblDenuncia').on("click", "input[name='chbDenuncia']", function () {
+            var denunciaId = $(this).val();
+            var $fila = $(this).closest('tr');
+            var procesoFiscalizacionId = $fila.attr('procesofiscalizacion');
+            if ($(this).is(':checked')) {
+                if (procesoFiscalizacionId.length > 0) {
+                    $.each(procesoFiscalizacionId.split(","), function (i, id) {
+                        if ($('#tblProcesoFiscalizacion tbody tr#' + id).length) {
+                            $('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").prop('checked', true);
+                        }
+                    });
+                }
+            } else {
+                if (procesoFiscalizacionId.length > 0) {
+                    var existeChequed = false;
+                    $.each(procesoFiscalizacionId.split(","), function (i, id) {
+                        if ($('#tblProcesoFiscalizacion tbody tr#' + id).length) {
+                            if ($('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").is(':checked')) {
+                                var denuncias = $('#tblProcesoFiscalizacion tbody tr#' + id).attr('denuncia');
+                                if (denuncias.length > 0) {
+                                    $.each(denuncias.split(","), function (i, id2) {
+                                        if (denunciaId !== id2) {
+                                            if ($('#tblDenuncia tbody tr#' + id2).length) {
+                                                if ($('#tblDenuncia tbody tr#' + id2).find("input[name='chbDenuncia']").is(':checked')) {
+                                                    existeChequed = true;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                                if (existeChequed === false)
+                                    $('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").prop('checked', false);
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        $('#tblProcesoFiscalizacion').on("click", "input[name='chbProcesoFiscalizacion']", function () {
+            var procesoFiscalizacionId = $(this).val();
+            var $fila = $(this).closest('tr');
+            var denunciaId = $fila.attr('denuncia');
+            if ($(this).is(':checked')) {
+                if (denunciaId.length > 0) {
+                    $.each(denunciaId.split(","), function (i, id) {
+                        if ($('#tblDenuncia tbody tr#' + id).length) {
+                            $('#tblDenuncia tbody tr#' + id).find("input[name='chbDenuncia']").prop('checked', true);
+                        }
+                    });
+                }
+            } else {
+                if (denunciaId.length > 0) {
+                    var existeChequed = false;
+                    $.each(denunciaId.split(","), function (i, id) {
+                        if ($('#tblDenuncia tbody tr#' + id).length) {
+                            if ($('#tblDenuncia tbody tr#' + id).find("input[name='chbDenuncia']").is(':checked')) {
+                                var procesos = $('#tblDenuncia tbody tr#' + id).attr('procesofiscalizacion');
+                                if (procesos.length > 0) {
+                                    $.each(procesos.split(","), function (i, id2) {
+                                        if (procesoFiscalizacionId !== id2) {
+                                            if ($('#tblProcesoFiscalizacion tbody tr#' + id2).length) {
+                                                if ($('#tblProcesoFiscalizacion tbody tr#' + id2).find("input[name='chbProcesoFiscalizacion']").is(':checked')) {
+                                                    existeChequed = true;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                                if (existeChequed === false)
+                                    $('#tblDenuncia tbody tr#' + id).find("input[name='chbDenuncia']").prop('checked', false);
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        function validarSelectInstructor() {
+            if (isNaN(parseInt($('#ddlInstructor').val())))
+                return false;
+            else
+                return true;
+        }
+        function validarSelectTecnico() {
+            if (isNaN(parseInt($('#ddlTecnico').val())))
+                return false;
+            else
+                return true;
+        }
+        $('#frmCrearPreInstruccion').submit(function (e) {
+            if (validarSelectInstructor() || validarSelectTecnico()) {
+                if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
+                    if (($('#tblDenuncia tbody input[name=chbDenuncia]').is(':checked')) || ($('#tblProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]').is(':checked')) || ($('#tblMedidaProvisional tbody input[name=chbMedidaProvisional]').is(':checked'))) {
+                        $('.js-loading-bar').modal('show');
+                    } else {
+                        mostrarVentanaInformacion("Se debe seleccionar al menos un antecedente (denuncia, proceso de fiscalización, medida provisional o reporte de seguimiento).");
+                        e.preventDefault();
+                    }
+                } else {
+                    mostrarVentanaInformacion("Debe asociar al menos una unidad fiscalizable obligatoriamente.");
+                    e.preventDefault();
+                }
+            } else {
+                mostrarVentanaInformacion("Debe seleccionar un instructor o un técnico obligatoriamente.");
+                e.preventDefault();
+            }
+        });
+    });
+</script>

@@ -1,0 +1,207 @@
+﻿
+
+@{
+    ViewBag.Title = "Propuesta de Derivación Masiva";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4><i class="fa fa-share-square-o"></i> @ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @using (Html.BeginForm("DerivacionMasiva", "PreInstruccion", FormMethod.Post, new {id = "frmDerivacionMasiva", @class = "form-horizontal"}))
+                    {
+                        <div class="row">
+                            <div class="col-md-12">
+                                <ul class="nav nav-tabs responsive">
+                                    <li class="active"><a data-toggle="tab" href="#tipo"><i class="fa fa-file-o"></i> Tipo de Derivación</a></li>
+                                    <li><a data-toggle="tab" href="#informe"><i class="fa fa-clipboard"></i> Informes de Fiscalización</a></li>
+                                    <li><a data-toggle="tab" href="#detalle"><i class="fa fa-pencil-square-o"></i> Detalle</a></li>
+                                </ul>
+                                <div class="tab-content responsive">
+                                    <div id="tipo" class="tab-pane fade in active">
+                                        <div class="padding25">
+                                            <div class="form-group">
+                                                @Html.Label("ddlTipoDerivacion", "Tipo de Derivación", new {@class = "col-sm-5 control-label"})
+                                                <div class="col-sm-7">
+                                                    <select id="ddlTipoDerivacion" name="ddlTipoDerivacion" class="form-control">
+                                                        <option>-</option>
+                                                        <option value="1">Carta de Advertencia</option>
+                                                        <option value="2">Devolución Definitiva</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="informe" class="tab-pane fade in">
+                                        @*@if (listadoRequerimientoInformacion.Any())
+                                            {
+                                                <fieldset class="scheduler-border">
+                                                    <legend class="scheduler-border">Requerimientos de Información</legend>
+                                                    <table class="conBorde tabla-resultado-busqueda">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Fecha</th>
+                                                                <th>Tipo</th>
+                                                                <th>Destinatario</th>
+                                                                <th>Detalle</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (RequerimientoInformacion item in listadoRequerimientoInformacion)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@contadorRequerimientoInformacion</td>
+                                                                    <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                                    <td data-label="Tipo">@item.Tipo</td>
+                                                                    <td data-label="Destinatario">@item.Destinatario</td>
+                                                                    <td data-label="Detalle">@item.Detalle</td>
+                                                                </tr>
+                                                                contadorRequerimientoInformacion++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </fieldset>
+                                            }
+                                            @if (listadoArchivoProvisional.Any())
+                                            {
+                                                <fieldset class="scheduler-border">
+                                                    <legend class="scheduler-border">Archivo Provisional</legend>
+                                                    <table class="conBorde tabla-resultado-busqueda">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Fecha</th>
+                                                                <th>Detalle</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (PreInstruccionAccionDto item in listadoArchivoProvisional)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@contadorArchivoProvisional</td>
+                                                                    <td data-label="Fecha">@(item.Fecha.Value.ToShortDateString() ?? item.FechaRegistro.ToShortDateString())</td>
+                                                                    <td data-label="Detalle">@item.Detalle</td>
+                                                                </tr>
+                                                                contadorArchivoProvisional++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </fieldset>
+                                            }
+                                            @if (listadoDevolucionDefinitiva.Any())
+                                            {
+                                                <fieldset class="scheduler-border">
+                                                    <legend class="scheduler-border">Devolución Definitiva de Informe</legend>
+                                                    <table class="conBorde tabla-resultado-busqueda">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Fecha</th>
+                                                                <th>Tipo</th>
+                                                                <th>Detalle</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (DevolucionDefinitiva item in listadoDevolucionDefinitiva)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@contadorDevolucionDefinitiva</td>
+                                                                    <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                                    <td data-label="Tipo">@item.Subtipo</td>
+                                                                    <td data-label="Detalle">@item.Detalle</td>
+                                                                </tr>
+                                                                contadorDevolucionDefinitiva++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </fieldset>
+                                            }
+                                            @if (listadoRequerimientoInformacion.Any() == false && listadoArchivoProvisional.Any() == false && listadoDevolucionDefinitiva.Any() == false)
+                                            {
+                                                <div class="alert alert-info" role="alert">
+                                                    La pre-instrucción no cuenta con ninguna acción por el momento.
+                                                </div>
+                                            }*@
+                                    </div>
+                                    <div id="detalle" class="tab-pane fade in">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                @*<textarea id="txtDetalle">
+                                                    &lt;b&gt;jqxEditor&lt;/b&gt; is a HTML text editor designed to simplify web content creation. You can use it as a replacement of your Textarea or you can create it from a DIV element.
+                                                    &lt;br /&gt;
+                                                    &lt;br /&gt;
+                                                    Features include:
+                                                    &lt;br /&gt;
+                                                    &lt;ul&gt;
+                                                    &lt;li&gt;Text formatting&lt;/li&gt;
+                                                    &lt;li&gt;Text alignment&lt;/li&gt;
+                                                    &lt;li&gt;Hyperlink dialog&lt;/li&gt;
+                                                    &lt;li&gt;Image dialog&lt;/li&gt;
+                                                    &lt;li&gt;Bulleted list&lt;/li&gt;
+                                                    &lt;li&gt;Numbered list&lt;/li&gt;
+                                                    &lt;/ul&gt;
+                                                </textarea>*@
+                                                @Html.TextArea("txtDetalle")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12" style="margin-top: 15px;">
+                                <button class="btn btn-default pull-right" id="btnEnviar" type="submit">Enviar Propuesta</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#txtDetalle').jqxEditor({
+            height: 400,
+            tools: "bold italic underline | font size | left center right | outdent indent | ul ol",
+            createCommand: function (name) {
+                switch (name) {
+                    case "font":
+                        return {
+                            init: function (widget) {
+                                widget.jqxDropDownList({
+                                    source: [{ label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+                                            { label: 'Comic Sans MS', value: '"Comic Sans MS", cursive, sans-serif' },
+                                            { label: 'Courier New', value: '"Courier New", Courier, monospace' },
+                                            { label: 'Georgia', value: "Georgia,serif" }]
+                                });
+                            }
+                        }
+                    case "size":
+                        return {
+                            init: function (widget) {
+                                widget.jqxDropDownList({
+                                    source: [
+                                        { label: "8pt", value: "xx-small" },
+                                        { label: "12pt", value: "small" },
+                                        { label: "18pt", value: "large" },
+                                        { label: "36pt", value: "xx-large" }
+                                    ]
+                                });
+                            }
+                        }
+                }
+            }
+        });
+    });
+</script>

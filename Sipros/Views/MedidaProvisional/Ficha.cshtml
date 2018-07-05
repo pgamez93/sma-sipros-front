@@ -1,0 +1,563 @@
+﻿@using AutenticacionSma
+@using Sipros.Models.Enum;
+@using DataTransferObject.Model;
+
+@model DatoMedidaProvisional
+
+@{
+    ViewBag.Title = "Medida Provisional";
+    int contadorDocumento = 1;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+    var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
+}
+
+@functions {
+    public bool EsEncargadoSancionatorio()
+    {
+        bool resp = false;
+        if (Model.EncargadoSancion != null)
+        {
+            if (Model.EncargadoSancion.TitularId != null && Model.EncargadoSancion.TitularId == AutenticacionSma.SmaSeguridad.UserId)
+                resp = true;
+            else if (Model.EncargadoSancion.SuplenteId != null && Model.EncargadoSancion.SuplenteId == AutenticacionSma.SmaSeguridad.UserId)
+                resp = true;
+            else if (Model.EncargadoSancion.TecnicoId != null && Model.EncargadoSancion.TecnicoId == AutenticacionSma.SmaSeguridad.UserId)
+                resp = true;
+        }
+        return resp;
+    }
+}
+
+<script type="text/javascript">
+    var gmarkers = [];
+    var totalPuntos = 0;
+
+    function validarMarker(lat, lon) {
+        for (var i = 0; i < gmarkers.length; i++) {
+            if (gmarkers[i][1] === lat && gmarkers[i][2] === lon) {
+                return false;
+            }
+        }
+        return true;
+    }
+</script>
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h4>@ViewBag.Title: @Model.Expediente</h4>
+                            </div>
+                            <div class="col-md-6">
+                                @if (Model.ProcesoPublico)
+                                {
+                                    <h4 class="pull-right titulo-pagina-verde">
+                                        <i class="fa fa-cloud-upload"></i> Publicado
+                                    </h4>
+                                }
+                                else
+                                {
+                                    <h4 class="pull-right titulo-pagina-rojo">
+                                        <i class="fa fa-cloud-upload"></i> No Publicado
+                                    </h4>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="row">
+                <div class="panel panel-default panel-expediente">
+                    <div class="panel-body sin-padding">
+                        <h4 class="titulo"><i class='fa fa-info-circle'></i> <b>Datos Generales</b></h4>
+                        <table>
+                            <tr>
+                                <td><h4><i class='fa fa-signal'></i> <b>Estado</b></h4></td>
+                                <td>
+                                    :
+                                    @if (Model.Estado.Any())
+                                    {
+                                        foreach (var item in Model.Estado)
+                                        {
+                                            @item.Nombre<br/>
+                                        }
+                                    }
+                                </td>
+                                <td><h4><i class='fa fa-thumb-tack'></i> <b>Origen</b></h4></td>
+                                <td>
+                                    :
+                                    @if (Model.MPOrigen.Any())
+                                    {
+                                        foreach (var item in Model.MPOrigen)
+                                        {
+                                            @item.Nombre<br/>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><h4><i class='fa fa-calendar'></i> <b>Inicio</b></h4></td>
+                                <td>: @Model.FechaIngreso.ToShortDateString()</td>
+                                <td><h4><i class='fa fa-calendar-plus-o'></i> <b>Renovación</b></h4></td>
+                                <td>
+                                    :
+                                    @*@if (Model.FechaRenovacion.Value.Year != 1)
+                                    {
+                                        @Model.FechaRenovacion.Value.ToShortDateString();
+                                    }
+                                    else
+                                    {
+                                        @: No Aplica
+                                    }*@
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div class="divider"></div>
+                        <h4 class="titulo"><i class='fa fa-gavel'></i> <b>Sancionatorio Asociado</b></h4>
+                        @if (Model.SancionatorioId == null || Model.SancionatorioId == 0)
+                        {
+                            <div class="alert alert-info" role="alert">
+                                <i class="fa fa-info-circle"></i> <strong>No</strong> existe sancionatorio asociado
+                            </div>
+                        }
+                        else
+                        {
+                            <table>
+                                <tr>
+                                    <td><h4><b><i class='fa fa-folder-open'></i> </b></h4></td>
+                                    <td><h4>: <a href='@Url.Action("Ficha", "ProcesoSancion", new {id = Model.SancionatorioId})'>@Model.Sancionatorio</a></h4></td>
+                                    <td><h4><b><i class='fa fa-signal'></i></b></h4></td>
+                                    <td><h4>: <span class="estado-sancionatorio">@Model.SancionatorioEstado</span></h4></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                </tr>
+                            </table>
+                            <h4 class="titulo"><i class="fa fa-address-card"></i> <b>Encargados DSC</b></h4>
+                            <h4><b>Titular:</b> @Model.EncargadoSancion.Titular</h4>
+                            <h4><b>Suplente:</b> @Model.EncargadoSancion.Suplente</h4>
+                            <h4><b>Técnico:</b> @Model.EncargadoSancion.Tecnico</h4>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="row">
+                <div class="panel panel-default panel-expediente">
+                    <div class="panel-body panel-u-f">
+                        <div class="row">
+                            <div class="col-md-6 hidden-mobile">
+                                <div class="row">
+                                    <div class="box-unidad-fiscalizable">
+                                        <h4><i class="fa fa-building"></i> Unidad Fiscalizable</h4>
+                                        <ul>
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
+                                                    </li>
+
+                                                    <input type="hidden" id="tLat_@item.UnidadFiscalizableId" value="@item.Latitud" />
+                                                    <input type="hidden" id="tLng_@item.UnidadFiscalizableId" value="@item.Longitud" />
+                                                    <input type="hidden" id="tNombre_@item.UnidadFiscalizableId" value="@item.Nombre" />
+                                                    <script type="text/javascript">
+										                if (validarMarker('@item.Latitud', '@item.Longitud')) {
+											                var punto = [];
+											                punto.push('@item.Nombre');
+											                punto.push('@item.Latitud');
+											                punto.push('@item.Longitud');
+											                gmarkers.push(punto);
+										                }
+                                                    </script>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
+                                    @if (Model.Personas.Any())
+                                    {
+                                        <div class="box-unidad-fiscalizable">
+                                            <h4><i class="fa fa-user"></i> Titular</h4>
+                                            <ul>
+                                                @foreach (Persona item in Model.Personas)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-mobile">
+                                <div class="row">
+                                    @if (dibujarMapa)
+                                    {
+                                        <div class="mapa-expediente">
+                                            <div id="dMapa" style="height: 313px;">
+                                                <div id="map-simple-desktop" style="width: 100%; height: 100%; position: relative; border: 1px solid #CCC"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="text-align: center;">
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-desktop">
+                                <div class="row">
+                                    @if (dibujarMapa)
+                                    {
+                                        <div class="mapa-expediente">
+                                            <div id="dMapa" style="height: 313px;">
+                                                <div id="map-simple" style="width: 100%; height: 100%; position: relative; border: 1px solid #CCC"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="text-align: center;">
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-desktop">
+                                <div class="row">
+                                    <div class="box-unidad-fiscalizable">
+                                        <h4><i class="fa fa-building"></i> Unidad fiscalizable</h4>
+                                        <ul>
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
+                                                    </li>
+
+                                                    <input type="hidden" id="tLat_@item.UnidadFiscalizableId" value="@item.Latitud" />
+                                                    <input type="hidden" id="tLng_@item.UnidadFiscalizableId" value="@item.Longitud" />
+                                                    <input type="hidden" id="tNombre_@item.UnidadFiscalizableId" value="@item.Nombre" />
+                                                    <script type="text/javascript">
+										                if (validarMarker('@item.Latitud', '@item.Longitud')) {
+											                var punto = [];
+											                punto.push('@item.Nombre');
+											                punto.push('@item.Latitud');
+											                punto.push('@item.Longitud');
+											                gmarkers.push(punto);
+										                }
+                                                    </script>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
+                                    @if (Model.Personas.Any())
+                                    {
+                                        <div class="box-unidad-fiscalizable">
+                                            <h4><i class="fa fa-user"></i> Titular</h4>
+                                            <ul>
+                                                @foreach (Persona item in Model.Personas)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <ul class="nav nav-tabs responsive">
+                                <li class="active"><a data-toggle="tab" href="#documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documentos.Count())</a></li>
+                                <li><a data-toggle="tab" href="#historial"><i class="fa fa-calendar"></i> Calendario</a></li>
+                            </ul>
+                            <div class="tab-content responsive">
+                                <div id="documento" class="tab-pane fade in active">
+                                    <div class="top-buffer"></div>
+                                    @if (Model.SancionatorioId > 0 && (esJefatura || EsEncargadoSancionatorio()))
+                                    {
+                                        <a href="@Url.Action("AgregarDocumento", new {id = Model.MedidaProvisional.MedidaProvisionalId})" class="btn btn-default" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
+                                        <div class="top-buffer"></div>
+                                    }
+                                    @if (Model.Documentos.Any())
+                                    {
+                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                            <tr>
+                                                <th style="width: 10%;">#</th>
+                                                <th style="width: 10%;">Fecha</th>
+                                                <th style="width: 20%;">Tipo Documento</th>
+                                                <th style="width: 30%;">Nombre Documento</th>
+                                                <th style="width: 10%;">Creación</th>
+                                                <th style="width: 10%;">Publicado</th>
+                                                <th style="width: 10%;">Acción</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            @foreach (Documento item in Model.Documentos.ToList())
+                                            {
+                                                <tr>
+                                                    <td data-label="#">@contadorDocumento</td>
+                                                    <td data-label="Fecha">@item.FechaDocumento.ToShortDateString()</td>
+                                                    <td data-label="Tipo Documento">@item.TipoDocumento</td>
+                                                    <td data-label="Nombre Documento">@item.Nombre</td>
+                                                    <td data-label="Creación">@item.Usuario</td>
+                                                    <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")"><i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i></td>
+                                                    <td data-label="Acción">
+                                                        <a href="@Url.Action("Descargar", "Documento", new {id = item.DocumentoId, t = (byte) EnumModuloTipoDocumento.MedidaProvisional})"><i class="fa fa-download"></i> Descargar</a>
+                                                        @if ((esJefatura || EsEncargadoSancionatorio()) && item.TipoDocumentoId == (byte) EnumMedidaProvisionalTipoDocumento.Otro && item.UsuarioId == SmaSeguridad.UserId)
+                                                        {
+                                                            <br/><a href="@Url.Action("EditarDocumento", "MedidaProvisional", new {id = item.DocumentoId})"><i class="fa fa-pencil"></i> Editar</a>
+                                                            <br/><a href="@Url.Action("EliminarDocumento", "MedidaProvisional", new {id = item.DocumentoId})"><i class="fa fa-trash"></i> Eliminar</a>
+                                                            <br/>
+                                                            if (Model.ProcesoPublico)
+                                                            {
+                                                                if (item.ProcesoPublico == false)
+                                                                {
+                                                                    <a href="@Url.Action("PublicarDocumento", "MedidaProvisional", new {id = item.DocumentoId})"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Url.Action("DespublicarDocumento", "MedidaProvisional", new {id = item.DocumentoId, mpid = Model.MedidaProvisional.MedidaProvisionalId})"><i class="fa fa-cloud-download"></i> Despublicar</a>
+                                                                }
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                contadorDocumento++;
+                                            }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info" role="alert">
+                                            La medida provisional no cuenta con ningún documento por el momento.
+                                        </div>
+                                    }
+                                </div>
+                                <div id="historial" class="tab-pane fade in">
+                                    <div id="calendar" name="calendar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(function () {
+            var currentYear = new Date().getFullYear();
+            $('#calendar').calendar({
+                enableContextMenu: true,
+                enableRangeSelection: false,
+                minDate: new Date(@Model.FechaIngreso.Year, @Model.FechaIngreso.Month-1, @Model.FechaIngreso.Day),
+                language: 'es',
+                mouseOnDay: function (e) {
+                    if (e.events.length > 0) {
+                        var content = '';
+
+                        for (var i in e.events) {
+                            content += '<div class="event-tooltip-content">'
+                                            + '<div class="event-name" style="color:' + e.events[i].color + '">' + e.events[i].name + '</div>'
+                                            + '<div class="event-location">' + e.events[i].location + '</div>'
+                                        + '</div>';
+                        }
+
+                        $(e.element).popover({
+                            trigger: 'manual',
+                            container: 'body',
+                            html: true,
+                            content: content
+                        });
+
+                        $(e.element).popover('show');
+                    }
+                },
+                mouseOutDay: function (e) {
+                    if (e.events.length > 0) {
+                        $(e.element).popover('hide');
+                    }
+                },
+                dayContextMenu: function (e) {
+                    $(e.element).popover('hide');
+                }
+            });
+            $('#calendar').data('calendar').setLanguage('es');
+        });        
+        getFechasCalendario(@Model.MedidaProvisional.MedidaProvisionalId); //Inicio fechas calendario
+    });
+</script>
+
+<script type="text/javascript">
+    var lat;
+    var lon;
+    var soloUnPunto = true;
+    var mapa = "map-simple";
+
+    if ($('#map-simple-desktop').is(":visible")) {
+        mapa = "map-simple-desktop";
+    }
+
+    var map = new google.maps.Map(document.getElementById(mapa), {
+        zoom: 4,
+        center: new google.maps.LatLng(-33.44013046984926, -70.65530508756638),
+        mapTypeId: google.maps.MapTypeId.ROADMAP
+    });
+
+    @if (dibujarMapa)
+    {
+        <text>
+        $(document).ready(function() {
+            mapaInicialSimple();
+            $(window).resize(function() {
+                if (soloUnPunto)
+                {
+                    punto = new google.maps.LatLng(lat, lon);
+                    map.setCenter(punto);
+                }
+            });
+        });
+        </text>
+    }
+
+    function mapaInicialSimple()
+    {
+        var latlngbounds = new google.maps.LatLngBounds();
+        var image = new google.maps.MarkerImage("@Url.Content("~/Images/icon-marker.png")",
+            new google.maps.Size(58, 45),
+            new google.maps.Point(0, 0),
+            new google.maps.Point(15, 45));
+        var infowindow = new google.maps.InfoWindow();
+        var marker, i, punto;
+        if (gmarkers.length > 1) {
+
+            soloUnPunto = false;
+
+            for (i = 0; i < gmarkers.length; i++) {
+
+                if (gmarkers[i][1] !== "" && gmarkers[i][2] !== "") {
+
+                    punto = new google.maps.LatLng(gmarkers[i][1], gmarkers[i][2]);
+
+                    latlngbounds.extend(punto);
+
+                    marker = new google.maps.Marker({
+                        position: punto,
+                        icon: image,
+                        map: map
+                    });
+
+                    google.maps.event.addListener(marker, 'click', (function (marker, i) {
+                        return function () {
+                            infowindow.setContent(gmarkers[i][0]);
+                            infowindow.open(map, marker);
+                        }
+                    })(marker, i));
+                }
+            }
+
+            map.setCenter(latlngbounds.getCenter());
+            map.fitBounds(latlngbounds);
+            map.setZoom(12);
+        } else {
+            var puntoValido = true;
+
+            if (gmarkers[0] != null) {
+                lat = gmarkers[0][1];
+                lon = gmarkers[0][2];
+            }
+
+            if ((lat === "" || lon === "") || (lat === undefined || lon === undefined)) {
+                lat = -33.44013046984926;
+                lon = -70.65530508756638;
+                puntoValido = false;
+            }
+
+            punto = new google.maps.LatLng(lat, lon);
+
+            if (puntoValido) {
+                marker = new google.maps.Marker({
+                    position: punto,
+                    icon: image,
+                    map: map
+                });
+                marker.setMap(map);
+            }
+
+            map.setCenter(punto);
+            map.setZoom(15);
+        }
+    }
+
+    function infoPunto(id, nombre, ruta)
+    {
+        var box = '<div id="content" style="color:#000;"><p><i class="fa fa-building"></i> <b>Unidad Fiscalizable :</b> ' + nombre.toUpperCase() + '</p>';
+        box += '<div id="botones"><a target="_blank" href="' + ruta + '"><i class="fa fa-plus-square"></i> Ver detalle</a></div></p></div></div>';
+        return box;
+    }
+
+    function getFechasCalendario(mpId) {
+        $.ajax({
+            type: 'POST',
+            url: '@(Url.Action("ObtenerFechaCalendario", "MedidaProvisional"))',
+            traditional: true,
+            data: { id: mpId },
+            success: function (data) {
+                setearFechas(data.medidaProvisionalFechas);
+            }
+        });
+    };
+
+    function setearFechas(fechas) {
+        var dataSource = [];
+        for (var i = 0, len = fechas.length; i < len; i++) {
+            var date, date2, fechaSubida = "", fechaGeneracion = "";
+            if (fechas[i].FechaInicio != null) {
+                date = new Date(parseInt(fechas[i].FechaInicio.substr(6)));
+                date2 = new Date(parseInt(fechas[i].FechaFin.substr(6)));
+
+                dataSource.push({
+                    id: i,
+                    name: fechas[i].FechaTipo,
+                    location: fechas[i].Usuario,
+                    startDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
+                    endDate: new Date(date2.getFullYear(), (date2.getMonth()), date2.getDate())
+                });
+            }
+
+        }
+        $("#calendar").data("calendar").setDataSource(dataSource);
+    };
+</script>

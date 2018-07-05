@@ -1,0 +1,395 @@
+﻿@using Sipros.Models.Enum;
+@using DataTransferObject.Dto;
+@using DataTransferObject.Model;
+@model DatoProcesoSancion
+
+@{
+    ViewBag.Title = "Editar Documento";
+    ProcesoSancionDocumentoDto procesoSancionDocumento = ViewBag.Documento;
+    var fechaDocumento = GenerarFechaDateTimePicker(procesoSancionDocumento.FechaDocumento);
+    var fechaTerminoEjecucionPdC = (ViewBag.TerminoEjecucionPdC != null) ? GenerarFechaDateTimePicker(Convert.ToDateTime(ViewBag.TerminoEjecucionPdC)) : GenerarFechaDateTimePicker(DateTime.Today);
+    var fechaTerminoAproxEjecucionPdC = (ViewBag.TerminoAproxEjecucionPdC != null) ? GenerarFechaDateTimePicker(Convert.ToDateTime(ViewBag.TerminoAproxEjecucionPdC)) : GenerarFechaDateTimePicker(DateTime.Today);
+    var fechaTerminoProbatorio = (ViewBag.TerminoProbatorio != null) ? GenerarFechaDateTimePicker(Convert.ToDateTime(ViewBag.TerminoProbatorio)) : GenerarFechaDateTimePicker(DateTime.Today);
+}
+
+@functions {
+    public string MostrarNumeroAño()
+    {
+        return ((new List<byte>() { (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC, (byte)EnumProcesoSancionTipoDocumento.RechazoPdC }).Contains(ViewBag.Documento.ProcesoSancionTipoDocumentoId)) ? string.Empty : "display: none";
+    }
+    public string GenerarFechaDateTimePicker(DateTime fecha)
+    {
+        return String.Format("{0}/{1}/{2}", fecha.Day.ToString().PadLeft(2, '0'), fecha.Month.ToString().PadLeft(2, '0'), fecha.Year);
+    }
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Procedimiento Sancionatorio</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Procedimiento Sancionatorio</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Resumen Procedimiento Sancionatorio</h4>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Expediente">
+                                            <i class="fa fa-gavel"></i> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                        </td>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                        {
+                                                            <li><i class='fa fa-map-marker'></i> @region</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class='fa fa-map-marker'></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            <i class='fa fa-signal'></i> <b>@Model.Estado.Nombre</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-file-text-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Html.BeginForm("EditarDocumento", "ProcesoSancion", FormMethod.Post, new { id = "frmEditarDocumento", @class = "form-horizontal", enctype = "multipart/form-data" }))
+                            {
+                                @Html.Hidden("hdnProcesoSancionDocumento", procesoSancionDocumento.ProcesoSancionDocumentoId)
+                                @Html.Hidden("txtOrden", procesoSancionDocumento.Orden)
+                                <div class="form-group">
+                                    @Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        <select id="ddlTipoDocumento" name="ddlTipoDocumento" class="form-control" readonly="readonly">
+                                            <option value="@procesoSancionDocumento.ProcesoSancionTipoDocumentoId">@ViewBag.TipoDocumento</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtFechaDocumento", "Fecha Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        <div class="input-group date" id="datetimepicker">
+                                            @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control", @readonly = "readonly" })
+                                            <span class="input-group-addon">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC)
+                                {
+                                    <div id="divAsistenciaTitular" class="form-group">
+                                        @Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-2">
+                                            <div class="radio">
+                                                <label>
+                                                    @if (ViewBag.AsistenciaTitular)
+                                                    {
+                                                        <input name="rdoAsistenciaTitular" type="radio" value="True" checked="checked">@:Si
+                                                    }
+                                                    else
+                                                    {
+                                                        <input name="rdoAsistenciaTitular" type="radio" value="True">@:Si
+                                                    }
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <div class="radio">
+                                                <label>
+                                                    @if (ViewBag.AsistenciaTitular)
+                                                    {
+                                                        <input name="rdoAsistenciaTitular" type="radio" value="False">@:No
+                                                    }
+                                                    else
+                                                    {
+                                                        <input name="rdoAsistenciaTitular" type="radio" value="False" checked="checked">@:No
+                                                    }
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div id="divNumeroAnno" style="@MostrarNumeroAño()" class="form-group">
+                                    @Html.Label("txtNumero", "N° / Año", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" id="txtNumero" name="txtNumero" value="@procesoSancionDocumento.Numero" />
+                                    </div>
+                                    <div class="col-sm-1" style="text-align: center;">
+                                        <label class="control-label">/</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" id="txtAño" name="txtAño" value="@procesoSancionDocumento.Año" />
+                                    </div>
+                                </div>
+                                if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC)
+                                {
+                                    <div id="divFechaAproximadaTerminoEjecucionPdC" class="form-group">
+                                        @Html.Label("txtFechaAproximadaTerminoEjecucionPdC", "Fecha Aproximada Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <div class="input-group date" id="datetimepicker2">
+                                                @Html.TextBox("txtFechaAproximadaTerminoEjecucionPdC", "02-04-2017", new { @class = "form-control", @readonly = "readonly" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC)
+                                {
+                                    <div id="divFechaTerminoEjecucionPdC" class="form-group">
+                                        @Html.Label("txtFechaTerminoEjecucionPdC", "Fecha Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <div class="input-group date" id="datetimepicker4">
+                                                @Html.TextBox("txtFechaTerminoEjecucionPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                if (((new List<byte>() { (byte)EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio, (byte)EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio }).Contains(ViewBag.Documento.ProcesoSancionTipoDocumentoId)))
+                                {
+                                    <div id="divFechaTerminoProbatorio" class="form-group">
+                                        @Html.Label("txtFechaTerminoProbatorio", "Fecha Término Probatorio", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <div class="input-group date" id="datetimepicker3">
+                                                @Html.TextBox("txtFechaTerminoProbatorio", null, new { @class = "form-control", @readonly = "readonly" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group">
+                                    @Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.TextBox("txtNombre", procesoSancionDocumento.Nombre, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                    </div>
+                                </div>
+                                <button class="btn btn-default pull-right" type="submit">Editar Documento</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var fechaDocumento = '@fechaDocumento';
+        var fechaTerminoProbatorio = '@fechaTerminoProbatorio';
+        var fechaTerminoEjecucionPdC = '@fechaTerminoEjecucionPdC';
+        var fechaTerminoAproxEjecucionPdC = '@fechaTerminoAproxEjecucionPdC';
+        $('#datetimepicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        $('#txtFechaDocumento').val(fechaDocumento);
+        $('#datetimepicker2').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: Date.now(),
+            locale: 'es'
+        });
+        $('#txtFechaAproximadaTerminoEjecucionPdC').val(fechaTerminoAproxEjecucionPdC);
+        $('#datetimepicker3').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: new Date('2013-06-01'),
+            locale: 'es'
+        });
+        $('#txtFechaTerminoProbatorio').val(fechaTerminoProbatorio);
+        $('#datetimepicker4').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        $('#txtFechaTerminoEjecucionPdC').val(fechaTerminoEjecucionPdC);
+        function validarNumero() {
+            if ($("#ddlTipoDocumento").val() == "1" || $("#ddlTipoDocumento").val() == "3" || $("#ddlTipoDocumento").val() == "4" || $("#ddlTipoDocumento").val() == "9") {
+                if ($('#txtNumero').val().length < 1) {
+                    mensajeErrorTooltip('txtNumero', 'Campo Obligatorio.', true);
+                    return false;
+                } else if (parseInt($('#txtNumero').val()) < 1) {
+                    mensajeErrorTooltip('txtNumero', 'Solo Números Positivos.', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('txtNumero', '', false);
+                    return true;
+                }
+            }
+            return true;
+        }
+        $('#txtNumero').blur(validarNumero);
+        function validarAnno() {
+            if ($("#ddlTipoDocumento").val() == "1" || $("#ddlTipoDocumento").val() == "3" || $("#ddlTipoDocumento").val() == "4" || $("#ddlTipoDocumento").val() == "9") {
+                if ($('#txtAño').val().length < 1) {
+                    mensajeErrorTooltip('txtAño', 'Campo Obligatorio.', true);
+                    return false;
+                } else if (parseInt($('#txtAño').val()) < 1) {
+                    mensajeErrorTooltip('txtAño', 'Solo Números Positivos.', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('txtAño', '', false);
+                    return true;
+                }
+            }
+            return true;
+        }
+        $('#txtAño').blur(validarAnno);
+        function validarNombreDocumento() {
+            if ($('#txtNombre').val().length < 4) {
+                mensajeErrorTooltip('txtNombre', 'Mínimo 4 caracteres.', true);
+                return false;
+            } else if (!$('#txtNombre').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                mensajeErrorTooltip('txtNombre', 'El nombre del documento contiene caracteres no válidos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNombre', '', false);
+                return true;
+            }
+        }
+        $('#txtNombre').blur(validarNombreDocumento);
+        $('#frmEditarDocumento').submit(function (e) {
+            if (validarNumero() && validarAnno() && validarNombreDocumento())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombre").val() === "") {
+                $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento();
+            }
+        }).on('filecleared', function (event) { });
+    });
+</script>

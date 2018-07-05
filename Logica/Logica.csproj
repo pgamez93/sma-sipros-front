@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Logica</RootNamespace>
+    <AssemblyName>Logica</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutenticacionSma">
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\AutenticacionSma.dll</HintPath>
+    </Reference>
+    <Reference Include="LibreriaBaseSma">
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\Documento.cs" />
+    <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
+    <Compile Include="Models\Enum\EnumAntecedenteProcesoFiscalizacionTipo.cs" />
+    <Compile Include="Models\Enum\EnumNotificacionTipo.cs" />
+    <Compile Include="Models\Enum\EnumPerfilSistema.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionEstado.cs" />
+    <Compile Include="Models\Enum\EnumProcesoFiscalizacionEstado.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
+    <Compile Include="Models\Enum\EnumTipoDevolucion.cs" />
+    <Compile Include="Models\Estado.cs" />
+    <Compile Include="Models\EstadoProcesoFiscalizacionSancion.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IEstadoProcesoFiscalizacionSancion.cs" />
+    <Compile Include="Models\IRepository\INotificacion.cs" />
+    <Compile Include="Models\IRepository\INotificacionPersona.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDevolucion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancion.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionAntecedente.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHecho.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionInstructor.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionPersona.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\Persona.cs" />
+    <Compile Include="Models\ProcesoSancion.cs" />
+    <Compile Include="Models\ProcesoSancionHecho.cs" />
+    <Compile Include="Models\ProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="Models\ProcesoSancionInstructor.cs" />
+    <Compile Include="Models\ProcesoSancionPersona.cs" />
+    <Compile Include="Models\Repository\RProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionPersona.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionHecho.cs" />
+    <Compile Include="Models\Repository\RAntecedenteProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\REstadoProcesoFiscalizacionSancion.cs" />
+    <Compile Include="Models\Repository\RNotificacion.cs" />
+    <Compile Include="Models\Repository\RNotificacionPersona.cs" />
+    <Compile Include="Models\Repository\RPreInstruccion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionAgrupacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDevolucion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\RProcesoSancion.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionAntecedente.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionInstructor.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\UnidadFiscalizable.cs" />
+    <Compile Include="PreInstruccion.cs" />
+    <Compile Include="Denuncia.cs" />
+    <Compile Include="ExcepcionLog.cs" />
+    <Compile Include="Models\Enum\EnumPreInstruccionAntecedenteTipo.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteDenuncia.cs" />
+    <Compile Include="Models\IRepository\IExcepcionLog.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionAntecedente.cs" />
+    <Compile Include="Models\Repository\RAntecedenteDenuncia.cs" />
+    <Compile Include="Models\Repository\RExcepcionLog.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionAntecedente.cs" />
+    <Compile Include="ProcesoFiscalizacion.cs" />
+    <Compile Include="ProcesoSancion.cs" />
+    <Compile Include="ProcesoSancionHecho.cs" />
+    <Compile Include="ProcesoSancionHechoInstrumento.cs" />
+    <Compile Include="ProcesoSancionInstructor.cs" />
+    <Compile Include="ProcesoSancionPersona.cs" />
+    <Compile Include="ProcesoSancionProgramaCumplimiento.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Safa.cs" />
+    <Compile Include="SmaHelper.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj">
+      <Project>{c90802a3-341b-45f2-bc3e-3357865b22ec}</Project>
+      <Name>DataAccessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DataTransferObject\DataTransferObject.csproj">
+      <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>
+      <Name>DataTransferObject</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

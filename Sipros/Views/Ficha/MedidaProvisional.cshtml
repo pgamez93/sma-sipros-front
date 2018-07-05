@@ -1,0 +1,8 @@
+﻿
+@{
+    ViewBag.Title = "Ficha Medida Provisional";
+}
+
+<div class="container contenido">
+    @{ Html.RenderAction("_MedidaProvisional", "Ficha", new { id = ViewBag.Id }); }
+</div>

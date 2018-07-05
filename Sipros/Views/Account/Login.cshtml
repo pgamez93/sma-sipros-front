@@ -1,0 +1,70 @@
+﻿@{
+    this.Layout = null;
+    ViewBag.Title = "SIPROS - Sistema de Procedimientos Sancionatorios";
+    const string containerLogin = "@media (min-width:1200px){.container{width:1170px}} .contenido { padding-top: 25px; } .container{min-width: 0;}";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    @Styles.Render("~/Content/base")
+    @Styles.Render("~/Content/color")
+    @Styles.Render("~/Content/less")
+    @Styles.Render("~/Content/sistema")
+    <style type="text/css">
+        @containerLogin
+    </style>
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+    <script src="~/Scripts/html5shiv.min.js"></script>
+    <script src="~/Scripts/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body>
+    <div class="container contenido">
+        <div class="row">
+            <div class="col-md-4"></div>
+            <div class="col-md-4">
+                <div class="row">
+                    <div class="panel panel-default box-login centrado-login">
+                        <div class="panel-body text-center">
+                            <img class="logo-formulario" src="~/Images/logo.svg" width="60%">
+                            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new {id = "frmLogin"}))
+                            {
+                                @Html.Hidden("hdnReturnUrl", (string) ViewBag.ReturnUrl)
+                                <div class="form-group">
+                                    @Html.TextBox("txtNombre", null, new {@class = "form-control", @placeholder = "Nombre de usuario"})
+                                </div>
+                                <div class="form-group">
+                                    @Html.Password("txtPassword", null, new {@class = "form-control", @placeholder = "Contraseña"})
+                                </div>
+                                <button class="btn btn-lg btn-default btn-block" type="submit">Entrar</button>
+                                if (ViewBag.Error != null)
+                                {
+                                    <div class="row top-buffer">
+                                        <b class="center-block text-center"> @ViewBag.Error</b>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <p align="center">
+                        <small>
+                            Superintendencia del Medio Ambiente · Gobierno de Chile<br/>Teatinos 280, pisos 8 y 9
+                            Teléfono: +56 2 2617 1800
+                            <strong><a href="http://www.sma.gob.cl" target="_blank">www.sma.gob.cl</a></strong>
+                        </small>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4"></div>
+        </div>
+    </div>
+</body>
+</html>

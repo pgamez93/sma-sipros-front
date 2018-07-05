@@ -1,0 +1,505 @@
+﻿
+@*<style type="text/css">
+    #modalBuscarInstrumentoSinRestriccion .modal-dialog {
+        overflow-y: initial !important;
+    }
+
+    #modalBuscarInstrumentoSinRestriccion .modal-body {
+        min-height: 150px;
+        max-height: 600px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+</style>*@
+
+<div class="modal fade" id="modalBuscarInstrumentoSinRestriccion" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Instrumentos</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarInstrumentoSinRestriccion" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            @Html.Label("ddlTipoInstrumentoSinRestriccion", "Tipo de Instrumento", new { @class = "col-sm-4 control-label" })
+                                            <div class="col-sm-8">
+                                                @Html.DropDownList("ddlTipoInstrumentoSinRestriccion", null, "-", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4"></div>
+                                    <div class="row">
+                                        <div class="divider"></div>
+                                        <div id="divFiltroRca" style="display: none;">
+                                            <div class="row">
+                                                <div class="col-md-10">
+                                                    <div class="col-sm-3">
+                                                        <div class="radio">
+                                                            <label>
+                                                                <input name="rdoFiltroRca" type="radio" value="1" checked="checked">Buscar por número y año
+                                                                <span class="cr">
+                                                                    <i class="cr-icon fa fa-check"></i>
+                                                                </span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <div class="form-group">
+                                                            <div class="col-sm-5" style="padding: 0">
+                                                                <input type="number" class="form-control" id="txtNumero" name="txtNumero" />
+                                                            </div>
+                                                            <div class="col-sm-2" style="padding-top: 7px;text-align: center;">
+                                                                <label class="control-label">/</label>
+                                                            </div>
+                                                            <div class="col-sm-5" style="padding: 0">
+                                                                <input type="number" class="form-control" id="txtAñoRca" name="txtAñoRca" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <button type="button" id="btnBuscarRca" class="btn btn-default pull-right"><i class="fa fa-search"></i> Buscar</button>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-10">
+                                                    <div class="col-sm-3">
+                                                        <div class="radio">
+                                                            <label>
+                                                                <input name="rdoFiltroRca" type="radio" value="2">Buscar por Id Sea
+                                                                <span class="cr">
+                                                                    <i class="cr-icon fa fa-check"></i>
+                                                                </span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <div class="form-group">
+                                                            <input type="number" id="txtIdSea" name="txtIdSea" class="form-control" value="" disabled="disabled" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <button type="button" id="btnBuscarIdSea" class="btn btn-default pull-right" disabled="disabled"><i class="fa fa-search"></i> Buscar</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <table id="tblResultadoInstrumentoSinRestriccionRca" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Número</th>
+                                                    <th>Año</th>
+                                                    <th>Descripción</th>
+                                                    <th>Expediente</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                        <table id="tblResultadoInstrumentoSinRestriccion" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Descripción</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarInstrumentoSinRestriccion" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarInstrumentoSinRestriccion" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlRcaByNumero = '@Url.Action("GetRcaByNumeroAño", "Instrumento")';
+        var urlRcaByIdSea = '@Url.Action("GetRcaByIdSea", "Instrumento")';
+        var urlNormaEmision = '@Url.Action("FetchAllNormaEmision", "Instrumento")';
+        var urlNormaCalidad = '@Url.Action("FetchAllNormaCalidad", "Instrumento")';
+        var urlPpda = '@Url.Action("FetchAllPpda", "Instrumento")';
+        var urlPdc = '@Url.Action("FetchAllPdc", "Instrumento")';
+        var urlResolucion = '@Url.Action("FetchAllResolucion", "Instrumento")';
+        function setearBuscadorInstrumentoSinRestriccion() {
+            $('#divFiltroRca').hide();
+            $('#txtNumero').val('');
+            $('#txtAñoRca').val('');
+            $('#txtIdSea').val('');
+            $("input[name=rdoFiltroRca][value='1']").prop("checked", true).trigger('click');
+            $('#tblResultadoInstrumentoSinRestriccion').fadeOut();
+            $('#tblResultadoInstrumentoSinRestriccion tbody').empty();
+            $('#tblResultadoInstrumentoSinRestriccionRca tbody').empty();
+            $('#tblResultadoInstrumentoSinRestriccionRca').fadeOut();
+        }
+        $("input[name='rdoFiltroRca']").click(function () {
+            if (parseInt($(this).val()) == 2) {
+                $("#txtNumero").prop('disabled', true);
+                $("#txtAñoRca").prop('disabled', true);
+                $("#txtIdSea").prop('disabled', false).focus();
+                $("#btnBuscarRca").prop('disabled', true);
+                $("#btnBuscarIdSea").prop('disabled', false);
+            } else {
+                $("#txtNumero").prop('disabled', false).focus();;
+                $("#txtAñoRca").prop('disabled', false);
+                $("#txtIdSea").prop('disabled', true);
+                $("#btnBuscarRca").prop('disabled', false);
+                $("#btnBuscarIdSea").prop('disabled', true);
+            }
+        });
+        $('#ddlTipoInstrumentoSinRestriccion').change(function () {
+            setearBuscadorInstrumentoSinRestriccion();
+            switch ($('#ddlTipoInstrumentoSinRestriccion option:selected').val()) {
+                case "1": // Resolución de Calificación Ambiental
+                    $('#divFiltroRca').fadeIn();
+                    $("#txtNumero").focus();
+                    break;
+                case "2": // Norma de Emisión
+                    $.ajax({
+                        url: urlNormaEmision,
+                        type: 'POST',
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoNormaEmision != null && data.listadoNormaEmision.length > 0) {
+                                    $.each(data.listadoNormaEmision, function (i, ne) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + ne.Numero + " / " + ne.Año + " " + ne.NombreProyecto + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + ne.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#tblResultadoInstrumentoSinRestriccion tbody').append(html);
+                                    $('#tblResultadoInstrumentoSinRestriccion').fadeIn();
+                                } else {
+                                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas de emisión.");
+                                    $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas de emisión.");
+                        }
+                    });
+                    break;
+                case "3": // Norma de Calidad
+                    $.ajax({
+                        url: urlNormaCalidad,
+                        type: 'POST',
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoNormaCalidad != null && data.listadoNormaCalidad.length > 0) {
+                                    $.each(data.listadoNormaCalidad, function (i, nc) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + nc.Numero + " / " + nc.Año + " " + nc.NombreProyecto + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + nc.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#tblResultadoInstrumentoSinRestriccion tbody').append(html);
+                                    $('#tblResultadoInstrumentoSinRestriccion').fadeIn();
+                                } else {
+                                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas de calidad.");
+                                    $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas de calidad.");
+                        }
+                    });
+                    break;
+                case "4": // Plan de Prevención y Descontaminación Ambiental
+                    $.ajax({
+                        url: urlPpda,
+                        type: 'POST',
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoPpda != null && data.listadoPpda.length > 0) {
+                                    $.each(data.listadoPpda, function (i, ppda) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + ppda.Numero + " / " + ppda.Año + " " + ppda.NombreProyecto + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + ppda.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#tblResultadoInstrumentoSinRestriccion tbody').append(html);
+                                    $('#tblResultadoInstrumentoSinRestriccion').fadeIn();
+                                } else {
+                                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de las PPDAs.");
+                                    $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener el listado de las PPDAs.");
+                        }
+                    });
+                    break;
+                case "8": // Programa de Cumplimiento
+                    $.ajax({
+                        url: urlPdc,
+                        type: 'POST',
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoPdc != null && data.listadoPdc.length > 0) {
+                                    $.each(data.listadoPdc, function (i, pdc) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>" + pdc.Numero + " " + pdc.NombreProyecto + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + pdc.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#tblResultadoInstrumentoSinRestriccion tbody').append(html);
+                                    $('#tblResultadoInstrumentoSinRestriccion').fadeIn();
+                                } else {
+                                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de programas de cumplimiento.");
+                                    $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener el listado de programas de cumplimiento.");
+                        }
+                    });
+                    break;
+                case "14": // Normas e Instrucciones de carácter general
+                    $.ajax({
+                        url: urlResolucion,
+                        type: 'POST',
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoResolucion != null && data.listadoResolucion.length > 0) {
+                                    $.each(data.listadoResolucion, function (i, resolucion) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>" + resolucion.DescripcionLarga + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + resolucion.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#tblResultadoInstrumentoSinRestriccion tbody').append(html);
+                                    $('#tblResultadoInstrumentoSinRestriccion').fadeIn();
+                                } else {
+                                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas e instrucciones de carácter general.");
+                                    $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener el listado de normas e instrucciones de carácter general.");
+                        }
+                    });
+                    break;
+                default:
+                    break;
+            }
+        });
+        $('#btnBuscarRca').click(function () {
+            $('#tblResultadoInstrumentoSinRestriccionRca tbody').empty();
+            $.ajax({
+                url: urlRcaByNumero,
+                type: 'POST',
+                data: { numero: $('#txtNumero').val().trim(), annio: parseInt($('#txtAñoRca').val()) },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        var html = "", contador = 1;
+                        if (data.listadoRca != null && data.listadoRca.length > 0) {
+                            $.each(data.listadoRca, function (i, rca) {
+                                html += "<tr><td>" + contador + "</td>";
+                                html += "<td>" + rca.Numero + "</td>";
+                                html += "<td>" + rca.Año + "</td>";
+                                html += "<td>" + rca.NombreProyecto + "</td>";
+                                html += "<td><a href='http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=" + rca.IdSea + "&modo=ficha' target=_blank><i class='fa fa-plus-square'></i> Ver Detalle</a></td>";
+                                html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + rca.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                contador++;
+                            });
+                            $('#tblResultadoInstrumentoSinRestriccionRca tbody').append(html);
+                            $('#tblResultadoInstrumentoSinRestriccionRca').fadeIn();
+                        } else {
+                            mostrarVentanaInformacion("No se ha encontrado ninguna RCA con los filtros utilizados.");
+                            $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                        }
+                    } else
+                        mostrarVentanaError(data.Mensaje);
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de RCAs.");
+                }
+            });
+        });
+        $('#btnBuscarIdSea').click(function () {
+            $('#tblResultadoInstrumentoSinRestriccionRca tbody').empty();
+            $.ajax({
+                url: urlRcaByIdSea,
+                type: 'POST',
+                data: { id: parseInt($('#txtIdSea').val()) },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        var html = "", contador = 1;
+                        if (data.listadoRca != null) {
+                            html += "<tr><td>" + contador + "</td>";
+                            html += "<td>" + data.listadoRca.Numero + "</td>";
+                            html += "<td>" + data.listadoRca.Año + "</td>";
+                            html += "<td>" + data.listadoRca.NombreProyecto + "</td>";
+                            html += "<td><a href='http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=" + data.listadoRca.IdSea + "&modo=ficha' target=_blank><i class='fa fa-plus-square'></i> Ver Detalle</a></td>";
+                            html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + data.listadoRca.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                            $('#tblResultadoInstrumentoSinRestriccionRca tbody').append(html);
+                            $('#tblResultadoInstrumentoSinRestriccionRca').fadeIn();
+                        } else {
+                            mostrarVentanaInformacion("No se ha encontrado ninguna RCA con los filtros utilizados.");
+                            $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                        }
+                    } else
+                        mostrarVentanaError(data.Mensaje);
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener el listado de RCAs.");
+                }
+            });
+        });
+        $('#btnCancelarInstrumentoSinRestriccion').click(function () {
+            setearBuscadorInstrumentoSinRestriccion();
+            $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+        });
+        function obtenerInstrumentoSmaId() {
+            var instrumentoSmaId = [];
+            if ($filaHecho.find('table tbody').find('tr').length) {
+                $filaHecho.find('table tbody tr').each(function (i, row) {
+                    instrumentoSmaId.push($(row).attr('id'));
+                });
+            } else {
+                instrumentoSmaId.push("-100");
+            }
+            return instrumentoSmaId;
+        }
+        function validarInstrumentoRcaIngresado() {
+            var resp = true, arregloInstrumentoActual = obtenerInstrumentoSmaId();
+            $('#tblResultadoInstrumentoSinRestriccionRca tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                var resultadoInstrumentoId = $(this).val();
+                var found = arregloInstrumentoActual.some(function (id) {
+                    return id === resultadoInstrumentoId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        function validarInstrumentoSinRestriccionIngresado() {
+            var resp = true, arregloInstrumentoActual = obtenerInstrumentoSmaId();
+            $('#tblResultadoInstrumentoSinRestriccion tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                var resultadoInstrumentoId = $(this).val();
+                var found = arregloInstrumentoActual.some(function (id) {
+                    return id === resultadoInstrumentoId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        function agregarInstrumentoRca(instrumentoSmaId, nombreInstrumento, linkDetalle) {
+            var html = "";
+            html += "<tr id='" + instrumentoSmaId + "'><td>" + ($filaHecho.find('table tbody tr').length + 1) + "</td>";
+            html += "<td><b>" + $('#ddlTipoInstrumentoSinRestriccion option:selected').text() + "</b><br>" + nombreInstrumento + "</td>";
+            html += "<td style='display:none;'><input type='hidden' name='hdnInstrumentoSmaId' value='" + instrumentoSmaId + "' /></td>";
+            html += "<td nowrap><ul class='fa-ul'><li>" + linkDetalle.replace("fa fa-plus-square", "fa-li fa fa-plus-square") + "</li><li><a class='cursor-pointer linkEliminarInstrumento'><i class='fa-li fa fa-trash-o'></i> Eliminar</a></li></ul></td>";
+            html += "</tr>";
+            $filaHecho.find('table tbody').append(html);
+        }
+        function agregarInstrumentoSinRestriccion(instrumentoSmaId, nombreInstrumento) {
+            var html = "";
+            html += "<tr id='" + instrumentoSmaId + "'><td>" + ($filaHecho.find('table tbody tr').length + 1) + "</td>";
+            html += "<td><b>" + $('#ddlTipoInstrumentoSinRestriccion option:selected').text() + "</b><br>" + nombreInstrumento + "</td>";
+            html += "<td style='display:none;'><input type='hidden' name='hdnInstrumentoSmaId' value='" + instrumentoSmaId + "' /></td>";
+            html += "<td nowrap><ul class='fa-ul'><li><a class='cursor-pointer linkEliminarInstrumento'><i class='fa-li fa fa-trash-o'></i> Eliminar</a></li></ul></td>";
+            html += "</tr>";
+            $filaHecho.find('table tbody').append(html);
+        }
+        function cerrarModalAnterior() {
+            $('#lblTituloResultado').text('');
+            $('#tblResultadoInstrumentoRca').fadeOut();
+            $('#tblResultadoInstrumento').fadeOut();
+            $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+            $('#modalBuscarInstrumento').modal('hide');
+        }
+        $('#btnAceptarInstrumentoSinRestriccion').click(function () {
+            if (isNaN(parseInt($('#ddlTipoInstrumentoSinRestriccion').val()))) {
+                mostrarVentanaError('Seleccione un Tipo de Instrumento.');
+            } else {
+                switch ($('#ddlTipoInstrumentoSinRestriccion option:selected').val()) {
+                    case "1": // Resolución de Calificación Ambiental
+                        if ($('#tblResultadoInstrumentoSinRestriccionRca tbody input[name=chbInstrumentoSmaId]').is(':checked')) {
+                            if (validarInstrumentoRcaIngresado()) {
+                                $('#tblResultadoInstrumentoSinRestriccionRca tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                                    var instrumentoSmaId = $(this).val();
+                                    var fila = $(this).closest("tr");
+                                    agregarInstrumentoRca(instrumentoSmaId, fila.find('td:eq(1)').text() + "/" + fila.find('td:eq(2)').text() + " " + fila.find('td:eq(3)').text(), fila.find('td:eq(4)').html());
+                                });
+                                setearBuscadorInstrumentoSinRestriccion();
+                                cerrarModalAnterior();
+                                $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                $('#modalBuscarInstrumentoSinRestriccion').modal('hide');
+                            } else
+                                mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        } else {
+                            mostrarVentanaInformacion("Debe escoger al menos un instrumento para añadirlo al formulario.");
+                        }
+                        break;
+                    case "2": // Norma de Emisión
+                    case "3": // Norma de Calidad
+                    case "4": // Plan de Prevención y Descontaminación Ambiental
+                    case "8": // Programa de Cumplimiento
+                    case "14": // Normas e Instrucciones de carácter general
+                        if ($('#tblResultadoInstrumentoSinRestriccion tbody input[name=chbInstrumentoSmaId]').is(':checked')) {
+                            if (validarInstrumentoSinRestriccionIngresado()) {
+                                $('#tblResultadoInstrumentoSinRestriccion tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                                    var instrumentoSmaId = $(this).val();
+                                    var fila = $(this).closest("tr");
+                                    agregarInstrumentoSinRestriccion(instrumentoSmaId, fila.find('td:eq(1)').text());
+                                });
+                                setearBuscadorInstrumentoSinRestriccion();
+                                cerrarModalAnterior();
+                                $("#ddlTipoInstrumentoSinRestriccion").val($("#ddlTipoInstrumentoSinRestriccion option:first").val());
+                                $('#modalBuscarInstrumentoSinRestriccion').modal('hide');
+                            } else
+                                mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        } else {
+                            mostrarVentanaInformacion("Debe escoger al menos un instrumento para añadirlo al formulario.");
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                if ($("div#infraccion").length)
+                    $("#infraccion table").trigger('update');
+                if ($("form#frmInfraccion").length)
+                    $("#frmInfraccion table").trigger('update');
+                if ($("table#tblResumenHecho").length)
+                    actualizarResumenInfraccion();
+            }
+        });
+    });
+</script>

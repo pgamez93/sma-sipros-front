@@ -1,0 +1,365 @@
+﻿
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <h4>Ficha Informe Seguimiento Ambiental</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row equal">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-body">
+                                        <div class="form-horizontal">
+                                            <div class="form-group">
+                                                <label class="col-sm-5 control-label" for="codigo"> Código Informe </label>
+                                                <div class="col-sm-7"># @ViewBag.Informe.InformeId</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-5 control-label" for="tipo"> Tipo Informe </label>
+                                                <div class="col-sm-7">@{ string tipo = (@ViewBag.Informe.NombreTipoReporte != null) ? @ViewBag.Informe.NombreTipoReporte.ToString() : "Sin Registro"; }@tipo</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-5 control-label" for="Nombre">Nombre del Informe </label>
+                                                <div class="col-sm-7">@ViewBag.Informe.NombreInforme</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-5 control-label" for="descripcion"> Breve descripción del contenido del documento </label>
+                                                <div class="col-sm-7">@ViewBag.Informe.Descripcion</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-body">
+                                        <div class="form-horizontal">
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Fecha Envío </label>
+                                                <div class="col-sm-9">@ViewBag.Informe.FechaInforme.ToString("dd-MM-yyyy")</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Estado</label>
+                                                <div class="col-sm-9">@ViewBag.Informe.NombreEstado</div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Frecuencia</label>
+                                                <div class="col-sm-9">@ViewBag.Informe.NombreFrecuencia</div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label" for="fecha"> Período que reporta</label>
+                                                <div class="col-sm-3"><b>Desde: </b>@ViewBag.Informe.Desde.ToString("dd-MM-yyyy")</div>
+                                                <div class="col-sm-3"><b>Hasta: </b>@ViewBag.Informe.Hasta.ToString("dd-MM-yyyy")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label" for="receptor"> Componente ambiental (Medios Receptores) </label>
+                                            <div class="col-sm-3">
+                                                <ul class="fa-ul">
+                                                    @if (ViewBag.SubcomponentesReceptor.Count > 0)
+                                                    {
+                                                        foreach (var item in ViewBag.SubcomponentesReceptor)
+                                                        {
+                                                            string subcomponente = String.Empty;
+                                                            if (item.NombreSubcomponenteAmbiental != null)
+                                                            {
+                                                                subcomponente = String.Format("{0} - {1}", item.NombreComponenteAmbiental, item.NombreSubcomponenteAmbiental);
+                                                            }
+                                                            else
+                                                            {
+                                                                subcomponente = item.NombreComponenteAmbiental;
+                                                            }
+
+                                                            <li><i class="fa fa-list-alt"></i> @subcomponente</li>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <li><i class="fa fa-list-alt"></i> @( "No declara")</li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                            <label class="col-sm-3 control-label" for="emision">Componente Ambiental (Fuentes de Emisión) </label>
+                                            <div class="col-sm-3">
+                                                <ul class="fa-ul">
+                                                    @if (ViewBag.SubcomponentesEmisor.Count > 0)
+                                                    {
+                                                        foreach (var item in ViewBag.SubcomponentesEmisor)
+                                                        {
+                                                            string subcomponente = String.Empty;
+                                                            if (item.NombreSubcomponenteAmbiental != null)
+                                                            {
+                                                                subcomponente = String.Format("{0} - {1}", item.NombreComponenteAmbiental, item.NombreSubcomponenteAmbiental);
+                                                            }
+                                                            else
+                                                            {
+                                                                subcomponente = item.NombreComponenteAmbiental;
+                                                            }
+
+                                                            <li><i class="fa fa-list-alt"></i> @subcomponente</li>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <li><i class="fa fa-list-alt"></i> @("No declara")</li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        @if (ViewBag.Informe.OtroMaterial != null)
+                                        {
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Otro Material:</label>
+                                                <div class="col-sm-9">
+                                                    <ul class="fa-ul">
+                                                        <li><i class="fa fa-user-circle-o"></i> @ViewBag.Informe.OtroMaterial.ToString()</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        @if (ViewBag.Informe.OrganismosPublicos != null)
+                                        {
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Organismos Públicos:</label>
+                                                <div class="col-sm-9">
+                                                    <ul class="fa-ul">
+                                                        @foreach (var item in ViewBag.Informe.OrganismosPublicos)
+                                                        {
+                                                            <li><i class="fa fa-user-circle-o"></i> @item.Nombre</li>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (ViewBag.Informe.OtroOrganismo != null)
+                                        {
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Otro Organismo Público:</label>
+                                                <div class="col-sm-9">
+                                                    <ul class="fa-ul">
+                                                        <li><i class="fa fa-user-circle-o"></i> @ViewBag.Informe.OtroOrganismo.ToString()</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Instrumentos</h4>
+                                            <div class="row">
+                                                <div class="form-group">
+                                                    <ul class="fa-ul">
+                                                        @foreach (var item in ViewBag.Informe.Instrumentos)
+                                                        {
+                                                            if (item.TipoInstrumentoId == 1)
+                                                            {
+                                                                <li>
+                                                                    <b>@item.SiglaInstrumento @item.Numero / @item.Año - @item.NombreProyecto</b>
+                                                                    <ul>
+                                                                        <li><b>Considerando:</b>@item.NroConsiderando</li>
+                                                                        <li><b>Extracto:</b>@item.ExtractoRca</li>
+                                                                    </ul>
+                                                                </li>
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <li><b>@item.SiglaInstrumento @item.Numero/@item.Año - @item.NombreProyecto</b></li>
+                                                            }
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Documentos</h4>
+                                            <div class="row">
+
+                                                <div class="form-group">
+                                                    <table id="tablaDocumentos" data-dataTable='false' data-export='false' class='table table-bordered table-striped table-hover'>
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Nombre Documento</th>
+                                                                <th>Tipo</th>
+                                                                <th>Fecha</th>
+                                                                <th>Acciones</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in ViewBag.Informe.Documentos)
+                                                            {
+                                                                <tr>
+                                                                    <td>@item.FileName</td>
+                                                                    <td>@item.NombreTipoDocumento </td>
+                                                                    <td>@item.FechaSubida.ToString("dd-MM-yyyy hh:mm")</td>
+                                                                    <td>
+                                                                        <div id="botones">
+                                                                            <ul>
+                                                                                <a href="@Url.Action("DescargarDocumentoSsa", "Documento", new {doc = @item.DocumentoId, tipo = 1})" target="_blank" class="btn btn-default btn-xs" title="Descargar"><i class="fa fa-download"></i></a>
+                                                                            </ul>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (ViewBag.Informe.Etfas != null)
+                        {
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="panel panel-default">
+                                            <div class="panel-body">
+                                                <h4> Entidad(es) Técnica(s) de Fiscalización Ambiental(ETFA)</h4>
+                                                <div class="row">
+
+                                                    <div class="form-group">
+                                                        <table id="tablaEtfa" data-dataTable='false' data-export='false' class='table table-bordered table-striped table-hover'>
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Nombre</th>
+                                                                    <th>Dirección</th>
+                                                                    <th>Región</th>
+                                                                    <th>Subcomponentes</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var item in ViewBag.Informe.Etfas)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@item.Nombre</td>
+                                                                        <td>@item.Calle @item.Numero @item.Departamento, @item.ComunaNombre</td>
+                                                                        <td>@item.RegionNombre</td>
+                                                                        <td>
+                                                                            <ul class="fa-ul">
+                                                                                @foreach (var sub in item.SubcomponentesAmbientales.SubcomponenteAmbiental)
+                                                                                {
+                                                                                    string actividadText = "";
+                                                                                    foreach (var a in sub.Actividades.Actividad)
+                                                                                    {
+                                                                                        actividadText = (actividadText == String.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
+
+                                                                                    }
+                                                                                    <li><i class="fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
+                                                                                }
+                                                                            </ul>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (ViewBag.Informe.OrganismosTerceros != null)
+                        {
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="panel panel-default">
+                                            <div class="panel-body">
+                                                <h4> Antecedentes generados por Otro(s) Organismo(s)</h4>
+                                                <div class="row">
+                                                    <div class="form-group">
+                                                        <table id="tablaOT" data-dataTable='false' data-export='false' class='table table-bordered table-striped table-hover'>
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Razón Social</th>
+                                                                    <th>Sucursal</th>
+                                                                    <th>Rut</th>
+                                                                    <th>Región</th>
+                                                                    <th>Subcomponentes</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var item in ViewBag.Informe.OrganismosTerceros)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@item.RazonSocial</td>
+                                                                        <td>@item.Sucursal</td>
+                                                                        <td>@item.Rut</td>
+                                                                        <td>@item.RegionNombre</td>
+                                                                        <td>
+                                                                            <ul class="fa-ul">
+                                                                                @foreach (var sub in item.SubcomponentesAmbientales.SubcomponenteAmbiental)
+                                                                                {
+                                                                                    string actividadText = "";
+                                                                                    foreach (var a in sub.Actividades.Actividad)
+                                                                                    {
+                                                                                        actividadText = (actividadText == String.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
+
+                                                                                    }
+                                                                                    <li><i class="fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
+                                                                                }
+                                                                            </ul>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

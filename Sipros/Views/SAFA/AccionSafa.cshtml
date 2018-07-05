@@ -1,0 +1,544 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Base
+@using LibreriaBaseSma.Servicios
+@{
+    Layout = null;
+
+    var esAdministrador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.Administrador);
+    var esAdminSAFA = SmaHelper.ValidarListadoPerfiles(RolesSAFA.GestorSAFA);
+    var esAprobador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.AprobadorSAFA);
+    var esSolicitante = SmaHelper.ValidarListadoPerfiles(RolesSAFA.SolicitanteSAFA);
+
+    LibreriaBaseSma.SafaService.SafaRepositorioDto safaRepositorioDto = ViewBag.safaRepositorio;
+    LibreriaBaseSma.SafaService.SafaBitacoraDto safaBitacoraDto = ViewBag.safaBitacora;
+
+    List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable> listadoUnidadFiscalizable = ViewBag.listadoUF;
+    List<LibreriaBaseSma.DiccionarioService.Region> listadoRegion = ViewBag.listadoRegion;
+    List<LibreriaBaseSma.SafaService.ActividadFiscalizacionTipoDto> listadoActividadFiscalizacionTipo = ViewBag.listadoActividad;
+
+    string etapaCod = ViewBag.etapaCod;
+    string nextAction = string.Empty;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4 data-toggle="collapse" data-target="#dInfoBasica"><i class="fa fa-wpforms" aria-hidden="true"></i> Información Básica <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+                <div id="dInfoBasica" class="collapse in">
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Número SAFA</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @safaRepositorioDto.SafaNumero<br/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Origen de la solicitud</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @safaRepositorioDto.SafaOrigen.NombreSafaOrigen<br/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Región</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @foreach (var region in safaRepositorioDto.SafaRepositorioRegion)
+                            {
+                                @listadoRegion.FirstOrDefault(r => r.RegionId == region.RegionId).Nombre.ToString()<br/>
+                            }
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Unidad Fiscalizable</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @if (safaRepositorioDto.SafaRepositorioUnidadFiscalizable != null)
+                            {
+                                <ul class="fa-ul">
+                                    @foreach (var safaUF in safaRepositorioDto.SafaRepositorioUnidadFiscalizable)
+                                    {
+                                        var unidadFiscalizable = listadoUnidadFiscalizable.FirstOrDefault(r => r.UnidadFiscalizableId == safaUF.UnidadFiscalizableId);
+                                        <li><a href="@(Url.Action("UnidadFiscalizable", "Ficha", new {id = @safaUF.UnidadFiscalizableId}))" target="_blank"><i class="fa-li fa fa-industry"></i> @unidadFiscalizable.Nombre</a></li>
+
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                    @if (@safaRepositorioDto.CausaSolicitud != string.Empty)
+                    {
+                        <div class="row">
+                            <div class="col-sm-5 col-md-5">
+                                <strong>Causa Solicitud</strong>
+                            </div>
+                            <div class="col-sm-7 col-md-7">
+                                @safaRepositorioDto.CausaSolicitud<br/>
+                            </div>
+                        </div>
+                    }
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Descripción</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @safaRepositorioDto.Descripcion<br/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Actividad Propuesta</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @{
+                                if (safaRepositorioDto.SafaActividadFiscalizacionTipo != null)
+                                {
+                                    foreach (var actividad in safaRepositorioDto.SafaActividadFiscalizacionTipo)
+                                    {
+                                        @listadoActividadFiscalizacionTipo.FirstOrDefault(a => a.ActividadFiscalizacionTipoId == actividad.ActividadFiscalizacionTipoId).GlosaActividadTipo.ToString()<br/>
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Propuesta Mes Inicio</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @Mes.ObtenerNombre(safaRepositorioDto.MesInicio.GetValueOrDefault())<br/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Fecha Registro</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @if (safaBitacoraDto != null)
+                            {
+                                @safaBitacoraDto.FechaRegistro.ToShortDateString()
+                            }
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 col-md-5">
+                            <strong>Usuario</strong>
+                        </div>
+                        <div class="col-sm-7 col-md-7">
+                            @if (safaBitacoraDto != null)
+                            {
+                                @SmaHelper.ObtenerInformacionUsuario(safaBitacoraDto.UsuarioId).NombreCompleto
+                            }
+                        </div>
+                    </div>
+                    @if (safaRepositorioDto.ProcesoFiscalizacionSafa != null)
+                    {
+                        if (safaRepositorioDto.ProcesoFiscalizacionSafa.Any())
+                        {
+                            <div class="row">
+                                <div class="col-sm-5 col-md-5">
+                                    <strong>Asociación(es)</strong>
+                                </div>
+                                <div class="col-sm-7 col-md-7">
+                                    @foreach (var PFSAFA in safaRepositorioDto.ProcesoFiscalizacionSafa)
+                                    {
+                                        string nombrePF = $"Proceso Fiscalización [{PFSAFA.ProcesoFiscalizacionId}]";
+                                        @nombrePF<br/>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4>Acciones</h4>
+                @using (Html.BeginForm("AccionSafa", "SAFA", FormMethod.Post, new {enctype = "multipart/form-data", @class = "form-horizontal", @id = "formAccionSafa"}))
+                {
+                    <input type="hidden" id="safaId" name="safaId" value="@safaRepositorioDto.SafaRepositorioId">
+                    <input type="hidden" id="etapaCodNext" name="etapaCodNext" value="">
+
+                    if (etapaCod == "VAL" && (esAdminSAFA || esAdministrador))
+                    {
+                        <div class="form-group">
+                            <div class="col-sm-6 col-md-6">
+                                <div class="radio pull-left">
+                                    <label>
+                                        <input type='radio' name='radioPF' id='radioPF' value='selPF' onclick="desplegarAccionPFSAFA()" checked/>
+                                        <span class='cr'><i class='cr-icon fa fa-check'></i></span>Seleccionar Proceso de Fiscalización Existente
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-6">
+                                <div class="radio pull-left">
+                                    <label>
+                                        <input type='radio' name='radioPF' id='radioPF' value='nvoPF' onclick="desplegarAccionPFSAFA()"/>
+                                        <span class='cr'><i class='cr-icon fa fa-check'></i></span>Generar Nuevo Proceso de Fiscalización
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <br/>
+                        <div id="rowSeleccionPF">
+                            <div class="form-group">
+                                <label class="col-sm-3 col-md-3 control-label" for="ListaFiscalizadores"> Proceso Fiscalización </label>
+                                <div class="col-sm-9 col-md-9">
+                                    <div id="divGroupPF" class="input-group">
+                                        <button type="button" class="btn btn-default btn-sm" id="btnSelPF" onClick="mostrarModal('mProcesoFiscalizacion')">
+                                            <i class="fa fa-plus"></i> Seleccionar Proceso Fiscalización
+                                        </button>
+                                        <div id="divSelPF" class="input-group-addon alert alert-success" style="display: none"></div>
+                                    </div>
+                                    <input type="hidden" id="procesoFiscalizacionID" name="procesoFiscalizacionID" value=""/>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="rowNuevoPF" style="display: none">
+                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    <div style="max-height: 500px; overflow-y: scroll; overflow-x: hidden">
+                                        @{ Html.RenderAction("_Formulario", "Proceso"); }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    if (etapaCod == "FRM" || (etapaCod == "VAL" && (esAdminSAFA || esAdministrador)))
+                    {
+                        <div class="form-group">
+                            <label class="col-sm-2 col-md-2 control-label" for="Observacion"> Observación </label>
+                            <div class="col-sm-10 col-md-10">
+                                @Html.TextArea("Observacion", new {rows = "3", style = "width: 100%; margin-top: 5px;", @class = "form-control", @placeholder = "Ingrese una observación"})
+                            </div>
+                        </div>
+
+                        <div class="row text-center">
+                            <div class="col-sm-offset-1 col-sm-10 col-md-offset-1 col-md-10">
+                                @if (etapaCod == "FRM")
+                                {
+                                    nextAction = "VAL";
+                                }
+                                else if (etapaCod == "VAL")
+                                {
+                                    nextAction = "ASG";
+                                }
+
+                                <div class="btn-group">
+
+                                    <button type="button" class="btn btn-info" id="btnAprobarSafa" onClick="accionSAFA('@nextAction')"><i class="fa fa-check fa-fw" aria-hidden="true"></i> Aprobar </button>
+                                    @if (etapaCod == "FRM")
+                                    {
+                                        <button type="button" class="btn btn-warning" id="btnDevolverSafa" onClick="accionSAFA('DVL')"><i class="fa fa-reply fa-fw" aria-hidden="true"></i> Devolver</button>
+                                        <button type="button" class="btn btn-danger" id="btnRechazarSafa" onClick="accionSAFA('RZD')"><i class="fa fa-ban fa-fw" aria-hidden="true"></i> Rechazar</button>
+                                    }
+
+                                </div>
+
+                                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cancelar la acción</button>
+
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        $("#formAccionSafa").on("submit", function (e) {
+
+            e.preventDefault();
+
+            var formData = new FormData(document.getElementById("formAccionSafa"));
+
+            $.ajax({
+                url: '@Url.Action("GuardarAccionSafa", "SAFA")',
+                type: "post",
+                dataType: "html",
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                beforeSend: function() {
+                    abrirCargando();
+                },
+                complete: function() {
+                    //cerrarCargando();
+                },
+                error: function(xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            }).done(function (procesoId) {
+                if (procesoId != 0) {
+                    $("#divProcesoGenerado").text('Se ha creado el proceso de fiscalización con el número Id ' + procesoId + '.');
+                    $("#procesoIdNuevo").val(procesoId);
+
+                    window.parent.$('#modalAccion').modal('hide');
+                    window.parent.$('#modalGeneric').modal('hide');
+
+                    cerrarCargando();
+                    mostrarModal("mRedirigir");
+                } else {
+                    redirigirAccion(0);
+                }
+            });
+        });
+    });
+
+    function redirigirAccion(accion) {
+        abrirCargando();
+
+        if (accion == 0) {
+            window.parent.location.replace('@Url.Action("Listado", "SAFA")');
+        } else {
+            var procesoId = $("#procesoIdNuevo").val();
+            if (procesoId != 0) {
+                var url = '@Url.Action("Expediente", "Fiscalizacion")' + '/' + procesoId;
+                window.parent.location.replace(url);
+            } else {
+                window.parent.location.replace('@Url.Action("Listado", "SAFA")');
+            }
+        }
+    }
+
+    function accionSAFA(etapaCodNext) {
+
+        if (validarFormularioAccionSAFA(etapaCodNext)) {
+            modalGeneric('Confirmación', '¿Está seguro/a que desea realizar la acción seleccionada?', '', 'guardarAccionSAFA("' + etapaCodNext + '")');
+        }
+    }
+
+    function guardarAccionSAFA(etapaCodNext) {
+        abrirCargando();
+        $("#etapaCodNext").val(etapaCodNext);
+        $("#formAccionSafa").submit();
+    }
+
+    function validarFormularioAccionSAFA(etapaCodNext) {
+
+        var validar = true;
+
+        if (etapaCodNext == "ASG") {
+            if ($('#ListaFiscalizadores option:selected').val() == "") {
+                mensajeErrorTooltip('ListaFiscalizadores', "Debe seleccionar un fiscalizador", true);
+                validar = false;
+            } else {
+                mensajeErrorTooltip('ListaFiscalizadores', "", false);
+            }
+        }
+
+        if ($('#radioPF:checked').val() == "selPF") {
+
+            if ($('#procesoFiscalizacionID').val() == "") {
+                mensajeErrorTooltip('divGroupPF', "Debe seleccionar una proceso de fiscalización", true);
+                validar = false;
+            } else {
+                mensajeErrorTooltip('divGroupPF', "", false);
+            }
+        }
+        else if ($('#radioPF:checked').val() == "nvoPF") {
+
+            validar = validarFormularioCreacion();
+        }
+
+        if ($('#Observacion').val() == "") {
+            mensajeErrorTooltip('Observacion', "Debe ingresar una observación", true);
+            validar = false;
+        } else {
+            mensajeErrorTooltip('Observacion', "", false);
+        }
+
+        return validar;
+    }
+
+    function agregarOrganismoSectorialPFSAFA() {
+
+        var idOS = $("#listaOrganismoSectorial option:selected").val();
+        var textOS = $("#listaOrganismoSectorial option:selected").text();
+        var idRes = $("#listaResponsable option:selected").val();
+        var textRes = $("#listaResponsable option:selected").text();
+
+        if (idOS == "" || idRes == "") {
+            modalGeneric('Información', 'Debe seleccionar Organismo Sectorial y Responsable', '', '');
+        }
+        else {
+            crearCabeceraOrganismos('dOrganismoSectorialSAFA', 'tOrganismoSectorialSAFA');
+            cargarOrganismos('tOrganismoSectorialSAFA', idOS, textOS, idRes, textRes);
+        }
+    }
+
+    function cargarOrganismos(tabla, idOS, textOS, idRes, textRes) {
+
+        if ($("#" + tabla).length > 0) {
+
+            var agregar = true;
+
+            var organismoSectorialArray = [];
+
+            var organismoSectorialID = $("#organismoSectorialID").val();
+
+            if (organismoSectorialID != "") {
+                organismoSectorialArray = organismoSectorialID.split(",");
+            }
+
+            var organismoSectorialResArray = [];
+
+            var organismoSectorialResID = $("#organismoSectorialResID").val();
+
+            if (organismoSectorialResID != "") {
+                organismoSectorialResArray = organismoSectorialResID.split(",");
+            }
+
+            $("#" + tabla + " tbody tr").each(function (indexTR) {
+
+                $(this).children("td").each(function (indexTD) {
+
+                    if (indexTD == 0 && $(this).text() == textOS) {
+                        agregar = false;
+                    }
+
+                    if (indexTD == 1 && $(this).text() == "SI" && textRes == "SI") {
+                        agregar = false;
+                    }
+                });
+            });
+
+            if (agregar) {
+                var html = "";
+
+                html += "<tr id='trOS_" + idOS + "'>";
+                html += "<td>" + textOS + "</td>";
+                html += "<td>" + textRes + "</td>";
+                html += "<td><a href='#' onclick='eliminarOSSAFA(" + idOS + ")' title='Eliminar' class='btn btn-danger btn-xs'><i class='fa fa-trash-o fa-xs' aria-hidden='true'></i></a></td>";
+                html += "</tr>";
+
+                $("#" + tabla + " tbody").append(html);
+
+                if (textRes == "SI") {
+                    organismoSectorialResArray.push(idOS);
+                }
+                else {
+                    organismoSectorialArray.push(idOS);
+                }
+
+                $("#organismoSectorialID").val(organismoSectorialArray.join(','));
+                $("#organismoSectorialResID").val(organismoSectorialResArray.join(','));
+
+                $('#listaOrganismoSectorial').selectpicker('val', '');
+                $('#listaResponsable').selectpicker('val', '');
+            }
+        }
+    }
+
+    function eliminarOSSAFA(idOS) {
+
+        //Eliminamos Organismo Sectorial No Responsable
+        var organismoSectorial = $('[id*=organismoSectorialID]').val();
+        var organismoSectorialSplit = organismoSectorial.split(",")/*.map(function (x) { return parseInt(x) })*/;
+
+        index = organismoSectorialSplit.indexOf(idOS.toString());
+
+        if (index >= 0) {
+            organismoSectorialSplit.splice(index, 1);
+        }
+
+        $('[id*=organismoSectorialID]').val(organismoSectorialSplit.join(','));
+
+        //Eliminamos Organismo Sectorial Responsable
+        var organismoSectorialRes = $('[id*=organismoSectorialResID]').val();
+        var organismoSectorialResSplit = organismoSectorialRes.split(",")/*.map(function (x) { return parseInt(x) })*/;
+
+        index = organismoSectorialResSplit.indexOf(idOS.toString());
+
+        if (index >= 0) {
+            organismoSectorialResSplit.splice(index, 1);
+        }
+
+        $('[id*=organismoSectorialResID]').val(organismoSectorialResSplit.join(','));
+
+        //Removemos fila correspondiente
+        $("#trOS_" + idOS).remove();
+    }
+
+    function crearCabeceraOrganismos(destino, tabla) {
+
+        if (!$("#" + tabla).length) {
+
+            var html = "";
+
+            html += "<table id='" + tabla + "' name='" + tabla + "' class='table table-bordered table-condensed table-striped table-hover'>";
+            html += "<thead>";
+            html += "<tr>";
+            html += "<th>Organismo Sectorial</th>";
+            html += "<th>Es Responsable</th>";
+            html += "<th width='50px'>Acciones</th>";
+            html += "</tr>";
+            html += "</thead>";
+            html += "<tbody>";
+            html += "</tbody>";
+            html += "</table>";
+
+            $('#' + destino).html(html);
+            $('#' + destino).show();
+        }
+    }
+
+    function desplegarAccionPFSAFA() {
+
+        if ($('#radioPF:checked').val() == "selPF") {
+
+            $("#rowNuevoPF").hide();
+            $("#rowSeleccionPF").show();
+        }
+        else if ($('#radioPF:checked').val() == "nvoPF") {
+
+            $("#procesoFiscalizacionID").val('');
+            $("#divSelPF").text('');
+            $("#divSelPF").hide();
+
+            $("#rowSeleccionPF").hide();
+            $("#rowNuevoPF").show();
+        }
+
+        RedimensionarColumnas();
+    }
+
+    function guardarPFSAFA(nombreTabla) {
+
+        var procesos = recorrerTabla('tResultadosProcesos', 'radio', 'rdo');
+
+        $('[id*=procesoFiscalizacionID]').val(procesos);
+
+        $('#mProcesoFiscalizacion').modal('hide');
+
+        if (procesos != "" && procesos != null) {
+            //modalPNotify('Información', 'Se ha realizado la selección del proceso de fiscalización: ' + procesos);
+            modalGeneric('Información', 'Se ha realizado la selección del proceso de fiscalización: ' + procesos);
+            $("#divSelPF").text('Proceso de fiscalizacion ' + procesos + ' seleccionado.');
+            $("#divSelPF").show();
+        }
+        else {
+            $("#procesoFiscalizacionID").val('');
+            $("#divSelPF").text('');
+            $("#divSelPF").hide();
+        }
+    }
+
+</script>

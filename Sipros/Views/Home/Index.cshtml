@@ -1,0 +1,445 @@
+﻿@using DataTransferObject.Dto;
+@using Sipros.Models.Enum
+
+@{
+    ViewBag.Title = "Inicio";
+    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1;
+    IList<SPS_NotificacionUsuario_ResultDto> listadoNotificacion = ViewBag.Notificacion;
+    IList<SPS_PreInstruccionAsignado_ResultDto> listadoPreInstruccion = ViewBag.ListadoPreInstruccion;
+    IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorio = ViewBag.ListadoSancionatorio;
+    IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioTerminado = ViewBag.ListadoSancionatorioTerminado;
+    IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioPdcAprobado = ViewBag.ListadoSancionatorioPdcAprobado;
+}
+
+@if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita })) == false)
+{
+    <div class="container contenido">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                <h4><i class="fa fa-cogs"></i> Panel de Control</h4>
+                                <div class="top-buffer"></div>
+                                <ul class="nav nav-tabs responsive">
+                                    <li class="active"><a data-toggle="tab" href="#pre-instrucciones"><i class="fa fa-file-text-o"></i> Mis Pre-Instrucciones (@listadoPreInstruccion.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
+                                </ul>
+                                <div class="tab-content responsive">
+                                    <div id="pre-instrucciones" class="tab-pane fade in active">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoPreInstruccion.Any())
+                                        {
+                                            <table id="tblPreInstruccion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Antecedente</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Días desde Último Estado</th>
+                                                        <th>Encargado(s)</th>
+                                                        <th>Estado</th>
+                                                        <th>Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_PreInstruccionAsignado_ResultDto preInstruccion in listadoPreInstruccion)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont1</td>
+                                                            <td data-label="Antecedente">
+                                                                @if (preInstruccion.Antecedente != null)
+                                                                {
+                                                                    if (preInstruccion.Antecedente.Contains(";"))
+                                                                    {
+                                                                        <ul class="sin-orden">
+                                                                            @foreach (var item in preInstruccion.Antecedente.Split(';'))
+                                                                            {
+                                                                                <li>
+                                                                                    @item
+                                                                                </li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @preInstruccion.Antecedente
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:Sin Información
+                                                            }
+                                                            </td>
+                                                            <td data-label="Unidad Fiscalizable">
+                                                                @if (preInstruccion.UnidadFiscalizable != null)
+                                                                {
+                                                                    if (preInstruccion.UnidadFiscalizable.Contains(";"))
+                                                                    {
+                                                                        <ul class="sin-orden">
+                                                                            @foreach (var item in preInstruccion.UnidadFiscalizable.Split(';'))
+                                                                            {
+                                                                                <li>
+                                                                                    <i class="fa fa-building"></i> @item
+                                                                                </li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <i class="fa fa-building"></i>
+                                                                        @preInstruccion.UnidadFiscalizable
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:Sin Información
+                                                            }
+                                                            </td>
+                                                            <td data-label="Días desde Último Estado">@preInstruccion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Encargado(s)">
+                                                                <ul class="sin-orden">
+                                                                    @if (!string.IsNullOrEmpty(preInstruccion.Instructor))
+                                                                    {
+                                                                        <li>@LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(preInstruccion.Instructor)</li>
+                                                                    }
+                                                                    @if (!string.IsNullOrEmpty(preInstruccion.Suplente))
+                                                                    {
+                                                                        <li>@LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(preInstruccion.Suplente)</li>
+                                                                    }
+                                                                    @if (!string.IsNullOrEmpty(preInstruccion.Tecnico))
+                                                                    {
+                                                                        <li>@LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(preInstruccion.Tecnico)</li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
+                                                            <td data-label="Estado">@preInstruccion.Estado</td>
+                                                            <td data-label="Acciones">
+                                                                <a href="@Url.Action("Ficha", "PreInstruccion", new {id = preInstruccion.PreInstruccionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont1++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene ninguna pre-instrucción asociada en este momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="procedimientos-dsc" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoSancionatorio.Any())
+                                        {
+                                            <table id="tblProcesoSancion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Titular</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Estado</th>
+                                                        <th>Días desde F. de Cargos</th>
+                                                        <th>Días desde Último Estado</th>
+                                                        <th>Publicado</th>
+                                                        <th>Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoSancionatorio)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont2</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Titular">
+                                                                @if (procesoSancion.Titular.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-user"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                }
+                                                            </td>
+                                                            <td data-label="Unidad Fiscalizable">
+                                                                @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-building"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                }
+                                                            </td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
+                                                            <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont2++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene ningún procedimiento sancionatorio asociado en este momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="procedimientos-pdc" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoSancionatorioPdcAprobado.Any())
+                                        {
+                                            <table id="tblProcesoSancionEjecucion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Titular</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Estado</th>
+                                                        <th>Días desde F. de Cargos</th>
+                                                        <th>Días desde Aprobación</th>
+                                                        <th>Publicado</th>
+                                                        <th>Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoSancionatorioPdcAprobado)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont3</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Titular">
+                                                                @if (procesoSancion.Titular.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-user"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                }
+                                                            </td>
+                                                            <td data-label="Unidad Fiscalizable">
+                                                                @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-building"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                }
+                                                            </td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
+                                                            <td data-label="Días desde Aprobación">@procesoSancion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont3++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene asociado ningún procedimiento sancionatorio en estado de ejecución de programa de cumplimiento en este momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="procedimientos-terminados" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoSancionatorioTerminado.Any())
+                                        {
+                                            <table id="tblProcesoSancionTerminado" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Titular</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Estado</th>
+                                                        <th>Días desde F. de Cargos</th>
+                                                        <th>Días desde Último Estado</th>
+                                                        <th>Publicado</th>
+                                                        <th>Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoSancionatorioTerminado)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont4</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Titular">
+                                                                @if (procesoSancion.Titular.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-user"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                }
+                                                            </td>
+                                                            <td data-label="Unidad Fiscalizable">
+                                                                @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-building"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                }
+                                                            </td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
+                                                            <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont4++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene asociado ningún procedimiento sancionatorio terminado en este momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="notificaciones" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoNotificacion.Any())
+                                        {
+                                            foreach (SPS_NotificacionUsuario_ResultDto item in listadoNotificacion)
+                                            {
+                                                <div id="notificacion_@item.NotificacionPersonaId" data-id="@item.NotificacionPersonaId" class="alert alert-info" role="alert">
+                                                    <p>
+                                                        <b>@item.Titulo</b> <i data-toggle="tooltip" data-placement="top" title="Marcar como visto" class="pull-right cursor-pointer fa fa-times"></i>
+                                                    </p>
+                                                    <p>@(new HtmlString(item.Descripcion))</p>
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene ninguna notificación en este momento.
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
+            $('[data-toggle="tooltip"]').tooltip();
+            $('#notificaciones').on("click", "a", function () {
+                var id = parseInt($(this).closest("div").data("id"));
+                $.ajax({
+                    type: "post",
+                    url: urlMarcarNotificacion,
+                    data: { id: id, accion: 1 },
+                    success: function (data) {
+                    },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al marcar como vista la notificación.");
+                }
+                });
+            });
+            $('#notificaciones').on("click", "i", function () {
+                var id = parseInt($(this).closest("div").data("id"));
+                $.ajax({
+                    type: 'POST',
+                    url: urlMarcarNotificacion,
+                    data: { id: id, accion: 2 },
+                    success: function (data) {
+                        if (data.Success === "True") {
+                            $("#notificacion_" + id).hide("fade", { percent: 50 }, 500);
+                            setTimeout(function () {
+                                $('.nav.nav-tabs .active a').html("<i class='fa fa-globe'></i> Notificaciones del Sistema (" + $("#notificaciones div[class^=alert]:visible").length + ")");
+                            }, 550);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al marcar como vista la notificación.");
+                    }
+                });
+            });
+        });
+    </script>
+}

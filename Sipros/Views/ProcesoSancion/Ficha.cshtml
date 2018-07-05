@@ -1,0 +1,2312 @@
+﻿@using Sipros.Models.Enum;
+@using DataTransferObject.Model;
+
+@model DatoProcesoSancion
+
+@{
+    ViewBag.Title = "Procedimiento Sancionatorio";
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+    var mdTamaño = ObtenerTamañoColumna();
+    IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
+    DatoPreInstruccion preInstruccion = ViewBag.PreInstruccion;
+    var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
+    var noMostrarSancion = (new List<byte>(new byte[] { (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, (byte)EnumProcesoSancionEstado.PdcAnálisis, (byte)EnumProcesoSancionEstado.PdcEjecución, (byte)EnumProcesoSancionEstado.PdcEjecutado })).Contains(Model.ProcesoSancion.Estado.EstadoId);
+    ModeloSancion modeloSancion = ViewBag.ModeloSancionatorio;
+    var valorUta = (int)ViewBag.ValorUta;
+    var mostrarArchivoConsolidado = true;
+    var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime) ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
+}
+
+@functions {
+    public bool EsEncargadoSancionatorio()
+    {
+        bool resp = false;
+        if (Model.EncargadoSancion.TitularId != null && Model.EncargadoSancion.TitularId == AutenticacionSma.SmaSeguridad.UserId)
+            resp = true;
+        else if (Model.EncargadoSancion.SuplenteId != null && Model.EncargadoSancion.SuplenteId == AutenticacionSma.SmaSeguridad.UserId)
+            resp = true;
+        else if (Model.EncargadoSancion.TecnicoId != null && Model.EncargadoSancion.TecnicoId == AutenticacionSma.SmaSeguridad.UserId)
+            resp = true;
+        return resp;
+    }
+    public bool PermitirEdicion(byte procesoSancionEstadoId)
+    {
+        bool resp = true;
+        switch (procesoSancionEstadoId)
+        {
+            case (byte)EnumProcesoSancionEstado.FormulaciónDeCargos:
+                //if ((ViewBag.FlagFechaResolucionSancion != null))
+                //    resp = false;
+                break;
+            case (byte)EnumProcesoSancionEstado.Suspendido:
+            case (byte)EnumProcesoSancionEstado.TerminadoSanción:
+            case (byte)EnumProcesoSancionEstado.TerminadoPdc:
+            case (byte)EnumProcesoSancionEstado.TerminadoAbsolución:
+            case (byte)EnumProcesoSancionEstado.TerminadoArchivado:
+                resp = false;
+                break;
+            default:
+                break;
+        }
+        return resp;
+    }
+    public string ObtenerTamañoColumna()
+    {
+        int tamaño = 1;
+        if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })) || EsEncargadoSancionatorio()) // Es jefatura.
+            tamaño = 6;
+        return Convert.ToString(12 / tamaño);
+    }
+    public string ObtenerTituloLineaTiempo(DateTime fecha)
+    {
+        return String.Format("{0} {1} {2}", fecha.ToString("dd"), LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayuscula(fecha.ToString("MMM")), fecha.Year);
+    }
+    public string ObtenerMinutoLineaTiempo(int minuto)
+    {
+        return String.Format("T00:{0}", minuto.ToString().PadLeft(2, '0'));
+    }
+    public string GenerarFechaDateTimePicker(DateTime fecha)
+    {
+        return String.Format("{0}/{1}/{2}", fecha.Day.ToString().PadLeft(2, '0'), fecha.Month.ToString().PadLeft(2, '0'), fecha.Year);
+    }
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h4>@ViewBag.Title: @Model.ProcesoSancion.Expediente</h4>
+                            </div>
+                            <div class="col-md-6">
+                                @if (Model.ProcesoSancion.ProcesoPublico)
+                                {
+                                    <h4 class="pull-right titulo-pagina-verde">
+                                        <a href="@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkSancion")@Model.ProcesoSancion.ProcesoSancionId" target="_blank"><i class="fa fa-cloud-upload"></i> Publicado</a>
+                                    </h4>
+                                }
+                                else
+                                {
+                                    <h4 class="pull-right titulo-pagina-rojo">
+                                        <i class="fa fa-cloud-upload"></i> No Publicado
+                                    </h4>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="row">
+                <div class="panel panel-default panel-expediente">
+                    <div class="panel-body sin-padding">
+                        <div id="divResumenSancion">
+                            <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
+                            @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
+                            {
+                                <h4><i class="fa fa-handshake-o"></i> <b>Estado PDC:</b> @(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null ? "Validado" : "En Validación")</h4>
+                            }
+                            <h4><i class="fa fa-calendar"></i> <b>Fecha Inicio:</b> @Model.ProcesoSancion.FechaInicio.ToShortDateString()</h4>
+                            @if (ViewBag.FechaNotificacionFdC != null)
+                            {
+                                <h4><i class="fa fa-calendar"></i> <b>Fecha Notificación FdC:</b> @Convert.ToDateTime(ViewBag.FechaNotificacionFdC).ToShortDateString()</h4>
+                            }
+                            <h4><i class="fa fa-calendar"></i> <b>Fecha Último Estado:</b> @Model.ProcesoSancion.FechaRegistro.ToShortDateString()</h4>
+                            @if (Model.ProcesoSancion.FechaTermino != null)
+                            {
+                                <h4><i class="fa fa-calendar"></i> <b>Fecha Término:</b> @Model.ProcesoSancion.FechaTermino.Value.ToShortDateString()</h4>
+                            }
+                        </div>
+                        <div class="divider"></div>
+                        <div id="encargado-dsc">
+                            <h4><i class="fa fa-address-card"></i> <b>Encargados DSC</b></h4>
+                            <h4><b>Titular:</b> @Model.EncargadoSancion.Titular</h4>
+                            <h4><b>Suplente:</b> @Model.EncargadoSancion.Suplente</h4>
+                            <h4><b>Técnico:</b> @Model.EncargadoSancion.Tecnico</h4>
+                        </div>
+                        @if (Model.EncargadoFiscalia != null)
+                        {
+                            <div class="divider"></div>
+                            <div id="encargado-df">
+                                <h4><i class="fa fa-address-card"></i> <b>Encargados Fiscalía</b></h4>
+                                <h4><b>Titular:</b> @Model.EncargadoFiscalia.Titular</h4>
+                                <h4><b>Suplente:</b> @Model.EncargadoFiscalia.Suplente</h4>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="row">
+                <div class="panel panel-default panel-expediente">
+                    <div class="panel-body panel-u-f">
+                        <div class="row">
+                            <div class="col-md-6 hidden-mobile">
+                                <div class="row">
+                                    <div class="box-unidad-fiscalizable">
+                                        <h4><i class="fa fa-building"></i> Unidad Fiscalizable</h4>
+                                        <ul>
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})">@item.Nombre</a><br />@item.Ubicacion
+                                                    </li>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
+                                    @if (Model.Personas.Any())
+                                    {
+                                        <div class="box-unidad-fiscalizable">
+                                            <h4><i class="fa fa-user"></i> Titular</h4>
+                                            <ul>
+                                                @foreach (Persona item in Model.Personas)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Rut
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-mobile">
+                                <div class="row">
+                                    @if (dibujarMapa)
+                                    {
+                                        <div class="mapa-expediente">
+                                            <div id="dMapa" style="height: 313px;">
+                                                <div id="map-simple-desktop" style="width: 100%; height: 100%; position: relative; border: 1px solid #CCC"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="text-align: center;">
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-desktop">
+                                <div class="row">
+                                    @if (dibujarMapa)
+                                    {
+                                        <div class="mapa-expediente">
+                                            <div id="dMapa" style="height: 313px;">
+                                                <div id="map-simple" style="width: 100%; height: 100%; position: relative; border: 1px solid #CCC"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="text-align: center;">
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6 hidden-desktop">
+                                <div class="row">
+                                    <div class="box-unidad-fiscalizable">
+                                        <h4><i class="fa fa-building"></i> Unidad Fiscalizable</h4>
+                                        <ul>
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Ubicacion
+                                                    </li>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
+                                    @if (Model.Personas.Any())
+                                    {
+                                        <div class="box-unidad-fiscalizable">
+                                            <h4><i class="fa fa-user"></i> Titular</h4>
+                                            <ul>
+                                                @foreach (Persona item in Model.Personas)
+                                                {
+                                                    <li>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Rut
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (esJefatura || EsEncargadoSancionatorio())
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <fieldset id="accion-sancionatorio" class="panel-accion-ficha">
+                        <legend class="panel-accion-ficha">Acciones Procedimiento Sancionatorio</legend>
+                        <div class="row">
+                            @if (esJefatura || EsEncargadoSancionatorio())
+                            {
+                                <div class="col-md-@mdTamaño">
+                                    @if (Model.ProcesoSancion.ProcesoPublico)
+                                    {
+                                        <i class="fa fa-refresh"></i>
+                                        <a data-toggle="modal" data-target="#modalPublicar" class="cursor-pointer">Re-Publicar en SNIFA</a>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-upload"></i>
+                                        <a data-toggle="modal" data-target="#modalPublicar" class="cursor-pointer">Publicar en SNIFA</a>
+                                    }
+                                </div>
+                            }
+                            @if (esJefatura && PermitirEdicion(Model.Estado.EstadoId))
+                            {
+                                <div class="col-md-@mdTamaño">
+                                    <i class="fa fa-address-card"></i> @Html.ActionLink("Re-Asignar Encargados", "AsignarEncargado", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                </div>
+                            }
+                            @if (esJefatura || EsEncargadoSancionatorio())
+                            {
+                                if (esJefatura && ViewBag.FechaNotificacionFdC != null && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.FormulaciónDeCargos || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis))
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-calendar-plus-o"></i> <a data-toggle="modal" data-target="#modalEditarFechaNotificacionFdC" class="cursor-pointer">Editar Fecha Notificación FdC</a>
+                                    </div>
+                                    mostrarArchivoConsolidado = false;
+                                }
+                                if ((modeloSancion == null && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                    </div>
+                                }
+                                if (PermitirEdicion(Model.Estado.EstadoId))
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-file-text-o"></i> @Html.ActionLink("Reformular Cargos", "ReformularCargos", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                    </div>
+                                }
+                                if (PermitirEdicion(Model.Estado.EstadoId) && Model.ProcesoSancion.ProcesoPublico)
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-calendar-times-o"></i> <a data-toggle="modal" data-target="#modalSuspender" class="cursor-pointer">Suspender</a>
+                                    </div>
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-archive"></i> <a data-toggle="modal" data-target="#modalArchivar" class="cursor-pointer">Archivar</a>
+                                    </div>
+                                }
+                                if (Model.Documentos.Count > 1 && mostrarArchivoConsolidado)
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <ul class="nav nav-tabs responsive">
+                                <li class="active"><a data-toggle="tab" href="#documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documentos.Count())</a></li>
+                                <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-file-o"></i> Antecedentes (@Model.Antecedentes.Count())</a></li>
+                                <li><a data-toggle="tab" href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones (@Model.Hechos.Count())</a></li>
+                                <li><a data-toggle="tab" href="#bitacora"><i class="fa fa-pencil-square-o"></i> Bitácora (@Model.Bitacoras.Count(r => r.Hito == false))</a></li>
+                                @if (modeloSancion != null)
+                                {
+                                    <li><a data-toggle="tab" href="#modelo-sancion"><i class="fa fa fa-calculator"></i> Modelo Sancionatorio</a></li>
+                                }
+                                <li><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-text"></i> Pre-Instrucción</a></li>
+                                <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
+                            </ul>
+                            <div class="tab-content responsive">
+                                <div id="documento" class="tab-pane fade in active">
+                                    @if ((esJefatura || EsEncargadoSancionatorio()))
+                                    {
+                                        <a href="@Url.Action("AgregarDocumento", new { id = Model.ProcesoSancion.ProcesoSancionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
+                                        <div class="top-buffer"></div>
+                                    }
+                                    <table id="tblDocumento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 5%;"><i class="fa fa-arrows-alt"></i></th>
+                                                <th style="width: 10%;">Fecha</th>
+                                                <th style="width: 20%;">Tipo Documento</th>
+                                                <th style="width: 15%;">Número / Año</th>
+                                                <th style="width: 20%;">Nombre</th>
+                                                <th style="width: 10%;">Creación</th>
+                                                <th style="width: 10%;">Publicado</th>
+                                                <th style="width: 10%;">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (Documento item in Model.Documentos.ToList())
+                                            {
+                                                <tr id="@item.DocumentoId">
+                                                    <td data-label="#" class="handle">@item.Orden</td>
+                                                    <td data-label="Fecha" nowrap="nowrap">@item.FechaDocumento.ToShortDateString()</td>
+                                                    <td data-label="Tipo Documento">@item.TipoDocumento</td>
+                                                    <td data-label="Número / Año">
+                                                        @if ((new List<byte>() { (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC, (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC, (byte)EnumProcesoSancionTipoDocumento.RechazoPdC, (byte)EnumProcesoSancionTipoDocumento.ResoluciónSancionatoria, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalPdC, (byte)EnumProcesoSancionTipoDocumento.ResoluciónReposición, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalAutodenuncia, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado, (byte)EnumProcesoSancionTipoDocumento.ResoluciónAcreditaPagoMulta }).Contains(item.TipoDocumentoId))
+                                                        {
+                                                            @:N.R. @item.Numero / @item.Año
+													    }
+                                                        else
+                                                        {
+                                                            @:No Aplica
+													    }
+                                                    </td>
+                                                    <td data-label="Nombre">@item.Nombre</td>
+                                                    <td data-label="Creación">@item.Usuario</td>
+                                                    <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                        <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                    </td>
+                                                    <td data-label="Acciones" nowrap="nowrap">
+                                                        <ul class="fa-ul" style="margin-left: 0;">
+                                                            @if ((!item.Reservado && !(esJefatura || EsEncargadoSancionatorio())) || (esJefatura || EsEncargadoSancionatorio()))
+                                                            {
+                                                                <li>
+                                                                    <a href="@Url.Action("Descargar", "Documento", new {id = item.DocumentoId, t = (byte) EnumModuloTipoDocumento.ProcesoSancionatorio})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
+                                                                </li>
+                                                            }
+                                                            @if ((esJefatura || EsEncargadoSancionatorio()) && (SmaHelper.ObtenerListadoDocumentoDsc().Contains(item.TipoDocumentoId)))
+                                                            {
+                                                                <li>
+                                                                    <a href="@Url.Action("EditarDocumento", "ProcesoSancion", new {id = item.DocumentoId})"><i class="fa fa-pencil"></i> Editar</a>
+                                                                </li>
+                                                                if (item.TipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Otros)
+                                                                {
+                                                                    <li>
+                                                                        <a class="cursor-pointer linkEliminarDocumento"><i class="fa fa-trash"></i> Eliminar</a>
+                                                                    </li>
+                                                                }
+                                                                if (Model.ProcesoSancion.ProcesoPublico)
+                                                                {
+                                                                    if (item.TipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Dictamen)
+                                                                    {
+                                                                        if (!item.ProcesoPublico && Model.Documentos.Any(d => d.TipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.ResoluciónSancionatoria && d.ProcesoPublico))
+                                                                        {
+                                                                            <li>
+                                                                                <a class="cursor-pointer linkPublicarDocumento" tdi="@item.TipoDocumentoId"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                            </li>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (item.ProcesoPublico == false)
+                                                                        {
+                                                                            <li>
+                                                                                <a class="cursor-pointer linkPublicarDocumento" tdi="@item.TipoDocumentoId"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                            </li>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <li>
+                                                                                <a class="cursor-pointer linkDespublicarDocumento" tdi="@item.TipoDocumentoId"><i class="fa fa-cloud-download"></i> Despublicar</a>
+                                                                            </li>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </ul>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                    <p style="font-style: italic; font-size: 12px;"><i class="fa fa-info-circle"></i> Si desea reordenar los documentos, arrastre la fila completa posicionando el mouse en columna <i class="fa fa-arrows-alt"></i></p>
+                                </div>
+                                <div id="antecedente" class="tab-pane fade in">
+                                    @if ((esJefatura || EsEncargadoSancionatorio()))
+                                    {
+                                        <a href="@Url.Action("AgregarAntecedente", new {id = Model.ProcesoSancion.ProcesoSancionId})" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Nuevos Antecedentes</a>
+                                        <div class="top-buffer"></div>
+                                    }
+                                    @if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-xs-1">#</th>
+                                                        <th class="col-xs-3">Expediente</th>
+                                                        <th class="col-xs-2">Fecha Ingreso</th>
+                                                        <th class="col-xs-2">Estado Denuncia</th>
+                                                        <th class="col-xs-2">Publicado</th>
+                                                        <th class="col-xs-2">Detalle</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorDenuncia</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado Denuncia">@item.Estado</td>
+                                                            <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                @*<i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>*@No Aplica
+                                                            </td>
+                                                            <td data-label="Link">
+                                                                <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorDenuncia++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (Model.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@Model.Antecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
+                                            <table id="tblProcesoFiscalizacion" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-xs-1">#</th>
+                                                        <th class="col-xs-3">Expediente</th>
+                                                        <th class="col-xs-2">Fecha Ingreso</th>
+                                                        <th class="col-xs-2">Estado Fiscalización</th>
+                                                        <th class="col-xs-2">Publicado</th>
+                                                        <th class="col-xs-2">Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                                    {
+                                                        <tr id="@item.AntecedenteId">
+                                                            <td data-label="#">@contadorFiscalizacion</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado Fiscalización">@item.Estado</td>
+                                                            <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td data-label="Acciones">
+                                                                @if (item.ProcesoPublico)
+                                                                {
+                                                                    <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new {id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <ul class="fa-ul" style="margin-left: 0;">
+                                                                        <li>
+                                                                            <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new {id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                        </li>
+                                                                        @if ((esJefatura || EsEncargadoSancionatorio()) && Model.ProcesoSancion.ProcesoPublico)
+                                                                        {
+                                                                            <li>
+                                                                                <a class="cursor-pointer linkPublicarProcesoFiscalizacion"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                        contadorFiscalizacion++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (Model.Antecedentes.Any(a => a.Tipo.Equals("MP")))
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@Model.Antecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-xs-1">#</th>
+                                                        <th class="col-xs-3">Expediente</th>
+                                                        <th class="col-xs-2">Fecha Ingreso</th>
+                                                        <th class="col-xs-2">Estado Fiscalía</th>
+                                                        <th class="col-xs-2">Publicado</th>
+                                                        <th class="col-xs-2">Detalle</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("MP")))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorMedida</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado Fiscalía">@item.Estado</td>
+                                                            <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td data-label="Link">
+                                                                <a href="@Url.Action("Ficha", "MedidaProvisional" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorMedida++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (Model.Antecedentes.Any(a => a.Tipo.Equals("PS")))
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-gavel"></i> Procedimientos Sancionatorios (@Model.Antecedentes.Count(a => a.Tipo.Equals("PS")))</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-xs-1">#</th>
+                                                        <th class="col-xs-3">Expediente</th>
+                                                        <th class="col-xs-2">Fecha Ingreso</th>
+                                                        <th class="col-xs-2">Estado Sancionatorio</th>
+                                                        <th class="col-xs-2">Publicado</th>
+                                                        <th class="col-xs-2">Detalle</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("PS")))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorMedida</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado Sancionatorio">@item.Estado</td>
+                                                            <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
+                                                            <td data-label="Link">
+                                                                <a href="@Url.Action("Ficha", new { id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorMedida++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                </div>
+                                <div id="infraccion" class="tab-pane fade in">
+                                    <div class="top-buffer"></div>
+                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 5%;">#</th>
+                                                <th style="width: 25%;">Hecho</th>
+                                                <th style="width: 20%;">Instrumento</th>
+                                                <th style="width: 10%;">Infracción</th>
+                                                <th style="width: 10%;">Clasificación</th>
+                                                <th style="width: 10%;">Cuerpo Receptor</th>
+                                                @if (!noMostrarSancion)
+                                                {
+                                                    <th style="width: 10%;">Sanción</th>
+                                                    <th style="width: 10%;">Detalle</th>
+                                                }
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (Hecho item in Model.Hechos)
+                                            {
+                                                <tr>
+                                                    <td data-label="#">@item.Numero</td>
+                                                    <td data-label="Hecho">@item.Detalle</td>
+                                                    <td data-label="Instrumento">
+                                                        <ul class="fa-ul">
+                                                            @foreach (Instrumento i in item.InstrumentosSma.Instrumento)
+                                                            {
+                                                                <li>
+                                                                    <b>@i.TipoInstrumento</b><br />@i.GlosaCompletaInstrumento
+                                                                    @if (i.IdSea != null)
+                                                                    {
+                                                                        <br /><a href="http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=@i.IdSea&modo=ficha" target="_blank"><i class="fa fa-link"></i> Ver Expediente SEA</a>
+                                                                    }
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    </td>
+                                                    <td data-label="Infracción">@((item.Infraccion != null) ? item.Infraccion.Nombre : string.Empty)</td>
+                                                    <td data-label="Clasificación">
+                                                        @if (item.ClasificacionInfraccion != null)
+                                                        {
+                                                            <b class="text-center">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</b><br />@item.ClasificacionInfraccion.Nombre
+                                                        }
+                                                    </td>
+                                                    <td data-label="Cuerpo Receptor">
+                                                        <ul class="fa-ul">
+                                                            @if (item.CuerposReceptores.MateriaAmbientalReceptor.Any())
+                                                            {
+                                                                foreach (MateriaAmbientalReceptor cr in item.CuerposReceptores.MateriaAmbientalReceptor)
+                                                                {
+                                                                    <li>
+                                                                        <i class="fa-li fa fa-angle-right"></i> @cr.Nombre
+                                                                    </li>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>No Aplica</li>
+                                                            }
+                                                        </ul>
+                                                    </td>
+                                                    @if (!noMostrarSancion)
+                                                    {
+                                                        <td data-label="Sanción">@((item.Sancion != null) ? item.Sancion.Nombre : string.Empty)</td>
+                                                        <td data-label="Detalle">
+                                                            @if (item.Sancion != null)
+                                                            {
+                                                                if (item.Sancion.SancionId == (byte) EnumSancion.MultaEnUta)
+                                                                {
+                                                                    @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("N2") @:U.T.A.
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.Sancion.DetalleSancion
+                                                                }
+                                                            }
+                                                        </td>
+                                                    }
+                                                </tr>
+                                            }
+                                            @if (Model.Hechos.Any(h => h.Sancion != null) && Model.Hechos.Any(h => h.Sancion.SancionId == (byte)EnumSancion.MultaEnUta))
+                                            {
+                                                <tr>
+                                                    <td colspan="7" style="text-align: right; font-weight: bold;">Total Multa</td>
+                                                    <td nowrap>@Model.ProcesoSancion.MultaTotalUta.Replace(".", ",") U.T.A.</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="bitacora" class="tab-pane fade in">
+                                    @if ((esJefatura || EsEncargadoSancionatorio()))
+                                    {
+                                        <a href="@Url.Action("IngresarBitacora", new { id = Model.ProcesoSancion.ProcesoSancionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar Bitácora</a>
+                                        <div class="top-buffer"></div>
+                                    }
+
+                                    @if (Model.Bitacoras.Any(r => r.Hito == false))
+                                    {
+                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 10%;">#</th>
+                                                    <th style="width: 10%;">Fecha</th>
+                                                    <th style="width: 40%;">Detalle</th>
+                                                    <th style="width: 10%;">Usuario</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (Bitacora item in Model.Bitacoras.Where(r => r.Hito == false).ToList())
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorBitacora</td>
+                                                        <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                        <td data-label="Detalle">@item.Detalle</td>
+                                                        <td data-label="Usuario">@item.Usuario</td>
+                                                    </tr>
+                                                    contadorBitacora++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info" role="alert">
+                                            El procedimiento sancionatorio no posee ninguna bitácora por el momento.
+                                        </div>
+                                    }
+                                </div>
+                                @if (modeloSancion != null)
+                                {
+                                    <div id="modelo-sancion" class="tab-pane fade in">
+                                        <div class="top-buffer">
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Resumen</legend>
+                                                <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Hecho #</th>
+                                                            <th>Clasificación Infracción</th>
+                                                            <th>Tipo de Sanción</th>
+                                                            <th>Componente de Afectación</th>
+                                                            <th>Beneficio Económico</th>
+                                                            <th>Detalle/Multa</th>
+                                                            @*<th>Multa CLP</th>*@
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                    {
+                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="Hecho #">@item.Numero</td>
+                                                                <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
+                                                                <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
+                                                                <td data-label="Componente de Afectación">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("N2") + " U.T.A." : "No Aplica")</td>
+                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("N2") : "0,00") + " U.T.A." : "No Aplica")</td>
+                                                                <td data-label="Detalle/Multa">
+                                                                    @{
+                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                        {
+                                                                            var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                            @((multaUta >= 10) ? Math.Round(multaUta) : Math.Round(multaUta, 1)) @:U.T.A.
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            @:item.Sancion.DetalleSancion
+                                                                        }
+                                                                    }
+                                                                </td>
+                                                                @*<td data-label="Multa CLP">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? "$ " + (Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")) * valorUta).ToString("N0") : "No Aplica")</td>*@
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                            <h4 data-toggle="collapse" data-target="#dDetalleModeloSancion"><i class="fa fa-file-text-o" aria-hidden="true"></i> Mostrar Información Adicional <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                            <div id="dDetalleModeloSancion" class="collapse">
+                                                <div class="top-buffer"></div>
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-user"></i> Información del Titular </legend>
+                                                    <table id="tblResumenTitular" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>RUT</th>
+                                                                <th>Nombre Titular</th>
+                                                                <th>Tipo Persona</th>
+                                                                <th>Tamaño Empresa</th>
+                                                                <th>Actividad Económica</th>
+                                                                <th>Tipología del Infractor</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
+                                                            {
+                                                                foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="RUT" nowrap>@item.Rut</td>
+                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                        <td data-label="Tipo Persona">@item.TipoPersona</td>
+                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                        <td data-label="Actividad Económica">@((item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
+                                                                        <td data-label="Tipología del Infractor">@item.SectorPersona.Nombre</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </fieldset>
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Componente de Afectación</legend>
+                                                    <h4>Valor de Seriedad</h4>
+                                                    <table id="tblResumenValorSeriedad" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width: 10%;">Hecho #</th>
+                                                                <th style="width: 15%;">Categoría</th>
+                                                                <th style="width: 20%;">Puntaje de Seriedad</th>
+                                                                <th style="width: 20%;">Valor de Seriedad (VS)</th>
+                                                                <th style="width: 20%;">Circunstancia(s) del Valor de Seriedad</th>
+                                                                <th style="width: 15%;">Fundamentación</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                            {
+                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                        <td data-label="Categoría">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "-")</td>
+                                                                        <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "-")</td>
+                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.ValorSeriedad.ToString() : "-")</td>
+                                                                        <td data-label="Circunstancia(s) del Valor de Seriedad">
+                                                                            @if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
+                                                                            {
+                                                                                <ul class="fa-ul">
+                                                                                    @foreach (CircunstanciaValorSeriedad cvs in item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad)
+                                                                                    {
+                                                                                        <li>
+                                                                                            <i class="fa-li fa fa-angle-right"></i> @cvs.Nombre
+                                                                                        </li>
+                                                                                    }
+                                                                                </ul>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                @:-
+										                                    }
+                                                                        </td>
+                                                                        <td data-label="Fundamentación">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.Fundamentacion : "-")</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    <h4>Factor de Disminución</h4>
+                                                    <table id="tblResumenFactorDisminucion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width: 5%;">Hecho #</th>
+                                                                <th style="width: 15%;">Cooperación Eficaz</th>
+                                                                <th style="width: 15%;">Medidas Correctivas</th>
+                                                                <th style="width: 10%;">Autodenuncia</th>
+                                                                <th style="width: 15%;">Irrep. Conducta Anterior</th>
+                                                                <th style="width: 15%;">Grado de Participación</th>
+                                                                <th style="width: 15%;">Otros Disminución</th>
+                                                                <th style="width: 10%;">Total</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                            {
+                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                        <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Medidas Correctivas">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Autodenuncia">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Grado de Participación">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Otros Disminución">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Total">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorDisminucion.Total.ToString() + " %" : "-")</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    <h4>Factor de Incremento</h4>
+                                                    <table id="tblResumenFactorIncremento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width: 10%;">Hecho #</th>
+                                                                <th style="width: 20%;">Conducta Anterior Negativa</th>
+                                                                <th style="width: 25%;">Falta de Cooperación</th>
+                                                                <th style="width: 15%;">Intencionalidad</th>
+                                                                <th style="width: 15%;">Otros Incrementos</th>
+                                                                <th style="width: 15%;">Total</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                            {
+                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                        <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Falta de Cooperación">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Intencionalidad">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Otros Incrementos">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.ToString() + " %" : "-")</td>
+                                                                        <td data-label="Total">@((item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? item.ComponenteAfectacion.FactorIncremento.Total.ToString() + " %" : "-")</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    <h4>Factor de Tamaño Económico</h4>
+                                                    <table id="tblResumenTamanoEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>RUT Titular</th>
+                                                                <th>Nombre Titular</th>
+                                                                <th>Tamaño Empresa</th>
+                                                                <th>Factor de Tamaño Económico</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
+                                                            {
+                                                                foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="RUT Titular">@item.Rut</td>
+                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                        <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico %</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </fieldset>
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-line-chart"></i> Beneficio Económico</legend>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="row">
+                                                                <h4>Costo Evitado</h4>
+                                                                <table id="tblResumenCostoEvitado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <thead>
+                                                                    <tr>
+                                                                        <th class="col-xs-1">Hecho #</th>
+                                                                        <th class="col-xs-9">Motivo</th>
+                                                                        <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                    </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                    {
+                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        {
+                                                                            if (item.Sancion.SancionId == (byte) EnumSancion.MultaEnUta && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            {
+                                                                                var costoEvitado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.CostoEvitado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.CostoEvitado) : null;
+                                                                                if (costoEvitado != null)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(costoEvitado.Motivo) ? costoEvitado.Motivo : "-")</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">@(costoEvitado.MontoUta != null ? costoEvitado.MontoUta.ToString() : "-")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">-</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <tr>
+                                                                                    <td data-label="Hecho #">@item.Numero</td>
+                                                                                    <td data-label="Motivo">-</td>
+                                                                                    <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="row">
+                                                                <h4>Costo Retrasado</h4>
+                                                                <table id="tblResumenCostoRetrasado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                            <th class="col-xs-9">Motivo</th>
+                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                    {
+                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        {
+                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            {
+                                                                                var costoRetrasado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado) : null;
+                                                                                if (costoRetrasado != null)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(costoRetrasado.Motivo) ? costoRetrasado.Motivo : "-")</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">@(costoRetrasado.MontoUta != null ? costoRetrasado.MontoUta.ToString() : "-")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">-</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <tr>
+                                                                                    <td data-label="Hecho #">@item.Numero</td>
+                                                                                    <td data-label="Motivo">-</td>
+                                                                                    <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="row">
+                                                                <h4>Ganancia Ilicita Anticipada</h4>
+                                                                <table id="tblResumenGananciaAnticipada" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                            <th class="col-xs-9">Motivo</th>
+                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                    {
+                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        {
+                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            {
+                                                                                var gananciaIlicitaAnticipada = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada) : null;
+                                                                                if (gananciaIlicitaAnticipada != null)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAnticipada.Motivo) ? gananciaIlicitaAnticipada.Motivo : "-")</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAnticipada.MontoUta != null ? gananciaIlicitaAnticipada.MontoUta.ToString() : "-")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">-</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <tr>
+                                                                                    <td data-label="Hecho #">@item.Numero</td>
+                                                                                    <td data-label="Motivo">-</td>
+                                                                                    <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="row">
+                                                                <h4>Ganancia Ilicita Adicional</h4>
+                                                                <table id="tblResumenGananciaAdicional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                            <th class="col-xs-9">Motivo</th>
+                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                    {
+                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        {
+                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            {
+                                                                                var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
+                                                                                if (gananciaIlicitaAdicional != null)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAdicional.Motivo) ? gananciaIlicitaAdicional.Motivo : "-")</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAdicional.MontoUta != null ? gananciaIlicitaAdicional.MontoUta.ToString() : "-")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Motivo">-</td>
+                                                                                        <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <tr>
+                                                                                    <td data-label="Hecho #">@item.Numero</td>
+                                                                                    <td data-label="Motivo">-</td>
+                                                                                    <td data-label="Beneficio Económico (UTA)">-</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div id="preinstruccion" class="tab-pane fade in">
+                                    <div class="top-buffer"></div>
+                                    <fieldset class="panel-accion-ficha">
+                                        <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Resumen Pre-Instrucción</legend>
+                                        <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                            <thead>
+                                                <tr>
+                                                    <th>Número</th>
+                                                    <th>Fecha Último Estado</th>
+                                                    <th>Titular</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Detalle</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td data-label="Número">
+                                                        <a href="@Url.Action("Ficha", "PreInstruccion", new {id = preInstruccion.PreInstruccion.PreInstruccionId})" target="_blank">#@preInstruccion.PreInstruccion.PreInstruccionId.ToString()</a>
+                                                    </td>
+                                                    <td data-label="Fecha Último Estado">
+                                                        <i class="fa fa-calendar"></i> @preInstruccion.PreInstruccion.FechaRegistro.ToShortDateString()
+                                                    </td>
+                                                    <td data-label="Titular">
+                                                        @if (preInstruccion.Personas.Any())
+                                                        {
+                                                            if (preInstruccion.Personas.Count() > 1)
+                                                            {
+                                                                <ul class="sin-orden">
+                                                                    @foreach (var item in preInstruccion.Personas)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa fa-user"></i> @item.Nombre
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-user"></i>
+                                                                @preInstruccion.Personas[0].Nombre
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            @:-
+                                                        }
+                                                    </td>
+                                                    <td data-label="Unidad Fiscalizable">
+                                                        @if (preInstruccion.UnidadesFiscalizables.Any())
+                                                        {
+                                                            if (preInstruccion.UnidadesFiscalizables.Count() > 1)
+                                                            {
+                                                                <ul class="sin-orden">
+                                                                    @foreach (var item in preInstruccion.UnidadesFiscalizables)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa fa-building"></i> @item.Nombre
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-building"></i>
+                                                                @preInstruccion.UnidadesFiscalizables[0].Nombre
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            @:-
+                                                        }
+                                                    </td>
+                                                    <td data-label="Detalle">
+                                                        <a href="@Url.Action("Ficha", "PreInstruccion", new {id = preInstruccion.PreInstruccion.PreInstruccionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </fieldset>
+                                    @if (preInstruccion.Documentos.Any())
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Documentos Previos a La Formulación de Cargos</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 10%;">#</th>
+                                                        <th style="width: 10%;">Fecha</th>
+                                                        <th style="width: 30%;">Tipo Documento</th>
+                                                        <th style="width: 30%;">Nombre Documento</th>
+                                                        <th style="width: 10%;">Creación</th>
+                                                        <th style="width: 10%;">Link</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Documento item in preInstruccion.Documentos.ToList())
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorDocumento</td>
+                                                            <td data-label="Fecha">@item.FechaDocumento.ToShortDateString()</td>
+                                                            <td data-label="Tipo Documento">@item.TipoDocumento</td>
+                                                            <td data-label="Nombre Documento">@item.Nombre</td>
+                                                            <td data-label="Creación">@item.Usuario</td>
+                                                            <td data-label="Link">
+                                                                <a href="@Url.Action("Descargar", "Documento", new {id = item.DocumentoId, t = (byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorDocumento++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (historialPropuestas.Any())
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Fecha</th>
+                                                        <th>Responsable</th>
+                                                        <th>Propuesta</th>
+                                                        <th>Detalle</th>
+                                                        <th>Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in historialPropuestas)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorPropuesta</td>
+                                                            <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                            <td data-label="Responsable">
+                                                                @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableId })).FirstOrDefault().NombreUsuario
+                                                            </td>
+                                                            <td data-label="Propuesta">@item.TipoPropuesta</td>
+                                                            <td data-label="Detalle">
+                                                                @if (item.Detalle.Length > 40)
+                                                                {
+                                                                    @item.Detalle.Substring(0, 40) <span title="@item.Detalle">...</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.Detalle
+                                                                }
+                                                            </td>
+                                                            <td data-label="Resolución">
+                                                                @if (item.Resolucion == true)
+                                                                {
+                                                                    @:Aprobado
+															    }
+                                                                @if (item.Resolucion == false)
+                                                                {
+                                                                    @:Rechazado
+															    }
+                                                                @if (item.Resolucion == null)
+                                                                {
+                                                                    @:Pendiente
+															    }
+                                                            </td>
+                                                            <td>
+                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorPropuesta++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                </div>
+                                <div id="calendario" class="tab-pane fade in">
+                                    <div id="calendar" name="calendar" class="top-buffer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPublicar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("Publicar", "ProcesoSancion", FormMethod.Post, new {id = "frmPublicar"}))
+            {
+                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Publicar Procedimiento Sancionatorio en SNIFA</h4>
+                </div>
+                <div class="modal-body">
+                    <p>¿Desea realmente publicar este procedimiento sancionatorio?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmPublicar').submit();$('.js-loading-bar').modal('show');"><i class="fa fa-check"></i> Si</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalPublicado" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Información del Proceso</h4>
+            </div>
+            <div class="modal-body">
+                <p>El procedimiento sancionatorio se ha publicado correctamente a SNIFA.<br>Para revisar la información, clic <a href="@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkSancion")@Model.ProcesoSancion.ProcesoSancionId" target="_blank">aqui</a>.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalEditarFechaNotificacionFdC" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("ActualizarFechaNotificacionFdC", "ProcesoSancion", FormMethod.Post, new { id = "frmEditarFechaNotificacionFdC", @autocomplete = "off" }))
+            {
+                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                @Html.Hidden("hdnFechaNotificacionFdC", dtpFechaNotificacionFdC)
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title">Editar Fecha Notificación Formulación de Cargos</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning" role="alert">
+                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Al modificar la fecha de notificación de formulación de cargos, también se verán afectadas las fechas límites para presentar el programa de cumplimiento y los descargos por parte del titular.
+                    </div>
+                    <div class="padding-25 form-horizontal">
+                        <div class="form-group">
+                            @Html.Label("txtEditarFechaNotificacionFdC", "Fecha de Notificación Formulación de Cargos", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                <div class="input-group date" id="dtpEditarNotificacionFdC">
+                                    @Html.TextBox("txtEditarFechaNotificacionFdC", null, new { @class = "form-control" })
+                                    <span id="spanFechaDocumento" class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" class="btn btn-default" id="btnEditarNotificacionFdC"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@if (TempData["ModalNotificacionFdC"] != null)
+{
+    <div class="modal fade" id="modalConfirmaEntregaNotificacionFdC" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 50%;" role="document">
+            <div class="modal-content">
+                @using (Html.BeginForm("ConfirmaEntregaNotificacionFdC", "ProcesoSancion", FormMethod.Post, new { id = "frmConfirmaEntregaNotificacionFdC", enctype = "multipart/form-data", @autocomplete = "off" }))
+                {
+                    @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        <h4 class="modal-title">Notificación de Formulación de Cargos</h4>
+                    </div>
+                    <div class="modal-body">
+                        <p>A la fecha, no se ha subido el documento de notificación de formulación de cargos, el cual es necesario para el cálculo de las fechas límites del programa de cumplimiento y los descargos del titular. ¿Desea subir el documento ahora mismo?</p>
+                        <div class="alert alert-warning" role="alert">
+                            <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación. Caso contrario, si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.
+                        </div>
+                        <div class="modal-body padding25 form-horizontal">
+                            <div class="form-group">
+                                @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-2">
+                                    <div class="radio radio-inline">
+                                        <label>
+                                            <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
+                                            <span class="cr">
+                                                <i class="cr-icon fa fa-check"></i>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="radio radio-inline">
+                                        <label>
+                                            <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
+                                            <span class="cr">
+                                                <i class="cr-icon fa fa-check"></i>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtFechaNotificacionFdC", "Fecha del Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <div class="input-group date" id="dtpNotificacionFdC">
+                                        @Html.TextBox("txtFechaNotificacionFdC", null, new { @class = "form-control", @readonly = "readonly" })
+                                        <span id="spanFechaDocumento" class="input-group-addon">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtNombreNotificacionFdC", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtNombreNotificacionFdC", null, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("flDocumentoNotificacionFdC", "Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <input type="file" id="flDocumentoNotificacionFdC" name="flDocumentoNotificacionFdC" class="file" data-show-upload="false" />
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin suspender presione el botón "Esc"</span>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                        <button type="button" class="btn btn-default" id="btnNotificacionFdC"><i class="fa fa-check"></i> Aceptar</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+@if (TempData["ExcedeFechaLimitePdC"] != null)
+{
+    <div class="modal fade" id="modalConfirmaEntregaPdc" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 50%" role="document">
+            <div class="modal-content">
+                @using (Html.BeginForm("ConfirmaEntregaDocumentoPdc", "ProcesoSancion", FormMethod.Post, new { enctype = "multipart/form-data", id = "frmConfirmaEntregaPdc", @class = "form-horizontal", @autocomplete = "off" }))
+                {
+                    @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                    <div class="modal-header">
+                        <h4 class="modal-title">Entrega del Programa de Cumplimiento</h4>
+                    </div>
+                    <div class="modal-body padding-25">
+                        <p>Ha excedido el tiempo límite para presentar la documentación del programa de cumplimiento. ¿Qué desea hacer?</p>
+                        @if (ViewBag.ExisteDocumentoAmpliacionPlazo == false)
+                        {
+                            <div id="radio-1">
+                                <div class="radio">
+                                    <label>
+                                        <input name="rdoEntregaDocumentoPdC" type="radio" value="1" /> Extender la Fecha Límite para la presentación del Documento de Programa de Cumplimiento.
+                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                    </label>
+                                </div>
+                                <div id="divExtensionTiempo" class="padding-25" style="display: none;">
+                                    <div class="alert alert-warning" role="alert">
+                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Al subir este documento, se extenderá en 5 días habiles más la fecha para presentar el programa de cumplimiento, la cual será el día @Convert.ToDateTime(ViewBag.NuevaFechaLimitePdC).ToShortDateString().
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlTipoDocumentoAmpliacionPlazoPdc", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.DropDownList("ddlTipoDocumentoAmpliacionPlazoPdc", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("txtNumDocumento", "N° / Año", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-3">
+                                            <input type="number" class="form-control" id="txtNumDocumento" name="txtNumDocumento" />
+                                        </div>
+                                        <div class="col-sm-1" style="text-align: center;">
+                                            <label class="control-label">/</label>
+                                        </div>
+                                        <div class="col-sm-3">
+                                            <input type="number" class="form-control" id="txtAñoDocumento" name="txtAñoDocumento" value="@DateTime.Today.Year" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("txtFechaAmpliacionPlazoPdC", "Fecha Documento", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <div class="input-group date" id="dtpDocumentoAmpliacionPlazoPdC">
+                                                @Html.TextBox("txtFechaAmpliacionPlazoPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("txtNombreAmpliacionPlazoPdC", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.TextBox("txtNombreAmpliacionPlazoPdC", null, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("flDocumentoAmpliacionPlazoPdC", "Documento", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <input type="file" id="flDocumentoAmpliacionPlazoPdC" name="flDocumentoAmpliacionPlazoPdC" class="file" data-show-upload="false" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div id="radio-2" class="margin-top-10">
+                            <div class="radio">
+                                <label>
+                                    <input name="rdoEntregaDocumentoPdC" type="radio" value="2" /> El Documento de Programa de Cumplimiento fue entregado.
+                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                </label>
+                            </div>
+                            <div id="divEntregaPDC" class="padding-25" style="display: none;">
+                                <div class="alert alert-warning" role="alert">
+                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> La fecha límite para presentar el programa de cumplimiento es el @Convert.ToDateTime(ViewBag.FechaLimitePdC).ToShortDateString(), por lo que no se podrá seleccionar una fecha posterior a ésta.
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-2">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoAsistenciaTitular" type="radio" value="True"> Si
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoAsistenciaTitular" type="radio" value="False"> No
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtFechaEntregaPdC", "Fecha Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        <div class="input-group date" id="dtpDocumentoPdC">
+                                            @Html.TextBox("txtFechaEntregaPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                            <span class="input-group-addon">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtNombreEntregaPdC", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.TextBox("txtNombreEntregaPdC", null, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("flDocumentoEntregaPdC", "Documento", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        <input type="file" id="flDocumentoEntregaPdC" name="flDocumentoEntregaPdC" class="file" data-show-upload="false" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="radio-3" class="margin-top-10">
+                            <div class="radio">
+                                <label>
+                                    <input name="rdoEntregaDocumentoPdC" type="radio" value="3" /> El Documento de Programa de Cumplimiento no fue entregado.
+                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="btnConfirmaEntregaPdc" type="button" class="btn btn-default">Aceptar</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+<div class="modal fade" id="modalEliminarDocumento" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Eliminar Documento del Procedimiento Sancionatorio</h4>
+            </div>
+            <div class="modal-body">
+                <p></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                <button id="btnEliminarDocumento" type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalDocumento" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @Html.Hidden("hdnDocumentoId")
+            @Html.Hidden("hdnPublicar")
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="lblDocumento"></h4>
+            </div>
+            <div class="modal-body">
+                <p id="pDetalle"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                <button type="button" id="btnDocumento" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalSuspender" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 50%;" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("Suspender", "ProcesoSancion", FormMethod.Post, new {id = "frmSuspender", enctype = "multipart/form-data", @autocomplete = "off"}))
+            {
+                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title">Suspender Procedimiento Sancionatorio</h4>
+                </div>
+                <div class="modal-body">
+                    <p>Está a un paso de suspender el procedimiento sancionatorio <b>@Model.ProcesoSancion.Expediente</b>.
+                    </p>
+                    <div class="modal-body padding25 form-horizontal">
+                        <div class="form-group">
+                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new {@class = "col-sm-5 control-label"})
+                            <div class="col-sm-7">
+                                <div class="input-group date" id="datetimepicker">
+                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new {@class = "form-control", @readonly = "readonly"})
+                                    <span id="spanFechaDocumento" class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtNombre", "Nombre Documento", new {@class = "col-sm-5 control-label"})
+                            <div class="col-sm-7">
+                                @Html.TextBox("txtNombre", null, new {@class = "form-control"})
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("flDocumento", "Documento", new {@class = "col-sm-5 control-label"})
+                            <div class="col-sm-7">
+                                <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtObservacion", "Observación", new {@class = "col-sm-5 control-label"})
+                            <div class="col-sm-7">
+                                @Html.TextArea("txtObservacion", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                            </div>
+                        </div>
+                    </div>
+                    <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin suspender presione el botón "Esc"</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmSuspender').submit()"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalArchivar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 50%;" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("Archivar", "ProcesoSancion", FormMethod.Post, new { id = "frmArchivar", enctype = "multipart/form-data", @autocomplete = "off" }))
+            {
+                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title">Archivar Procedimiento Sancionatorio</h4>
+                </div>
+                <div class="modal-body">
+                    <p>Está a un paso de archivar el procedimiento sancionatorio <b>@Model.ProcesoSancion.Expediente</b>.</p>
+                    <div class="modal-body padding-25 form-horizontal">
+                        <div class="form-group">
+                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new {@class = "col-sm-5 control-label"})
+                            <div class="col-sm-7">
+                                <div class="input-group date" id="dtpArchivar">
+                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new {@class = "form-control", @readonly = "readonly"})
+                                    <span id="spanFechaDocumento" class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtNumDocumentoArchivo", "N° / Año", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-3">
+                                <input type="number" class="form-control" id="txtNumDocumentoArchivo" name="txtNumero" />
+                            </div>
+                            <div class="col-sm-1" style="text-align: center;">
+                                <label class="control-label">/</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <input type="number" class="form-control" id="txtAñoDocumentoArchivo" name="txtAño" value="@DateTime.Today.Year" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtNombreArchivo", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                <input type="text" id="txtNombreArchivo" name="txtNombre" class="form-control" value="" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("flDocumentoArchivo", "Documento", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                <input type="file" id="flDocumentoArchivo" name="flDocumento" class="file" data-show-upload="false" />
+                            </div>
+                        </div>
+                    </div>
+                    <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin archivar presione el botón "Esc"</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" class="btn btn-default" onclick="$('#frmArchivar').submit()"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalPublicarAntecedente" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @Html.Hidden("hdnAntecedenteId")
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="lblAntecedente"></h4>
+            </div>
+            <div class="modal-body">
+                <p id="pDetalleAntecedente"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                <button type="button" id="btnPublicarAntecedente" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        @if (Model.UnidadesFiscalizables.Any())
+        {
+            foreach (var item in Model.UnidadesFiscalizables)
+            {
+                if (item.Latitud != null && item.Longitud != null)
+                {
+                    @:añadirPuntoMapa('@item.Latitud', '@item.Longitud', '@item.Nombre', null, @item.UnidadFiscalizableId);
+                }
+            }
+            if (dibujarMapa)
+            {
+                @:cargarMapa("map-simple-desktop");
+            }
+        }
+        var fechaFdc = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
+        var fechaLimitePdC = @((ViewBag.FechaLimitePdC != null) ? String.Format("new Date({0}, {1}, {2})", ViewBag.FechaLimitePdC.Year, ViewBag.FechaLimitePdC.Month - 1, ViewBag.FechaLimitePdC.Day) : "Date.now()");
+        var urlFechaCalendario = '@Url.Action("ObtenerFechaCalendario", "ProcesoSancion")';
+        var urlPublicarDocumento = '@Url.Action("Publicar", "Documento")';
+        var urlDespublicarDocumento = '@Url.Action("Despublicar", "Documento")';
+        var urlEliminarDocumento = '@Url.Action("Eliminar", "Documento")';
+        var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
+        var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
+        $('.tab-content .btn.btn-default').click(function () {
+            $('.js-loading-bar').modal('show');
+        });
+        $("#accion-sancionatorio a:not([class='cursor-pointer'],[target='_blank'])").click(function () {
+            $('.js-loading-bar').modal('show');
+        });
+        $('#datetimepicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        $('#dtpEditarNotificacionFdC').datetimepicker({
+            format: 'DD/MM/YYYY',
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#txtEditarFechaNotificacionFdC').val('@dtpFechaNotificacionFdC');
+        $('#dtpNotificacionFdC').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        $('#dtpDocumentoAmpliacionPlazoPdC').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            maxDate: fechaLimitePdC,
+            locale: 'es'
+        });
+        $('#dtpDocumentoPdC').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            //maxDate: fechaLimitePdC,
+            locale: 'es'
+        });
+        $('#dtpArchivar').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+        function setearFechas(fechas) {
+            var dataSource = [];
+            for (var i = 0, len = fechas.length; i < len; i++) {
+                var date;
+                if (fechas[i].FechaRegistro != null) {
+                    date = new Date(parseInt(fechas[i].FechaRegistro.substr(6)));
+                    dataSource.push({
+                        id: i,
+                        name: fechas[i].Titulo,
+                        location: fechas[i].Detalle,
+                        startDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
+                        endDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate())
+                    });
+                }
+            }
+            //var maxFecha = new Date(parseInt(fechas[fechas.length-1].FechaRegistro.substr(6)));
+            //$('#calendar').data("calendar").setMaxDate(new Date(maxFecha.getFullYear(), (maxFecha.getMonth()), maxFecha.getDate() + 1));
+            $("#calendar").data("calendar").setDataSource(dataSource);
+        }
+        function getFechasCalendario(sId) {
+            $.ajax({
+                type: 'POST',
+                url: urlFechaCalendario,
+                traditional: true,
+                data: { id: sId },
+                success: function (data) {
+                    setearFechas(data.sancionFechas);
+                }
+            });
+        };
+        $(function () {
+            $('#calendar').calendar({
+                enableContextMenu: true,
+                enableRangeSelection: false,
+                minDate: fechaFdc,
+                language: 'es',
+                mouseOnDay: function (e) {
+                    if (e.events.length > 0) {
+                        var content = '';
+                        for (var i in e.events) {
+                            content += '<div class="event-tooltip-content">'
+                                + '<div class="event-name" style="color:' + e.events[i].color + '">' + e.events[i].name + '</div>'
+                                + '<div class="event-location">' + e.events[i].location + '</div>'
+                                + '</div>';
+                        }
+                        $(e.element).popover({
+                            trigger: 'manual',
+                            container: 'body',
+                            html: true,
+                            content: content
+                        });
+                        $(e.element).popover('show');
+                    }
+                },
+                mouseOutDay: function (e) {
+                    if (e.events.length > 0) {
+                        $(e.element).popover('hide');
+                    }
+                },
+                dayContextMenu: function (e) {
+                    $(e.element).popover('hide');
+                }
+            });
+            $('#calendar').data('calendar').setLanguage('es');
+        });
+        getFechasCalendario(@Model.ProcesoSancion.ProcesoSancionId);
+        $('.linkEliminarDocumento').click(function () {
+            $('#hdnDocumentoId').val($(this).closest("tr").attr("id"));
+            $('#modalEliminarDocumento p').html('¿Desea realmente eliminar el documento <b>' + $(this).closest("tr").find('td:eq(4)').text() + '</b>?');
+            $('#modalEliminarDocumento').modal('show');
+        });
+        $('#btnEliminarDocumento').click(function () {
+            $.ajax({
+                url: urlEliminarDocumento,
+                type: 'POST',
+                data: { procesoSancionDocumentoId: $('#hdnDocumentoId').val() },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        location.reload();
+                    } else {
+                        mostrarVentanaError(data.Mensaje);
+                    }
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DGI.");
+                }
+            });
+        });
+        $('#tblDocumento tbody').on("click", ".linkPublicarDocumento", function () {
+            $('#hdnDocumentoId').val($(this).closest("tr").attr("id"));
+            $('#lblDocumento').text('Publicar Documento en SNIFA');
+            $('#hdnPublicar').val('True');
+            $('#pDetalle').html('¿Desea realmente publicar el documento <b>' + $(this).closest("tr").find('td:eq(4)').text() + '</b>?');
+            //if ($(this).attr("tdi") == "3") {
+            //    $('#pDetalle').html($('#pDetalle').html() + '<br><br><span style="font-size: 12px; font-style: italic;">* Nota: Al publicar el documento de aprobación del programa de cumplimiento, se publicará automáticamente en SNIFA como instrumento fiscalizable.</span>');
+            //    $('#pDetalle').css("text-align", "justify");
+            //}
+            $('#modalDocumento').modal('show');
+        });
+        $('#tblDocumento tbody').on("click", ".linkDespublicarDocumento", function () {
+            $('#hdnDocumentoId').val($(this).closest("tr").attr("id"));
+            $('#lblDocumento').text('Despublicar Documento de SNIFA');
+            $('#hdnPublicar').val('False');
+            $('#pDetalle').html('¿Desea realmente despublicar el documento <b>' + $(this).closest("tr").find('td:eq(4)').text() + '</b>?');
+            $('#modalDocumento').modal('show');
+        });
+        $('#btnDocumento').click(function() {
+            if ($('#hdnPublicar').val() == "True") {
+                $.ajax({
+                    url: urlPublicarDocumento,
+                    type: 'POST',
+                    data: { procesoSancionDocumentoId: $('#hdnDocumentoId').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            var $td = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(6)');
+                            $td.removeClass('no-publicado').addClass('publicado');
+                            $td.find('i').removeClass('fa-times').addClass('fa-check');
+                            var $li = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(7)').find('li:last');
+                            $li.find('a').removeClass('linkPublicarDocumento').addClass('linkDespublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-download'></i> Despublicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al publicar el documento. Si el problema persiste, contactar a DGI.");
+                    }
+                });
+            } else if ($('#hdnPublicar').val() == "False") {
+                $.ajax({
+                    url: urlDespublicarDocumento,
+                    type: 'POST',
+                    data: { procesoSancionDocumentoId: $('#hdnDocumentoId').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            $td = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(6)');
+                            $td.removeClass('publicado').addClass('no-publicado');
+                            $td.find('i').removeClass('fa-check').addClass('fa-times');
+                            $li = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(7)').find('li:last');
+                            $li.find('a').removeClass('linkDespublicarDocumento').addClass('linkPublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-upload'></i> Publicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al despublicar el documento. Si el problema persiste, contactar a DGI.");
+                    }
+                });
+            }
+        });
+        $("#tblDocumento tbody").sortable({
+            handle: '.handle',
+            update: function () {
+                var listadoDocumento = [], i = 1;
+                $("#tblDocumento tbody tr").each(function () {
+                    listadoDocumento.push($(this).attr('id'));
+                });
+                $.ajax({
+                    url: urlReordenarDocumento,
+                    contentType: 'application/json',
+                    type: 'POST',
+                    data: JSON.stringify({ 'documentoId': listadoDocumento }),
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            $("#tblDocumento tbody tr").each(function() {
+                                $(this).children('td:first').text((i++));
+                            });
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al reordenar los documentos asociados al procedimiento sancionatorio.");
+                    }
+                });
+            }
+        });
+        $("input[name='rdoEntregaDocumentoPdC']").change(function() {
+            switch ($(this).val()) {
+                case "1":
+                    $('#divExtensionTiempo').show('slow');
+                    $('#divEntregaPDC').hide('slow');
+                    $('#divConfirmaNoEntregaPDC').hide('slow');
+                    break;
+                case "2":
+                    $('#divExtensionTiempo').hide('slow');
+                    $('#divEntregaPDC').show('slow');
+                    $('#divConfirmaNoEntregaPDC').hide('slow');
+                    break;
+                case "3":
+                    $('#divExtensionTiempo').hide('slow');
+                    $('#divEntregaPDC').hide('slow');
+                    $('#divConfirmaNoEntregaPDC').show('slow');
+                    break;
+            }
+        });
+        function validarDocumentoAmpliacionPlazoPdc() {
+            if (isNaN(parseInt($('#ddlTipoDocumentoAmpliacionPlazoPdc').val()))) {
+                mensajeErrorTooltip('ddlTipoDocumentoAmpliacionPlazoPdc', 'Seleccione un Tipo de Documento.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('ddlTipoDocumentoAmpliacionPlazoPdc', '', false);
+                return true;
+            }
+        }
+        function validarNumero(numeroDocumento) {
+            if ($('#' + numeroDocumento).val().length < 1) {
+                mensajeErrorTooltip(numeroDocumento, 'Campo Obligatorio.', true);
+                return false;
+            } else if (parseInt($('#' + numeroDocumento).val()) < 1) {
+                mensajeErrorTooltip(numeroDocumento, 'Solo Números Positivos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip(numeroDocumento, '', false);
+                return true;
+            }
+        }
+        function validarAnno(annoDocumento) {
+            if ($('#' + annoDocumento).val().length < 1) {
+                mensajeErrorTooltip(annoDocumento, 'Campo Obligatorio.', true);
+                return false;
+            } else if (parseInt($('#' + annoDocumento).val()) < 1) {
+                mensajeErrorTooltip(annoDocumento, 'Solo Números Positivos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip(annoDocumento, '', false);
+                return true;
+            }
+        }
+        function validarAsistenciaTitular() {
+            if ($("input[name='rdoAsistenciaTitular']").is(':checked')) {
+                return true;
+            } else {
+                mostrarVentanaError('Favor de confirmar la asistencia al titular.');
+                return false;
+            }
+        }
+        function validarNombreDocumento(nombreDocumento) {
+            if ($('#' + nombreDocumento).val().length < 4) {
+                mensajeErrorTooltip(nombreDocumento, 'Mínimo 4 caracteres.', true);
+                return false;
+            } else if (!$('#' + nombreDocumento).val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                mensajeErrorTooltip(nombreDocumento, 'El nombre del documento contiene caracteres no válidos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip(nombreDocumento, '', false);
+                return true;
+            }
+        }
+        function validarFile(fileDocumento) {
+            if ($('#' + fileDocumento).val().length == 0) {
+                mostrarVentanaInformacion('Favor de adjuntar un documento.');
+                return false;
+            } else
+                return true;
+        }
+        $("input[name='rdoTipoNotificacion']").change(function () {
+            if ($(this).val() === "True")
+                $('#lblFechaDocumento').text('Fecha del Documento');
+            else
+                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
+        });
+        $('#btnEditarNotificacionFdC').click(function(e) {
+            if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
+                mostrarVentanaInformacion('No se pueden guardar los cambios ya que no se ha modificado la fecha de notificación de formulación de cargos.');
+            } else {
+                $('.js-loading-bar').modal('show');
+                $('#frmEditarFechaNotificacionFdC').submit();
+            }
+        });
+        $('#btnNotificacionFdC').click(function(e) {
+            if (validarNombreDocumento('txtNombreNotificacionFdC') && validarFile('flDocumentoNotificacionFdC')) {
+                $('.js-loading-bar').modal('show');
+                $('#frmConfirmaEntregaNotificacionFdC').submit();
+            } else {
+                e.preventDefault();
+            }
+        });
+        $('#btnConfirmaEntregaPdc').click(function(e) {
+            if ($("input[name='rdoEntregaDocumentoPdC']").is(':checked')) {
+                switch ($("input[name='rdoEntregaDocumentoPdC']:checked").val()) {
+                    case "1":
+                        if (validarDocumentoAmpliacionPlazoPdc() && validarNumero('txtNumDocumento') && validarAnno('txtAñoDocumento') && validarNombreDocumento('txtNombreAmpliacionPlazoPdC') && validarFile('flDocumentoAmpliacionPlazoPdC')) {
+                            $('.js-loading-bar').modal('show');
+                            $('#frmConfirmaEntregaPdc').submit();
+                        } else {
+                            e.preventDefault();
+                        }
+                        break;
+                    case "2":
+                        if (validarAsistenciaTitular() && validarNombreDocumento('txtNombreEntregaPdC') && validarFile('flDocumentoEntregaPdC')) {
+                            $('.js-loading-bar').modal('show');
+                            $('#frmConfirmaEntregaPdc').submit();
+                        } else {
+                            e.preventDefault();
+                        }
+                        break;
+                    case "3":
+                        $('.js-loading-bar').modal('show');
+                        $('#frmConfirmaEntregaPdc').submit();
+                        break;
+                    default:
+                        mostrarVentanaInformacion('Favor de seleccionar una opción valida.');
+                        break;
+                }
+            }
+        });
+        $('#frmArchivar').submit(function(e) {
+            if (validarNumero('txtNumDocumentoArchivo') && validarAnno('txtAñoDocumentoArchivo') && validarNombreDocumento('txtNombreArchivo') && validarFile('flDocumentoArchivo')) {
+                $('.js-loading-bar').modal('show');
+                $('#modalArchivar').modal('toggle');
+            } else {
+                e.preventDefault();
+            }
+        });
+        $("#flDocumentoNotificacionFdC").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['text', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombreNotificacionFdC").val() === "") {
+                $("#txtNombreNotificacionFdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento('txtNombreNotificacionFdC');
+            }
+        }).on('filecleared', function (event) {});
+        $("#flDocumentoAmpliacionPlazoPdC").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['text', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombreAmpliacionPlazoPdC").val() === "") {
+                $("#txtNombreAmpliacionPlazoPdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento('txtNombreAmpliacionPlazoPdC');
+            }
+        }).on('filecleared', function (event) {});
+        $("#flDocumentoEntregaPdC").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['text', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombreEntregaPdC").val() === "") {
+                $("#txtNombreEntregaPdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento('txtNombreEntregaPdC');
+            }
+        }).on('filecleared', function (event) {});
+        $("#flDocumentoArchivo").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['text', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombreArchivo").val() === "") {
+                $("#txtNombreArchivo").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento('txtNombreArchivo');
+            }
+        }).on('filecleared', function (event) {});
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombre").val() === "") {
+                $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento();
+            }
+        }).on('filecleared', function (event) {});
+        $('.linkPublicarProcesoFiscalizacion').click(function(e) {
+            $('#hdnAntecedenteId').val($(this).closest("tr").attr("id"));
+            $('#lblAntecedente').text('Publicar Proceso de Fiscalización en SNIFA');
+            $('#pDetalleAntecedente').html('¿Desea realmente publicar el proceso de fiscalización <b>' + $(this).closest("tr").find('td:eq(1)').text() + '</b>?');
+            $('#modalPublicarAntecedente').modal('show');
+        });
+        $('#btnPublicarAntecedente').click(function() {
+            $.ajax({
+                url: urlPublicarProcesoFiscalizacion,
+                type: 'POST',
+                data: { procesoFiscalizacionId: $('#hdnAntecedenteId').val() },
+                success: function (data) {
+                    if (data.Success === "True") {
+                        var $td4 = $('#tblProcesoFiscalizacion tbody tr#' + $('#hdnAntecedenteId').val()).find('td:eq(4)');
+                        $td4.removeClass('no-publicado').addClass('publicado');
+                        $td4.find('i').removeClass('fa-times').addClass('fa-check');
+                        var $td5 = $('#tblProcesoFiscalizacion tbody tr#' + $('#hdnAntecedenteId').val()).find('td:eq(5)');
+                        var $a = $td5.find('li:first a');
+                        $td5.empty().append($a);
+                    } else {
+                        mostrarVentanaError(data.Mensaje);
+                    }
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error al publicar el proceso de fiscalización. Si el problema persiste, contactar a DGI.");
+                }
+            });
+        });
+    });
+    @if (TempData["ModalNotificacionFdC"] != null) {
+        @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
+    }
+    @if (TempData["ExcedeFechaLimitePdC"] != null) {
+        @:setTimeout(function(){ $('#modalConfirmaEntregaPdc').modal('show'); }, 1000);
+    }
+    @if (TempData["Snifa"] != null) {
+        @:setTimeout(function(){ $('#modalPublicado').modal('show'); }, 1000);
+    }
+</script>

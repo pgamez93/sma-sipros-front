@@ -1,0 +1,267 @@
+﻿@using LibreriaBaseSma.BusquedaService
+@model List<Denuncia>
+
+@{
+    ViewBag.Title = "Buscar Denuncia";
+    bool existeResultado = (Model != null && Model.Any());
+
+}
+
+<div class="container contenido">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4>@ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4 data-toggle="collapse" data-target="#dBusqueda"><i class="fa fa-search" aria-hidden="true"></i> Buscar <i class="fa fa-chevron-circle-@((existeResultado) ? "down" : "up") fa-pull-right" aria-hidden="true"></i></h4>
+                    <div id="dBusqueda" class="collapse @((!existeResultado) ? "in" : "")">
+                        @using (Html.BeginForm("FiltrarDenuncia", "Busqueda", FormMethod.Post, new {enctype = "multipart/form-data", @class = "form-horizontal", @id = "formBusquedaDenuncia"}))
+                        {
+                            <input type="hidden" name="PrimeraBusqueda" id="PrimeraBusqueda" value="@ViewBag.PrimeraBusqueda"/>
+                            <div class="row equal">
+
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Denuncia</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="rut"> Nombre </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreDenuncia", (string) ViewBag.NombreDenuncia, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="razonSocial"> Expediente </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("ExpedienteDenuncia", (string) ViewBag.ExpedienteDenuncia, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="razonSocial"> Rut Denunciante </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("RutDenunciante", (string)ViewBag.RutDenunciante, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="razonSocial"> Nombre Denunciante </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreDenunciante", (string) ViewBag.NombreDenunciante, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Region"> Región </label>
+                                                <div class="col-md-4">@Html.DropDownList("RegionDenuncia", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                                <label class="col-md-1 control-label" for="Comuna"> Comuna </label>
+                                                <div class="col-md-4">@Html.DropDownList("ComunaDenuncia", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                            </div>
+                                            <h4>Unidad Fiscalizable</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="unidadFiscalizable"> Unidad Fiscalizable </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input type="text" id="unidadFiscalizable" name="unidadFiscalizable" value="@ViewBag.UfNombre" placeholder="Unidad Fiscalizable" class="form-control" readonly>
+                                                        <input type="hidden" id="unidadFiscalizableId" name="unidadFiscalizableId" value="@ViewBag.UfId">
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="BtnBuscarUnidadFiscalizable" onClick="buscarUnidadFiscalizable()">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Region"> Región </label>
+                                                <div class="col-md-4">@Html.DropDownList("Region", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                                <label class="col-md-1 control-label" for="Comuna"> Comuna </label>
+                                                <div class="col-md-4">@Html.DropDownList("Comuna", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Proceso Sanción</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="ExpedienteSancion"> Expediente </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("ExpedienteSancion", (string)ViewBag.ExpedienteSancion, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+
+                                            <h4>Proceso Fiscalización</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="ProcesoFiscalizacionId"> ID </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("ProcesoFiscalizacionId", (string)ViewBag.ProcesoFiscalizacionId, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="ProcesoFiscalizacionId"> Expediente </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("ExpedienteProcesoFiscalizacion", (string)ViewBag.ExpedienteProcesoFiscalizacion, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr/>
+                            <button type="button" class="btn btn-default" onclick="LimpiarBusqueda()"><i class="fa fa-paint-brush"></i> Limpiar </button>
+                            <button type="button" class="btn btn-default" onclick="obtenerResultadosDenuncia()"><i class="fa fa-search"></i> Buscar </button>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+@if (existeResultado)
+{
+    <div class="row" id="rResultado">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <table id="resultado" data-dataTable="true" data-export="true" class='table table-bordered table-condensed table-striped table-hover'>
+                            <thead>
+                            <tr>
+                                <th>Expediente </th>
+                                <th>Nombre</th>
+                                <th>Tipología</th>
+                                <th>Fecha Ingreso</th>
+                                <th>Fecha Respuesta</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var d in Model)
+                            {
+                                <tr>
+                                    <td>@d.Expediente</td>
+                                    <td>@d.Nombre</td>
+                                    <td>@d.Tipologia</td>
+                                    <td nowrap>@((d.FechaIngreso != null) ? Convert.ToDateTime(d.FechaIngreso).ToShortDateString() : "")</td>
+                                    <td nowrap>@((d.FechaRespuesta != null) ? Convert.ToDateTime(d.FechaRespuesta).ToShortDateString() : "")</td>
+                                    <td>@d.Estado</td>
+                                    <td>
+                                        <a href='@Url.Action("Denuncia", "Ficha", new {id = @d.DenunciaId})' title='Ver UnidadFiscalizable' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.PrimeraBusqueda == 1 && !existeResultado)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="alert alert-info">
+                            No se encontraron resultados
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+@{Html.RenderAction("_Modal", "UnidadFiscalizable", new { simple = false }); }
+
+<script>
+    
+    $('#UnidadFiscalizableId').on('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    $('#Region').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'Region', 'Comuna');
+    });
+
+    $('#RegionDenuncia').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'RegionDenuncia', 'ComunaDenuncia');
+    });
+
+    function LimpiarBusqueda() {
+        $("#NombreDenuncia").val('');
+        $("#ExpedienteDenuncia").val('');
+        $("#RutDenunciante").val('');
+        $("#NombreDenunciante").val('');
+        $("#unidadFiscalizable").val('');
+        $("#Region").selectpicker('val', '');
+        $("#Comuna").selectpicker('val', '');
+        $("#ExpedienteSancion").val('');
+        $("#ExpedienteProcesoFiscalizacion").val('');
+        $("#ProcesoFiscalizacionId").val('');
+      
+    
+    }
+
+    function verificarFormularioUF() {
+        var respuesta = false;
+        //denuncia
+        var denuncia =  $("#NombreDenuncia").val();
+        var expediente =  $("#ExpedienteDenuncia").val();
+        var rutDenunciante =  $("#RutDenunciante").val();
+        var nombreDenunciante =   $("#NombreDenunciante").val();
+        var regionDenuncia = $("#RegionDenuncia  option:selected").val();
+        var comunaDenuncia = $("#ComunaDenuncia  option:selected").val();
+
+        //UnidadFiscalizable
+        var unidadFiscalizableId = $("#unidadFiscalizable").val();
+        var region = $("#Region  option:selected").val();
+        var comuna = $("#Comuna  option:selected").val();
+
+        //Procesos
+        var expedienteSancion = $("#ExpedienteSancion").val();
+        var expedienteFiscalizacion = $("#ExpedienteProcesoFiscalizacion").val();
+        var procesoFiscalizacionId = $("#ProcesoFiscalizacionId").val();
+     
+        if (denuncia !== "" || expediente !== "" || rutDenunciante !== "" || nombreDenunciante !== "" || unidadFiscalizableId !== "" || 
+            region !== undefined || comuna !== undefined || regionDenuncia !== undefined || comunaDenuncia !== undefined || expedienteSancion !== "" || expedienteFiscalizacion !== "" || procesoFiscalizacionId !== "") {
+            respuesta = true;
+        }
+        return respuesta;
+    }
+
+    function obtenerResultadosDenuncia() {
+        if (verificarFormularioUF()) {
+            abrirCargando();
+            $("#PrimeraBusqueda").val(1);
+            $("#formBusquedaDenuncia").submit();
+        } else {
+            cerrarCargando();
+            modalGeneric("Información", "Debe ingresar por lo menos un filtro");
+        }
+    }
+
+
+</script>

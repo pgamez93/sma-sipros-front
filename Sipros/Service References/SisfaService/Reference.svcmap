@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="87f3fe40-5014-4327-8350-ce16c2a76458" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>false</ReferenceAllAssemblies>
+    <ReferencedAssemblies>
+      <ReferencedAssembly AssemblyName="System" />
+    </ReferencedAssemblies>
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://desarrollo.sma.gob.cl:13/SisfaService.svc" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="SisfaService.xsd" MetadataType="Schema" ID="126dad19-1775-49fd-8238-fd04d63a8fa9" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd1" />
+    <MetadataFile FileName="SisfaService1.xsd" MetadataType="Schema" ID="f3c3e051-5152-4673-bb95-6dc01ab33561" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd0" />
+    <MetadataFile FileName="SisfaService2.xsd" MetadataType="Schema" ID="7d33e9c9-fd25-4d3a-b213-5c0ae309a495" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd3" />
+    <MetadataFile FileName="SisfaService3.xsd" MetadataType="Schema" ID="afee2ca4-6da8-4864-8266-377ab417e1fd" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd2" />
+    <MetadataFile FileName="SisfaService4.xsd" MetadataType="Schema" ID="55730002-a77d-43f0-9112-688f0ed87861" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd5" />
+    <MetadataFile FileName="SisfaService5.xsd" MetadataType="Schema" ID="fdbc8613-978c-4dcd-8e9f-f0690b3ab737" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?xsd=xsd4" />
+    <MetadataFile FileName="SisfaService.disco" MetadataType="Disco" ID="4488d516-d61e-4361-ab2a-f00b5d7c7715" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?disco" />
+    <MetadataFile FileName="Sisfa1.wsdl" MetadataType="Wsdl" ID="5b100b28-0b4d-4488-8deb-a7324e0cb142" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:13/SisfaService.svc?wsdl" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

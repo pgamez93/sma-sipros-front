@@ -1,0 +1,31 @@
+﻿@{
+    ViewBag.Title = "Error";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <div class="row">
+                @if (TempData["Error"] != null)
+                {
+                    <h1 style="font-size: 70px; color: #888;"><i class="fa fa-times-circle" aria-hidden="true"></i></h1>
+                    <h2>Se produjo un error al procesar la solicitud</h2>
+                    <div class="panel panel-danger">
+                        <div class="panel-heading">El detalle del error es el siguiente:</div>
+                        <div class="panel-body">
+                            @TempData["Error"]
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h1 style="font-size: 70px; color: #888;">404</h1>
+                    <h2>Lo sentimos, esta página no existe</h2>
+                }
+                <div class="divider"></div>
+                <p>Superintendencia del Medio Ambiente · Gobierno de Chile</p>
+                <p><a href="javascript:window.history.back();">Volver</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="@Url.Action("Index", "Home")">Ir al Inicio</a></p>
+            </div>
+        </div>
+    </div>
+</div>

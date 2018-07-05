@@ -1,0 +1,439 @@
+﻿
+@Html.Hidden("hdnFiltroUnidadFiscalizable", (string)ViewBag.FiltroUnidadFiscalizable)
+<div class="modal fade" id="modalBuscarInstrumento" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Instrumentos</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarInstrumento" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            @Html.Label("ddlTipoInstrumento", "Tipo de Instrumento", new { @class = "col-sm-4 control-label" })
+                                            <div class="col-sm-8">
+                                                @Html.DropDownList("ddlTipoInstrumento", null, "-", new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group" style="text-align:center; padding-top: 7px;">
+                                            <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalBuscarInstrumentoSinRestriccion">¿El instrumento no aparece en el listado?</a>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="divider"></div>
+                                        <div class="form-group">
+                                            <label id="lblTituloResultado" class="control-label"></label>
+                                        </div>
+                                        <table id="tblResultadoInstrumentoRca" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Número</th>
+                                                    <th>Año</th>
+                                                    <th>Descripción</th>
+                                                    <th>Expediente</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                        <table id="tblResultadoInstrumento" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Descripción</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarInstrumento" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarInstrumento" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlRcaByUnidadFiscalizable = '@Url.Action("GetRcaByUnidadFiscalizableId", "Instrumento")';
+        var urlNormaEmisionByUnidadFiscalizable = '@Url.Action("GetNormaEmisionByUnidadFiscalizableId", "Instrumento")';
+        var urlNormaCalidadByUnidadFiscalizable = '@Url.Action("GetNormaCalidadByUnidadFiscalizableId", "Instrumento")';
+        var urlPpdaByUnidadFiscalizable = '@Url.Action("GetPpdaByUnidadFiscalizableId", "Instrumento")';
+        var urlPdcByUnidadFiscalizable = '@Url.Action("GetPdcByUnidadFiscalizableId", "Instrumento")';
+        var urlResolucionByUnidadFiscalizable = '@Url.Action("GetResolucionByUnidadFiscalizableId", "Instrumento")';
+        function setearBuscadorInstrumento() {
+            $('#lblTituloResultado').text('');
+            $('#tblResultadoInstrumento').fadeOut();
+            $('#tblResultadoInstrumento tbody').empty();
+            $('#tblResultadoInstrumentoRca tbody').empty();
+            $('#tblResultadoInstrumentoRca').fadeOut();
+        }
+        $('#ddlTipoInstrumento').change(function () {
+            setearBuscadorInstrumento();
+            switch ($('#ddlTipoInstrumento option:selected').val()) {
+                case "1": // Resolución de Calificación Ambiental
+                    $.ajax({
+                        url: urlRcaByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoRca != null && data.listadoRca.length > 0) {
+                                    $.each(data.listadoRca, function (i, rca) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>" + rca.Numero + "</td>";
+                                        html += "<td>" + rca.Año + "</td>";
+                                        html += "<td>" + rca.Nombre + "</td>";
+                                        html += "<td><a href='http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=" + rca.IdSea + "&modo=ficha' target=_blank><i class='fa fa-plus-square'></i> Ver Detalle</a></td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + rca.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Resoluciones de Calificación Ambiental asociadas a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumentoRca tbody').append(html);
+                                    $('#tblResultadoInstrumentoRca').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de RCA.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener las RCAs asociadas a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                case "2": // Norma de Emisión
+                    $.ajax({
+                        url: urlNormaEmisionByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoNormaEmision != null && data.listadoNormaEmision.length > 0) {
+                                    $.each(data.listadoNormaEmision, function (i, ne) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + ne.Numero + " / " + ne.Año + " " + ne.Nombre + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + ne.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Normas de Emisión asociadas a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumento tbody').append(html);
+                                    $('#tblResultadoInstrumento').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de norma de emisión.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener las normas de emisión asociadas a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                case "3": // Norma de Calidad
+                    $.ajax({
+                        url: urlNormaCalidadByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoNormaCalidad != null && data.listadoNormaCalidad.length > 0) {
+                                    $.each(data.listadoNormaCalidad, function (i, nc) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + nc.Numero + " / " + nc.Año + " " + nc.Nombre + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + nc.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Normas de Calidad asociadas a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumento tbody').append(html);
+                                    $('#tblResultadoInstrumento').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de norma de calidad.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener las normas de calidad asociadas a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                case "4": // Plan de Prevención y Descontaminación Ambiental
+                    $.ajax({
+                        url: urlPpdaByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoPpda != null && data.listadoPpda.length > 0) {
+                                    $.each(data.listadoPpda, function (i, ppda) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>D. S. N° " + ppda.Numero + " / " + ppda.Año + " " + ppda.Nombre + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + ppda.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Planes de Prevención y Descontaminación Ambiental asociadas a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumento tbody').append(html);
+                                    $('#tblResultadoInstrumento').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de PPDA.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener las PPDA asociadas a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                case "8": // Programa de Cumplimiento
+                    $.ajax({
+                        url: urlPdcByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoPdc != null && data.listadoPdc.length > 0) {
+                                    $.each(data.listadoPdc, function (i, pdc) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>" + pdc.Numero + " - " + pdc.Nombre + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + pdc.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Programas de Cumplimiento asociados a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumento tbody').append(html);
+                                    $('#tblResultadoInstrumento').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de programas de cumplimiento.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener los PdC asociados a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                case "14": // Normas e Instrucciones de carácter general
+                    $.ajax({
+                        url: urlResolucionByUnidadFiscalizable,
+                        type: 'POST',
+                        data: { id: $('#hdnFiltroUnidadFiscalizable').val() },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                var html = "", contador = 1;
+                                if (data.listadoResolucion != null && data.listadoResolucion.length > 0) {
+                                    $.each(data.listadoResolucion, function (i, resolucion) {
+                                        html += "<tr><td>" + contador + "</td>";
+                                        html += "<td>" + resolucion.Nombre + "</td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbInstrumentoSmaId' value='" + resolucion.InstrumentoSmaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td></tr>";
+                                        contador++;
+                                    });
+                                    $('#lblTituloResultado').text('Listado de Normas e Instrucciones de carácter general asociados a la(s) Unidad(es) Fiscalizable(s)');
+                                    $('#tblResultadoInstrumento tbody').append(html);
+                                    $('#tblResultadoInstrumento').fadeIn();
+                                } else {
+                                    mostrarVentanaInformacion("La(s) unidad(es) fiscalizable(s) no tiene(n) asociado instrumentos de normas e instrucciones de carácter general.");
+                                    $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                }
+                            } else
+                                mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al obtener las normas e instrucciones de carácter general asociados a la(s) unidad(es) fiscalizable(s).");
+                        }
+                    });
+                    break;
+                default:
+                    break;
+            }
+        });
+        $('#btnCancelarInstrumento').click(function () {
+            setearBuscadorInstrumento();
+            $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+        });
+        function obtenerInstrumentoSmaId() {
+            var instrumentoSmaId = [];
+            if ($filaHecho.find('table tbody').find('tr').length) {
+                $filaHecho.find('table tbody tr').each(function (i, row) {
+                    instrumentoSmaId.push($(row).attr('id'));
+                });
+            } else {
+                instrumentoSmaId.push("-100");
+            }
+            return instrumentoSmaId;
+        }
+        function validarInstrumentoRcaIngresado() {
+            var resp = true, arregloInstrumentoActual = obtenerInstrumentoSmaId();
+            $('#tblResultadoInstrumentoRca tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                var resultadoInstrumentoId = $(this).val();
+                var found = arregloInstrumentoActual.some(function (id) {
+                    return id === resultadoInstrumentoId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        function validarInstrumentoIngresado() {
+            var resp = true, arregloInstrumentoActual = obtenerInstrumentoSmaId();
+            $('#tblResultadoInstrumento tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                var resultadoInstrumentoId = $(this).val();
+                var found = arregloInstrumentoActual.some(function (id) {
+                    return id === resultadoInstrumentoId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        function validarInstrumentoGenericoIngresado(instrumentoSmaId) {
+            var resp = true, arregloInstrumentoActual = obtenerInstrumentoSmaId();
+            var found = arregloInstrumentoActual.some(function (id) {
+                return id === instrumentoSmaId;
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
+        function agregarInstrumentoRca(instrumentoSmaId, nombreInstrumento, linkDetalle) {
+            var html = "";
+            html += "<tr id='" + instrumentoSmaId + "'><td>" + ($filaHecho.find('table tbody tr').length + 1) + "</td>";
+            html += "<td><b>" + $('#ddlTipoInstrumento option:selected').text() + "</b><br>" + nombreInstrumento + "</td>";
+            html += "<td style='display:none;'><input type='hidden' name='hdnInstrumentoSmaId' value='" + instrumentoSmaId + "' /></td>";
+            html += "<td nowrap><ul class='fa-ul'><li>" + linkDetalle.replace("fa fa-plus-square", "fa-li fa fa-plus-square") + "</li><li><a class='cursor-pointer linkEliminarInstrumento'><i class='fa-li fa fa-trash-o'></i> Eliminar</a></li></ul></td>";
+            html += "</tr>";
+            $filaHecho.find('table tbody').append(html);
+        }
+        function agregarInstrumento(instrumentoSmaId, nombreInstrumento) {
+            var html = "";
+            html += "<tr id='" + instrumentoSmaId + "'><td>" + ($filaHecho.find('table tbody tr').length + 1) + "</td>";
+            html += "<td><b>" + $('#ddlTipoInstrumento option:selected').text() + "</b><br>" + nombreInstrumento + "</td>";
+            html += "<td style='display:none;'><input type='hidden' name='hdnInstrumentoSmaId' value='" + instrumentoSmaId + "' /></td>";
+            html += "<td nowrap><ul class='fa-ul'><li><a class='cursor-pointer linkEliminarInstrumento'><i class='fa-li fa fa-trash-o'></i> Eliminar</a></li></ul></td>";
+            html += "</tr>";
+            $filaHecho.find('table tbody').append(html);
+        }
+        function agregarInstrumentoGenerico(instrumentoSmaId) {
+            var html = "";
+            html += "<tr id='" + instrumentoSmaId + "'><td>" + ($filaHecho.find('table tbody tr').length + 1) + "</td>";
+            html += "<td><b>" + $('#ddlTipoInstrumento option:selected').text() + "</b></td>";
+            html += "<td style='display:none;'><input type='hidden' name='hdnInstrumentoSmaId' value='" + instrumentoSmaId + "' /></td>";
+            html += "<td nowrap><ul class='fa-ul'><li><a class='cursor-pointer linkEliminarInstrumento'><i class='fa-li fa fa-trash-o'></i> Eliminar</a></li></ul></td>";
+            html += "</tr>";
+            $filaHecho.find('table tbody').append(html);
+        }
+        $('#btnAceptarInstrumento').click(function () {
+            if (isNaN(parseInt($('#ddlTipoInstrumento').val()))) {
+                mostrarVentanaError('Seleccione un Tipo de Instrumento.');
+            } else {
+                switch ($('#ddlTipoInstrumento option:selected').val()) {
+                    case "1": // Resolución de Calificación Ambiental
+                        if ($('#tblResultadoInstrumentoRca tbody input[name=chbInstrumentoSmaId]').is(':checked')) {
+                            if (validarInstrumentoRcaIngresado()) {
+                                $('#tblResultadoInstrumentoRca tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                                    var instrumentoSmaId = $(this).val();
+                                    var fila = $(this).closest("tr");
+                                    agregarInstrumentoRca(instrumentoSmaId, fila.find('td:eq(1)').text() + "/" + fila.find('td:eq(2)').text() + " " + fila.find('td:eq(3)').text(), fila.find('td:eq(4)').html());
+                                });
+                                setearBuscadorInstrumento();
+                                $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                $('#modalBuscarInstrumento').modal('hide');
+                            } else
+                                mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        } else {
+                            mostrarVentanaInformacion("Debe escoger al menos un instrumento para añadirlo al formulario.");
+                        }
+                        break;
+                    case "2": // Norma de Emisión
+                    case "3": // Norma de Calidad
+                    case "4": // Plan de Prevención y Descontaminación Ambiental
+                    case "8": // Programa de Cumplimiento
+                    case "14": // Normas e Instrucciones de carácter general
+                        if ($('#tblResultadoInstrumento tbody input[name=chbInstrumentoSmaId]').is(':checked')) {
+                            if (validarInstrumentoIngresado()) {
+                                $('#tblResultadoInstrumento tbody input[name=chbInstrumentoSmaId]:checked').each(function () {
+                                    var instrumentoSmaId = $(this).val();
+                                    var fila = $(this).closest("tr");
+                                    agregarInstrumento(instrumentoSmaId, fila.find('td:eq(1)').text());
+                                });
+                                setearBuscadorInstrumento();
+                                $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                                $('#modalBuscarInstrumento').modal('hide');
+                            } else
+                                mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        } else {
+                            mostrarVentanaInformacion("Debe escoger al menos un instrumento para añadirlo al formulario.");
+                        }
+                        break;
+                    case "6": // Elusión
+                        if (validarInstrumentoGenericoIngresado("0")) {
+                            agregarInstrumentoGenerico("0");
+                            setearBuscadorInstrumento();
+                            $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                            $('#modalBuscarInstrumento').modal('hide');
+                        } else
+                            mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        break;
+                    case "11": // Otro
+                        if (validarInstrumentoGenericoIngresado("-2")) {
+                            agregarInstrumentoGenerico("-2");
+                            setearBuscadorInstrumento();
+                            $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                            $('#modalBuscarInstrumento').modal('hide');
+                        } else
+                            mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        break;
+                    case "15": // Requerimientos de Información
+                        if (validarInstrumentoGenericoIngresado("-1")) {
+                            agregarInstrumentoGenerico("-1");
+                            setearBuscadorInstrumento();
+                            $("#ddlTipoInstrumento").val($("#ddlTipoInstrumento option:first").val());
+                            $('#modalBuscarInstrumento').modal('hide');
+                        } else
+                            mostrarVentanaInformacion("Uno de los instrumentos que se quiere añadir ya se encuentra en el listado.");
+                        break;
+                    default:
+                        break;
+                }
+                if ($("div#infraccion").length)
+                    $("#infraccion table").trigger('update');
+                if ($("form#frmInfraccion").length)
+                    $("#frmInfraccion table").trigger('update');
+                if($("table#tblResumenHecho").length)
+                actualizarResumenInfraccion();
+            }
+        });
+    });
+</script>

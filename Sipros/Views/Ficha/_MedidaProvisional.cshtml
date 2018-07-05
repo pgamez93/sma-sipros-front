@@ -1,0 +1,222 @@
+﻿@model LibreriaBaseSma.BusquedaService.FichaMedidaProvisional
+
+@{
+    int contadorDocumento = 1, contadorProcesoSancion = 1;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Medida Provisional: @Model.Expediente</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <h4>Información</h4>
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <b class="col-md-4 control-label"><i class="fa fa-signal"></i> Estado:</b>
+                                <div class="col-md-8"><span class="ficha-estado"> @Model.Estado</span></div>
+                            </div>
+                            <div class="form-group">
+                                <b class="col-md-4 control-label"><i class="fa fa-calendar"></i> Fecha de Inicio:</b>
+                                <div class="col-md-8">@Model.FechaInicio</div>
+                            </div>
+                            <div class="form-group">
+                                <b class="col-md-4 control-label"><i class="fa fa-calendar"></i> Fecha de Término:</b>
+                                <div class="col-md-8">@(!string.IsNullOrEmpty(Model.FechaTermino) ? Model.FechaTermino : "N/A")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <h4>Regulado</h4>
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <b class="col-md-4 control-label"><i class="fa fa-user"></i> Titulares:</b>
+                                <div class="col-md-8">
+                                    <ul class="fa-ul">
+                                        @foreach (var item in Model.Persona.ToList())
+                                        {
+                                            <li>
+                                                <i class="fa-li fa fa-caret-right"></i>
+                                                <p>@item.NombreRazonSocial<br />@item.RutOriginal</p>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <b class="col-md-4 control-label"><i class="fa fa-building"></i> Unidades Fiscalizables:</b>
+                                <div class="col-md-8">
+                                    <ul class="fa-ul">
+                                        @foreach (var item in Model.UnidadFiscalizable.ToList())
+                                        {
+                                            <li>
+                                                <i class="fa-li fa fa-caret-right"></i>
+                                                <p><a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})" target="_blank">@item.Nombre</a><br />@item.ComunaNombre, @item.RegionNombre</p>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body" style="height: 100%;">
+                    <div id="mapa-expediente-medida-provisional" style="width: 100%; height: 100%; position: relative; border: 1px solid #CCC"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="panel with-nav-tabs panel-template">
+                            <div class="panel-heading">
+                                <ul class="nav nav-tabs nav-justified responsive">
+                                    <li class="active"><a data-toggle="tab" href="#tab-medida-provisional-documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documento.Count())</a></li>
+                                    <li><a data-toggle="tab" href="#tab-medida-provisional-proceso-sancion"><i class="fa fa-gavel"></i> Procedimientos Sancionatorios (@Model.ProcesoSancion.Count())</a></li>
+                                </ul>
+                            </div>
+                            <div class="tab-content responsive">
+                                <div id="tab-medida-provisional-documento" class="tab-pane fade in active">
+                                    @if (Model.Documento.Any())
+                                    {
+                                        <table id="tblDocumento" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit margin-top-10">
+                                            <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Fecha</th>
+                                                <th>Tipo</th>
+                                                <th>Nombre</th>
+                                                <th>N°/Año</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            @foreach (var item in Model.Documento.ToList())
+                                            {
+                                                <tr>
+                                                    <td data-label="#">@contadorDocumento</td>
+                                                    <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                    <td data-label="Tipo">@item.TipoDocumento</td>
+                                                    <td data-label="Nombre">@item.FileName</td>
+                                                    <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
+                                                    <td data-label="Acciones">
+                                                        <a href="@item.Link" title="Descargar" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-download fa-xs"></i></a>
+                                                    </td>
+                                                </tr>
+                                                contadorDocumento++;
+                                            }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info margin-top-10" role="alert">
+                                            La medida provisional no cuenta con ningún documento por el momento.
+                                        </div>
+                                    }
+                                </div>
+                                <div id="tab-medida-provisional-proceso-sancion" class="tab-pane fade in">
+                                    @if (Model.ProcesoSancion.Any())
+                                    {
+                                        <table id="tblProcesoSancion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit margin-top-10">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Expediente</th>
+                                                    <th>Fecha Inicio</th>
+                                                    <th>Estado</th>
+                                                    <th>Titular</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Instrumento</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ProcesoSancion.ToList())
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorProcesoSancion</td>
+                                                        <td data-label="Expediente">@item.Expediente</td>
+                                                        <td data-label="Fecha Inicio">@item.FechaInicio.ToShortDateString()</td>
+                                                        <td data-label="Estado">@item.Estado</td>
+                                                        <td data-label="Titular">@(new HtmlString(item.PersonaHtml))</td>
+                                                        <td data-label="Unidad Fiscalizable">@(new HtmlString(item.UnidadFiscalizableHtml))</td>
+                                                        <td data-label="Instrumento">@(new HtmlString(item.InstrumentoCortoHtml))</td>
+                                                        <td data-label="Acciones">
+                                                            <a href="@Url.Action("ProcesoSancion", "Ficha", new {id = item.ProcesoSancionId})" target="_blank" title="Ver detalle" class="btn btn-default btn-xs"><i class="fa fa fa-search fa-fw"></i></a>
+                                                        </td>
+                                                    </tr>
+                                                    contadorProcesoSancion++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info margin-top-10" role="alert">
+                                            La medida provisional no se encuentra asociada a ningún procedimiento sancionatorio por el momento.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var nombreMapa = "mapa-expediente-medida-provisional";
+        @if (Model.UnidadFiscalizable.Any())
+        {
+            foreach (var item in Model.UnidadFiscalizable)
+            {
+                if (item.Latitud != null && item.Longitud != null)
+                {
+                    @:añadirPuntoMapa('@item.Latitud', '@item.Longitud', '@item.Nombre', null, @item.UnidadFiscalizableId);
+                }
+            }
+        }
+        cargarMapa(nombreMapa);
+        $(window).resize(function () {
+            cargarMapa(nombreMapa);
+        });
+    });
+</script>

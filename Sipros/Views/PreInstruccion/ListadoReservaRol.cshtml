@@ -1,0 +1,332 @@
+﻿@using Sipros.Models.Enum;
+@using DataTransferObject.Dto;
+@model IList<VWS_ListadoReservaExpedienteDto>
+
+@{
+    ViewBag.Title = "Listado de Reservas de Rol Sancionatorio";
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorAutodenuncia = 1;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-lock"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <ul class="nav nav-tabs responsive">
+                                <li class="active"><a data-toggle="tab" href="#denuncia">Denuncia (@Model.Count(l => l.TipoExpediente == "D"))</a></li>
+                                <li><a data-toggle="tab" href="#fiscalizacion">Fiscalización (@Model.Count(l => l.TipoExpediente == "F"))</a></li>
+                                <li><a data-toggle="tab" href="#autodenuncia">Autodenuncia (@Model.Count(l => l.TipoExpediente == "A"))</a></li>
+                            </ul>
+                            <div class="tab-content responsive">
+                                <div id="denuncia" class="tab-pane fade in active">
+                                    <div class="top-buffer"></div>
+                                    @if (Model.Any(l => l.TipoExpediente == "D"))
+                                    {
+                                        <table id="tblDenuncia" data-dataTable="true" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Rol</th>
+                                                    <th>Fecha</th>
+                                                    <th>Usuario</th>
+                                                    <th>Días Transcurridos</th>
+                                                    <th>Fecha de Vencimiento</th>
+                                                    <th>Estado</th>
+                                                    <th>Detalle</th>
+                                                    <th style="display: none;"></th>
+                                                    @if (esJefatura)
+                                                    {
+                                                        <th>Acción</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (VWS_ListadoReservaExpedienteDto item in Model.Where(l => l.TipoExpediente == "D"))
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorDenuncia</td>
+                                                        <td data-label="Rol" nowrap="nowrap">@item.Expediente</td>
+                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                        <td data-label="Usuario">@item.NombreUsuario</td>
+                                                        <td data-label="Días Transcurridos">@item.DiasTranscurridos</td>
+                                                        <td data-label="Fecha de Vencimiento">@(item.FechaExpiracion != null ? Convert.ToDateTime(item.FechaExpiracion).ToShortDateString() : "-")</td>
+                                                        <td data-label="Estado">@item.Estado</td>
+                                                        <td data-label="Pre-Instrucción">
+                                                            <a href="@Url.Action("Ficha", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver</a>
+                                                        </td>
+                                                        <td style="display: none;">
+                                                            <input type="hidden" name="hdnPreInstruccionId" value="@item.PreInstruccionId" />
+                                                            <input type="hidden" name="hdnExpediente" value="@item.Expediente" />
+                                                            <input type="hidden" name="hdnReserva" value="@item.PreInstruccionReservaExpedienteId" />
+                                                        </td>
+                                                        @if (esJefatura)
+                                                        {
+                                                            <td data-label="Acción">
+                                                                @if (item.Estado.Equals("Sancionatorio Pendiente"))
+                                                                {
+                                                                    <ul class="fa-ul">
+                                                                        <li>
+                                                                            <a class="aLiberarRol cursor-pointer"><i class="fa-li fa fa-unlock"></i> Liberar Rol</a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a class="aExtenderTiempo cursor-pointer"><i class="fa-li fa fa-clock-o"></i> Extender Tiempo de Reserva</a>
+                                                                        </li>
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:No Aplica
+                                                                }
+                                                            </td>
+                                                        }
+                                                    </tr>
+                                                    contadorDenuncia++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No existen reservas de rol sancionatorias activas por el momento.
+                                        </div>
+                                    }
+                                </div>
+                                <div id="fiscalizacion" class="tab-pane fade in">
+                                    <div class="top-buffer"></div>
+                                    @if (Model.Any(l => l.TipoExpediente == "F"))
+                                    {
+                                        <table id="tblFiscalizacion" data-dataTable="true" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Rol</th>
+                                                    <th>Fecha</th>
+                                                    <th>Usuario</th>
+                                                    <th>Días Transcurridos</th>
+                                                    <th>Fecha de Vencimiento</th>
+                                                    <th>Estado</th>
+                                                    <th>Detalle</th>
+                                                    <th style="display: none;"></th>
+                                                    @if (esJefatura)
+                                                    {
+                                                        <th>Acción</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (VWS_ListadoReservaExpedienteDto item in Model.Where(l => l.TipoExpediente == "F"))
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorFiscalizacion</td>
+                                                        <td data-label="Rol" nowrap="nowrap">@item.Expediente</td>
+                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                        <td data-label="Usuario">@item.NombreUsuario</td>
+                                                        <td data-label="Días Transcurridos">@item.DiasTranscurridos</td>
+                                                        <td data-label="Fecha de Vencimiento">@(item.FechaExpiracion != null ? Convert.ToDateTime(item.FechaExpiracion).ToShortDateString() : "-")</td>
+                                                        <td data-label="Estado">@item.Estado</td>
+                                                        <td data-label="Pre-Instrucción">
+                                                            <a href="@Url.Action("Ficha", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver</a>
+                                                        </td>
+                                                        <td style="display: none;">
+                                                            <input type="hidden" name="hdnPreInstruccionId" value="@item.PreInstruccionId" />
+                                                            <input type="hidden" name="hdnExpediente" value="@item.Expediente" />
+                                                            <input type="hidden" name="hdnReserva" value="@item.PreInstruccionReservaExpedienteId" />
+                                                        </td>
+                                                        @if (esJefatura)
+                                                        {
+                                                            <td data-label="Acción">
+                                                                @if (item.Estado.Equals("Sancionatorio Pendiente"))
+                                                                {
+                                                                    <ul class="fa-ul">
+                                                                        <li>
+                                                                            <a class="aLiberarRol cursor-pointer"><i class="fa-li fa fa-unlock"></i> Liberar Rol</a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a class="aExtenderTiempo cursor-pointer"><i class="fa-li fa fa-clock-o"></i> Extender Tiempo de Reserva</a>
+                                                                        </li>
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:No Aplica
+                                                                }
+                                                            </td>
+                                                        }
+                                                    </tr>
+                                                    contadorFiscalizacion++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No existen reservas de rol sancionatorias activas por el momento.
+                                        </div>
+                                    }
+                                </div>
+                                <div id="autodenuncia" class="tab-pane fade in">
+                                    <div class="top-buffer"></div>
+                                    @if (Model.Any(l => l.TipoExpediente == "A"))
+                                    {
+                                        <table id="tblAutodenuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Rol</th>
+                                                    <th>Fecha</th>
+                                                    <th>Usuario</th>
+                                                    <th>Días Transcurridos</th>
+                                                    <th>Fecha de Vencimiento</th>
+                                                    <th>Estado</th>
+                                                    <th>Detalle</th>
+                                                    <th style="display: none;"></th>
+                                                    @if (esJefatura)
+                                                    {
+                                                        <th>Acción</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (VWS_ListadoReservaExpedienteDto item in Model.Where(l => l.TipoExpediente == "A"))
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorAutodenuncia</td>
+                                                        <td data-label="Rol" nowrap="nowrap">@item.Expediente</td>
+                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                        <td data-label="Usuario">@item.NombreUsuario</td>
+                                                        <td data-label="Días Transcurridos">@item.DiasTranscurridos</td>
+                                                        <td data-label="Fecha de Vencimiento">@(item.FechaExpiracion != null ? Convert.ToDateTime(item.FechaExpiracion).ToShortDateString() : "-")</td>
+                                                        <td data-label="Estado">@item.Estado</td>
+                                                        <td data-label="Pre-Instrucción">
+                                                            <a href="@Url.Action("Ficha", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver</a>
+                                                        </td>
+                                                        <td style="display: none;">
+                                                            <input type="hidden" name="hdnPreInstruccionId" value="@item.PreInstruccionId" />
+                                                            <input type="hidden" name="hdnExpediente" value="@item.Expediente" />
+                                                            <input type="hidden" name="hdnReserva" value="@item.PreInstruccionReservaExpedienteId" />
+                                                        </td>
+                                                        @if (esJefatura)
+                                                        {
+                                                            <td data-label="Acción">
+                                                                @if (item.Estado.Equals("Sancionatorio Pendiente"))
+                                                                {
+                                                                    <ul class="fa-ul">
+                                                                        <li>
+                                                                            <a class="aLiberarRol cursor-pointer"><i class="fa-li fa fa-unlock"></i> Liberar Rol</a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a class="aExtenderTiempo cursor-pointer"><i class="fa-li fa fa-clock-o"></i> Extender Tiempo de Reserva</a>
+                                                                        </li>
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:No Aplica
+                                                            }
+                                                            </td>
+                                                        }
+                                                    </tr>
+                                                    contadorAutodenuncia++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No existen reservas de rol sancionatorias activas por el momento.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modelLiberarRol" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("LiberarRol", "PreInstruccion", FormMethod.Post, new {id = "frmLiberarRol"}))
+            {
+                @Html.Hidden("hdnPreInstruccion")
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Liberar Rol</h4>
+                </div>
+                <div class="modal-body">
+                    <p>¿Desea realmente liberar el rol reservado <b id="bExpediente">@ViewBag.ReservaRol</b>?
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmLiberarRol').submit()"><i class="fa fa-check"></i> Si</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalExtenderTiempo" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("ExtenderTiempoReserva", "PreInstruccion", FormMethod.Post, new { id = "frmExtenderTiempoReserva" }))
+            {
+                @Html.Hidden("hdnPreInstruccion")
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Extender Tiempo de Reserva</h4>
+                </div>
+                <div class="modal-body">
+                    <p>¿Desea extender el tiempo de reserva del Rol <b id="bEtExpediente">@ViewBag.ReservaRol</b> en 5 días hábiles más?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmExtenderTiempoReserva').submit()"><i class="fa fa-check"></i> Si</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('.aLiberarRol').click(function () {
+            var fila = $(this).parent().parent().parent().parent().parent();
+            $('#frmLiberarRol').find('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
+            $('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
+            $('#bExpediente').text(fila.find("input[name='hdnExpediente']").val());
+            $('#modelLiberarRol').modal();
+        });
+        $('.aExtenderTiempo').click(function () {
+            var fila = $(this).parent().parent().parent().parent().parent();
+            $('#frmExtenderTiempoReserva').find('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
+            $('#bEtExpediente').text(fila.find("input[name='hdnExpediente']").val());
+            $('#modalExtenderTiempo').modal();
+        });
+        $('form').submit(function() {
+            $('.js-loading-bar').modal('show');
+        });
+    });
+</script>

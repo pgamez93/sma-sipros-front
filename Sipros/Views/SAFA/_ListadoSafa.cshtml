@@ -1,0 +1,186 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Base
+@using LibreriaBaseSma.SafaService
+@using LibreriaBaseSma.Servicios
+@{
+    var esAdministrador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.Administrador);
+    var esAdminSAFA = SmaHelper.ValidarListadoPerfiles(RolesSAFA.GestorSAFA);
+    var esAprobador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.AprobadorSAFA);
+    var esSolicitante = SmaHelper.ValidarListadoPerfiles(RolesSAFA.SolicitanteSAFA);
+
+    List<LibreriaBaseSma.SafaService.Safa> listadoSafa = ViewBag.listadoSafa;
+    List<LibreriaBaseSma.SafaService.SafaOrigenDto> listadoSafaOrigen = ViewBag.listadoSafaOrigen;
+
+    var codigoSafaEtapa = ViewBag.etapaCod;
+    //var creacionSAFA = ViewBag.creacionSAFA;
+    var sistemaSmaId = ViewBag.sistemaSmaId;
+}
+
+<table id="tListadoSafa_@ViewBag.etapaCod" data-dataTable="true" data-export="true" class="table table-bordered table-condensed table-striped table-hover">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Origen</th>
+            <th>Número</th>
+            <th class="hidden-xs">Estado</th>
+            @if (codigoSafaEtapa == "ASG" || codigoSafaEtapa == "FIN")
+            {
+                <th class="hidden-xs small">Proceso Fiscalización Asociado</th>
+            }
+            @*<th class="hidden-xs">Descripción</th>*@
+            <th class="hidden-xs hidden-sm">Unidad Fiscalizable</th>
+            <th class="hidden-xs hidden-sm">Región</th>
+            @*<th class="hidden-xs hidden-sm hidden-md">Actividad Propuesta</th>
+            <th class="hidden-xs hidden-sm hidden-md">Propuesta Mes Inicio</th>*@
+            <th class="col-md-1 hidden-xs hidden-sm">Usuario</th>
+            <th class="col-md-1 hidden-xs">Fecha Registro</th>
+            <th class="col-md-1">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            int usuario = AutenticacionSma.SmaSeguridad.UserId;
+
+            foreach (var safa in listadoSafa)
+            {
+                bool puedoEditar = (((safa.CodigoSafaEstado != "ENV" && safa.UsuarioId == usuario) || (codigoSafaEtapa == "DVL" && safa.UsuarioId == usuario)) && listadoSafaOrigen.Select(so => so.SafaOrigenId).Contains(safa.SafaOrigenId));
+                bool puedoEliminar = ((esAdministrador || esAdminSAFA || esAprobador) && (safa.CodigoSafaEstado != "ENV" && codigoSafaEtapa == "FRM") && listadoSafaOrigen.Select(so => so.SafaOrigenId).Contains(safa.SafaOrigenId));
+                bool puedoRealizarAcciones = safa.SafaNumero != null && sistemaSmaId == 2 &&
+                    (
+                        ((esAdministrador || esAdminSAFA) && (codigoSafaEtapa == "FRM" || codigoSafaEtapa == "VAL"))
+                        ||
+                        (esAprobador && codigoSafaEtapa == "FRM")
+                    );
+
+                <tr id="trSafa_@safa.SafaRepositorioId">
+                    <td nowrap>
+                        @safa.SafaRepositorioId.ToString()
+                    </td>
+                    <td>
+                        @safa.NombreSafaOrigen
+                    </td>
+                    <td nowrap>@safa.SafaNumero</td>
+                    <td class="hidden-xs">@safa.NombreSafaEstado</td>
+                    @if (codigoSafaEtapa == "ASG" || codigoSafaEtapa == "FIN")
+                    {
+                        <td class="hidden-xs">
+                            @Html.Raw(safa.ProcesoFiscalizacionSafaHtml ?? string.Empty)
+                        </td>
+                    }
+                    @*<td class="hidden-xs">
+                            @safa.Descripcion
+                        </td>*@
+                    <td class="hidden-xs hidden-sm">
+                        @Html.Raw(safa.UnidadFiscalizableHtml ?? string.Empty)
+                    </td>
+                    <td class="hidden-xs hidden-sm">
+                        @Html.Raw(safa.RegionHtml ?? string.Empty)
+                    </td>
+                    @*<td class="hidden-xs hidden-sm hidden-md">
+                        @Html.Raw(safa.ActividadFiscalizacionTipoHtml ?? string.Empty)
+                    </td>
+                    <td class="hidden-xs hidden-sm hidden-md">
+                        @if (safa.MesInicio != null)
+                        {
+                            @Mes.ObtenerNombre((int) safa.MesInicio)
+                        }
+                    </td>*@
+                    <td class="col-md-1" class="hidden-xs hidden-sm">
+                        @if (safa.UsuarioId != 0)
+                        {
+                            @(SmaHelper.ObtenerInformacionUsuario(safa.UsuarioId)?.NombreUsuario ?? string.Empty)<br />
+                        }
+                    </td>
+                    <td class="col-md-1 hidden-xs" nowrap>
+                        @if (safa.FechaCreacion != null)
+                        {
+                            @safa.FechaRegistro.ToShortDateString()
+                        }
+                    </td>
+                    <td class="col-md-1">
+
+                        @{
+                            if (!String.IsNullOrEmpty(safa.SafaNumero))
+                            {
+                                <a class='btn btn-default btn-xs' title='Ficha' href="#" onclick="abrirCargando();mostrarModalFicha(@safa.SafaRepositorioId)"><i class="fa fa-search" aria-hidden="true"></i></a>
+                            }
+
+                            if (puedoRealizarAcciones)
+                            {
+                                <a class='btn btn-default btn-xs' title='Acciones' href="#" onclick="abrirCargando();mostrarModalAccion(@safa.SafaRepositorioId)"><i class="fa fa-wrench" aria-hidden="true"></i></a>
+                            }
+
+                            if (puedoEditar)
+                            {
+                                <a class='btn btn-default btn-xs' title='Editar' href='@Url.Action("Mantenedor", "SAFA", new {id = safa.SafaRepositorioId})' onclick="abrirCargando()"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                            }
+
+                            if (puedoEliminar)
+                            {
+                                <a class='btn btn-danger btn-xs' title='Eliminar' href="#" onclick="modalGeneric('Confirmación', '¿Esta segura/o que desea eliminar el registro seleccionado?', '', 'eliminarSafa(@safa.SafaRepositorioId)')"><i class="fa fa-trash-o danger" aria-hidden="true"></i></a>
+                            }
+                        }
+
+                        @*@{ var habilitar = puedoVerFicha || puedoEditar || puedoEliminar; }
+
+                            <div class="btn-group">
+                                <a class="btn btn-default btn-sm @( habilitar ? "dropdown-toggle" : "disabled")" data-toggle="dropdown" href="#">
+                                    <span class="fa fa-cog fa-lg"></span>&nbsp;<span class="fa fa-caret-down fa-xs"></span>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    @if (puedoVerFicha)
+                                    {
+                                        <li>
+                                            <a href="#" onclick="modalFicha('@Url.Action("FichaSafa", "SAFA", new { id = safa.SafaRepositorioId })','Ficha SAFA')" title='Ficha'>
+                                            <i class="fa fa-file-text-o fa-fw" aria-hidden="true"></i> Ver SAFA</a>
+                                        </li>
+                                    }
+                                    @if (puedoEditar)
+                                    {
+                                        <li><a href='@Url.Action("Mantenedor", "SAFA", new { id = safa.SafaRepositorioId })' title='Editar'><i class="fa fa-pencil fa-fw" aria-hidden="true"></i> Editar</a></li>
+                                    }
+                                    @if (puedoEliminar)
+                                    {
+                                        if (puedoVerFicha || puedoEditar)
+                                        {
+                                            <li class="divider"></li>
+                                        }
+
+                                        <li><a href="#" onclick="mostrarModal('mEliminacionSafa_@safa.SafaRepositorioId')" title='Eliminar'><i class="fa fa-trash-o fa-fw danger" aria-hidden="true"></i> Eliminar</a></li>
+                                    }
+                                </ul>
+                            </div>*@
+
+                    </td>
+                </tr>
+                            }
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function () {
+
+        @*$('#tListadoSafa_@ViewBag.etapaCod').dataTable({
+                "pageLength": 10,
+                "iDisplayLength": 10
+            });*@
+    });
+
+    function mostrarModalFicha(id) {
+
+        $("#dFrameFicha").load("@Url.Action("FichaSafa", "SAFA")", { 'id': id }, function () {
+            cerrarCargando();
+            mostrarModal('modalFicha');
+        });
+    }
+
+    function mostrarModalAccion(id) {
+
+        $("#dFrameAccion").load("@Url.Action("AccionSafa", "SAFA")", { 'id': id }, function () {
+            cerrarCargando();
+            mostrarModal('modalAccion');
+        });
+    }
+
+</script>

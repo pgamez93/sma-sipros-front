@@ -1,0 +1,404 @@
+﻿<div class="modal fade" id="mListadoDenuncia" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 80%; max-height: 98%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Búsqueda de Denuncias</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row equal">
+                    <div class="col-md-3">
+                        <div class="panel panel-modal-interior">
+                            <div class="panel-body">
+                                <form class="form-horizontal">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h4>Denuncia</h4>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label" for="dUnidadFiscalizableNombre"> UF </label>
+                                                <div class="col-sm-2 checkbox">
+                                                    <label class="input-group">
+                                                        <input id="chkUF" name="chkUF" type="checkbox" checked>
+                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                    </label>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    <input type="hidden" id="dUnidadFiscalizableId" name="dUnidadFiscalizableId" value="">
+                                                    <input type="text" id="dUnidadFiscalizableNombre" name="dUnidadFiscalizableNombre" value="" class="form-control" disabled>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label" for="dListaRegion"> Región </label>
+                                                <div class="col-sm-2 checkbox">
+                                                    <label class="input-group">
+                                                        <input id="chkRegion" name="chkRegion" type="checkbox" checked>
+                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                    </label>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("dListaRegion", null, "Seleccione", new {@class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10", @disabled = "disabled"})
+
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dListaComuna"> Comuna </label>
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("dListaComuna", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dNumeroDenuncia"> Número </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="dNumeroDenuncia" name="dNumeroDenuncia" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dNombreDenuncia"> Nombre </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="dNombreDenuncia" name="dNombreDenuncia" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                            <h4>Titular</h4>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dRutTitular"> Rut </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="dRutTitular" name="dRutTitular" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dNombreTitular"> Nombre </label>
+                                                <div class="col-sm-8">
+                                                    <input class="form-control" id="dNombreTitular" name="dNombreTitular" placeholder="Ingresar datos" type="text" value="">
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                            <h4>Materias</h4>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dListaMateriaEmisor"> Materia Emisor </label>
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("dListaMateriaEmisor", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-4 control-label" for="dListaMateriaReceptor"> Materia Receptor </label>
+                                                <div class="col-sm-8">
+                                                    @Html.DropDownList("dListaMateriaReceptor", null, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                            <button type="button" class="btn btn-default" onclick="limpiarDenuncias()"><i class="fa fa-paint-brush" aria-hidden="true"></i> Limpiar</button>
+                                            <button type="button" class="btn btn-default" onclick="buscarDenuncias()"><i class="fa fa-search" aria-hidden="true"></i> Buscar</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="panel panel-modal-interior">
+                            <div class="panel-body">
+                                <h4>Resultado</h4>
+
+                                <div id="resultadoDenuncias" style="height:100%; overflow-y: auto;">
+                                    @*<div id="dResultadosDenunciasNone" style="display:none;">
+                                        <div class='alert alert-info'><strong>Nota:</strong> No se han encontrado resultados.</div>
+                                    </div>
+                                        </div>*@
+
+                                    <div id="dResultadosDenuncias" style="max-height:500px; overflow-y: auto; border-bottom:1px solid #ccc">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onClick="GuardarDenuncias('tResultadosDenuncias')"><i class="fa fa-check" aria-hidden="true"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        window.onload = function () {
+            RedimensionarColumnas();
+        }
+
+        var unidadFiscalizable = $('[id*=unidadFiscalizable]').val();
+        var unidadFiscalizableRegion = $('[id*=UFRegionId]').val();
+
+        if (unidadFiscalizable != null && unidadFiscalizable != "") {
+            if (unidadFiscalizable.includes("|")) {
+                var unidadFiscalizableSplit = unidadFiscalizable.split("|");
+
+                if (unidadFiscalizableSplit.length > 0) {
+                    $('#dUnidadFiscalizableId').val(unidadFiscalizableSplit[0]);
+                    $('#dUnidadFiscalizableNombre').val(unidadFiscalizableSplit[1]);
+                }
+            }
+        }
+
+        if (unidadFiscalizableRegion != null && unidadFiscalizableRegion != "" && unidadFiscalizableRegion != 0) {
+            $('#dListaRegion').selectpicker('val', unidadFiscalizableRegion);
+            //cargarComunas(unidadFiscalizableRegion, 'dListaComuna');
+
+            var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+            actualizarComunasPorRegion(urlComuna, 'dListaRegion', 'dListaComuna', true);
+        }
+    });
+
+    function limpiarDenuncias() {
+
+        $("#chkUF").prop("checked", true);
+        $("#chkRegion").prop("checked", true);
+
+        $('#dListaComuna').selectpicker('val', '');
+
+        $('#dNumeroDenuncia').val('');
+        $('#dNombreDenuncia').val('');
+
+        $('#dRutTitular').val('');
+        $('#dNombreTitular').val('');
+
+        $('#dListaMateriaEmisor').selectpicker('val', '');
+        $('#dListaMateriaReceptor').selectpicker('val', '');
+
+        $('#dResultadosDenuncias').html('');
+    }
+
+    function buscarDenuncias() {
+        buscarDenunciasFiltros(false, '', 'dResultadosDenuncias', 'tResultadosDenuncias', true);
+    }
+
+    function buscarDenunciasFiltros(activarAntecedentes, antecedentes, nombreDiv, nombreTabla, checkbox) {
+
+        var filtros = $('#chkRegion').is(':checked') || $('#chkUF').is(':checked');
+
+        if (!filtros) {
+            modalGeneric('Información', 'Debe seleccionar al menos un filtro de búsqueda correspondiente a UF o región.', '');
+        }
+        else {
+            $('#' + nombreDiv).html('');
+
+            var conResultados = false;
+
+            var dUF = activarAntecedentes ? 0 : ($('#chkUF').is(':checked') ? $('#dUnidadFiscalizableId').val() : 0);
+            var dRegion = activarAntecedentes ? 0 : ($('#chkRegion').is(':checked') ? $('#UFRegionId').val() : 0);
+            var dComuna = $('#dListaComuna option:selected').val() == "" ? 0 : $('#dListaComuna option:selected').val();
+            var dRutTitular = $("#dRutTitular").val().trim();
+            var dNombreTitular = $("#dNombreTitular").val().trim();
+            var dNumeroDenuncia = $("#dNumeroDenuncia").val().trim();
+            var dNombreDenuncia = $("#dNombreDenuncia").val().trim();
+            var dMateriaEmisor = $('#dListaMateriaEmisor option:selected').val() == "" ? 0 : $('#dListaMateriaEmisor option:selected').val();
+            var dMateriaReceptor = $('#dListaMateriaReceptor option:selected').val() == "" ? 0 : $('#dListaMateriaReceptor option:selected').val();
+
+            $.ajax({
+                type: "post",
+                url: '@Url.Action("ObtenerDenuncias", "Busqueda")',
+                data: {
+                    activarAntecedentes: activarAntecedentes, antecedentes: antecedentes, unidadFiscalizable: dUF, region: dRegion, comuna: dComuna, rutTitular: dRutTitular,
+                    nombreTitular: dNombreTitular, numeroDenuncia: dNumeroDenuncia, nombreDenuncia: dNombreDenuncia, materiaEmisor: dMateriaEmisor, materiaReceptor: dMateriaReceptor
+                },
+                async: false,
+                global: true,
+                dataType: "json",
+                success: function (data) {
+                    if (data != null) {
+                        if (data.length > 0) {
+                            crearCabeceraDenuncias(nombreDiv, nombreTabla);
+                            conResultados = cargarDenuncias(nombreTabla, data, checkbox);
+                        }
+                    }
+                },
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            });
+
+            if (conResultados) {
+                $('#' + nombreDiv).show();
+                $('#' + nombreDiv + 'None').hide();
+            }
+            else {
+                if (!activarAntecedentes) {
+                    modalGeneric('Información', 'No se han encontrado resultados', '');
+                }
+
+                $('#' + nombreDiv).hide();
+                $('#' + nombreDiv + 'None').show();
+            }
+        }
+    }
+
+    function crearCabeceraDenuncias(destino, tabla) {
+        var html = "";
+
+        html += "<table id='" + tabla + "' class='table table-bordered table-condensed table-striped table-hover'>";
+        html += "<thead>";
+        html += "<tr>";
+        html += "<th>Expediente</th>";
+        html += "<th>Fecha Ingreso</th>";
+        html += "<th>Nombre Denuncia</th>";
+        html += "<th>Nombre Comuna</th>";
+        html += "<th>Nombre Región</th>";
+        html += "<th>Nombre Titular</th>";
+        html += "<th>Materia Emisor</th>";
+        html += "<th>Materia Receptor</th>";
+        html += "<th width='50px'>Acciones</th>";
+        html += "</tr>";
+        html += "</thead>";
+        html += "<tbody>";
+        html += "</tbody>";
+        html += "</table>";
+
+        $('#' + destino).html(html);
+        $('#' + destino).show();
+    }
+
+    function cargarDenuncias(tabla, data, checkbox) {
+
+        var html = "";
+
+        if (tabla != "" && data != null) {
+
+            var antecedentes = $('[id*=antecedentes]').val().split(",");
+
+            $.each(data, function (index, data) {
+
+                var marcar = false;
+
+                html += "<tr id='trDenuncia" + (checkbox ? "" : "Lis") + "_" + data['DenunciaId'] + "'>";
+                html += "<td>" + data['Expediente'] + "</td>";
+                html += "<td>" + data['FechaIngreso'] + "</td>";
+                html += "<td>" + data['NombreDenuncia'] + "</td>";
+                html += "<td>" + data['NombreComuna'] + "</td>";
+                html += "<td>" + data['NombreRegion'] + "</td>";
+
+                if (data['NombreTitular'] === undefined || data['NombreTitular'] === null) {
+                    html += "<td>&nbsp;</td>";
+                }
+                else {
+                    html += "<td>" + data['NombreTitular'] + "</td>";
+                }
+
+                html += "<td>" + data['MateriaEmisor'] + "</td>";
+                html += "<td>" + data['MateriaReceptor'] + "</td>";
+
+                if (checkbox) {
+                    marcar = $.inArray(data['DenunciaId'].toString().trim(), antecedentes) >= 0;
+
+                    html += "<td>";
+                    html += "<div class='checkbox'>";
+                    html += "<label>";
+                    html += "<input id='chk" + data['DenunciaId'] + "' name='chk" + data['DenunciaId'] + "' type='checkbox' " + (marcar ? " checked" : "") + ">";
+                    html += "<span class='cr'><i class='cr-icon fa fa-check'></i></span>";
+                    html += "</label>";
+                    html += "</div>";
+                    html += "</td>";
+                }
+                else {
+                    html += "<td><a href='#' onclick='eliminarDenuncia(" + data['DenunciaId'] + ")' title='Eliminar' class='btn btn-danger btn-xs'><i class='fa fa-trash-o fa-xs' aria-hidden='true'></i></a></td>";
+                }
+
+                html += "</tr>";
+            });
+
+            $('#' + tabla + ' tbody').append(html);
+        }
+
+        return (html != "");
+    }
+
+    //function recorrerTablaDenuncias(tabla) {
+    //    var denuncias = [];
+
+    //    $("#" + tabla + " tbody tr td input[type=checkbox]").each(function () {
+
+    //        if ($(this).is(":checked")) {
+    //            denuncias.push($(this).attr('id').replace('chk', ''));
+    //        }
+    //    });
+
+    //    return denuncias.join(',');
+    //}
+
+    function GuardarDenuncias(nombreTabla) {
+
+        //var denuncias = recorrerTablaDenuncias(nombreTabla);
+        var denuncias = recorrerTabla(nombreTabla, 'checkbox', 'chk');
+
+        if (denuncias != "") {
+            modalGeneric('Confirmación', '¿Esta segura/o que desea guardar la selección realizada?', '', "GuardarDenunciasSeleccionadas('" + nombreTabla + "')");
+        }
+        else {
+            modalGeneric('Información', 'Debe seleccionar al menos una denuncia.', '');
+        }
+    }
+
+    function GuardarDenunciasSeleccionadas(nombreTabla) {
+
+        var antecedentes = $('[id*=antecedentes]').val();
+        //var denuncias = recorrerTablaDenuncias(nombreTabla);
+        var denuncias = recorrerTabla(nombreTabla, 'checkbox', 'chk');
+
+        if (antecedentes != "" && denuncias != "") {
+            antecedentes += "," + denuncias;
+        }
+        else if (antecedentes == "" && denuncias != "") {
+            antecedentes = denuncias;
+        }
+
+        var antecedentesSplit = antecedentes.split(",");
+
+        var antecedentesFilter = antecedentesSplit.filter(function (itm, i, antecedentesSplit) {
+            return i == antecedentesSplit.indexOf(itm);
+        });
+
+        $('[id*=antecedentes]').val(antecedentesFilter.join(','));
+
+        limpiarDenuncias();
+
+        $('#mListadoDenuncia').modal('hide');
+    }
+
+    function eliminarDenuncia(denunciaId) {
+        modalGeneric('Confirmación', '¿Esta segura/o que desea eliminar el registro seleccionado?', '', "eliminarDenunciaConfirmacion('" + denunciaId + "')");
+    }
+
+    function eliminarDenunciaConfirmacion(denunciaId) {
+
+        var tabla = $("#trDenunciaLis_" + denunciaId).parent().parent().attr("id");
+
+        $("#trDenunciaLis_" + denunciaId).remove();
+
+        var antecedentes = $('[id*=antecedentes]').val();
+        var antecedentesSplit = antecedentes.split(",");
+
+        index = antecedentesSplit.indexOf(denunciaId);
+        antecedentesSplit.splice(index, 1);
+
+        $('[id*=antecedentes]').val(antecedentesSplit.join(','));
+
+        if ($('[id*=antecedentes]').val() == "") {
+            $('#' + tabla).html('');
+        }
+
+        RedimensionarColumnas();
+    }
+
+</script>

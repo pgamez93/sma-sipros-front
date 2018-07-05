@@ -1,0 +1,350 @@
+﻿<div class="modal fade" id="mDocumento" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 60%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Nuevo Documento</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
+                                <h4>Datos</h4>
+
+                                <form enctype="multipart/form-data" id="formGuardarDocumento" method="post" class="form-horizontal">
+
+                                    <input type="hidden" id="docViewForm" name="docViewForm" value="">
+                                    <input type="hidden" id="docActionForm" name="docActionForm" value="">
+                                    <input type="hidden" id="docIdRelacion" name="docIdRelacion" value="@ViewBag.IdRelacion">
+
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label" for="TituloDocumento">Título</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="TituloDocumento" name="TituloDocumento" placeholder="Ingrese el título del documento" value="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label" for="NumeroDocumento">Número</label>
+                                        <div class="col-sm-4">
+                                            <input type="text" class="form-control" id="NumeroDocumento" name="NumeroDocumento" placeholder="Ingrese el número del documento" value="">
+                                        </div>
+
+                                        <label class="col-sm-2 control-label" for="AnioDocumento">Año</label>
+                                        <div class="col-sm-4">
+                                            <input type="number" class="form-control" id="AnioDocumento" name="AnioDocumento" placeholder="Ingrese el año del documento" value="@DateTime.Now.Year.ToString()">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label" for="FechaDocumento">Fecha Documento</label>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <div class='input-group date datetimepicker calendarioDocumentos' id="divFechaDocumento">
+                                                    <input type='search' id="FechaDocumento" name="FechaDocumento" class="form-control" placeholder="Seleccione la fecha" value="">
+                                                    <span class="input-group-addon"><i class="fa fa-calendar-check-o"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <label class="col-sm-2 control-label" for="FechaOficinaParte">Fecha Oficina Parte</label>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <div class='input-group date datetimepicker calendarioDocumentos' id="divFechaOficinaParte">
+                                                    <input type='search' id="FechaOficinaParte" name="FechaOficinaParte" class="form-control" placeholder="Seleccione la fecha" value="">
+                                                    <span class="input-group-addon"><i class="fa fa-calendar-check-o"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label" for="ListadoTipoDocumento">Tipo Documento</label>
+                                        <div class="col-sm-4">
+                                            @Html.DropDownList("ListadoTipoDocumento", (MultiSelectList)@ViewBag.ListadoTipos, "Seleccione", new { @class = "selectpicker show-tick", @data_live_search = "true", @data_width = "100%", @data_size = "10" })
+                                        </div>
+
+
+                                        @if (ViewBag.SeguridadArchivo)
+                                        {
+                                            <label class="col-sm-1 control-label" for="Reservado">Reservado</label>
+                                            <div class="col-sm-1">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input id="Reservado" name="Reservado" type="checkbox">
+                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <label class="col-sm-1 control-label" for="Censurado">Censurado</label>
+                                            <div class="col-sm-1">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input id="Censurado" name="Censurado" type="checkbox">
+                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                    <div class="form-group">
+                                        <div id="divDocumento">
+                                            <label class="col-sm-2 control-label" for="ArchivoDocumento">Archivo</label>
+                                            <div class="col-sm-10">
+                                                <input id="ArchivoDocumento" name="ArchivoDocumento" type="file" data-show-upload="false" class="file">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onClick="guardarDocumento()"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        $("#ArchivoDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+
+            if ($("#TituloDocumento").val() === "") {
+                var fileName = label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim();
+                $("#TituloDocumento").val(fileName);
+            }
+
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        });
+
+        $("#formGuardarDocumento").on("submit", function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(document.getElementById("formGuardarDocumento"));
+
+            var docViewForm = $("#docViewForm").val();
+            var docActionForm = $("#docActionForm").val();
+
+            var url = "@Url.Action("Action", "Controller")";
+            url = url.replace("Action", docActionForm);
+            url = url.replace("Controller", docViewForm);
+
+            $.ajax({
+                url: url,
+                type: "post",
+                dataType: "html",
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            })
+            .done(function (res) {
+                $('#mDocumento').modal('hide');
+                modalGeneric('Información', 'Documento agregado correctamente.');
+            });
+        });
+
+        window.onload = function () {
+            RedimensionarColumnas();
+        }
+
+        $("#divFechaDocumento").datetimepicker({
+            format: 'DD-MM-YYYY',
+            allowInputToggle: true,
+            locale: 'es',
+            //daysOfWeekDisabled: [0, 6],
+            maxDate: $.now()
+        });
+
+        $("#divFechaOficinaParte").datetimepicker({
+            format: 'DD-MM-YYYY',
+            allowInputToggle: true,
+            locale: 'es',
+            //daysOfWeekDisabled: [0, 6],
+            maxDate: $.now()
+        });
+    });
+
+    $(function () {
+        $("#divFechaOficinaParte").on("dp.change", function (e) {
+            $('#divFechaDocumento').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+
+    function mostrarDocumento(viewForm, actionForm) {
+
+        $("#docViewForm").val(viewForm);
+        $("#docActionForm").val(actionForm);
+
+        mostrarModal("mDocumento");
+    }
+
+    function guardarDocumento() {
+
+        if (validaDocumento()) {
+            abrirCargando();
+            $("#formGuardarDocumento").submit();
+        }
+
+        RedimensionarColumnas();
+    }
+
+    function limpiarDocumento() {
+
+        $("#docViewForm").val('');
+        $("#docActionForm").val('');
+
+        $("#TituloDocumento").val('');
+        $("#NumeroDocumento").val('');
+        $("#FechaDocumento").val('');
+        $("#AnioDocumento").val('');
+        $("#ListadoTipoDocumento").selectpicker('val', '');
+
+        $('#ArchivoDocumento').fileinput('clear');
+    }
+
+    function crearCabeceraDocumentos(nombreDiv, nombreTabla) {
+
+        if (!$("#" + nombreTabla).length) {
+            var html = "";
+
+            html += "<table id='" + nombreTabla + "' class='table table-bordered table-condensed table-striped table-hover'>";
+            html += "<thead>";
+            html += "<tr>";
+            html += "<th>Título</th>";
+            html += "<th class='hidden-xs'>Nombre archivo</th>";
+            html += "<th class='hidden-xs'>Numero</th>";
+            html += "<th class='hidden-xs'>Fecha</th>";
+            html += "<th class='hidden-xs'>Año</th>";
+            html += "<th class='hidden-xs'>Tipo</th>";
+            html += "<th width='50px'>Acciones</th>";
+            html += "</tr>";
+            html += "</thead>";
+            html += "<tbody>";
+            html += "</tbody>";
+            html += "</table>";
+
+            $('#' + nombreDiv).html(html);
+            $('#' + nombreDiv).show();
+        }
+    }
+
+    function cargarDocumento(nombreDiv, nombreTabla, nombreHidden, nombreEliminacion, data) {
+
+        if ($("#" + nombreTabla).length > 0 && data != null) {
+
+            var documentos = [];
+
+            var idRelacion = $("#docIdRelacion").val();
+
+            var html = "";
+
+            $.each(data, function (index, data) {
+
+                var numero = data['NumeroDocumento'];
+                var fecha = data['FechaDocumento'];
+
+                if (fecha != null) {
+                    fecha = new Date(parseInt((fecha).substr(6)));
+                }
+
+                var anio = data['AnioDocumento'];
+                var tipo = data['DocumentoTipo'];
+
+                documentos.push(data['DocumentoId']);
+
+                html += "<tr id='tr" + nombreDiv + "_" + data['DocumentoId'] + "'>";
+                html += "<td>" + data['TituloDocumento'] + "</td>";
+                html += "<td>" + data['NombreArchivo'] + "</td>";
+                html += "<td>" + (numero != null ? numero : "") + "</td>";
+                html += "<td nowrap>" + (fecha != null ? $.datepicker.formatDate('dd-mm-yy', fecha) : "") + "</td>";
+                html += "<td>" + (anio != null ? anio : "") + "</td>";
+                html += "<td>" + (tipo != null ? tipo.GlosaDocumentoTipo : "") + "</td>";
+                html += "<td>";
+
+                html += "<a href='@Url.Action("Descargar", "SAFA")/" + data['DocumentoId'] + "' title='Descargar' class='btn btn-default btn-xs' target='_blank'>";
+                html += "<i class='fa fa-download fa-xs' aria-hidden='true'></i>";
+                html += "</a>";
+                html += "&nbsp;";
+                html += "<a href='#' onclick=\"modalGeneric('Confirmación', '¿Esta segura/o que desea eliminar el registro seleccionado?', ''";
+                html += ", 'eliminarDocumento(" + idRelacion + "," + data['DocumentoId'] + ",\\'" + nombreEliminacion + "\\')')\" title='Eliminar' class='btn btn-danger btn-xs'>";
+                html += "<i class='fa fa-trash-o fa-xs' aria-hidden='true'></i>";
+                html += "</a>";
+
+                html += "</td>";
+                html += "</tr>";
+            });
+
+            $('#' + nombreHidden).val(documentos.join(','));
+            $('#' + nombreTabla + ' tbody').append(html);
+        }
+    }
+
+    function validaDocumento() {
+
+        var retorno = true;
+
+        if ($("#TituloDocumento").val() == "") {
+            mensajeErrorTooltip("TituloDocumento", "Debe agregar el título del documento", true);
+            retorno = false;
+        } else {
+            mensajeErrorTooltip("TituloDocumento", "", false);
+        }
+
+        if ($("#FechaDocumento").val() == "") {
+            mensajeErrorTooltip("FechaDocumento", "Debe seleccionar la fecha del documento", true);
+            retorno = false;
+        } else {
+            mensajeErrorTooltip("FechaDocumento", "", false);
+        }
+
+        if ($("#ListadoTipoDocumento option:selected").val() == "") {
+            mensajeErrorTooltip("ListadoTipoDocumento", "Debe seleccionar el tipo de documento", true);
+            retorno = false;
+        } else {
+            mensajeErrorTooltip("ListadoTipoDocumento", "", false);
+        }
+
+        var filesCount = $("#ArchivoDocumento").fileinput('getFilesCount');
+
+        if (filesCount == 0) {
+            mensajeErrorTooltip("divDocumento", "Debe seleccionar un documento", true);
+            retorno = false;
+        } else {
+            mensajeErrorTooltip("divDocumento", "", false);
+        }
+
+        return retorno;
+    }
+
+</script>

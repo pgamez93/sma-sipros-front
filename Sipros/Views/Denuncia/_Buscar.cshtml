@@ -1,0 +1,200 @@
+﻿<div class="modal fade" id="modalBuscarDenuncia" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Denuncias</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarDenuncia" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="row">
+                                        <i class="fa fa-search"></i> <b>Buscador:</b> Expediente de la Denuncia, Nombre de la Denuncia o Nombre Unidad Fiscalizable
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscador", null, new { @class = "form-control" })
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiar" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscar" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <table id="tblResultadoDenuncia" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Expediente</th>
+                                                    <th>Nombre</th>
+                                                    <th>Fecha Ingreso</th>
+                                                    <th>Estado</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Detalle</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarDenuncia" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarDenuncia" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscarDenuncia = '@Url.Action("BuscarDenuncia", "Denuncia")';
+        $('#btnLimpiar').click(function() {
+            $('#txtBuscador').val('');
+            $('#tblResultadoDenuncia tbody').empty();
+        });
+        $('#btnBuscar').click(function () {
+            if ($('#txtBuscador').val().length > 2) {
+                var html = "", cont = 1;
+                $('#tblResultadoDenuncia tbody').empty();
+                $.ajax({
+                    url: urlBuscarDenuncia,
+                    type: 'POST',
+                    data: { txtBuscador: $('#txtBuscador').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoDenuncia != null && data.listadoDenuncia.length > 0) {
+                                $.each(data.listadoDenuncia, function (i, denuncia) {
+                                    var date = new Date(parseInt(denuncia.FechaIngreso.substr(6)));
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td nowrap>" + denuncia.Expediente + "</td>";
+                                    html += "<td>" + denuncia.Nombre + "</td>";
+                                    html += "<td>" + date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear() + "</td>";
+                                    html += "<td>" + denuncia.Estado + "</td>";
+                                    html += "<td>" + ((denuncia.UnidadFiscalizable != null) ? denuncia.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
+                                    html += "<td><a class='verDetalleDenuncia cursor-pointer' denunciaId='" + denuncia.DenunciaId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbDenuncia' value='" + denuncia.DenunciaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoDenuncia tbody').append(html);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar la denuncia. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        function setearBuscadorDenuncia() {
+            $('#txtBuscador').val('');
+            $('#tblResultadoDenuncia tbody').empty();
+            $('#modalBuscarDenuncia').modal('hide');
+        }
+        function obtenerDenunciaId() {
+            var denunciaId = [];
+            if ($('#tblDenuncia tbody').find('tr').length) {
+                $('#tblDenuncia tbody tr').each(function (i, row) {
+                    denunciaId.push($(row).attr('id'));
+                });
+            } else {
+                denunciaId.push("0");
+            }
+            return denunciaId;
+        }
+        function validarDenunciaIngresada() {
+            var resp = true, arregloDenunciaActual = obtenerDenunciaId();
+            $('#tblResultadoDenuncia tbody input[name=chbDenuncia]:checked').each(function () {
+                var resultadoDenunciaId = $(this).val();
+                var found = arregloDenunciaActual.some(function (id) {
+                    return id === resultadoDenunciaId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        $('#btnCancelarDenuncia').click(function () {
+            setearBuscadorDenuncia();
+        });
+        $('#btnAceptarDenuncia').click(function () {
+            if ($('#tblResultadoDenuncia tbody input[name=chbDenuncia]').is(':checked')) {
+                if (validarDenunciaIngresada()) {
+                    $('#tblResultadoDenuncia tbody input[name=chbDenuncia]:checked').each(function () {
+                        var fila = $(this).closest("tr");
+                        $('#tblDenuncia tbody')
+                            .append($("<tr>")
+                                .attr('id', fila.find('input[name=chbDenuncia]:checked').val())
+                                .append($("<td data-label='#'>")
+                                    .append(($('#tblDenuncia tbody tr').length + 1)))
+                                .append($("<td data-label='Expediente'>")
+                                    .append(fila.find('td:eq(1)').text()))
+                                .append($("<td data-label='Nombre'>")
+                                    .append(fila.find('td:eq(2)').text()))
+                                .append($("<td data-label='Fecha Ingreso'>")
+                                    .append(fila.find('td:eq(3)').text()))
+                                .append($("<td data-label='Estado'>")
+                                    .append(fila.find('td:eq(4)').text()))
+                                .append($("<td style='display: none;'>")
+                                    .append($('<input>')
+                                        .attr('type', 'hidden')
+                                        .attr('name', 'hdnDenuncia')
+                                        .attr('value', fila.find('input[name=chbDenuncia]:checked').val())))
+                                .append($("<td data-label='Acción'>")
+                                    .append($("<ul>")
+                                        .attr('class', 'fa-ul')
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'verDetalleDenuncia cursor-pointer')
+                                                .attr('denunciaId', fila.find('input[name=chbDenuncia]:checked').val())
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-plus-square'))
+                                                .append(' Ver detalle')))
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'linkEliminarDenuncia cursor-pointer')
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-ban'))
+                                                .append(' Eliminar'))))));
+                    });
+                    $('.nav-tabs .active a').html("<i class='fa fa-bullhorn'></i> Denuncias (" + $('#tblDenuncia tbody tr').length + ")");
+                    if ($('#tblDenuncia').is(':visible') === false) {
+                        $('#tblDenuncia').show();
+                        $('#denuncia .alert-info').remove();
+                    }
+                    setearBuscadorDenuncia();
+                } else
+                    mostrarVentanaInformacion("Una de las denuncias que se quiere añadir ya se encuentra incorporada en el listado.");
+            } else
+                mostrarVentanaInformacion("Debe escoger al menos una denuncia para añadirla al formulario.");
+        });
+        $('#frmBuscarDenuncia').keypress(function (e) {
+            if (e.which == 13) {
+                $('#frmBuscarDenuncia button#btnBuscar').trigger('click');
+            }
+        });
+    });
+</script>

@@ -1,0 +1,36 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Servicios
+@{
+    var esAdministrador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.Administrador);
+    var esAdminSAFA = SmaHelper.ValidarListadoPerfiles(RolesSAFA.GestorSAFA);
+    var esAprobador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.AprobadorSAFA);
+    var esSolicitante = SmaHelper.ValidarListadoPerfiles(RolesSAFA.SolicitanteSAFA);
+}
+
+<div class="container contenido">
+
+    <div class="row">
+        <div class="col-md-12">
+            @{ Html.RenderAction("_PanelSuperior", "SAFA", new { Titulo = ViewBag.Title }); }
+        </div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-2">
+            @{ Html.RenderAction("_PanelLateral", "SAFA", new { }); }
+        </div>*@
+
+        <div class="col-md-12">
+
+            <div class="row" data-contenedor="resumen">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4>Resumen</h4>
+                        contenido
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

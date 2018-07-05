@@ -1,0 +1,352 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{F11FD297-0FD9-4340-B93D-9DB0E87C31E0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>DataTransferObject</RootNamespace>
+    <AssemblyName>DataTransferObject</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.Entity" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Assembler\AntecedenteDenunciaAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteEstadoAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteMedidaProvisionalAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteOficioAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteProcesoFiscalizacionAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteProcesoFiscalizacionTipoAssembler.cs" />
+    <Compile Include="Assembler\AntecedenteReporteSeguimientoAssembler.cs" />
+    <Compile Include="Assembler\BeneficioEconomicoCategoriaAssembler.cs" />
+    <Compile Include="Assembler\BeneficioEconomicoTipoAssembler.cs" />
+    <Compile Include="Assembler\CategoriaAfectacionAssembler.cs" />
+    <Compile Include="Assembler\CategoriaClasificacionInfraccionAssembler.cs" />
+    <Compile Include="Assembler\CircunstanciaValorSeriedadAssembler.cs" />
+    <Compile Include="Assembler\ClasificacionInfraccionAssembler.cs" />
+    <Compile Include="Assembler\Eliminar_DenunciaAssembler.cs" />
+    <Compile Include="Assembler\Eliminar_MedidaProvisionalAssembler.cs" />
+    <Compile Include="Assembler\Eliminar_ProcesoFiscalizacionAssembler.cs" />
+    <Compile Include="Assembler\EstadoProcesoFiscalizacionSancionAssembler.cs" />
+    <Compile Include="Assembler\ExcepcionLogAssembler.cs" />
+    <Compile Include="Assembler\HistorialDescargaDocumentoAssembler.cs" />
+    <Compile Include="Assembler\HistorialPublicacionDocumentoAssembler.cs" />
+    <Compile Include="Assembler\InfraccionAssembler.cs" />
+    <Compile Include="Assembler\MedidaProvisionalAssembler.cs" />
+    <Compile Include="Assembler\MedidaProvisionalDocumentoAssembler.cs" />
+    <Compile Include="Assembler\MedidaProvisionalDocumentoProcesoPublicoAssembler.cs" />
+    <Compile Include="Assembler\MedidaProvisionalDocumentoTipoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionBeneficioEconomicoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionBeneficioEconomicoDetalleAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionComponenteAfectacionAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionComponenteAfectacionCircunstanciaAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionEstadoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionFactorDisminucionAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionFactorIncrementoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionHechoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionHechoInstrumentoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionHechoMateriaReceptorAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionPersonaActividadEconomicaAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionPersonaAssembler.cs" />
+    <Compile Include="Assembler\ModuloTipoDocumentoAssembler.cs" />
+    <Compile Include="Assembler\NotificacionAssembler.cs" />
+    <Compile Include="Assembler\NotificacionPersonaAssembler.cs" />
+    <Compile Include="Assembler\NotificacionTipoAssembler.cs" />
+    <Compile Include="Assembler\OficioTipoAssembler.cs" />
+    <Compile Include="Assembler\OrigenHechoAssembler.cs" />
+    <Compile Include="Assembler\ParametroAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionAccionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionAgrupacionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionAntecedenteTipoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionBitacoraAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionDevolucionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionDevolucionProcesoFiscalizacionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionDocumentoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionEstadoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionFechaAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionHechoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionHechoInstrumentoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionHechoMateriaReceptorAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionInstructorAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionPropuestaAgrupacionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionPropuestaAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionPropuestaAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionRequerimientoInformacionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionReservaExpedienteAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionSubTipoPropuestaAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionTipoAccionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionTipoDocumentoAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionTipoFechaAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionTipoPropuestaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionBitacoraAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionCuestionarioAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionCuestionarioPreguntaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionDocumentoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionEstadoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionFechaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionHechoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionHechoInstrumentoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionHechoMateriaReceptorAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionHechoMultaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionHistorialPublicoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionInstructorAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionInstructorFiscaliaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionInstrumentoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionPersonaActividadEconomicaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionPersonaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionProgramaCumplimientoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionRecursoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionTipoAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionTipoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionTipoDocumentoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionTipoFechaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionUnidadFiscalizableAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionVersionAssembler.cs" />
+    <Compile Include="Assembler\ProgramaCumplimientoHistorialPublicoAssembler.cs" />
+    <Compile Include="Assembler\ProgramaCumplimientoPersonaAssembler.cs" />
+    <Compile Include="Assembler\ProgramaCumplimientoUnidadFiscalizableAssembler.cs" />
+    <Compile Include="Assembler\RecursoImpugnacionAssembler.cs" />
+    <Compile Include="Assembler\RelPreInstruccionAgrupacionAssembler.cs" />
+    <Compile Include="Assembler\RelPreInstruccionPersonaAssembler.cs" />
+    <Compile Include="Assembler\RelPreInstruccionUnidadFiscalizableAssembler.cs" />
+    <Compile Include="Assembler\RelProcesoSancionPreInstruccionAssembler.cs" />
+    <Compile Include="Assembler\RelPropuestaPreInstruccionAssembler.cs" />
+    <Compile Include="Assembler\RelPropuestaPreInstruccionTipoAssembler.cs" />
+    <Compile Include="Assembler\ReporteSeguimientoTipoAssembler.cs" />
+    <Compile Include="Assembler\RequerimientoInformacionDestinatarioAssembler.cs" />
+    <Compile Include="Assembler\RequerimientoInformacionTipoAssembler.cs" />
+    <Compile Include="Assembler\SancionAssembler.cs" />
+    <Compile Include="Assembler\SPS_AntecedenteMedidaProvisionalByUnidadFiscalizableId_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_AntecedenteMedidaProvisional_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacion_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_NotificacionUsuario_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_PanelControlSancionatorio_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_PreInstruccionAsignado_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_PreInstruccionDevolucion_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_PreInstruccionHistorialEstado_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_PreInstruccionHistorialInstructor_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_ProcesoFiscalizacionNoAsignado_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_ProcesoSancionPdCByPersonaId_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_ProgramaCumplimientoByProcesoFiscalizacionId_ResultAssembler.cs" />
+    <Compile Include="Assembler\VWS_ListadoAntecedenteDenunciaAssembler.cs" />
+    <Compile Include="Assembler\VWS_ListadoPropuestaAssembler.cs" />
+    <Compile Include="Assembler\VWS_ListadoReservaExpedienteAssembler.cs" />
+    <Compile Include="Dto\AntecedenteDenunciaDto.cs" />
+    <Compile Include="Dto\AntecedenteEstadoDto.cs" />
+    <Compile Include="Dto\AntecedenteMedidaProvisionalDto.cs" />
+    <Compile Include="Dto\AntecedenteOficioDto.cs" />
+    <Compile Include="Dto\AntecedenteProcesoFiscalizacionDto.cs" />
+    <Compile Include="Dto\AntecedenteProcesoFiscalizacionTipoDto.cs" />
+    <Compile Include="Dto\AntecedenteReporteSeguimientoDto.cs" />
+    <Compile Include="Dto\BeneficioEconomicoCategoriaDto.cs" />
+    <Compile Include="Dto\BeneficioEconomicoTipoDto.cs" />
+    <Compile Include="Dto\CategoriaAfectacionDto.cs" />
+    <Compile Include="Dto\CategoriaClasificacionInfraccionDto.cs" />
+    <Compile Include="Dto\CircunstanciaValorSeriedadDto.cs" />
+    <Compile Include="Dto\ClasificacionInfraccionDto.cs" />
+    <Compile Include="Dto\Eliminar_DenunciaDto.cs" />
+    <Compile Include="Dto\Eliminar_MedidaProvisionalDto.cs" />
+    <Compile Include="Dto\Eliminar_ProcesoFiscalizacionDto.cs" />
+    <Compile Include="Dto\EstadoProcesoFiscalizacionSancionDto.cs" />
+    <Compile Include="Dto\ExcepcionLogDto.cs" />
+    <Compile Include="Dto\HistorialDescargaDocumentoDto.cs" />
+    <Compile Include="Dto\HistorialPublicacionDocumentoDto.cs" />
+    <Compile Include="Dto\InfraccionDto.cs" />
+    <Compile Include="Dto\MedidaProvisionalDocumentoDto.cs" />
+    <Compile Include="Dto\MedidaProvisionalDocumentoProcesoPublicoDto.cs" />
+    <Compile Include="Dto\MedidaProvisionalDocumentoTipoDto.cs" />
+    <Compile Include="Dto\MedidaProvisionalDto.cs" />
+    <Compile Include="Dto\ModeloSancionBeneficioEconomicoDetalleDto.cs" />
+    <Compile Include="Dto\ModeloSancionBeneficioEconomicoDto.cs" />
+    <Compile Include="Dto\ModeloSancionComponenteAfectacionCircunstanciaDto.cs" />
+    <Compile Include="Dto\ModeloSancionComponenteAfectacionDto.cs" />
+    <Compile Include="Dto\ModeloSancionDto.cs" />
+    <Compile Include="Dto\ModeloSancionEstadoDto.cs" />
+    <Compile Include="Dto\ModeloSancionFactorDisminucionDto.cs" />
+    <Compile Include="Dto\ModeloSancionFactorIncrementoDto.cs" />
+    <Compile Include="Dto\ModeloSancionHechoDto.cs" />
+    <Compile Include="Dto\ModeloSancionHechoInstrumentoDto.cs" />
+    <Compile Include="Dto\ModeloSancionHechoMateriaReceptorDto.cs" />
+    <Compile Include="Dto\ModeloSancionPersonaActividadEconomicaDto.cs" />
+    <Compile Include="Dto\ModeloSancionPersonaDto.cs" />
+    <Compile Include="Dto\ModuloTipoDocumentoDto.cs" />
+    <Compile Include="Dto\NotificacionDto.cs" />
+    <Compile Include="Dto\NotificacionPersonaDto.cs" />
+    <Compile Include="Dto\NotificacionTipoDto.cs" />
+    <Compile Include="Dto\OficioTipoDto.cs" />
+    <Compile Include="Dto\OrigenHechoDto.cs" />
+    <Compile Include="Dto\ParametroDto.cs" />
+    <Compile Include="Dto\PreInstruccionAccionDto.cs" />
+    <Compile Include="Dto\PreInstruccionAgrupacionDto.cs" />
+    <Compile Include="Dto\PreInstruccionAntecedenteDto.cs" />
+    <Compile Include="Dto\PreInstruccionAntecedenteTipoDto.cs" />
+    <Compile Include="Dto\PreInstruccionBitacoraDto.cs" />
+    <Compile Include="Dto\PreInstruccionDevolucionDto.cs" />
+    <Compile Include="Dto\PreInstruccionDevolucionProcesoFiscalizacionDto.cs" />
+    <Compile Include="Dto\PreInstruccionDocumentoDto.cs" />
+    <Compile Include="Dto\PreInstruccionDto.cs" />
+    <Compile Include="Dto\PreInstruccionEstadoDto.cs" />
+    <Compile Include="Dto\PreInstruccionFechaDto.cs" />
+    <Compile Include="Dto\PreInstruccionHechoDto.cs" />
+    <Compile Include="Dto\PreInstruccionHechoInstrumentoDto.cs" />
+    <Compile Include="Dto\PreInstruccionHechoMateriaReceptorDto.cs" />
+    <Compile Include="Dto\PreInstruccionInstructorDto.cs" />
+    <Compile Include="Dto\PreInstruccionPropuestaAgrupacionDto.cs" />
+    <Compile Include="Dto\PreInstruccionPropuestaAntecedenteDto.cs" />
+    <Compile Include="Dto\PreInstruccionPropuestaDto.cs" />
+    <Compile Include="Dto\PreInstruccionRequerimientoInformacionDto.cs" />
+    <Compile Include="Dto\PreInstruccionReservaExpedienteDto.cs" />
+    <Compile Include="Dto\PreInstruccionSubTipoPropuestaDto.cs" />
+    <Compile Include="Dto\PreInstruccionTipoAccionDto.cs" />
+    <Compile Include="Dto\PreInstruccionTipoDocumentoDto.cs" />
+    <Compile Include="Dto\PreInstruccionTipoFechaDto.cs" />
+    <Compile Include="Dto\PreInstruccionTipoPropuestaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionAntecedenteDto.cs" />
+    <Compile Include="Dto\ProcesoSancionBitacoraDto.cs" />
+    <Compile Include="Dto\ProcesoSancionCuestionarioDto.cs" />
+    <Compile Include="Dto\ProcesoSancionCuestionarioPreguntaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionDocumentoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionDto.cs" />
+    <Compile Include="Dto\ProcesoSancionEstadoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionFechaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionHechoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionHechoInstrumentoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionHechoMateriaReceptorDto.cs" />
+    <Compile Include="Dto\ProcesoSancionHechoMultaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionHistorialPublicoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionInstructorDto.cs" />
+    <Compile Include="Dto\ProcesoSancionInstructorFiscaliaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionInstrumentoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionPersonaActividadEconomicaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionPersonaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionProgramaCumplimientoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionRecursoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionTipoAntecedenteDto.cs" />
+    <Compile Include="Dto\ProcesoSancionTipoDocumentoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionTipoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionTipoFechaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionUnidadFiscalizableDto.cs" />
+    <Compile Include="Dto\ProcesoSancionVersionDto.cs" />
+    <Compile Include="Dto\ProgramaCumplimientoHistorialPublicoDto.cs" />
+    <Compile Include="Dto\ProgramaCumplimientoPersonaDto.cs" />
+    <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
+    <Compile Include="Dto\RecursoImpugnacionDto.cs" />
+    <Compile Include="Dto\RelPreInstruccionAgrupacionDto.cs" />
+    <Compile Include="Dto\RelPreInstruccionPersonaDto.cs" />
+    <Compile Include="Dto\RelPreInstruccionUnidadFiscalizableDto.cs" />
+    <Compile Include="Dto\RelProcesoSancionPreInstruccionDto.cs" />
+    <Compile Include="Dto\RelPropuestaPreInstruccionDto.cs" />
+    <Compile Include="Dto\RelPropuestaPreInstruccionTipoDto.cs" />
+    <Compile Include="Dto\ReporteSeguimientoTipoDto.cs" />
+    <Compile Include="Dto\RequerimientoInformacionDestinatarioDto.cs" />
+    <Compile Include="Dto\RequerimientoInformacionTipoDto.cs" />
+    <Compile Include="Dto\SancionDto.cs" />
+    <Compile Include="Dto\SPS_AntecedenteMedidaProvisionalByUnidadFiscalizableId_ResultDto.cs" />
+    <Compile Include="Dto\SPS_AntecedenteMedidaProvisional_ResultDto.cs" />
+    <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultDto.cs" />
+    <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacion_ResultDto.cs" />
+    <Compile Include="Dto\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto.cs" />
+    <Compile Include="Dto\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto.cs" />
+    <Compile Include="Dto\SPS_NotificacionUsuario_ResultDto.cs" />
+    <Compile Include="Dto\SPS_PanelControlSancionatorio_ResultDto.cs" />
+    <Compile Include="Dto\SPS_PreInstruccionAsignado_ResultDto.cs" />
+    <Compile Include="Dto\SPS_PreInstruccionDevolucion_ResultDto.cs" />
+    <Compile Include="Dto\SPS_PreInstruccionHistorialEstado_ResultDto.cs" />
+    <Compile Include="Dto\SPS_PreInstruccionHistorialInstructor_ResultDto.cs" />
+    <Compile Include="Dto\SPS_ProcesoFiscalizacionNoAsignado_ResultDto.cs" />
+    <Compile Include="Dto\SPS_ProcesoSancionPdCByPersonaId_ResultDto.cs" />
+    <Compile Include="Dto\SPS_ProgramaCumplimientoByProcesoFiscalizacionId_ResultDto.cs" />
+    <Compile Include="Dto\VWS_ListadoAntecedenteDenunciaDto.cs" />
+    <Compile Include="Dto\VWS_ListadoPropuestaDto.cs" />
+    <Compile Include="Dto\VWS_ListadoReservaExpedienteDto.cs" />
+    <Compile Include="General\Comuna.cs" />
+    <Compile Include="General\Region.cs" />
+    <Compile Include="General\RespuestaDerivacion.cs" />
+    <Compile Include="Model\ActividadEconomicaSubCategoria.cs" />
+    <Compile Include="Model\Antecedente.cs" />
+    <Compile Include="Model\Bitacora.cs" />
+    <Compile Include="Model\CategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Model\CircunstanciaValorSeriedad.cs" />
+    <Compile Include="Model\ClasificacionInfraccion.cs" />
+    <Compile Include="Model\Denuncia.cs" />
+    <Compile Include="Model\MateriaAmbientalReceptor.cs" />
+    <Compile Include="Model\Hecho.cs" />
+    <Compile Include="Model\Infraccion.cs" />
+    <Compile Include="Model\Instrumento.cs" />
+    <Compile Include="Model\Documento.cs" />
+    <Compile Include="Model\Encargado.cs" />
+    <Compile Include="Model\Estado.cs" />
+    <Compile Include="Model\MedidaProvisional.cs" />
+    <Compile Include="Model\ModeloSancion.cs" />
+    <Compile Include="Model\Persona.cs" />
+    <Compile Include="Model\PreInstruccion.cs" />
+    <Compile Include="Model\ProcesoFiscalizacion.cs" />
+    <Compile Include="Model\ProcesoSancionatorio.cs" />
+    <Compile Include="General\Proceso.cs" />
+    <Compile Include="Model\ProcesoSancionPdC.cs" />
+    <Compile Include="Model\Sancion.cs" />
+    <Compile Include="Model\SectorPersona.cs" />
+    <Compile Include="Model\TipoPersonaTamano.cs" />
+    <Compile Include="Model\UnidadFiscalizable.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataAccessObject\DataAccessObject.csproj">
+      <Project>{be4135fd-f520-4a0c-ae5f-23f6ec2efe31}</Project>
+      <Name>DataAccessObject</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

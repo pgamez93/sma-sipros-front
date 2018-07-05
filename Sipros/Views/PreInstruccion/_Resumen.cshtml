@@ -1,0 +1,118 @@
+﻿@model DataTransferObject.Model.DatoPreInstruccion
+
+<div class="row">
+    <h4>Resumen Pre-Instrucción <a href="@Url.Action("Ficha", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId })" target="_blank">#@Model.PreInstruccion.PreInstruccionId.ToString()</a></h4>
+    <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+        <thead>
+            <tr>
+                <th>Titular</th>
+                <th>Unidad Fiscalizable</th>
+                <th>Región</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td data-label="Titular">
+                    @if (Model.Personas.Any())
+                    {
+                        if (Model.Personas.Count() > 1)
+                        {
+                            <ul class="sin-orden">
+                                @foreach (var item in Model.Personas)
+                                {
+                                    <li>
+                                        <i class="fa fa-user"></i> @item.Nombre
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                        }
+                    }
+                    else
+                    {
+                        @:-
+                    }
+                </td>
+                <td data-label="Unidad Fiscalizable">
+                    @if (Model.UnidadesFiscalizables.Any())
+                    {
+                        if (Model.UnidadesFiscalizables.Count() > 1)
+                        {
+                            <ul class="sin-orden">
+                                @foreach (var item in Model.UnidadesFiscalizables)
+                                {
+                                    <li>
+                                        <i class="fa fa-building"></i> @item.Nombre
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                        }
+                    }
+                    else
+                    {
+                        @:-
+                    }
+                </td>
+                <td data-label="Región">
+                    @if (Model.UnidadesFiscalizables.Any())
+                    {
+                        if (Model.UnidadesFiscalizables.Count() > 1)
+                        {
+                            <ul class="sin-orden">
+                                @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                {
+                                    <li><i class='fa fa-map-marker'></i> @region</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <i class='fa fa-map-marker'></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                        }
+                    }
+                    else
+                    {
+                        @:-
+                    }
+                </td>
+                <td data-label="Estado">
+                    <i class='fa fa-signal'></i> <b>@Model.Estado.Nombre</b>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+        <thead>
+            <tr>
+                <th>Fecha Asignación</th>
+                <th>Instructor Titular</th>
+                <th>Instructor Suplente</th>
+                <th>Técnico</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td data-label="Fecha Asignación">
+                    @Model.Encargado.FechaRegistro.ToShortDateString()
+                </td>
+                <td data-label="Instructor Titular">
+                    @(!string.IsNullOrEmpty(Model.Encargado.Titular) ? Model.Encargado.Titular : "-")
+                </td>
+                <td data-label="Instructor Suplente">
+                    @(!string.IsNullOrEmpty(Model.Encargado.Suplente) ? Model.Encargado.Suplente : "-")
+                </td>
+                <td data-label="Técnico">
+                    @(!string.IsNullOrEmpty(Model.Encargado.Tecnico) ? Model.Encargado.Tecnico : "-")
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

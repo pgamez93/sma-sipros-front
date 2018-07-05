@@ -1,0 +1,346 @@
+﻿@using LibreriaBaseSma.BusquedaService
+@model List<SeguimientoAmbiental>
+
+@{
+    ViewBag.Title = "Buscar Seguimiento Ambiental";
+    //bool tipo = ViewBag.Tipo;
+
+    //TimeSpan hr = TimeSpan.FromHours(1);
+    //TimeSpan inicio = TimeSpan.Parse("08:00:00");
+    //TimeSpan termino = TimeSpan.Parse(inicio.Add(hr).ToString());
+
+    bool existeResultado = (Model != null && Model.Any());
+
+    string id = "";
+    if (ViewBag.InformeId > 0)
+    {
+        id = ViewBag.InformeId.ToString();
+    }
+}
+
+<div class="container contenido">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4>@ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4 data-toggle="collapse" data-target="#dBusqueda"><i class="fa fa-search" aria-hidden="true"></i> Buscar <i class="fa fa-chevron-circle-@((existeResultado) ? "down" : "up") fa-pull-right" aria-hidden="true"></i></h4>
+                    <div id="dBusqueda" class="collapse @((!existeResultado) ? "in" : "")">
+                        @using (Html.BeginForm("FiltrarSeguimientoAmbiental", "Busqueda", FormMethod.Post, new {enctype = "multipart/form-data", @class = "form-horizontal", @id = "formBusquedaSSA"}))
+                        {
+                            <input type="hidden" name="PrimeraBusqueda" id="PrimeraBusqueda" value="@ViewBag.PrimeraBusqueda"/>
+                            <div class="row equal">
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Seguimiento Ambiental</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label">Informe Id </label>
+                                                <div class="col-sm-4">
+                                                    @*TODO:Validar solo numeros*@
+                                                    @Html.TextBox("InformeId", id, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" ,onkeypress = "return vnumero(event)"})
+                                                </div>
+                                                <label class="col-md-2 control-label" for="Estado"> Estado </label>
+                                                <div class="col-sm-4">@Html.DropDownList("Estado", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-2 control-label" for="ComponenteAmbiental"> Componente Ambiental </label>
+                                                <div class="col-sm-4">@Html.DropDownList("ComponenteAmbiental", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+
+                                                <label class="col-md-2 control-label" for="SubcomponenteAmbiental"> Subcomponente Ambiental </label>
+                                                <div class="col-sm-4">@Html.DropDownList("SubcomponenteAmbiental", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="TipoReporte"> Tipo de Reporte</label>
+                                                <div class="col-sm-4">@Html.DropDownList("TipoReporte", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <label class="col-md-2 control-label" for="Frecuencia"> Frecuencia</label>
+                                                <div class="col-sm-4">@Html.DropDownList("Frecuencia", null, null, new {@name = "Frecuencia", @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="Inicio"> Fecha inicio </label>
+                                                <div class="col-sm-4">
+                                                    <div class='input-group date datetimepicker'>
+                                                        <input type='search' id="Inicio" name="Inicio" class="form-control" placeholder="Seleccione la fecha" value="@ViewBag.FechaInicio">
+                                                        <span class="input-group-addon"><i class="fa fa-calendar-check-o"></i></span>
+                                                    </div>
+                                                </div>
+                                                <label class="col-md-2 control-label" for="Termino"> Fecha término </label>
+                                                <div class="col-sm-4">
+                                                    <div class='input-group date datetimepicker'>
+                                                        <input type='search' id="Termino" name="Termino" class="form-control" placeholder="Seleccione la fecha" value="@ViewBag.FechaTermino">
+                                                        <span class="input-group-addon"><i class="fa fa-calendar-check-o"></i></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <h4> Entidad Técnica de Fiscalización Ambiental / Otro Organismo </h4>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label" for="ListadoETFA"> Código ETFA</label>
+                                                <div class="col-sm-4">@Html.DropDownList("ListadoETFA", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+
+                                                <label class="col-md-2 control-label" for="RutOrganismoTercero"> Rut</label>
+                                                <div class="col-sm-4">@Html.TextBox("RutOrganismoTercero", (string) ViewBag.RutOrganismoTercero, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-2 control-label">Razón Social </label>
+                                                <div class="col-sm-10">
+                                                    @Html.TextBox("RazonSocial", (string) ViewBag.RazonSocial, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Unidad Fiscalizable</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="unidadFiscalizable"> Unidad Fiscalizable </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input type="text" id="unidadFiscalizable" name="unidadFiscalizable" value="@ViewBag.UfNombre" placeholder="Unidad Fiscalizable" class="form-control" readonly>
+                                                        <input type="hidden" id="unidadFiscalizableId" name="unidadFiscalizableId" value="@ViewBag.UfId">
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="BtnBuscarUnidadFiscalizable" onClick="buscarUnidadFiscalizable()">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Region"> Región </label>
+                                                <div class="col-md-4">@Html.DropDownList("Region", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <label class="col-md-1 control-label" for="Comuna"> Comuna </label>
+                                                <div class="col-md-4">@Html.DropDownList("Comuna", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Categoria"> Categoría Económica</label>
+                                                <div class="col-md-9">@Html.DropDownList("Categoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="SubCategoria"> SubCategoría</label>
+                                                <div class="col-md-9">@Html.DropDownList("SubCategoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+
+                                            <h4>Instrumento</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Nombreproyecto"> Nombre Proyecto </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreProyecto", (string) ViewBag.NombreProyecto, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="idSea"> ID SEIA </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input class="form-control" id="idSea" name="idSea" placeholder="Ingresar datos" type="text" value="@ViewBag.IdSeaTexto" readonly>
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="btnBuscarRca" onClick="levantarModalRCA('idSea')">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="TipoInstrumento"> Tipo Instrumento </label>
+                                                <div class="col-md-9">@Html.DropDownList("TipoInstrumento", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_actions_box = "true" }) </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr/>
+                            <button type="button" class="btn btn-default" onclick="LimpiarBusqueda()"><i class="fa fa-paint-brush"></i> Limpiar </button>
+                            <button type="button" class="btn btn-default" onclick="obtenerResultadosInformeSeguimiento()"><i class="fa fa-search"></i> Buscar </button>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+@if (existeResultado)
+{
+    <div class="row" id="rResultado">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <table id="resultado" data-dataTable="true" data-export="true" class='table table-bordered table-condensed table-striped table-hover'>
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tipo Reporte</th>
+                                <th>Desde</th>
+                                <th>Hasta</th>
+                                <th>Nombre Informe<br/>Descripción</th>
+                                <th>Fecha Envío</th>
+                                <th>Estado</th>
+                                <th>Instrumento</th>
+                                <th>Unidad Fiscalizable</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var informe in Model)
+                            {
+                                <tr>
+                                    <td>@informe.InformeId</td>
+                                    <td nowrap>@informe.NombreTipoReporte </td>
+                                    <td nowrap>@((informe.Desde != null) ? Convert.ToDateTime(informe.Desde).ToShortDateString() : "")</td>
+                                    <td nowrap>@((informe.Hasta != null) ? Convert.ToDateTime(informe.Hasta).ToShortDateString() : "")</td>
+                                    <td><b>@informe.NombreInforme</b><br/>@informe.Descripcion</td>
+                                    <td nowrap>@((informe.FechaInforme != null) ? Convert.ToDateTime(informe.FechaInforme).ToShortDateString() : "")</td>
+                                    <td>@informe.NombreEstado</td>
+                                    <td nowrap>@Html.Raw(informe.InstrumentoCortoHtml)</td>
+                                    <td>@Html.Raw(informe.UnidadFiscalizableHtml)</td>
+                                    <td>
+                                        <a href='@Url.Action("SeguimientoAmbiental", "Ficha", new {id = @informe.InformeId})' title='Ver Seguimiento Ambiental' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.PrimeraBusqueda == 1 && !existeResultado)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="alert alert-info">
+                            No se encontraron resultados
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+
+@{Html.RenderAction("_Modal", "UnidadFiscalizable"); }
+<script>
+    
+    $('#Region').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'Region', 'Comuna');
+    });
+
+    $('#Categoria').change(function () {
+        var urlSubCategoria = '@Url.Action("ObtenerSubCategoriasPorCategorias", "Busqueda")';
+        actualizarSubCategoriasPorCategoria(urlSubCategoria, 'Categoria', 'SubCategoria');
+    });
+
+    $('#ComponenteAmbiental').change(function () {
+        var urlSubComponente = '@Url.Action("ObtenerSubComponentesPorComponentes", "Busqueda")';
+        actualizarSubComponentesPorComponente(urlSubComponente, 'ComponenteAmbiental', 'SubcomponenteAmbiental');
+    });
+
+    function LimpiarBusqueda() {
+        $("#InformeId").val('');
+        $("#Estado").selectpicker('val', '');
+        $("#ComponenteAmbiental").selectpicker('val', '');
+        $("#SubcomponenteAmbiental").selectpicker('val', '');
+        $("#Frecuencia").selectpicker('val', '');
+        $("#TipoReporte").selectpicker('val', '');
+        $('#Inicio').val('');
+        $('#Termino').val('');
+
+        $("#RutOrganismoTercero").val('');
+        $("#RazonSocial").val('');
+        $("#ListadoETFA").selectpicker('val', '');
+
+        $("#unidadFiscalizableId").val('');
+        $("#unidadFiscalizable").val('');
+        $("#Region").selectpicker('val', '');
+        $("#Comuna").selectpicker('val', '');
+        $("#Categoria").selectpicker('val', '');
+        $("#SubCategoria").selectpicker('val', '');
+        $("#NombreProyecto").val('');
+        $("#idSea").val('');
+        $("#TipoInstrumento").selectpicker('val', '');
+        $("#rResultado").hide();
+
+
+        $('#sinFiltrosSSA').show();
+    }
+
+    function verificarFormularioSSA() {
+        var respuesta = false;
+        var i = $("#InformeId").val();
+        var uf = $("#unidadFiscalizable").val();
+        var ufId = $("#unidadFiscalizableId").val();
+        var idSea = $("#idSea").val();
+        var proy = $("#NombreProyecto").val();
+        var inst = $("#TipoInstrumento option:selected").val();
+        var eta = $("#Etapa option:selected").val();
+        var est = $("#Estado option:selected").val();
+        var sub = $("#SubcomponenteAmbiental option:selected").val();
+        var comp = $("#ComponenteAmbiental option:selected").val();
+        var fre = $("#Frecuencia option:selected").val();
+        var rep = $("#TipoReporte option:selected").val();
+        var reg = $("#Region option:selected").val();
+        var com = $("#Comuna option:selected").val();
+        var rut = $("#RutOrganismoTercero option:selected").val();
+        var raz = $("#RazonSocial").val();
+        var etf = $("#ListadoETFA option:selected").val();
+        var cat = $("#Categoria option:Selected").val();
+        var subcat = $("#SubCategoria option:Selected").val();
+
+
+        if (fechaValida() || i !== "" || uf !== "" || ufId !== "" || idSea !== "" || proy !== "" || inst !== undefined || eta !== undefined ||
+            est !== undefined || sub !== undefined || fre !== undefined || rep !== undefined || reg !== undefined || com !== undefined ||
+            rut !== undefined || raz !== "" || etf !== undefined || comp !== undefined || cat !== undefined || subcat !== undefined) {
+            respuesta = true;
+        }
+        return respuesta;
+    }
+
+    function fechaValida() {
+        var respuesta = false;
+        var ini = $("#Inicio").val();
+        var fin = $("#Termino").val();
+        if (ini !== "" && fin !== "") {
+            if (ini <= fin) {
+                respuesta = true;
+            }
+        }
+        return respuesta;
+    }
+
+
+    function obtenerResultadosInformeSeguimiento() {
+        if (verificarFormularioSSA()) {
+            abrirCargando();
+            $("#PrimeraBusqueda").val(1);
+            $("#formBusquedaSSA").submit();
+        } else {
+            cerrarCargando();
+            modalGeneric("Información", "Debe ingresar por lo menos un filtro");
+        }
+    }
+
+
+</script>
