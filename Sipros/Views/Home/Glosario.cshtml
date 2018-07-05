@@ -1,0 +1,339 @@
+﻿
+@{
+    ViewBag.Title = "Glosario del Sistema";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-newspaper-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Estados de Procedimientos Sancionatorios</h4>
+                            <table class="table table-bordered table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Nombre Estado</th>
+                                        <th>Detalle</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Archivo Provisional</td>
+                                        <td>Caso archivado provisionalmente por falta de antecedentes o mérito.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>Dictamen en Proceso</td>
+                                        <td>Se inicia cuando se rechaza un PdC o se vence el plazo para su presentación, hasta que se le entrega el dictamen a Fiscalía con la propuesta de sanción.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>Dictamen Entregado</td>
+                                        <td>Se inicia cuando se le entrega el dictamen a Fiscalía, hasta que se dicta la Resolución final con la sanción correspondiente. </td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Formulación de Cargos</td>
+                                        <td>Se inicia con la formulación de cargos, hasta que se presenta un PdC o se vence el plazo para su presentación.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>Nuevo</td>
+                                        <td>Se inicia con la derivación de un procedimiento a un fiscal instructor, hasta que se formulan cargos, se requiere información o se archiva provisionalmente. </td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>PDC Ejecutado Satisfactoriamente</td>
+                                        <td>Se inicia cuando se informa la ejecución satisfactoria de un PdC a Fiscalía, hasta que se dicta la Resolución Final que pone fin al procedimiento sancionatorio. </td>
+                                    </tr>
+                                    <tr>
+                                        <td>7</td>
+                                        <td>PDC en Análisis</td>
+                                        <td>Se inicia con la presentación de un PdC, hasta su aprobación o rechazo.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>8</td>
+                                        <td>PDC en Ejecución</td>
+                                        <td>Se inicia con la aprobación de un PdC, hasta el término de su ejecución.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>9</td>
+                                        <td>Requerimiento de Información</td>
+                                        <td>Se inicia cuando se requiere información a un denunciante, titular o a un Servicio del Estado, con objeto de evaluar si los hechos justifican formular cargos.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10</td>
+                                        <td>Resolución Final PDC</td>
+                                        <td>Se inicia cuando se publica la Resolución Final que pone fin al procedimiento sancionatorio, por ejecución satisfactoria del PdC. Marca el término del procedimiento.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>11</td>
+                                        <td>Resolución Final Sanción</td>
+                                        <td>Se inicia cuando se publica la Resolución Final que resuelve el procedimiento sancionatorio, imponiendo las sanciones que correspondan. Marca el término del procedimiento.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>12</td>
+                                        <td>Suspendido</td>
+                                        <td>Caso suspendido temporalmente por razones de fuerza mayor. Ejemplo: Cuando se requiere el pronunciamiento del órgano contralor.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row">
+                            <h4>Tipos de Documentos</h4>
+                            <table class="table table-bordered table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Tipo Documento</th>
+                                        <th>Detalle</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Descargos</td>
+                                        <td>Documento presentado por el infractor con los descargos a los hechos indicados en la formulación de cargos.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>Dictamen</td>
+                                        <td>Documento de la SMA que propone la sanción del caso al Superintendente.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>Formulación de Cargos</td>
+                                        <td>Documento de la SMA que da inicio a la instrucción del procedimiento sancionatorio.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Informa ejecución satisfactoria de PDC</td>
+                                        <td>Documento de la SMA, a través del cual se le informa a Fiscalía la ejecución satisfactoria de un PdC, con objeto de dictar la Resolución Final correspondiente.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>Otros</td>
+                                        <td>Cualquier otro tipo de documento que no corresponda a las categorías descritas en esta tabla y de origen diverso (SMA, infractor, Servicios, etc.).</td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>PDC Acepta con Condiciones</td>
+                                        <td>Documento de la SMA, a través del cual se indican las condiciones necesarias para aprobar el PdC presentado por el infractor.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>7</td>
+                                        <td>PDC Aprobación</td>
+                                        <td>Documento de la SMA que aprueba el PdC presentado por el infractor y que, por lo tanto, suspende el procedimiento sancionatorio.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>8</td>
+                                        <td>PDC Observaciones de DFZ</td>
+                                        <td>Documento de la SMA, a través del cual DFZ responde a la solicitud de revisar el PdC presentado por el infractor, indicando sus observaciones.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>9</td>
+                                        <td>PDC Presentación</td>
+                                        <td>Documento presentado por el infractor, proponiendo PdC para que sea evaluado por la SMA.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10</td>
+                                        <td>PDC Rechazo</td>
+                                        <td>Documento de la SMA que rechaza el PdC presentado por el infractor y que, por lo tanto, ordena la consecución del procedimiento sancionatorio.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>11</td>
+                                        <td>PDC Refundido </td>
+                                        <td>Documento presentado por el infractor, que contiene un PdC refundido con las condiciones indicadas por la SMA para su aprobación.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>12</td>
+                                        <td>PDC Solicita revisión a DFZ</td>
+                                        <td>Documento de la SMA que solicita la revisión del PdC presentado por el infractor a DFZ, con objeto de evaluar la factibilidad de fiscalización.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>13</td>
+                                        <td>Reformulación de Cargos</td>
+                                        <td>Documento de la SMA, a través del cual se reformulan los cargos de un procedimiento, producto de nuevos antecedentes.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>14</td>
+                                        <td>Reposición</td>
+                                        <td>Documento presentado por el infractor, interponiendo recurso de reposición en contra de la Resolución Final de la SMA que impone las sanciones correspondientes.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>15</td>
+                                        <td>Resolución Final PDC</td>
+                                        <td>Documento de la SMA que pone fin al procedimiento sancionatorio, por ejecución satisfactoria del PdC.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>16</td>
+                                        <td>Resolución Final Sanción</td>
+                                        <td>Documento de la SMA que resuelve el procedimiento sancionatorio, imponiendo las sanciones que correspondan.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>17</td>
+                                        <td>Resolución que acredita pago de multa</td>
+                                        <td>Documento de la SMA, a través del cual se acredita el pago de la multa por el infractor.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>18</td>
+                                        <td>Resolución que resuelve reposición</td>
+                                        <td>Documento de la SMA, a través del cual se resuelve el recurso de reposición presentado por el infractor.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>19</td>
+                                        <td>Suspensión</td>
+                                        <td>Documento de la SMA, a través del cual se suspende temporalmente un procedimiento por razones de fuerza mayor. No aplica para aprobación de PdC o para Resoluciones Finales.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row">
+                            <h4>Documentos según Estado</h4>
+                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Estado</th>
+                                        <th>Documentos a Subir</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Formulación de cargos</td>
+                                        <td>
+                                            <ul>
+                                                <li>Ampliación de Plazos - Descargos</li>
+                                                <li>Ampliación de Plazos - PDC Presentación</li>
+                                                <li>Notificación de Formulación Cargos</li>
+                                                <li>PDC Presentación</li>
+                                                <li>Descargos</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>PDC en Análisis</td>
+                                        <td>
+                                            <ul>
+                                                <li>PDC Solicita revisión a DFZ</li>
+                                                <li>PDC Observaciones de DFZ</li>
+                                                <li>PDC - Observaciones de la SMA</li>
+                                                <li>PDC Aprobación</li>
+                                                <li>PDC Refundido</li>
+                                                <li>PDC Rechazo</li>
+                                                <li>Descargos</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>PDC en Ejecución</td>
+                                        <td>
+                                            <ul>
+                                                <li>Notificación de Aprobación de PDC</li>
+                                                <li>Informa ejecución satisfactoria de PDC</li>
+                                                <li>Reinicia procedimiento sancionatorio</li>
+                                                <li>PDC Refundido</li>
+                                                <li>Otros</li>
+                                            </ul>
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Dictamen en Proceso</td>
+                                        <td>
+                                            <ul>
+                                                <li>Abre término probatorio</li>
+                                                <li>Solicitud de diligencias (sin término probatorio)</li>
+                                                <li>Término de la Investigación</li>
+                                                <li>Descargos</li>
+                                                <li>Dictamen</li>
+                                                <li>Otros</li>
+                                            </ul>
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>Dictamen Pendiente</td>
+                                        <td>
+                                            <ul>
+                                                <li>Ampliación de Plazos - Descargos</li>
+                                                <li>Descargos</li>
+                                                <li>Dictamen</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>Término probatorio</td>
+                                        <td>
+                                            <ul>
+                                                <li>Amplía término probatorio</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>7</td>
+                                        <td>Término probatorio concluido</td>
+                                        <td>
+                                            <ul>
+                                                <li>Término de la Investigación</li>
+                                                <li>Dictamen</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>8</td>
+                                        <td>Término de la Investigación</td>
+                                        <td>
+                                            <ul>
+                                                <li>Dictamen</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>9</td>
+                                        <td>Suspendido</td>
+                                        <td>
+                                            <ul>
+                                                <li>Reinicia Procedimiento Sancionatorio</li>
+                                                <li>Otros</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

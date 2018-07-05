@@ -1,0 +1,8 @@
+﻿
+@{
+    ViewBag.Title = "Ficha Denuncia";
+}
+
+<div class="container contenido">
+    @{ Html.RenderAction("_Denuncia", "Ficha", new { id = ViewBag.Id }); }
+</div>

@@ -1,0 +1,128 @@
+﻿<input type="hidden" id="safaId" name="safaId" value="@ViewBag.safaId">
+<input type="hidden" id="pasoId" name="pasoId" value="@ViewBag.pasoId">
+
+<div class="modal fade" id="mMotivo" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Nuevo Motivo</h4>
+            </div>
+            <div class="modal-body">
+                @Html.TextBox("nombreMotivo", "", new { @class = "form-control", onkeypress = "return vsololetrasnumeros(event);", onblur = "return vTextPaste(this)", style = "width: 100%; margin-bottom: 10px;", placeHolder = "Nombre del motivo" })
+                <div>
+                    <input type="hidden" id="motivoSearchResult" />
+                </div>
+                <br />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onClick="guardarMotivo()"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        $('#mMotivo').on('hidden.bs.modal', function () {
+            $("#nombreMotivo").val('');
+        });
+
+        $("#nombreMotivo").autocomplete({
+            source: function (request, response) {
+
+                var motivosArray = [];
+
+                $.ajax({
+                    type: "post",
+                    url: '@Url.Action("ObtenerMotivosTexto", "SAFA")',
+                    data: { nombreMotivo: request.term },
+                    async: false,
+                    global: true,
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != null) {
+                            if (data.length > 0) {
+
+                                $.each(data, function (i, e) {
+                                    motivosArray[i] = {
+                                        label: e.NombreSafaMotivo,
+                                        value: e.SafaMotivoId
+                                    };
+                                    i++;
+                                });
+                            }
+                        }
+                        response(motivosArray);
+                    },
+                    error: function (xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                        response(motivosArray);
+                    }
+                });
+            },
+            minLength: 2,
+            focus: function (event, ui) {
+                event.preventDefault();
+            },
+            select: function (event, ui) {
+                event.preventDefault();
+                $(this).val(ui.item.label);
+
+                $("#motivoSearchResult").val(ui.item.value);
+            }
+        });
+    });
+
+    function guardarMotivo() {
+
+        if (validarMotivo()) {
+
+            modalGeneric('Confirmación', '¿Esta segura/o que desea guardar el motivo ingresado?', '', 'guardarMotivoIngresado();');
+        }
+    }
+
+    function guardarMotivoIngresado() {
+
+        var safaId = $("#safaId").val();
+        var nombreMotivo = $("#nombreMotivo").val();
+
+        $.ajax({
+            type: "post",
+            url: '@Url.Action("GuardarMotivo", "SAFA")',
+            data: { safaId: safaId, nombreMotivo: nombreMotivo },
+            async: false,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                $("#mMotivo .close").click();
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function validarMotivo() {
+
+        var valido = true;
+
+        if ($("#nombreMotivo").val() == "") {
+            mensajeErrorTooltip('nombreMotivo', "Debe ingresar un Motivo", true);
+            valido = false;
+        } else {
+            mensajeErrorTooltip('nombreMotivo', "", false);
+        }
+
+        return valido;
+    }
+
+</script>

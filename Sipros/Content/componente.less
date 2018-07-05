@@ -1,0 +1,388 @@
+@import (reference) "color.less";
+
+header {
+    border-bottom: 7px solid @color-base;
+}
+
+.footer {
+    border-top: 7px solid @color-base;
+}
+
+.btn-default, .panel-default > .panel-heading,
+.navbar-default .navbar-nav > .active > a, .navbar-default .navbar-nav > .active > a:focus, .navbar-default .navbar-nav > .active > a:hover,
+.navbar-default .navbar-nav > .open > a, .navbar-default .navbar-nav > .open > a:focus, .navbar-default .navbar-nav > .open > a:hover,
+.navbar-default .navbar-nav > li:hover, .navbar-default .navbar-nav > li > a:hover, .dropdown-menu > li > a:hover {
+    background-color: @color-base;
+    color: @color-blanco;
+}
+/*LOGIN*/
+.box-login {
+    border-top: 25px solid @color-base;
+}
+
+/*TEXT*/
+.panel-body h4:not(.modal-title) {
+    border-bottom: 1px solid @color-base;
+    padding-bottom: 3px;
+}
+.importante {
+    color: @color-important;
+    font-weight:bold;
+}
+
+.b3 {
+    color: @color-base;
+}
+
+.control-label.has-error {
+    color: @color-rojo;
+}
+
+.badge-background {
+    background-color: @color-focus;
+}
+
+
+/*BOOTSTRAP*/
+a.list-group-item:focus {
+    background-color: @color-focus;
+    color: @color-blanco;
+}
+
+a.list-group-item:hover {
+    background-color: @color-hover;
+    color: @color-blanco;
+}
+
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+    z-index: 2;
+    color: @color-blanco;
+    background-color: @color-base;
+    border-color: @color-border;
+}
+
+a.list-group-item.disabled,
+a.list-group-item.disabled:hover,
+a.list-group-item.disabled:focus {
+    text-decoration: none;
+    background-color: @color-disabled;
+    color: @color-blanco;
+    cursor: not-allowed;
+}
+
+.form-control:focus {
+    border-color: @color-border;
+}
+
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+    background-color: @color-base;
+}
+
+.bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+    background-color: @color-blanco;
+    border-color: #CCC;
+    color: #555;
+}
+
+.dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+    color: @color-blanco;
+    text-decoration: none;
+    background-color: @color-base;
+}
+
+.well {
+    background-color: @color-blanco;
+}
+
+/*TABLA*/
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: @color-odd;
+}
+
+.table-striped > tbody > tr:nth-of-type(even) {
+    background-color: @color-even;
+}
+
+
+/*PANEL*/
+.panel-template {
+    margin-left: 10px;
+    margin-right: 10px;
+    border-color: @color-border;
+}
+
+.panel-template > .panel-heading {
+    color: #fff;
+    background-color: @color-base;
+    border-color: @color-border;
+}
+
+.panel-importante{
+    background-color: @color-panel-rojo;
+	border-color: @color-panel-rojo-border;
+}
+.panel-normal{
+    background-color: @color-panel-naranjillo;
+	border-color: @color-panel-naranjillo-border;
+}
+
+.panel-importante a, .panel-normal a {
+    color: @color-negro;
+}
+
+.with-nav-tabs.panel-template .nav-tabs > li > a,
+.with-nav-tabs.panel-template .nav-tabs > li > a:hover,
+.with-nav-tabs.panel-template .nav-tabs > li > a:focus {
+    color: @color-blanco;
+}
+
+.with-nav-tabs.panel-template .nav-tabs > .open > a,
+.with-nav-tabs.panel-template .nav-tabs > .open > a:hover,
+.with-nav-tabs.panel-template .nav-tabs > .open > a:focus,
+.with-nav-tabs.panel-template .nav-tabs > li > a:hover,
+.with-nav-tabs.panel-template .nav-tabs > li > a:focus {
+    color: @color-hover;
+    background-color: @color-odd;
+    border-color: transparent;
+}
+
+.with-nav-tabs.panel-template .nav-tabs > li.active > a,
+.with-nav-tabs.panel-template .nav-tabs > li.active > a:hover,
+.with-nav-tabs.panel-template .nav-tabs > li.active > a:focus {
+    color: @color-base;
+}
+
+/*CHECKBOK-RADIO*/
+.checkbox .cr, .radio .cr {
+    border: 1px solid @color-gris;
+    color: @color-base;
+}
+
+/*TOOLTIP*/
+.tooltip-inner {
+    max-width: 300px;
+    min-width: 250px;
+    background-color: @color-base;
+}
+
+.tooltip.top, .tooltip.bottom {
+    border: none;
+}
+
+.tooltip.top > .tooltip-arrow {
+    border-top: 5px solid @color-base;
+}
+
+.tooltip.bottom > .tooltip-arrow {
+    border-bottom: 5px solid @color-base;
+}
+
+.tooltip.left > .tooltip-arrow {
+    border-left: 5px solid @color-base;
+}
+
+.tooltip.right > .tooltip-arrow {
+    border-right: 5px solid @color-base;
+}
+
+.has-error .tooltip > .tooltip-inner {
+    border-style: none;
+    background-color: @color-rojo;
+}
+
+.has-error .tooltip.top > .tooltip-arrow {
+    border-top: 5px solid @color-rojo-border;
+}
+
+.has-error .tooltip.bottom > .tooltip-arrow {
+    border-bottom: 5px solid @color-rojo-border;
+}
+
+.has-error .tooltip.left > .tooltip-arrow {
+    border-left: 5px solid @color-rojo-border;
+}
+
+.has-error .tooltip.right > .tooltip-arrow {
+    border-right: 5px solid @color-rojo-border;
+}
+
+/*SELECT*/
+.btn-group.bootstrap-select.has-error > button {
+    border-color: @color-rojo-border;
+}
+
+.btn-group.bootstrap-select.has-error > button:hover {
+    border-color: @color-rojo-border;
+}
+
+/*TABLA*/
+table > thead, table.table-condensed > thead { 
+    background-color: @color-base; 
+    color: @color-blanco; 
+}
+
+.dataTables_scroll {
+    border-bottom: 1px solid @color-gris;
+}
+
+/*BOTONES*/
+a {
+    color: @color-base;
+    text-decoration: none;
+
+    &:focus {
+        color: @color-focus;
+        text-decoration: none;
+    }
+
+    &:hover {
+        color: @color-hover;
+        text-decoration: none;
+    }
+}
+
+.breadcrumb-item > a {
+    color: @color-base;
+    text-decoration: none;
+}
+
+.breadcrumb-item > a:hover {
+    color: @color-hover;
+}
+
+.btn-default.disabled, .btn-default[disabled], fieldset[disabled] .btn-default, .btn-default.disabled:hover, .btn-default[disabled]:hover, fieldset[disabled] .btn-default:hover, .btn-default.disabled:focus, .btn-default[disabled]:focus, fieldset[disabled] .btn-default:focus, .btn-default.disabled:active, .btn-default[disabled]:active, fieldset[disabled] .btn-default:active, .btn-default.disabled.active, .btn-default[disabled].active, fieldset[disabled] .btn-default.active {
+    background-color: @color-disabled !important;
+    border-color: @color-disabled !important;
+    color: @color-blanco !important;
+}
+
+.btn-default.active.focus, .btn-default.active:focus, .btn-default.active:hover, .btn-default:active.focus, .btn-default:active:focus, .btn-default:active:hover, .open > .dropdown-toggle.btn-default.focus, .open > .dropdown-toggle.btn-default:focus, .open > .dropdown-toggle.btn-default:hover {
+    background-color: @color-base;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+.btn-default, .btn-default.active {
+    background: @color-base;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+.btn-default:hover, .btn-default.active:hover {
+    background-color: @color-hover;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+btn-default:focus, .btn-default.active:focus {
+    background: @color-focus;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+btn-default:visited, .btn-default.active:visited {
+    background: @color-visited;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+btn-default:active {
+    background: @color-active;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+.btn.btn-default.fileinput-remove.fileinput-remove-button {
+    background: @color-rojo;
+    border-color: @color-rojo-border;
+    color: @color-blanco;
+}
+
+.btn.btn-primary.btn-file {
+    background: @color-base;
+    border-color: @color-border;
+    color: @color-blanco;
+}
+
+button:active, input[type=search]:active, optgroup:active, select:active, textarea:active {
+    border-color: @color-border;
+}
+
+button:focus, input[type=search]:focus, optgroup:focus, select:focus, textarea:focus {
+    border-color: @color-border;
+}
+
+.pagination > li > a, .pagination > li > span {
+    color: @color-base;
+}
+
+.pagination > .active > a, .pagination > .active > a:focus, .pagination > .active > a:hover, .pagination > .active > span, .pagination > .active > span:focus, .pagination > .active > span:hover {
+    background: @color-hover;
+    color: @color-blanco;
+    border-color: @color-border;
+}
+
+/*PORCENTAJE DE AVANCE*/
+.ppc-percents span {
+    color: @color-base;
+}
+.progress-pie-chart.gt-50 {
+    background-color: @color-border;
+}
+.ppc-progress .ppc-progress-fill {
+    background: @color-border;
+}
+
+/*INDICADOR*/
+.progress-indicator > li.completed, .progress-indicator > li.completed .bubble {
+    color: @color-base;
+}
+
+.progress-indicator > li.completed .bubble, .progress-indicator > li.completed .bubble:after, .progress-indicator > li.completed .bubble:before {
+    background-color: @color-base;
+    border-color: @color-border;
+}
+
+/*VISUALIZACIÓN UF TIPO SNIFA*/
+.box-unidad-fiscalizable h4 i {
+    color: @color-base;
+}
+.box-unidad-fiscalizable ul li i {
+    color: @color-base;
+}
+/*PANEL DE ACCIONES - FICHA*/
+legend.panel-accion-ficha {
+    color: @color-base;
+}
+
+.panel-accion-ficha i {
+    color: @color-base;
+}
+.ficha-estado {
+    font-weight: bold;
+    color: @color-base;
+}
+table.icono-color-base > tbody > tr > td i {
+    color: @color-base;
+}
+
+/*ACORDEÓN*/
+.accordion .panel-heading a, .accordion .panel-heading a i {
+    background: @color-base;
+}
+.accordion .panel:nth-child(odd) .panel-heading a.collapsed {
+    color: #fff;
+    background: @color-hover;
+}
+.accordion .panel:nth-child(even) .panel-heading a.collapsed {
+    background: @color-odd;
+}
+
+.panel-collapse {
+    border: 1px solid @color-base;
+}
+
+/*ORGANIGRAMA*/
+.tree .elemento {
+   color: @color-base;
+}

@@ -1,0 +1,197 @@
+﻿<div class="modal fade" id="modalBuscarMedidaProvisional" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Medidas Provisionales</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarMedidaProvisional" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="row">
+                                        <i class="fa fa-search"></i> <b>Buscador:</b> Expediente, Titular o Nombre Unidad Fiscalizable
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscadorMedidaProvisional", null, new { @class = "form-control" })
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiarMedidaProvisional" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscarMedidaProvisional" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <table id="tblResultadoMedidaProvisional" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Expediente</th>
+                                                    <th>Fecha Ingreso</th>
+                                                    <th>Titular</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Estado</th>
+                                                    <th>Detalle</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarMedidaProvisional" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarMedidaProvisional" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscarMedidaProvisional = '@Url.Action("BuscarMedidaProvisional", "MedidaProvisional")';
+        $('#btnLimpiarMedidaProvisional').click(function () {
+            $('#txtBuscadorMedidaProvisional').val('');
+            $('#tblResultadoMedidaProvisional tbody').empty();
+        });
+        $('#btnBuscarMedidaProvisional').click(function () {
+            if ($('#txtBuscadorMedidaProvisional').val().length > 2) {
+                var html = "", cont = 1;
+                $('#tblResultadoMedidaProvisional tbody').empty();
+                $.ajax({
+                    url: urlBuscarMedidaProvisional,
+                    type: 'POST',
+                    data: { txtBuscador: $('#txtBuscadorMedidaProvisional').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoMedidaProvisional != null && data.listadoMedidaProvisional.length > 0) {
+                                $.each(data.listadoMedidaProvisional, function (i, medidaProvisional) {
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td nowrap>" + medidaProvisional.Expediente + "</td>";
+                                    html += "<td>" + medidaProvisional.FechaIngreso + "</td>";
+                                    html += "<td>" + ((medidaProvisional.Persona != null) ? medidaProvisional.Persona.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
+                                    html += "<td>" + ((medidaProvisional.UnidadFiscalizable != null) ? medidaProvisional.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
+                                    html += "<td>" + medidaProvisional.Estado + "</td>";
+                                    html += "<td><a class='verDetalleMedida cursor-pointer' medidaProvisionalId='" + medidaProvisional.MedidaProvisionalId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbMedidaProvisional' value='" + medidaProvisional.MedidaProvisionalId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoMedidaProvisional tbody').append(html);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar la medida provisional. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        function setearBuscadorMedidaProvisional() {
+            $('#txtBuscadorMedidaProvisional').val('');
+            $('#tblResultadoMedidaProvisional tbody').empty();
+            $('#modalBuscarMedidaProvisional').modal('hide');
+        }
+        function obtenerMedidaProvisionalId() {
+            var medidaProvisionalId = [];
+            if ($('#tblMedidaProvisional tbody').find('tr').length) {
+                $('#tblMedidaProvisional tbody tr').each(function (i, row) {
+                    medidaProvisionalId.push($(row).attr('id'));
+                });
+            } else {
+                medidaProvisionalId.push("0");
+            }
+            return medidaProvisionalId;
+        }
+        function validarMedidaProvisionalIngresada() {
+            var resp = true, arregloMedidaProvisionalActual = obtenerMedidaProvisionalId();
+            $('#tblResultadoMedidaProvisional tbody input[name=chbMedidaProvisional]:checked').each(function () {
+                var resultadoMedidaProvisionalId = $(this).val();
+                var found = arregloMedidaProvisionalActual.some(function (id) {
+                    return id === resultadoMedidaProvisionalId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        $('#btnCancelarMedidaProvisional').click(function () {
+            setearBuscadorMedidaProvisional();
+        });
+        $('#btnAceptarMedidaProvisional').click(function () {
+            if ($('#tblResultadoMedidaProvisional tbody input[name=chbMedidaProvisional]').is(':checked')) {
+                if (validarMedidaProvisionalIngresada()) {
+                    $('#tblResultadoMedidaProvisional tbody input[name=chbMedidaProvisional]:checked').each(function () {
+                        var fila = $(this).closest("tr");
+                        $('#tblMedidaProvisional tbody')
+                            .append($("<tr>")
+                                .attr('id', fila.find('input[name=chbMedidaProvisional]:checked').val())
+                                .append($("<td data-label='#'>")
+                                    .append(($('#tblMedidaProvisional tbody tr').length + 1)))
+                                .append($("<td data-label='Expediente'>")
+                                    .append(fila.find('td:eq(1)').text()))
+                                .append($("<td data-label='Fecha Ingreso'>")
+                                    .append(fila.find('td:eq(2)').text()))
+                                .append($("<td data-label='Estado'>")
+                                    .append(fila.find('td:eq(5)').text()))
+                                .append($("<td style='display: none;'>")
+                                    .append($('<input>')
+                                        .attr('type', 'hidden')
+                                        .attr('name', 'hdnMedidaProvisional')
+                                        .attr('value', fila.find('input[name=chbMedidaProvisional]:checked').val())))
+                                .append($("<td data-label='Acción'>")
+                                    .append($("<ul>")
+                                        .attr('class', 'fa-ul')
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'verDetalleMedida cursor-pointer')
+                                                .attr('medidaId', fila.find('input[name=chbMedidaProvisional]:checked').val())
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-plus-square'))
+                                                .append(' Ver detalle')))
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'linkEliminarMedida cursor-pointer')
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-ban'))
+                                                .append(' Eliminar'))))));
+                    });
+                    $('.nav-tabs .active a').html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $('#tblMedidaProvisional tbody tr').length + ")");
+                    if ($('#tblMedidaProvisional').is(':visible') === false) {
+                        $('#tblMedidaProvisional').show();
+                        $('#medida .alert-info').remove();
+                    }
+                    setearBuscadorMedidaProvisional();
+                } else
+                    mostrarVentanaError("Una de las medidas provisionales que se quiere añadir ya se encuentra incorporada en el listado.");
+            } else
+                mostrarVentanaInformacion("Debe escoger al menos una medida provisional para añadirla al formulario.");
+        });
+        $('#frmBuscarMedidaProvisional').keypress(function (e) {
+            if (e.which == 13) {
+                $('#frmBuscarMedidaProvisional button#btnBuscarMedidaProvisional').trigger('click');
+            }
+        });
+    });
+</script>

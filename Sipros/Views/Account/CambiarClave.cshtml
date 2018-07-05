@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "Cambiar Clave";
+}
+
+<style type="text/css">
+    .form-horizontal .control-label {
+        text-align: left;
+    }
+</style>
+
+<div class="container">
+    <div class="row">
+        @if (IsPost)
+        {
+            <div class="col-md-12">
+                <fieldset class="scheduler-border">
+                    <legend class="scheduler-border">Información del Proceso</legend>
+                    <p>Se ha cambiado la clave satisfactoriamente.</p>
+                    <p>Para cambiar nuevamente su clave @Html.ActionLink("clic aquí", "CambiarClave").</p>
+                </fieldset>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-12">
+                <fieldset class="scheduler-border">
+                    <legend class="scheduler-border">Formulario de Cambio de Clave</legend>
+                    <div class="control-group">
+                        @using (Html.BeginForm("CambiarClave", "Account", FormMethod.Post, new { id = "frmCambiarClave", @class = "form-horizontal" }))
+                        {
+                            <div class="form-group">
+                                @Html.Label("txtClaveActual", "Clave Actual", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.Password("txtClaveActual", null, new { @class = "form-control", @placeholder = "" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtClave", "Nueva Clave", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.Password("txtClave", null, new { @class = "form-control", @placeholder = "" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtClave2", "Confirmar Clave", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.Password("txtClave2", null, new { @class = "form-control", @placeholder = "" })
+                                </div>
+                            </div>
+                            <button type="submit" id="btnEnviar" class="btn btn-default pull-left">Enviar</button>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+            <script type="text/javascript">
+                $(document).ready(function () {
+                    function validarPasswordActual() {
+                        if ($("#txtClaveActual").val().length < 4) {
+                            $('#txtClaveActual').parent().parent().addClass("has-error");
+                            $('#txtClaveActual').parent().find('span').removeClass('requisites');
+                            return false;
+                        } else {
+                            $('#txtClaveActual').parent().parent().removeClass("has-error");
+                            $('#txtClaveActual').parent().find('span').addClass('requisites');
+                            return true;
+                        }
+                    }
+                    function validarPassword() {
+                        if ($("#txtClave").val().length < 4) {
+                            $('#txtClave').parent().parent().addClass("has-error");
+                            $('#txtClave').parent().find('span').removeClass('requisites');
+                            return false;
+                        } else {
+                            $('#txtClave').parent().parent().removeClass("has-error");
+                            $('#txtClave').parent().find('span').addClass('requisites');
+                            return true;
+                        }
+                    }
+                    function validarCoincidenciaPassword() {
+                        if ($("#txtClave").val() != $("#txtClave2").val()) {
+                            $('#txtClave2').parent().parent().addClass("has-error");
+                            $('#txtClave2').parent().find('span').removeClass('requisites');
+                            return false;
+                        } else {
+                            $('#txtClave2').parent().parent().removeClass("has-error");
+                            $('#txtClave2').parent().find('span').addClass('requisites');
+                            return true;
+                        }
+                    }
+                    $("#txtClaveActual").blur(validarPassword);
+                    $("#txtClave").blur(validarPassword);
+                    $('#txtClave2').blur(validarCoincidenciaPassword);
+                    $("#txtClaveActual").keyup(validarPassword);
+                    $("#txtClave").keyup(validarPassword);
+                    $('#txtClave2').keyup(validarCoincidenciaPassword);
+                    $("#btnEnviar").click(function () {
+                        if (validarPasswordActual() && validarPassword() && validarCoincidenciaPassword()) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    });
+                });
+            </script>
+        }
+    </div>
+</div>

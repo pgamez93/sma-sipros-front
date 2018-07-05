@@ -1,0 +1,395 @@
+﻿@using Sipros.Models.Enum;
+@using DataTransferObject.Model;
+@using LibreriaBaseSma.DiccionarioService;
+@model IList<DatoProcesoFiscalizacion>
+
+@{
+    ViewBag.Title = "Resultado Búsqueda";
+    int contador = 1;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+}
+
+<script type="text/javascript">
+    $('#cargandoInformacion').modal('show');
+</script>
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-busqueda" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Búsqueda</button>
+                <button class="btn btn-default btn-ocultar-busqueda" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Búsqueda</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-busqueda-realizada">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4>Búsqueda Realizada:</h4>
+                                @using (Html.BeginForm("Resultado", "ProcesoFiscalizacion", FormMethod.Post, new { id = "frmInformeDerivado", @class = "form-horizontal", @autocomplete = "off" }))
+                                {
+                                    <div class="form-group">
+                                        @Html.Label("txtNombre", "Nombre Unidad Fiscalizable", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.TextBox("txtNombre", (string)ViewBag.TxtNombre, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlRegion", "Región", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.DropDownList("ddlRegion", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "false", @data_selected_text_format = "count > 2" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlComuna", "Comuna", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            <select id='ddlComuna' name='ddlComuna' class="selectpicker" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-actions-box="false" data-selected-text-format="count > 2">
+                                                @foreach (Region r in ViewBag.ListadoRegion)
+                                                {
+                                                    if (ViewBag.RegionSeleccionada != null)
+                                                    {
+                                                        int[] regionSeleccionada = ViewBag.RegionSeleccionada;
+                                                        if (regionSeleccionada.Contains(r.RegionId))
+                                                        {
+                                                            <optgroup label='@r.Nombre'>
+                                                                @foreach (Comuna c in ViewBag.ListadoComuna)
+                                                                {
+                                                                    if (c.RegionId == r.RegionId)
+                                                                    {
+                                                                        <option value='@c.ComunaId'>@c.Nombre</option>
+                                                                    }
+                                                                }
+                                                            </optgroup>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <optgroup label='@r.Nombre'>
+                                                            @foreach (Comuna c in ViewBag.ListadoComuna)
+                                                            {
+                                                                if (c.RegionId == r.RegionId)
+                                                                {
+                                                                    <option value='@c.ComunaId'>@c.Nombre</option>
+                                                                }
+                                                            }
+                                                        </optgroup>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("txtFechaInicio", "Fecha Derivación", new { @class = "col-sm-5 control-label" })
+                                        <div class='col-sm-3'>
+                                            <div class='input-group date' id='datetimepicker1'>
+                                                @Html.TextBox("txtFechaInicio", (string)ViewBag.FechaInicio, new { @class = "form-control" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-1" style="padding-top: 7px;">
+                                            <label class="control-label">hasta</label>
+                                        </div>
+                                        <div class='col-sm-3'>
+                                            <div class='input-group date' id='datetimepicker2'>
+                                                @Html.TextBox("txtFechaTermino", (string)ViewBag.FechaTermino, new { @class = "form-control" })
+                                                <span class="input-group-addon">
+                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlEstado", "Estado", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.DropDownList("ddlEstado", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("txtFiscalizacion", "Expediente de Fiscalización", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.TextBox("txtFiscalizacion", (string)ViewBag.txtFiscalizacion, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-default pull-right" type="button" id="btnLimpiar">Reiniciar Búsqueda</button>
+                                    <button class="btn btn-default pull-right hidden-mobile" id="btnEnviar">Buscar</button>
+                                    <div class="clearfix"></div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h4>Resultados de la Búsqueda:</h4>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <table id="myTable" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th class="col-xs-2">Expediente(s)</th>
+                                        <th nowrap="nowrap">Fecha Derivación</th>
+                                        <th class="col-xs-2">Titular</th>
+                                        <th class="col-xs-2">Unidad Fiscalizable</th>
+                                        <th class="col-xs-1">Región</th>
+                                        <th class="col-xs-1">Estado</th>
+                                        <th class="col-xs-1">Publicado</th>
+                                        <th class="col-xs-1">Detalle</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Any())
+                                    {
+                                        foreach (DatoProcesoFiscalizacion item in Model)
+                                        {
+                                            <tr>
+                                                <td data-label="#" class="sorting_1">@contador</td>
+                                                <td data-label="Expediente(s)" nowrap>
+                                                    @if (item.ExpedienteFiscalizacion.Any())
+                                                    {
+                                                        <ul class="sin-orden">
+                                                            @foreach (ExpedienteFiscalizacion expediente in item.ExpedienteFiscalizacion)
+                                                            {
+                                                                <li>@expediente.Expediente</li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        @:-
+                                                }
+                                                </td>
+                                                <td data-label="Fecha Derivación" nowrap>@item.ProcesoFiscalizacion.FechaRegistro.ToShortDateString()</td>
+                                                <td data-label="Titular">
+                                                    <ul class="fa-ul">
+                                                        @if (item.Personas.Any())
+                                                        {
+                                                            foreach (var persona in item.Personas)
+                                                            {
+                                                                <li><i class="fa-li fa fa-user"></i> @persona.Nombre</li>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <li>SIN INFORMACIÓN</li>
+                                                        }
+                                                    </ul>
+                                                </td>
+                                                <td data-label="Unidad Fiscalizable">
+                                                    @if (item.UnidadesFiscalizables.Any())
+                                                    {
+                                                        <ul class="fa-ul">
+                                                            @foreach (UnidadFiscalizable uf in item.UnidadesFiscalizables)
+                                                            {
+                                                                <li><i class="fa-li fa fa-building"></i> @uf.Nombre</li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        @:-
+                                                    }
+                                                </td>
+                                                <td data-label="Región">
+                                                    @if (item.UnidadesFiscalizables.Any())
+                                                    {
+                                                        <ul class="sin-orden">
+                                                            @foreach (string region in item.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                            {
+                                                                <li>@region</li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        @:-
+                                                    }
+                                                </td>
+                                                <td data-label="Estado">@item.Estado.Nombre</td>
+                                                <td data-label="Publicado" class="@((item.ProcesoFiscalizacion.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                    <i class="@((item.ProcesoFiscalizacion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                </td>
+                                                <td>
+                                                    <a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = item.ProcesoFiscalizacion.ProcesoFiscalizacionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                    @*@if (esJefatura)
+                                                    {
+                                                        <a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = item.ProcesoFiscalizacion.ProcesoFiscalizacionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (item.ProcesoFiscalizacion.ProcesoPublico)
+                                                        {
+                                                            <a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = item.ProcesoFiscalizacion.ProcesoFiscalizacionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (item.Estado.Nombre.Equals("Devolución Definitiva"))
+                                                            {
+                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = item.ProcesoFiscalizacion.ProcesoFiscalizacionId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-ban"></i> @:No Disponible
+                                                            }
+                                                        }
+                                                    }*@
+                                                </td>
+                                            </tr>
+                                            contador++;
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.ComunaSeleccionada != null)
+{
+    <script type="text/javascript">
+    @foreach (int c in ViewBag.ComunaSeleccionada)
+    {
+        @:$('#ddlComuna option[value=' + @c + ']').attr('selected', 'selected');
+    }
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlComuna = '@Url.Action("ObtenerComunas", "Home")';
+        var urlComunaPorRegion = '@Url.Action("ObtenerComunasPorRegion", "Home")';
+        function listarTotalComuna() {
+            var info = "";
+            $("#ddlComuna").empty();
+            $.ajax({
+                type: "post",
+                url: urlComuna,
+                async: false,
+                success: function (data) {
+                    $('#ddlComuna').empty();
+                    var inicio = true, regionId = 0;
+                    $.each(data.listadoComuna, function (i, item) {
+                        var grupo = "";
+                        if (i === 0) {
+                            grupo += '<optgroup label="' + item.Region.Nombre + '">';
+                            regionId = item.Region.RegionId;
+                        }
+                        if (!inicio && regionId != item.Region.RegionId) {
+                            grupo += '</optgroup>';
+                            grupo += '<optgroup label="' + item.Region.Nombre + '">';
+                            regionId = item.Region.RegionId;
+                        }
+                        grupo += '<option value="' + item.ComunaId + '">' + item.Nombre + '</option>';
+                        inicio = false;
+                        info = info + grupo;
+                    });
+                    info += '</optgroup>';
+                }
+            });
+            $("#ddlComuna").html(info);
+            $("#ddlComuna").selectpicker('refresh');
+        }
+        $('#datetimepicker1').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es',
+            useCurrent: false
+        });
+        $('#datetimepicker2').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es',
+            useCurrent: false
+        });
+        $("#datetimepicker1").on("dp.change", function (e) {
+            $('#datetimepicker2').data("DateTimePicker").minDate(e.date);
+        });
+        $("#datetimepicker2").on("dp.change", function (e) {
+            $('#datetimepicker1').data("DateTimePicker").maxDate(e.date);
+        });
+        $('#btnLimpiar').click(function () {
+            $("#txtNombre").val("");
+            $("#txtFechaInicio").val("");
+            $("#txtFechaTermino").val("");
+            $("#txtFiscalizacion").val("");
+            $('.selectpicker').selectpicker('deselectAll');
+            listarTotalComuna();
+        });
+        $('#ddlRegion').change(function () {
+            var regiones = $("#ddlRegion").val(), info = "";
+            if (regiones != null) {
+                for (var i = 0; i < regiones.length; i++) {
+                    $("#ddlComuna").empty();
+                    $.ajax({
+                        type: "post",
+                        url: urlComunaPorRegion,
+                        data: { regionId: regiones[i] },
+                        async: false,
+                        success: function (data) {
+                            $('#ddlComuna').empty();
+                            var inicio = true;
+                            $.each(data.listadoComuna, function (i, item) {
+                                var grupo = "";
+                                if (!inicio && i === 0) {
+                                    grupo += '</optgroup>';
+                                }
+                                if (i === 0) {
+                                    grupo += '<optgroup label="' + item.Region.Nombre + '">';
+                                }
+                                grupo += '<option value="' + item.ComunaId + '">' + item.Nombre + '</option>';
+                                inicio = false;
+                                info = info + grupo;
+                            });
+                            info += '</optgroup>';
+                            $("#ddlComuna").html(info);
+                            $("#ddlComuna").selectpicker('refresh');
+                        }
+                    });
+                }
+            } else {
+                listarTotalComuna();
+            }
+        });
+        $('#btnEnviar').click(function (e) {
+            if ($("#txtNombre").val() === "" && $('#ddlRegion').val() === null && $("#ddlComuna").val() === null && $("#txtFechaInicio").val() == "" && $("#txtFechaTermino").val() == "" && $('#ddlEstado').val() === null && $("#txtFiscalizacion").val() === "") {
+                mostrarVentanaInformacion("Es necesario seleccionar al menos un filtro de búsqueda. Si desea obtener toda la información de procesos de fiscalización que han sido derivados, extraer la información a través de la sección de Reportería.");
+                e.preventDefault();
+            } else {
+                $('#frmInformeDerivado').submit();
+            }
+        });
+        $('#frmInformeDerivado').submit(function () {
+            abrirCargando();
+        });
+    });
+    $(document).keypress(function (e) {
+        if (e.which == 13) {
+            $('#btnEnviar').trigger('click');
+        }
+    });
+</script>

@@ -1,0 +1,728 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Web.Mvc;
+using AutenticacionSma;
+using System.Diagnostics;
+using Sipros.Models.Enum;
+using LibreriaBaseSma.Base;
+using System.Configuration;
+using System.Globalization;
+using DataTransferObject.Dto;
+using Sipros.Models.Repository;
+using Sipros.Models.IRepository;
+using LibreriaBaseSma.Servicios;
+using System.Collections.Generic;
+using AutenticacionSma.Models.ViewModel;
+using LibreriaBaseSma.InstrumentoService;
+
+namespace Sipros
+{
+    public class SmaHelper
+    {
+        #region Métodos
+        /// <summary>
+        /// Función que valida si el usuario posee un perfil determinado.
+        /// </summary>
+        /// <returns></returns>
+        public static Boolean UserIsAdmin()
+        {
+            return SmaSeguridad.ValidarPerfilUsuario(SmaSeguridad.UserId, (int)EnumPerfil.Administrador);
+        }
+
+        /// <summary>
+        /// Función que valida si el usuario posee al menos un perfil.
+        /// </summary>
+        /// <param name="listadoPerfil">Listado de perfiles.</param>
+        /// <returns></returns>
+        public static Boolean ValidarPerfilUsuario(IEnumerable<Int32> listadoPerfil)
+        {
+            return SmaSeguridad.ValidarPerfilUsuario(SmaSeguridad.UserId, listadoPerfil);
+        }
+
+        /// <summary>
+        /// Función que obtiene listado de perfiles por el usuario actual del sistema y el identificador
+        /// </summary>
+        /// <param name="identificador"></param>
+        /// <returns></returns>
+        public static bool ValidarListadoPerfiles(int identificador)
+        {
+            List<int> perfiles = SmaSeguridad.GetPerfilByUsuarioId(SmaSeguridad.UserId, Functions.ObtenerSistemaId()).ToList();
+
+            return perfiles.Contains(identificador);
+        }
+
+        /// <summary>
+        /// Función que retorna la información del usuario del sistema.
+        /// </summary>
+        /// <returns></returns>
+        public static SmaUsuario ObtenerInformacionUsuario()
+        {
+            return SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { (int)SmaSeguridad.UserId })).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Función que retorna la información de un usuario del sistema.
+        /// </summary>
+        /// <param name="usuarioId">Identificador del usuario.</param>
+        /// <returns></returns>
+        public static SmaUsuario ObtenerInformacionUsuario(int usuarioId)
+        {
+            return SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { usuarioId })).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Función que retorna los email de los usuarios que poseen perfil de jefatura.
+        /// </summary>
+        /// <returns></returns>
+        public static String ObtenerCorreoJefatura()
+        {
+            return Functions.ObtenerCorreoUsuarioPorPerfil(new List<int>(new int[] { (int)EnumPerfil.Jefatura }));
+        }
+
+        /// <summary>
+        /// Función que retorna los email de los usuarios que poseen perfil de fiscalía jefatura.
+        /// </summary>
+        /// <returns></returns>
+        public static String ObtenerCorreoJefaturaFiscalia()
+        {
+            return Functions.ObtenerCorreoUsuarioPorSistemaYPerfil((int)EnumSistema.Sif, new List<int>(new int[] { (int)EnumPerfil.FiscalíaJefatura }));
+        }
+
+        /// <summary>
+        /// Función que retorna los email de los usuarios que poseen perfil de fiscalizador.
+        /// </summary>
+        /// <returns></returns>
+        public static String ObtenerCorreoFiscalizador()
+        {
+            return Functions.ObtenerCorreoUsuarioPorSistemaYPerfil((int)EnumSistema.Sisfa, new List<int>(new int[] { (int)EnumPerfil.JefaturaFiscalizacion }));
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de usuarios que poseen el perfil de instructor.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<SmaUsuario> ObtenerInstructores()
+        {
+            return Functions.ObtenerUsuarioPorPerfil(new List<int>(new int[] { (int)EnumPerfil.Instructor }));
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de usuarios que poseen el perfil de técnico.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<SmaUsuario> ObtenerTecnicos()
+        {
+            return Functions.ObtenerUsuarioPorPerfil(new List<int>(new int[] { (int)EnumPerfil.Tecnico }));
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de usuarios que poseen el perfil de jefe.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<SmaUsuario> ObtenerJefatura()
+        {
+            return Functions.ObtenerUsuarioPorPerfil(new List<int>(new int[] { (int)EnumPerfil.Jefatura }));
+        }
+
+        /// <summary>
+        /// Función que retorna la ruta del directorio temporal de documentos.
+        /// </summary>
+        /// <returns></returns>
+        public static String ObtenerDirectorioTemporalDocumento()
+        {
+            try
+            {
+                return ConfigurationManager.AppSettings["RutaDocumentosTemp"];
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la ruta del directorio de un denuncia determinada.
+        /// </summary>
+        /// <param name="denunciaId">Identificador de la denuncia.</param>
+        /// <returns></returns>
+        public static String ObtenerDirectorioDocumentoDenuncia(int denunciaId)
+        {
+            try
+            {
+                return Path.Combine(ConfigurationManager.AppSettings["RutaDocumentoDenuncia"], denunciaId.ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la ruta del directorio de un procedimiento determinado.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        public static String ObtenerDirectorioDocumentoPreInstruccion(int preInstruccionId)
+        {
+            try
+            {
+                return Path.Combine(ConfigurationManager.AppSettings["RutaDocumentoPreInstruccion"], preInstruccionId.ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la ruta del directorio de un procedimiento determinado.
+        /// </summary>
+        /// <param name="expediente">Expediente del procedimiento sancionatorio.</param>
+        /// <returns></returns>
+        public static String ObtenerDirectorioDocumentoProcesoSancion(string expediente)
+        {
+            try
+            {
+                return Path.Combine(ConfigurationManager.AppSettings["RutaDocumentoProcesoSancion"], expediente);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la ruta del directorio de una medida provisional.
+        /// </summary>
+        /// <param name="expediente">Identificador de la medida provisional.</param>
+        /// <returns></returns>
+        public static String ObtenerDirectorioDocumentoMedidaProvisional(string expediente)
+        {
+            try
+            {
+                var ipServidor = Functions.ObtenerIpServidor(); // Se obtiene la ip del servidor.
+                return Path.Combine(ipServidor.Equals(ConfigurationManager.AppSettings["IpServidorProduccion"])
+                    ? ConfigurationManager.AppSettings["RutaDocumentoMedidaProvisional"]
+                    : ConfigurationManager.AppSettings["RutaDocumentoMedidaProvisional-dev"], expediente);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el identificador del tipo de propuesta.
+        /// </summary>
+        /// <param name="id">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        public static Byte? UltimaPropuestaPreInstruccion(int id)
+        {
+            try
+            {
+                IPreInstruccionPropuesta repository = new RPreInstruccionPropuesta(); // Se crea una instancia al repositorio de propuesta.
+                IRelPropuestaPreInstruccionTipo tipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio tipo de propuesta.
+                var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
+                if (ultimaPropuesta == null) // No existe el registro.
+                    return null;
+                return tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionTipoPropuestaId; // Se obtiene el tipo de la propuesta.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el identificador del tipo de propuesta.
+        /// </summary>
+        /// <param name="id">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        public static String UltimoTipoPropuestaPreInstruccion(int id)
+        {
+            try
+            {
+                IPreInstruccionPropuesta repository = new RPreInstruccionPropuesta(); // Se crea una instancia al repositorio de propuesta.
+                IRelPropuestaPreInstruccionTipo tipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio tipo de propuesta.
+                IPreInstruccionSubTipoPropuesta subtipoRepository = new RPreInstruccionSubTipoPropuesta(); // Se crea una instancia al repositorio de subtipo de propuesta.
+                var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
+                if (ultimaPropuesta == null) // No existe el registro.
+                    return null;
+                var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionSubTipoPropuestaId; // Se obtiene el tipo de la propuesta.
+                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId).GlosaSubTipoPropuesta : null;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna una lista de los tipos de instrumentos disponibles.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<InstrumentoTipo> FetchAllInstrumentoTipo(IList<InstrumentoTipo> listadoInstrumento)
+        {
+            try
+            {
+                var instrumentoDisponible = new int[]
+                {
+                    (int) EnumTipoInstrumento.ResoluciónCalificaciónAmbiental, (int) EnumTipoInstrumento.NormaEmisión,
+                    (int) EnumTipoInstrumento.NormaCalidad,
+                    (int) EnumTipoInstrumento.PlanPrevenciónDescontaminaciónAmbiental, (int) EnumTipoInstrumento.Elusión,
+                    (int) EnumTipoInstrumento.ProgramaCumplimiento, (int) EnumTipoInstrumento.Otro,
+                    (int) EnumTipoInstrumento.NormasInstruccionesCarácterGeneral,
+                    (int) EnumTipoInstrumento.RequerimientoInformación
+                };
+                return listadoInstrumento.Where(i => instrumentoDisponible.Contains(i.InstrumentoTipoId)).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        
+        /// <summary>
+        /// Función que retorna un listado de años desde el 2013 hasta el año actual.
+        /// </summary>
+        /// <returns></returns>
+        public static IEnumerable<Int32> ObtenerFechaHistoricoDropDownList()
+        {
+            try
+            {
+                List<int> añoDropDownList = new List<int>();
+                for (var i = 2013; i <= DateTime.Now.Year; i++)
+                    añoDropDownList.Add(i);
+                return añoDropDownList;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado del año actual - 1, año actual y año actual + 1.
+        /// </summary>
+        /// <returns></returns>
+        public static IEnumerable<Int32> ObtenerRangoFechaDropDownList()
+        {
+            try
+            {
+                List<int> añoExpediente = new List<int>();
+                añoExpediente.Add(DateTime.Today.Year - 1);
+                añoExpediente.Add(DateTime.Today.Year);
+                añoExpediente.Add(DateTime.Today.Year + 1);
+                return añoExpediente;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<SelectListItem> ObtenerInfracciones()
+        {
+            try
+            {
+                IInfraccion infraccionRepository = new RInfraccion();
+                return infraccionRepository.FetchAll().Select(i => new SelectListItem
+                {
+                    Value = i.InfraccionId.ToString(CultureInfo.InvariantCulture),
+                    Text = i.GlosaInfraccion.Substring(0, 60) + " ..."
+                }).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<GroupedSelectListItem> ObtenerClasificacionInfraccion()
+        {
+            try
+            {
+                ICategoriaClasificacionInfraccion categoriaClasificacionInfraccionRepository = new RCategoriaClasificacionInfraccion();
+                IClasificacionInfraccion clasificacionInfraccionRepository = new RClasificacionInfraccion();
+                var listadoClasificacion = clasificacionInfraccionRepository.FetchAll(); // Se obtiene un listado de las clasificaciones de las infracciones.
+                var listadoCategoriaClasificacion = categoriaClasificacionInfraccionRepository.FetchAll(); // Se obtiene un listado de las categorías de las clasificación de una infracción.
+                return (from m in listadoClasificacion
+                        select new GroupedSelectListItem
+                        {
+                            GroupKey = m.CategoriaClasificacionInfraccionId.ToString(),
+                            GroupName =
+                                listadoCategoriaClasificacion.Where(
+                                    c => c.CategoriaClasificacionInfraccionId == m.CategoriaClasificacionInfraccionId)
+                                    .Select(c => c.GlosaCategoria)
+                                    .FirstOrDefault(),
+                            Text = m.GlosaClasificacionInfraccion.Substring(0, 50) + " ...",
+                            Value = m.ClasificacionInfraccionId.ToString()
+                        }).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna una lista de actividades económicas para cargarse en un dropdownlist.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<GroupedSelectListItem> ObtenerActividadEconomica()
+        {
+            try
+            {
+                return (from m in Diccionario.FetchAllActividadEconomicaSubCategoria()
+                        select new GroupedSelectListItem
+                    {
+                        GroupKey = m.ActividadEconomicaCategoriaId.ToString(),
+                        GroupName =
+                            Diccionario.FetchAllActividadEconomicaCategoria().Where(
+                                c => c.ActividadEconomicaCategoriaId == m.ActividadEconomicaCategoriaId)
+                                .Select(c => c.Nombre)
+                                .FirstOrDefault(),
+                        Text = (m.Nombre.Length > 50) ? m.Nombre.Substring(0, 50) + "..." : m.Nombre,
+                        Value = m.ActividadEconomicaSubCategoriaId.ToString() 
+                    }).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de registros de la tabla MateriaAmbientalReceptor de un tipo de receptor afectado determinado.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla TipoReceptorAfectado.</param>
+        /// <returns></returns>
+        public static IList<SelectListItem> ObtenerMateriaReceptor(byte id)
+        {
+            try
+            {
+                return Diccionario.GetMateriaAmbientalReceptorByTipoReceptorId(id).Select(i => new SelectListItem
+                {
+                    Value = i.MateriaAmbientalReceptorId.ToString(CultureInfo.InvariantCulture),
+                    Text = i.Nombre
+                }).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna los email de los encargados del módulo de denuncias para notificación de formulado cargos.
+        /// </summary>
+        /// <returns></returns>
+        public static String GetCorreoEncargadoDenuncia()
+        {
+            try
+            {
+                IParametro parametroRepository = new RParametro(); // Se crea una instancia al repositorio de la tabla Parametro.
+                if (Functions.ObtenerIpServidor().Equals(ConfigurationManager.AppSettings["IpServidorProduccion"]))
+                    return parametroRepository.Get("CorreoDenuncia").Valor;
+                else
+                    return Functions.ObtenerCorreoDesarrolladorSistema();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que valida el acceso del usuario a una pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        public static Boolean ValidarAccesoPreInstruccion(int preInstruccionId)
+        {
+            try
+            {
+                IPreInstruccionInstructor preInstruccionInstructorRepository = new RPreInstruccionInstructor(); // Se crea una instancia al repositorio de la tabla PreInstruccionInstructor.
+                return (preInstruccionInstructorRepository.ValidarEncargadoPreInstruccion(preInstruccionId, SmaSeguridad.UserId) || SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que valida el acceso del usuario a un procedimiento sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la procedimiento sancionatorio.</param>
+        /// <returns></returns>
+        public static Boolean ValidarAccesoProcesoSancion(int procesoSancionId)
+        {
+            try
+            {
+                IProcesoSancionInstructor procesoSancionInstructorRepository = new RProcesoSancionInstructor(); // Se crea una instancia al repositorio de la tabla ProcesoSancionInstructor.
+                return (procesoSancionInstructorRepository.ValidarEncargadoProcesoSancion(procesoSancionId, SmaSeguridad.UserId) || SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que valida el acceso del usuario a una medida provisional determinada.
+        /// </summary>
+        /// <param name="encargadoSancion">Objeto Encargado.</param>
+        /// <returns></returns>
+        public static Boolean ValidarAccesoMedidaProvisional(DataTransferObject.Model.Encargado encargadoSancion)
+        {
+            try
+            {
+                return ((encargadoSancion.TitularId == SmaSeguridad.UserId || encargadoSancion.SuplenteId == SmaSeguridad.UserId || encargadoSancion.TecnicoId == SmaSeguridad.UserId) || SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera un objeto con la información de una notificación determinada.
+        /// </summary>
+        /// <param name="notificaciontipoId">Identificador del tipo de notificación.</param>
+        /// <param name="descripcion">Detalle de la notificación.</param>
+        /// <param name="origenId">Identificador del origen de la notificación.</param>
+        /// <returns></returns>
+        public static NotificacionDto GenerarNotificacion(byte notificaciontipoId, string descripcion, int origenId)
+        {
+            try
+            {
+                INotificacionTipo notificacionTipoRepository = new RNotificacionTipo(); // Se crea una instancia al repositorio de la tabla NotificacionTipo.
+                return new NotificacionDto // Se crea una instancia del objeto NotificacionDto.
+                {
+                    NotificacionTipoId = notificaciontipoId, // Se asocia el tipo de notificación.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual.
+                    Titulo = notificacionTipoRepository.GetById(notificaciontipoId).GlosaNotificacionTipo, // Se asocia el título de la notificación.
+                    Descripcion = descripcion, // Se asocia la descripción de la notificación.
+                    OrigenId = origenId, // Se asocia el identificador del origen de la notificación.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la creación.
+                };
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera un objeto con la información de una notificación determinada.
+        /// </summary>
+        /// <param name="notificaciontipoId">Identificador del tipo de notificación.</param>
+        /// <param name="titulo">Título de la notificación.</param>
+        /// <param name="descripcion">Detalle de la notificación.</param>
+        /// <param name="origenId">Identificador del origen de la notificación.</param>
+        /// <returns></returns>
+        public static NotificacionDto GenerarNotificacion(byte notificaciontipoId, string titulo, string descripcion, int origenId)
+        {
+            try
+            {
+                return new NotificacionDto // Se crea una instancia del objeto NotificacionDto.
+                {
+                    NotificacionTipoId = notificaciontipoId, // Se asocia el tipo de notificación.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual.
+                    Titulo = titulo, // Se asocia el título de la notificación.
+                    Descripcion = descripcion, // Se asocia la descripción de la notificación.
+                    OrigenId = origenId, // Se asocia el identificador del origen de la notificación.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la creación.
+                };
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera un objeto con la información de la persona a quién se le asigna una notificación determinada.
+        /// </summary>
+        /// <param name="notificacionId">Identificador de la notificación.</param>
+        /// <param name="usuarioId">Identificador del usuario.</param>
+        /// <returns></returns>
+        public static NotificacionPersonaDto GenerarNotificacionPersona(int notificacionId, int usuarioId)
+        {
+            try
+            {
+                return new NotificacionPersonaDto // Se crea una instancia del objeto NotificacionPersonaDto.
+                {
+                    NotificacionId = notificacionId, // Se asocia el identificador de la notificación.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = usuarioId // Se asocia el identificador del usuario.
+                };
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de documentos que puede agregar, editar y/o eliminar DSC.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<Byte> ObtenerListadoDocumentoDsc()
+        {
+            return
+                new List<byte>(new byte[]
+                {
+                    (byte) EnumProcesoSancionTipoDocumento.Otros,
+                    (byte) EnumProcesoSancionTipoDocumento.Dictamen,
+                    (byte) EnumProcesoSancionTipoDocumento.Descargos,
+                    (byte) EnumProcesoSancionTipoDocumento.RechazoPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.Suspensión,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcRefundido,
+                    (byte) EnumProcesoSancionTipoDocumento.AprobaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.PresentaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.FormulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesSma,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesDfz,
+                    (byte) EnumProcesoSancionTipoDocumento.ReformulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.SolicitudDiligencias,
+                    (byte) EnumProcesoSancionTipoDocumento.TérminoInvestigación,
+                    (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
+                    (byte) EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio,
+                    (byte) EnumProcesoSancionTipoDocumento.DeclaraNoPresentadoPdc,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz,
+                    (byte) EnumProcesoSancionTipoDocumento.ReaperturaProcedimiento,
+                    (byte) EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio,
+                    (byte) EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado,
+                    (byte) EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.RegistroAsistenciaCumplimiento,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC
+                });
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de estados de DSC.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<Byte> ObtenerListadoEstadoDsc()
+        {
+            return
+                new List<byte>(new byte[]
+                {
+                    (byte) EnumProcesoSancionEstado.Suspendido,
+                    (byte) EnumProcesoSancionEstado.PdcAnálisis,
+                    (byte) EnumProcesoSancionEstado.PdcEjecución,
+                    (byte) EnumProcesoSancionEstado.DictamenProceso,
+                    (byte) EnumProcesoSancionEstado.DictamenEntregado,
+                    (byte) EnumProcesoSancionEstado.DictamenPendiente,
+                    (byte) EnumProcesoSancionEstado.TerminoProbatorio,
+                    (byte) EnumProcesoSancionEstado.FormulaciónDeCargos,
+                    (byte) EnumProcesoSancionEstado.TérminoInvestigación,
+                    (byte) EnumProcesoSancionEstado.TerminoProbatorioConcluido,
+                    (byte) EnumProcesoSancionEstado.ReaperturaFormulaciónDeCargos
+                });
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de documentos que no se pueden eliminar.
+        /// </summary>
+        /// <returns></returns>
+        public static IList<Byte> ObtenerListadoDocumentoSinEliminar()
+        {
+            return
+                new List<byte>(new byte[]
+                {
+                    (byte) EnumProcesoSancionTipoDocumento.Dictamen,
+                    (byte) EnumProcesoSancionTipoDocumento.Descargos,
+                    (byte) EnumProcesoSancionTipoDocumento.RechazoPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.Suspensión,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcRefundido,
+                    (byte) EnumProcesoSancionTipoDocumento.AprobaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.PresentaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.FormulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesSma,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesDfz,
+                    (byte) EnumProcesoSancionTipoDocumento.ReformulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.SolicitudDiligencias,
+                    (byte) EnumProcesoSancionTipoDocumento.TérminoInvestigación,
+                    (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
+                    (byte) EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio,
+                    (byte) EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz,
+                    (byte) EnumProcesoSancionTipoDocumento.ReaperturaProcedimiento,
+                    (byte) EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC,
+                });
+        }
+
+        /// <summary>
+        /// Método que se encarga de actualizar el estado de un listado de procesos de fiscalización.
+        /// </summary>
+        /// <param name="listadoProcesoFiscalizacionId">Listado que contiene indentificadores de procesos de fiscalización.</param>
+        /// <param name="estadoGeneralId">Identificador del estado.</param>
+        public static void ActualizarEstadoProcesoFiscalizacion(IEnumerable<Int32> listadoProcesoFiscalizacionId, int estadoGeneralId)
+        {
+            try
+            {
+                ISisfa sisfaRepository = new RSisfa();// Se crea una instancia al repositorio del servicio de SISFA.
+                IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
+                {
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
+                    try
+                    {
+                        var respuesta = sisfaRepository.ActualizarEstadoDerivacion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, estadoGeneralId, SmaSeguridad.UserId); // Se actualiza el estado del proceso de fiscalización.
+                        if (!respuesta.Respuesta) // Existe un error.
+                            throw new Exception(String.Format("ProcesoFiscalizacionId #{0} -> Error: {1}", procesoFiscalizacionId, respuesta.Mensaje)); // Se levanta la excepción manualmente.
+                    }
+                    catch (Exception ex)
+                    {
+                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        
+        /// <summary>
+        /// Método que se encarga de actualizar el estado de los procesos de fiscalización asociados a un proceso sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        /// <param name="estadoGeneralId">Identificador del estado.</param>
+        public static void ActualizarEstadoProcesoFiscalizacion(int procesoSancionId, int estadoGeneralId)
+        {
+            try
+            {
+                IProcesoSancionAntecedente procesoSancionAntecedenteRepository = new RProcesoSancionAntecedente(); // Se crea una instancia al repositorio de la tabla ProcesoSancionAntecedente.
+                var listadoProcesoFiscalizacionId = procesoSancionAntecedenteRepository.ObtenerListadoAntecedenteId(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización); // Se obtienen los procesos de fiscalización asociados al proceso sancionatorio.
+                SmaHelper.ActualizarEstadoProcesoFiscalizacion(listadoProcesoFiscalizacionId, estadoGeneralId); // Se actualizan los estados de los procesos de fiscalización.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+    }
+}

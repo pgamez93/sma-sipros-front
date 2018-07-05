@@ -1,0 +1,323 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Asociar Titulares";
+    int contador = 1;
+    IList<LibreriaBaseSma.PersonaService.Persona> listadoPersonaUnidadFiscalizable = ViewBag.ListadoPersona;
+    List<int> listadoPersonaId = (listadoPersonaUnidadFiscalizable != null && listadoPersonaUnidadFiscalizable.Count > 0) ? listadoPersonaUnidadFiscalizable.Select(p => p.PersonaId).ToList() : new List<int>();
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Resumen Pre-Instrucción</h4>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                <thead>
+                                    <tr>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (string region in Model.UnidadesFiscalizables.Where(u => !string.IsNullOrEmpty(u.Region)).Select(f => f.Region).Distinct().ToList())
+                                                        {
+                                                            <li><i class="fa fa-map-marker"></i> @region</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-map-marker"></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            <i class="fa fa-signal"></i> <b>@Model.Estado.Nombre</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha Asignación</th>
+                                        <th>Instructor Titular</th>
+                                        <th>Instructor Suplente</th>
+                                        <th>Técnico</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Fecha Asignación">
+                                            @Model.Encargado.FechaRegistro.ToShortDateString()
+                                        </td>
+                                        <td data-label="Instructor Titular">
+                                            @(!string.IsNullOrEmpty(Model.Encargado.Titular) ? Model.Encargado.Titular : "-")
+                                        </td>
+                                        <td data-label="Instructor Suplente">
+                                            @(!string.IsNullOrEmpty(Model.Encargado.Suplente) ? Model.Encargado.Suplente : "-")
+                                        </td>
+                                        <td data-label="Técnico">
+                                            @(!string.IsNullOrEmpty(Model.Encargado.Tecnico) ? Model.Encargado.Tecnico : "-")
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-users"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Titulares Asociados</h4>
+                            @using (Html.BeginForm("AsociarTitular", "PreInstruccion", FormMethod.Post, new { id = "frmAsociarTitular", @class = "form-horizontal" }))
+                            {
+                                @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                                <table id="tblTitular" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>RUT Titular</th>
+                                            <th>Nombre Titular</th>
+                                            <th>Tipo Persona</th>
+                                            <th>Tamaño Empresa</th>
+                                            <th>Seleccionar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (listadoPersonaUnidadFiscalizable.Any())
+                                        {
+                                            foreach (var item in listadoPersonaUnidadFiscalizable)
+                                            {
+                                                <tr id="@item.PersonaId">
+                                                    <td data-label="#">@contador</td>
+                                                    <td data-label="RUT Titular">@item.RutCompleto</td>
+                                                    <td data-label="Nombre Titular">@item.NombreRazonSocial</td>
+                                                    <td data-label="Tipo Persona">
+                                                        @((item.TipoPersona != null) ? item.TipoPersona.Nombre : "Sin Información")
+                                                    </td>
+                                                    <td data-label="Tamaño Empresa">
+                                                        @((item.PersonaTamano != null) ? item.PersonaTamano.Tamano : "Sin Información")
+                                                    </td>
+                                                    <td data-label="Seleccionar">
+                                                        @if (Model.Personas.Any(p => p.PersonaId == item.PersonaId))
+                                                        {
+                                                            <div class="checkbox">
+                                                                <label>
+                                                                    <input type="checkbox" name="chbPersona" checked="checked" value="@item.PersonaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="checkbox">
+                                                                <label>
+                                                                    <input type="checkbox" name="chbPersona" value="@item.PersonaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                contador++;
+                                            }
+                                        }
+                                        @if (listadoPersonaId.Any() && Model.Personas.Any())
+                                        {
+                                            foreach (var item in Model.Personas.Where(p => !listadoPersonaId.Contains(p.PersonaId)))
+                                            {
+                                                <tr id="@item.PersonaId">
+                                                    <td data-label="#">@contador</td>
+                                                    <td data-label="RUT Titular">@item.Rut</td>
+                                                    <td data-label="Nombre Titular">@item.Nombre</td>
+                                                    <td data-label="Tipo Persona">
+                                                        @((!string.IsNullOrEmpty(item.TipoPersona)) ? item.TipoPersona : "Sin Información")
+                                                    </td>
+                                                    <td data-label="Tamaño Empresa">
+                                                        @((item.TipoPersonaTamano != null) ? item.TipoPersonaTamano.Nombre : "Sin Información")
+                                                    </td>
+                                                    <td data-label="Seleccionar">
+                                                        @if (Model.Personas.Any(p => p.PersonaId == item.PersonaId))
+                                                        {
+                                                            <div class="checkbox">
+                                                                <label>
+                                                                    <input type="checkbox" name="chbPersona" checked="checked" value="@item.PersonaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="checkbox">
+                                                                <label>
+                                                                    <input type="checkbox" name="chbPersona" value="@item.PersonaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                contador++;
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                                <div class="divider"></div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <p>
+                                            ¿El titular no aparece? Para realizar una búsqueda <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalBuscarPersona">clic aquí</a>.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <button class="btn btn-default pull-left" type="submit">@ViewBag.Title</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    Html.RenderAction("_Buscar", "Persona", new { tabla = 1 });
+    Html.RenderAction("_Ingresar", "Persona");
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#frmAsociarTitular').submit(function (e) {
+            if ($('#tblTitular tbody input[name=chbPersona]').is(':checked')) {
+                $('.js-loading-bar').modal('show');
+            } else {
+                mostrarVentanaError("Debe escoger al menos un titular para asociarlo a la pre-instrucción.");
+                e.preventDefault();
+            }
+        });
+        $(document).keypress(function (e) {
+            if (e.which == 13) {
+                return false;
+            }
+        });
+    });
+</script>

@@ -1,0 +1,397 @@
+﻿@using DataTransferObject.Model;
+@model DatoProcesoSancion
+
+@{
+    ViewBag.Title = "Agregar Nuevos Antecedentes";
+    int contadorDenuncia = 1, contadorProcesoFiscalizacion = 1, contadorMedidaProvisional = 1;
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Procedimiento Sancionatorio</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Procedimiento Sancionatorio</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Resumen Procedimiento Sancionatorio</h4>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Expediente">
+                                            <i class="fa fa-gavel"></i> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                        </td>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                        {
+                                                            <li><i class="fa fa-map-marker"></i> @region</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-map-marker"></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            <i class="fa fa-signal"></i> <b>@Model.Estado.Nombre</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-file-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Html.BeginForm("AgregarAntecedente", "ProcesoSancion", FormMethod.Post, new { id = "frmAgregarAntecedente", @class = "form-horizontal" }))
+                            {
+                                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                                <ul class="nav nav-tabs responsive">
+                                    <li class="active"><a data-toggle="tab" href="#denuncia"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(l => l.Tipo.Equals("DEN")))</a></li>
+                                    <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (@Model.Antecedentes.Count(l => l.Tipo.Equals("DFZ")))</a></li>
+                                    <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@Model.Antecedentes.Count(l => l.Tipo.Equals("MP")))</a></li>
+                                    <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (@Model.Antecedentes.Count(l => l.Tipo.Equals("RSA")))</a></li>
+                                </ul>
+                                <div class="tab-content responsive">
+                                    <div id="denuncia" class="tab-pane fade in active">
+                                        <a data-backdrop="static" data-toggle="modal" data-target="#modalBuscarDenuncia" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Denuncia</a>
+                                        <div class="top-buffer"></div>
+                                        @if (Model.Antecedentes.Any(l => l.Tipo.Equals("DEN")))
+                                        {
+                                            <table id="tblDenuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Nombre</th>
+                                                        <th>Fecha Ingreso</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                                    {
+                                                        <tr id="@item.AntecedenteId">
+                                                            <td data-label="#">@contadorDenuncia</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Nombre">@item.Nombre</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado">@item.Estado</td>
+                                                            <td data-label="Acción">
+                                                                <ul class="fa-ul">
+                                                                    <li>
+                                                                        <a class="verDetalleDenuncia cursor-pointer" denunciaId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </td>
+                                                        </tr>
+                                                        contadorDenuncia++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <table id="tblDenuncia" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Nombre</th>
+                                                        <th>Fecha Ingreso</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                            <div class="alert alert-info" role="alert">
+                                                El procedimiento sancionatorio no cuenta con ningún antecedente por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="fiscalizacion" class="tab-pane fade in">
+                                        <a data-backdrop="static" data-toggle="modal" data-target="#modalBuscarProcesoFiscalizacion" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Proceso de Fiscalización</a>
+                                        <div class="top-buffer"></div>
+                                        @if (Model.Antecedentes.Any(l => l.Tipo.Equals("DFZ")))
+                                        {
+                                            <table id="tblProcesoFiscalizacion" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Fecha Inicio</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                                    {
+                                                        <tr id="@item.AntecedenteId">
+                                                            <td data-label="#">@contadorProcesoFiscalizacion</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Inicio">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado">@item.Estado</td>
+                                                            <td data-label="Acción">
+                                                                <ul class="fa-ul">
+                                                                    <li>
+                                                                        <a class="verDetalleFiscalizacion cursor-pointer" fiscalizacionId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </td>
+                                                        </tr>
+                                                        contadorProcesoFiscalizacion++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <table id="tblProcesoFiscalizacion" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Fecha Ingreso</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                            <div class="alert alert-info" role="alert">
+                                                El procedimiento sancionatorio no cuenta con ningún antecedente por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="medida" class="tab-pane fade in">
+                                        <a data-backdrop="static" data-toggle="modal" data-target="#modalBuscarMedidaProvisional" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Medida Provisional</a>
+                                        <div class="top-buffer"></div>
+                                        @if (Model.Antecedentes.Any(l => l.Tipo.Equals("MP")))
+                                        {
+                                            <table id="tblMedidaProvisional" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Fecha Inicio</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("MP")))
+                                                    {
+                                                        <tr id="@item.AntecedenteId">
+                                                            <td data-label="#">@contadorMedidaProvisional</td>
+                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Fecha Inicio">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado">@item.Estado</td>
+                                                            <td data-label="Acción">
+                                                                <ul class="fa-ul">
+                                                                    <li>
+                                                                        <a class="verDetalleMedida cursor-pointer" medidaId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </td>
+                                                        </tr>
+                                                        contadorMedidaProvisional++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <table id="tblMedidaProvisional" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Fecha Ingreso</th>
+                                                        <th>Estado</th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                            <div class="alert alert-info" role="alert">
+                                                El procedimiento sancionatorio no cuenta con ningún antecedente por el momento.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div id="reporte" class="tab-pane fade in">
+                                        <div class="alert alert-danger top-buffer" role="alert">
+                                            Funcionalidad en construcción.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px;"></div>
+                                <div class="row">
+                                    <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    Html.RenderAction("_Buscar", "Denuncia");
+    Html.RenderAction("_Buscar", "MedidaProvisional");
+    Html.RenderAction("_Buscar", "ProcesoFiscalizacion");
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#tblDenuncia').on("click", ".linkEliminarDenuncia", function () {
+            var contador = 1;
+            $(this).parent().parent().parent().parent().remove();
+            $("#tblDenuncia tbody tr").each(function () {
+                $(this).find('td:eq(0)').text(contador);
+                contador++;
+            });
+            $('.nav-tabs .active a').html("<i class='fa fa-bullhorn'></i> Denuncias (" + $('#tblDenuncia tbody tr').length + ")");
+        });
+        $('#tblProcesoFiscalizacion').on("click", ".linkEliminarFiscalizacion", function () {
+            var contador = 1;
+            $(this).parent().parent().parent().parent().remove();
+            $("#tblProcesoFiscalizacion tbody tr").each(function () {
+                $(this).find('td:eq(0)').text(contador);
+                contador++;
+            });
+            $('.nav-tabs .active a').html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $('#tblProcesoFiscalizacion tbody tr').length + ")");
+        });
+        $('#tblMedidaProvisional').on("click", ".linkEliminarMedida", function () {
+            var contador = 1;
+            $(this).parent().parent().parent().parent().remove();
+            $("#tblMedidaProvisional tbody tr").each(function () {
+                $(this).find('td:eq(0)').text(contador);
+                contador++;
+            });
+            $('.nav-tabs .active a').html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $('#tblMedidaProvisional tbody tr').length + ")");
+        });
+        function validarDenuncia() {
+            return ($('input[name=hdnDenuncia]').length > 0);
+        }
+        function validarInformeFiscalizacion() {
+            return ($('input[name=hdnProcesoFiscalizacion]').length > 0);
+        }
+        function validarMedidaProvisional() {
+            return ($('input[name=hdnMedidaProvisional]').length > 0);
+        }
+        $('#frmAgregarAntecedente').submit(function (e) {
+            if (validarDenuncia() || validarInformeFiscalizacion() || validarMedidaProvisional()) {
+                $('.js-loading-bar').modal('show');
+                return true;
+            } else {
+                mostrarVentanaError("Debe añadir al menos un nuevo antecedente para asociarlo al procedimiento sancionatorio.");
+            }
+            e.preventDefault();
+        });
+        $(document).keypress(function (e) {
+            if (e.which == 13) {
+                return false;
+            }
+        });
+    });
+</script>

@@ -1,0 +1,168 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Reservar Rol";
+    int procesoSancionTipoId = ObtenerProcesoSancionTipoId(Model.Antecedentes);
+}
+
+@functions {
+    public int ObtenerProcesoSancionTipoId(List<Antecedente> antecedente)
+    {
+        var procesoSancionTipoId = 0;
+        if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
+            return procesoSancionTipoId = 2;
+        if (Model.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
+            return procesoSancionTipoId = 3;
+        return procesoSancionTipoId;
+    }
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-lock"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Html.BeginForm("ReservarRol", "PreInstruccion", FormMethod.Post, new { id = "frmReservarRol", @class = "form-horizontal" }))
+                            {
+                                @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                                <div class="form-group">
+                                    @Html.Label("ddlTipoSancionatorio", "Tipo de Sancionatorio", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.DropDownList("ddlTipoSancionatorio", null, "-", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("ddlAnoSancionatorio", "Año del Sancionatorio", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.DropDownList("ddlAnoSancionatorio", null, "-", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtExpediente", "Rol del Sancionatorio", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.TextBox("txtExpediente", null, new { @class = "form-control", @placeholder = "x-xxx-xxxx", @readonly = "readonly" })
+                                    </div>
+                                </div>
+                                <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var procesoSancionTipoId = @procesoSancionTipoId;
+        var añoActual = @DateTime.Now.Year;
+        var urlUltimoExpediente = '@Url.Action("ObtenerProximoExpedienteDisponible", "PreInstruccion")';
+        restringirTipoSancionatorio();
+        function restringirTipoSancionatorio() {
+            if (procesoSancionTipoId > 0) {
+                $('#ddlTipoSancionatorio').val(procesoSancionTipoId).attr('disabled', true);
+                $('#ddlAnoSancionatorio').val(añoActual);
+                rolSancion();
+            }
+        }
+        $('#ddlTipoSancionatorio').change(function () {
+            rolSancion();
+        });
+        $('#ddlAnoSancionatorio').change(function () {
+            rolSancion();
+        });
+        function rolSancion() {
+            if (!isNaN(parseInt($('#ddlTipoSancionatorio').val())) && !isNaN(parseInt($('#ddlAnoSancionatorio').val()))) {
+                var tipoSancionatorio = $('#ddlTipoSancionatorio option:selected').text().substring(0, 1);
+                var añoFechaFdC = $('#ddlAnoSancionatorio').val().substring(0, 4);
+                $.ajax({
+                    url: urlUltimoExpediente,
+                    type: 'POST',
+                    data: { tipoSancionId: tipoSancionatorio, añoSancionatorio: añoFechaFdC },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            $('#txtExpediente').val(tipoSancionatorio + '-' + data.numeroSancionatorio + '-' + añoFechaFdC);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        $('#txtExpediente').val('');
+                        mostrarVentanaError("Ha ocurrido un error al obtener el rol del sancionatorio. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else
+                $('#txtExpediente').val('x-xxx-xxxx');
+        }
+        function validarTipoSancionatorio() {
+            if (isNaN(parseInt($('#ddlTipoSancionatorio').val()))) {
+                mensajeErrorTooltipInput($('#ddlTipoSancionatorio'), 'Seleccione un Tipo de Sancionatorio.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput($('#ddlTipoSancionatorio'), '', false);
+                return true;
+            }
+        }
+        function validarAnoSancionatorio() {
+            if (isNaN(parseInt($('#ddlAnoSancionatorio').val()))) {
+                mensajeErrorTooltipInput($('#ddlAnoSancionatorio'), 'Seleccione el Año del Sancionatorio.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput($('#ddlAnoSancionatorio'), '', false);
+                return true;
+            }
+        }
+        function validarExpediente() {
+            if ($('#txtExpediente').val().length < 10 || $('#txtExpediente').val() === "x-xxx-xxxx") {
+                mensajeErrorTooltipInput($('#txtExpediente'), 'No cuenta con el formato correcto.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput($('#txtExpediente'), '', false);
+                return true;
+            }
+        }
+        $('#frmReservarRol').submit(function (e) {
+            if (validarTipoSancionatorio() && validarAnoSancionatorio() && validarExpediente())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+    });
+</script>

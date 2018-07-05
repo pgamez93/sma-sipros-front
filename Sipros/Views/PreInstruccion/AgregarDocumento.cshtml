@@ -1,0 +1,157 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Agregar Documento";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-file-text-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @using (Html.BeginForm("AgregarDocumento", "PreInstruccion", FormMethod.Post, new { id = "frmAgregarDocumento", @class = "form-horizontal", enctype = "multipart/form-data" }))
+                        {
+                            @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                            <div class="form-group">
+                                @Html.Label("txtOrden", "Orden", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtOrden", (int)ViewBag.OrdenDocumento, new { @class = "form-control", @readonly = "readonly" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("ddlTipoDocumento", null, "-", new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtFechaDocumento", "Fecha Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <div class="input-group date" id="datetimepicker">
+                                        @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                        <span class="input-group-addon">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtNombre", null, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                </div>
+                            </div>
+                            <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#datetimepicker').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            disabledDates: [
+                moment("12/25/2016"),
+            ],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es',
+        });
+        function validarTipoDocumento() {
+            if (isNaN(parseInt($('#ddlTipoDocumento').val()))) {
+                mensajeErrorTooltip('ddlTipoDocumento', 'Seleccione un Tipo de Documento.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('ddlTipoDocumento', '', false);
+                return true;
+            }
+        }
+        $('#ddlTipoDocumento').blur(validarTipoDocumento);
+        function validarNombreDocumento() {
+            if ($('#txtNombre').val().length < 4) {
+                mensajeErrorTooltip('txtNombre', 'Mínimo 4 caracteres.', true);
+                return false;
+            } else if (!$('#txtNombre').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                mensajeErrorTooltip('txtNombre', 'El nombre del documento contiene caracteres no válidos.', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNombre', '', false);
+                return true;
+            }
+        }
+        $('#txtNombre').blur(validarNombreDocumento);
+        function validarFile() {
+            if ($('#flDocumento').val().length == 0) {
+                mostrarVentanaError('Favor de adjuntar un documento.');
+                return false;
+            } else
+                return true;
+        }
+        $('#frmAgregarDocumento').submit(function (e) {
+            if (validarTipoDocumento() && validarNombreDocumento() && validarFile())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombre").val() === "") {
+                $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento();
+            }
+        }).on('filecleared', function (event) { });
+    });
+</script>

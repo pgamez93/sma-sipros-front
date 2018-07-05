@@ -1,0 +1,464 @@
+﻿
+@{
+    ViewBag.Title = "Agrupar Pre-Instrucción";
+}
+
+<style type="text/css">
+    .panel-accion-ficha button i {
+        color: #fff;
+    }
+</style>
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-files-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (IsPost)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h4>Información del Proceso</h4>
+                                    <p>Se ha envíado la propuesta de la agrupación de pre-instrucciones satisfactoriamente, por lo que hay que esperar la respuesta (aprobación o rechazo) de la jefatura.</p>
+                                    <p>Para ir directamente a visualizar las propuestas pendientes @Html.ActionLink("clic aquí", "Pendiente", "Propuesta", null, new { @style = "font-weight: bold;" }).</p>
+                                    <p>Para realizar una nueva propuesta de agrupación de pre-instrucciones @Html.ActionLink("clic aquí", "AgruparPreInstruccion", null, new { @style = "font-weight: bold;" }).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                @using (Html.BeginForm("AgruparPreInstruccion", "PreInstruccion", FormMethod.Post, new { id = "frmAgruparPreInstruccion", @class = "form-horizontal", @autocomplete = "off" }))
+                                {
+                                    @Html.Hidden("hdnInstructor")
+                                    @Html.Hidden("hdnSuplente")
+                                    @Html.Hidden("hdnTecnico")
+                                    <fieldset class="panel-accion-ficha">
+                                        <legend class="panel-accion-ficha">Buscador</legend>
+                                        <div class="row">
+                                            <i class="fa fa-search"></i> <b>Buscador:</b> RUT Titular, Nombre Titular o Unidad Fiscalizable
+                                        </div>
+                                        <div class="row">
+                                            <div class="form-group">
+                                                <div class="col-md-10">
+                                                    <div class="input-group">
+                                                        @Html.TextBox("txtBuscador", null, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                                        <span class="input-group-btn">
+                                                            <button class="btn btn-default pull-left" type="button" id="btnBuscar"><i class="fa fa-search"></i> Buscar</button>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="panel-accion-ficha">
+                                        <legend class="panel-accion-ficha">Pre-Instrucción</legend>
+                                        <table id="tblPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Antecededentes</th>
+                                                    <th>Titular</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Estado</th>
+                                                    <th>Instructor</th>
+                                                    <th>Suplente</th>
+                                                    <th>&nbsp;</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </fieldset>
+                                    <fieldset class="panel-accion-ficha">
+                                        <legend class="panel-accion-ficha">Propuesta a la Jefatura</legend>
+                                        <div class="form-group">
+                                            @Html.Label("txtDetalle", "Motivo/Razón", new { @class = "col-sm-5 control-label" })
+                                            <div class="col-sm-7">
+                                                @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    <button class="btn btn-default pull-right" id="btnEnviar" type="submit">Enviar Propuesta</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modalBuscarPreInstruccion" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+            <div class="modal-dialog" style="width: 70%" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        <h4 class="modal-title">Resultado de Pre-Instrucciones</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <table id="tblResultadoPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Antecededentes</th>
+                                                <th>Titular</th>
+                                                <th>Unidad Fiscalizable</th>
+                                                <th>Estado</th>
+                                                <th>Instructor</th>
+                                                <th>Suplente</th>
+                                                <th>Detalle</th>
+                                                <th>Seleccionar</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" id="btnBuscadorCancelar" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                        <button type="button" id="btnBuscadorAceptar" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modalEncargado" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        <h4 class="modal-title">Asignar Encargados</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form action="#" class="form-horizontal">
+                                    <div class="form-group">
+                                        @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlSuplente", "Suplente", new { @class = "col-md-3 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" id="btnCancelar" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                        <button type="button" id="btnAceptar" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modalSubmit" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        <h4 class="modal-title">Información</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p>¿Desea asignar un instructor suplente y/o técnico a las pre-instrucciones agrupadas?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" id="btnAceptarEncargado" class="btn btn-default"><i class="fa fa-check"></i> Si</button>
+                        <button type="button" id="btnCancelarEncargado" class="btn btn-default"><i class="fa fa-times"></i> No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscarPreInstruccion = '@Url.Action("ListadoBuscadorAgrupacion", "PreInstruccion")';
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var nombreInstructor;
+        function obtenerPreInstruccionId() {
+            var preinstruccionId = [];
+            if ($('#tblPreInstruccion tbody').find('tr').length) {
+                $('#tblPreInstruccion tbody tr').each(function (i, row) {
+                    preinstruccionId.push($(row).attr('id'));
+                });
+            } else {
+                preinstruccionId.push("0");
+            }
+            return preinstruccionId.join(",");
+        }
+        function obtenerAntecedente(listadoAntecedente) {
+            var html = "";
+            if (listadoAntecedente.length > 1) {
+                html += "<ul class='sin-orden'>";
+                $.each(listadoAntecedente, function (i, item) {
+                    html += "<li>" + item.Expediente + "</li>";
+                });
+                html += "</ul>";
+            } else {
+                html = listadoAntecedente[0].Expediente;
+            }
+            return html;
+        }
+        function obtenerTitular(listadoTitular) {
+            var html = "";
+            if (listadoTitular.length > 0) {
+                if (listadoTitular.length > 1) {
+                    html += "<ul class='sin-orden'>";
+                    $.each(listadoTitular, function (i, item) {
+                        html += "<li>" + item.Nombre + "</li>";
+                    });
+                    html += "</ul>";
+                } else {
+                    html = listadoTitular[0].Nombre;
+                }
+            } else {
+                html = "-";
+            }
+            return html;
+        }
+        function obtenerUnidadFiscalizable(listadoUnidadFiscalizable) {
+            var html = "";
+            if (listadoUnidadFiscalizable.length > 1) {
+                html += "<ul class='sin-orden'>";
+                $.each(listadoUnidadFiscalizable, function (i, item) {
+                    html += "<li>" + item.Nombre + "</li>";
+                });
+                html += "</ul>";
+            } else {
+                html = listadoUnidadFiscalizable[0].Nombre;
+            }
+            return html;
+        }
+        $('#btnBuscar').click(function () {
+            var html = "", cont = 1;
+            if ($('#txtBuscador').val().length > 2) {
+                $('#tblResultadoPreInstruccion tbody').empty();
+                $.ajax({
+                    url: urlBuscarPreInstruccion,
+                    type: 'POST',
+                    data: { textoBusqueda: $('#txtBuscador').val().trim(), preinstruccionId: obtenerPreInstruccionId() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoPreInstruccion != null && data.listadoPreInstruccion.length > 0) {
+                                $.each(data.listadoPreInstruccion, function (i, preinstruccion) {
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td>" + ((preinstruccion.Antecedentes != null) ? obtenerAntecedente(preinstruccion.Antecedentes) : "-") + "</td>";
+                                    html += "<td>" + ((preinstruccion.Personas != null) ? obtenerTitular(preinstruccion.Personas) : "-") + "</td>";
+                                    html += "<td>" + ((preinstruccion.UnidadesFiscalizables != null) ? obtenerUnidadFiscalizable(preinstruccion.UnidadesFiscalizables) : "-") + "</td>";
+                                    html += "<td>" + ((preinstruccion.Estado != null) ? preinstruccion.Estado.Nombre : "-") + "</td>";
+                                    html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.TitularId != null) ? preinstruccion.Encargado.Titular : "-") : "-") + "</td>";
+                                    html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.SuplenteId != null) ? preinstruccion.Encargado.Suplente : "-") : "-") + "</td>";
+                                    html += "<td nowrap><a href='" + (urlFichaPreInstruccion + "/" + preinstruccion.PreInstruccion.PreInstruccionId) + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPreInstruccion' value='" + preinstruccion.PreInstruccion.PreInstruccionId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='9' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoPreInstruccion').append(html);
+                            $('#modalBuscarPreInstruccion').modal('show');
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar una pre-instrucción.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        $('#btnBuscadorCancelar').click(function() {
+            $('#txtBuscador').val('');
+        });
+        function validarInstructor() {
+            var resp = true;
+            nombreInstructor = undefined;
+            if ($('#tblPreInstruccion > tbody > tr').length > 0) {
+                $('#tblPreInstruccion tbody tr').each(function (i, row) {
+                    if ($(row).find('td:eq(5)').text().trim() != "-") {
+                        nombreInstructor = $(row).find('td:eq(5)').text().trim();
+                        return false;
+                    }
+                });
+            }
+            $("input[name='chbPreInstruccion']:checked").each(function () {
+                var fila = $(this).closest("tr");
+                if (nombreInstructor === undefined) {
+                    if (fila.find('td:eq(5)').text().trim() != "-") {
+                        nombreInstructor = fila.find('td:eq(5)').text().trim();
+                    }
+                } else {
+                    if ((fila.find('td:eq(5)').text().trim() == nombreInstructor) || (fila.find('td:eq(5)').text().trim() == "-")) {
+                        return;
+                    } else {
+                        resp = false;
+                        return false;
+                    }
+                }
+            });
+            return resp;
+        }
+        $('#btnBuscadorAceptar').click(function () {
+            if ($('input[name=chbPreInstruccion]').is(':checked')) {
+                var html = "", contador = ($('#tblPreInstruccion tbody tr').length + 1);
+                if (validarInstructor()) {
+                    $("input[name=chbPreInstruccion]:checked").each(function () {
+                        var fila = $(this).closest("tr");
+                        html += "<tr id='" + $(this).val() + "'>";
+                        html += "<td>" + contador + "</td>";
+                        html += "<td nowrap>" + fila.find('td:eq(1)').html() + "</td>";
+                        html += "<td>" + fila.find('td:eq(2)').text() + "</td>";
+                        html += "<td>" + fila.find('td:eq(3)').text() + "</td>";
+                        html += "<td>" + fila.find('td:eq(4)').text() + "</td>";
+                        html += "<td>" + fila.find('td:eq(5)').text() + "</td>";
+                        html += "<td>" + fila.find('td:eq(6)').text() + "</td>";
+                        html += "<td style='display:none;'>";
+                        html += "<input type='hidden' name='hdnPreInstruccion' value='" + $(this).val() + "' />";
+                        html += "</td>";
+                        html += "<td nowrap><ul class='fa-ul'><li><a href='" + (urlFichaPreInstruccion + "/" + $(this).val()) + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></li>";
+                        html += "<li><a class='linkEliminarPreInstruccion cursor-pointer'><i class='fa fa-ban'></i> Eliminar</a></li></ul></td>";
+                        html += "</tr>";
+                        contador++;
+                    });
+                    $('#txtBuscador').val('');
+                    $('#tblPreInstruccion tbody').append(html);
+                    $('#modalBuscarPreInstruccion').modal('hide');
+                    $('#tblResultadoPreInstruccion tbody').empty();
+                } else {
+                    mostrarVentanaInformacion("Solo se pueden agrupar pre-instrucciones que posean el mismo instructor.", 500);
+                }
+            } else {
+                mostrarVentanaInformacion("Debe escoger al menos una pre-instrucción para agruparla.");
+            }
+        });
+        $('#tblPreInstruccion').on("click", ".linkEliminarPreInstruccion", function () {
+            var contador = 1;
+            $(this).parent().parent().parent().parent().remove();
+            $("#tblPreInstruccion tbody tr").each(function () {
+                $(this).find('td:eq(0)').text(contador);
+                contador++;
+            });
+
+        });
+        function validarPreInstruccion() {
+            if ($('#tblPreInstruccion tbody tr').length > 1) {
+                return true;
+            } else {
+                mostrarVentanaError("Para realizar una agrupación se deben indicar dos o más preinstrucciones. Favor de asociar otra pre-instrucción.");
+                return false;
+            }
+        }
+        function validarDetalle() {
+            if ($('#txtDetalle').val().length == 0) {
+                mostrarVentanaInformacion("Falta declarar el motivo/razón de la agrupación de las pre-instrucciones seleccionadas.");
+                return false;
+            } else {
+                return true;
+            }
+        }
+        function validarSelectInstructor() {
+            if (isNaN(parseInt($('#ddlInstructor').val())))
+                return false;
+            else
+                return true;
+        }
+        function validarSelectTecnico() {
+            if (isNaN(parseInt($('#ddlTecnico').val())))
+                return false;
+            else
+                return true;
+        }
+        function validarEncargados() {
+            $("#ddlInstructor option").filter(function () {
+                return $(this).text().trim() == nombreInstructor.trim().toUpperCase();
+            }).prop('selected', true);
+            $('#modalSubmit').modal('show');
+        }
+        function callBack(value) {
+            if (value) {
+                $('.js-loading-bar').modal('show');
+                $('#frmAgruparPreInstruccion').submit();
+            }
+        }
+        $('#btnAceptarEncargado').click(function () {
+            $('#modalSubmit').modal('hide');
+            $('#modalEncargado').modal('show');
+        });
+        $('#btnCancelarEncargado').click(function () {
+            $('#hdnInstructor').val($('#ddlInstructor').val());
+            $('#modalSubmit').modal('hide');
+            callBack(true);
+        });
+        $('#btnCancelar').click(function () {
+            $('#modalEncargado').modal('hide');
+        });
+        $('#btnAceptar').click(function () {
+            if (validarSelectInstructor() || validarSelectTecnico()) {
+                if (!isNaN(parseInt($('#ddlInstructor').val())))
+                    $('#hdnInstructor').val($('#ddlInstructor').val());
+                if (!isNaN(parseInt($('#ddlSuplente').val())))
+                    $('#hdnSuplente').val($('#ddlSuplente').val());
+                if (!isNaN(parseInt($('#ddlTecnico').val())))
+                    $('#hdnTecnico').val($('#ddlTecnico').val());
+                $('#modalEncargado').modal('hide');
+                callBack(true);
+            } else {
+                mostrarVentanaInformacion("Debe seleccionar un instructor o un técnico obligatoriamente.");
+            }
+        });
+        $('#btnEnviar').click(function (e) {
+            if (validarPreInstruccion() && validarDetalle()) {
+                validarEncargados();
+            }
+            e.preventDefault();
+        });
+    });
+</script>

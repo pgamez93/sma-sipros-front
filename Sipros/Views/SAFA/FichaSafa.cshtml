@@ -1,0 +1,408 @@
+﻿@using LibreriaBaseSma;
+@using LibreriaBaseSma.Base
+@using LibreriaBaseSma.Servicios
+@{
+    Layout = null;
+
+    var esAdministrador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.Administrador);
+    var esAdminSAFA = SmaHelper.ValidarListadoPerfiles(RolesSAFA.GestorSAFA);
+    var esAprobador = SmaHelper.ValidarListadoPerfiles(RolesSAFA.AprobadorSAFA);
+    var esSolicitante = SmaHelper.ValidarListadoPerfiles(RolesSAFA.SolicitanteSAFA);
+
+    LibreriaBaseSma.SafaService.SafaRepositorioDto safaRepositorioDto = ViewBag.safaRepositorio;
+    LibreriaBaseSma.SafaService.SafaBitacoraDto safaBitacoraDto = ViewBag.safaBitacora;
+
+    List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable> listadoUnidadFiscalizable = ViewBag.listadoUF;
+    List<LibreriaBaseSma.DiccionarioService.Region> listadoRegion = ViewBag.listadoRegion;
+    List<LibreriaBaseSma.SafaService.ActividadFiscalizacionTipoDto> listadoActividadFiscalizacionTipo = ViewBag.listadoActividad;
+
+    List<LibreriaBaseSma.InstrumentoService.Instrumento> listadoInstrumentos = ViewBag.listadoInstrumentos;
+    List<LibreriaBaseSma.SafaService.SafaRepositorioObservacionDto> listadoObservaciones = ViewBag.listadoObservaciones;
+    Dictionary<int, LibreriaBaseSma.SafaService.DocumentoDto> listadoDocumentos = ViewBag.listadoDocumentos;
+    List<LibreriaBaseSma.DiccionarioService.MateriaFiscalizacion> listadoMateriaFiscalizacion = ViewBag.listadoMateriaFiscalizacion;
+    List<LibreriaBaseSma.Servicios.DenunciaClass> listadoDenuncias = ViewBag.listadoDenuncias;
+    List<LibreriaBaseSma.SafaService.SafaMotivoDto> listadoMotivos = ViewBag.listadoMotivos;
+    List<LibreriaBaseSma.InstrumentoService.Instrumento> listadoProgramaCumplimiento = ViewBag.listadoProgramaCumplimiento;
+    List<LibreriaBaseSma.InstrumentoService.Instrumento> listadoMedida = ViewBag.listadoMedida;
+    List<LibreriaBaseSma.DiccionarioService.OrganismoPublico> listadoOrganismos = ViewBag.listadoOrganismos;
+    List<LibreriaBaseSma.SafaService.DocumentoDto> listadoDocumentosAntecedentes = ViewBag.listadoDocumentosAntecedentes;
+    List<LibreriaBaseSma.SiprosService.ProcesoSancion> listadoResoluciones = ViewBag.listadoResoluciones;
+
+    string etapaCod = ViewBag.etapaCod;
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="row equal">
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+
+                        <h4><i class="fa fa-wpforms" aria-hidden="true"></i> Información Básica </h4>
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <div class="form-horizontal">
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Número SAFA</label>
+                                    <div class="col-md-7">@safaRepositorioDto.SafaNumero</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Origen de la solicitud</label>
+                                    <div class="col-md-7">@safaRepositorioDto.SafaOrigen.NombreSafaOrigen</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Región</label>
+                                    <div class="col-md-7">
+                                        <ul class="fa-ul">
+                                            @foreach (var region in safaRepositorioDto.SafaRepositorioRegion)
+                                            {
+                                                <li><i class="fa-li fa fa-map-marker"></i> @listadoRegion.FirstOrDefault(r => r.RegionId == region.RegionId).Sigla</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Unidad Fiscalizable</label>
+                                    <div class="col-md-7">
+                                        <ul class="fa-ul">
+                                            @foreach (var safaUF in safaRepositorioDto.SafaRepositorioUnidadFiscalizable)
+                                            {
+                                                var unidadFiscalizable = listadoUnidadFiscalizable.FirstOrDefault(r => r.UnidadFiscalizableId == safaUF.UnidadFiscalizableId);
+                                                <li><a href="/Ficha/UnidadFiscalizable/@unidadFiscalizable.UnidadFiscalizableId" target="_blank"><i class="fa-li fa fa-industry"></i> @unidadFiscalizable.Nombre</a></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                @if ((safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "OFC" || safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "ROI") && @safaRepositorioDto.CausaSolicitud != string.Empty)
+                                {
+                                    <div class="form-group">
+                                        <label class="col-md-5 control-label">Causa Solicitud</label>
+                                        <div class="col-md-7">@safaRepositorioDto.CausaSolicitud</div>
+                                    </div>
+                                }
+
+                                @if ((safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "MPR" || safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "MUT") && @safaRepositorioDto.FechaLimite != null)
+                                {
+                                    <div class="form-group">
+                                        <label class="col-md-5 control-label">Fecha Limite</label>
+                                        <div class="col-md-7">@(safaRepositorioDto.FechaLimite == null ? "" : safaRepositorioDto.FechaLimite?.ToShortDateString())</div>
+                                    </div>
+                                }
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Descripción</label>
+                                    <div class="col-md-7">@safaRepositorioDto.Descripcion</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Actividad Propuesta</label>
+                                    <div class="col-md-7">
+                                        @{
+                                            if (safaRepositorioDto.SafaActividadFiscalizacionTipo != null)
+                                            {
+                                                foreach (var actividad in safaRepositorioDto.SafaActividadFiscalizacionTipo)
+                                                {
+                                                    @listadoActividadFiscalizacionTipo.FirstOrDefault(a => a.ActividadFiscalizacionTipoId == actividad.ActividadFiscalizacionTipoId).GlosaActividadTipo.ToString()<br />
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Propuesta Mes Inicio</label>
+                                    <div class="col-md-7">@Mes.ObtenerNombre(safaRepositorioDto.MesInicio.GetValueOrDefault())</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Fecha Registro</label>
+                                    <div class="col-md-7">
+                                        @if (safaBitacoraDto != null)
+                                        {
+                                            @safaBitacoraDto.FechaRegistro.ToShortDateString()
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="col-md-5 control-label">Usuario</label>
+                                    <div class="col-md-7">
+                                        @if (safaBitacoraDto != null)
+                                        {
+                                            @SmaHelper.ObtenerInformacionUsuario(safaBitacoraDto.UsuarioId).NombreCompleto
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (safaRepositorioDto.ProcesoFiscalizacionSafa != null)
+                                {
+                                    if (safaRepositorioDto.ProcesoFiscalizacionSafa.Any())
+                                    {
+                                        <div class="form-group">
+                                            <label class="col-md-5 control-label">Asociación</label>
+                                            <div class="col-md-7">
+                                                <ul class="fa-ul">
+                                                    @foreach (var PFSAFA in safaRepositorioDto.ProcesoFiscalizacionSafa)
+                                                    {
+                                                        <li><a href="@Url.Action("Expediente", "Fiscalizacion", new {id = PFSAFA.ProcesoFiscalizacionId})" target="_blank"><i class="fa-li fa fa-sign-in"></i> @PFSAFA.ProcesoFiscalizacionId</a></li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-list-alt" aria-hidden="true"></i> Antecedentes</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+                            @{
+                                if (safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "DNC")
+                                {
+                                    if (listadoDenuncias.Count > 0)
+                                    {
+                                        <ul class="fa-ul" style="margin-left: 3px;">
+                                            @foreach (var denuncia in listadoDenuncias)
+                                            {
+                                                string[] titulares = denuncia.NombreTitular.Split('|').ToArray();
+
+                                                <li>
+                                                    <a href="/Ficha/Denuncia/@denuncia.DenunciaId" target="_black"><i class="fa fa-eye"></i> @denuncia.Expediente - @denuncia.NombreDenuncia</a>
+
+                                                    @if (titulares.Any())
+                                                    {
+                                                        <ul class="fa-ul" style="margin-bottom: 10px;">
+                                                            @foreach (var titular in titulares)
+                                                            {
+                                                                if (!string.IsNullOrEmpty(titular))
+                                                                {
+                                                                    <li><i class="fa-li fa fa-user-circle-o" aria-hidden="true"></i> @titular</li>
+                                                                }
+                                                            }
+                                                        </ul>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                }
+                                else if (safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "OFC")
+                                {
+                                    <ul class="fa-ul" style="margin-left: 3px;">
+                                        @foreach (var motivo in listadoMotivos)
+                                        {
+                                            string nombreMOT = $"Motivo: {motivo.NombreSafaMotivo}";
+                                            <li><i class="fa-li fa fa-align-left" aria-hidden="true"></i> @nombreMOT</li>
+                                        }
+
+                                    </ul>
+                                    if (listadoResoluciones.Count > 0)
+                                    {
+                                        <br />
+                                        <h5><i class="fa fa-gavel" aria-hidden="true"></i> Procesos Sancionatorios</h5>
+
+                                        <ul class="fa-ul" style="margin-left: 3px;">
+                                            @foreach (var resolucion in listadoResoluciones)
+                                            {
+                                                string nombreRS = $"{resolucion.Expediente} [{resolucion.Estado.Nombre}]";
+
+                                                <li>
+                                                    <i class="fa-li fa fa-file" aria-hidden="true"></i> @nombreRS
+
+                                                    <ul class="fa-ul">
+                                                        @foreach (var docRS in resolucion.Documentos)
+                                                        {
+                                                            string nombreDocRS = $"{docRS.Nombre} [{docRS.Fecha.ToShortDateString()}]";
+                                                            <li><i class="fa-li fa fa-file-archive-o fa-xs" aria-hidden="true"></i> @nombreDocRS</li>
+                                                        }
+                                                    </ul>
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                }
+                                else if (safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "PDC")
+                                {
+                                    <ul class="fa-ul" style="margin-left: 3px;">
+                                        @foreach (var programaCumplimiento in listadoProgramaCumplimiento)
+                                        {
+                                            string nombrePDC = $"Instrumento: {programaCumplimiento.DescripcionCorta}";
+                                            <li><i class="fa-li fa fa-file" aria-hidden="true"></i> @nombrePDC</li>
+                                        }
+                                    </ul>
+                                }
+                                else if (safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "MPR" || safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "MUT")
+                                {
+                                    <ul class="fa-ul" style="margin-left: 3px;">
+                                        @foreach (var medida in listadoMedida)
+                                        {
+                                            string nombreMED = $"Instrumento: {medida.DescripcionCorta}";
+                                            <li><i class="fa-li fa fa-file" aria-hidden="true"></i> @nombreMED</li>
+                                        }
+                                    </ul>
+                                }
+                                else if (safaRepositorioDto.SafaOrigen.CodigoSafaOrigen == "ROI")
+                                {
+                                    <ul class="fa-ul" style="margin-left: 3px;">
+                                        @foreach (var docAntecedente in listadoDocumentosAntecedentes)
+                                        {
+                                            string nombreDocAnt = $"{@docAntecedente.NombreArchivo} [{(docAntecedente.FechaDocumento == null ? "" : docAntecedente.FechaDocumento?.ToShortDateString())}]";
+                                            <li>
+                                                <a href='@Url.Action("Descargar", "SAFA", new {id = @docAntecedente.DocumentoId})' title='Descargar'
+                                                   target="_blank">
+                                                    <i class="fa fa-download fa-xs" aria-hidden="true"></i> @nombreDocAnt
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                    <br />
+                                    <h5><i class="fa fa-users" aria-hidden="true"></i> Organismo(s)</h5>
+
+                                    <ul class="fa-ul" style="margin-left: 3px;">
+                                        @foreach (var organismo in listadoOrganismos)
+                                        {
+                                            <li><i class="fa fa-user-circle-o" aria-hidden="true"></i> @organismo.Nombre</li>
+                                        }
+                                    </ul>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row equal">
+            <div class="col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-wrench" aria-hidden="true"></i> Instrumentos</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <ul class="fa-ul" style="margin-left: 3px;">
+                                @if (safaRepositorioDto.esElusion)
+                                {
+                                    <li><i class="fa fa-file-archive-o" aria-hidden="true"></i> SAFA corresponde a una elusión</li>
+                                }
+
+                                @foreach (var instrumentoSma in listadoInstrumentos)
+                                {
+                                    if (instrumentoSma.TipoInstrumentoId == 1)
+                                    {
+                                        <li><a href="/Ficha/RCA/@instrumentoSma.InstrumentoSmaId" target="_black"><i class="fa fa-cogs"></i> @instrumentoSma.DescripcionLarga</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a href="@instrumentoSma.LinkDocumentoExterno" target="_black"><i class="fa fa-cogs"></i> @instrumentoSma.DescripcionLarga</a></li>
+                                    }
+                                }
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row equal">
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa fa-book" aria-hidden="true"></i> Materias</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <ul class="fa-ul" style="margin-left: 3px;">
+                                @foreach (var materiaFiscalizacion in listadoMateriaFiscalizacion)
+                                {
+                                    <li><i class="fa fa-align-left" aria-hidden="true"></i> @materiaFiscalizacion.Descripcion</li>
+                                }
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-file-archive-o" aria-hidden="true"></i> Documentos</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <ul class="list-unstyled">
+                                @foreach (var doc in listadoDocumentos)
+                                {
+                                    <li>
+                                        <a href='@Url.Action("Descargar", "SAFA", new {id = @doc.Value.DocumentoId})' title='Descargar' target="_blank">
+                                            <i class="fa fa-download fa-xs" aria-hidden="true"></i> @doc.Value.NombreArchivo
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-commenting-o" aria-hidden="true"></i> Observaciones</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <ul class="fa-ul" style="margin-left: 3px;">
+                                @foreach (var observacion in listadoObservaciones)
+                                {
+                                    string nombreObs = $"{observacion.SafaRepositorioEtapa.SafaEtapa.NombreSafaEtapa.ToUpper()} - {observacion.Observacion}";
+                                    <li><i class="fa fa-comments-o" aria-hidden="true"></i> @nombreObs</li>
+                                }
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4><i class="fa fa-history" aria-hidden="true"></i> Bitácora</h4>
+
+                        <div class="row" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+
+                            <ul class="fa-ul" style="margin-left: 3px;">
+                                @foreach (var bitacora in safaRepositorioDto.SafaBitacora.OrderBy(b => b.FechaRegistro))
+                                {
+                                    string glosaBitacora = $"{bitacora.FechaRegistro.ToShortDateString()} {bitacora.FechaRegistro.ToShortTimeString()}";
+                                    string descripcionBitacora = $"{bitacora.BitacoraDescripcion}";
+
+                                    <li>
+                                        <i class="fa fa-caret-right" aria-hidden="true"></i>
+                                        <em>@glosaBitacora</em> @descripcionBitacora
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

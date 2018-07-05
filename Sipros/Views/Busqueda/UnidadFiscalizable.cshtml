@@ -1,0 +1,273 @@
+﻿@using LibreriaBaseSma.BusquedaService
+@model List<UnidadFiscalizable>
+
+@{
+    ViewBag.Title = "Buscar Unidad Fiscalizable";
+    //bool tipo = ViewBag.Tipo;
+
+    //TimeSpan hr = TimeSpan.FromHours(1);
+    //TimeSpan inicio = TimeSpan.Parse("08:00:00");
+    //TimeSpan termino = TimeSpan.Parse(inicio.Add(hr).ToString());
+
+    bool existeResultado = (Model != null && Model.Any());
+
+    string id = "";
+    if (ViewBag.InformeId > 0)
+    {
+        id = ViewBag.InformeId.ToString();
+    }
+}
+
+<div class="container contenido">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="titulo-pagina">
+                    <h4>@ViewBag.Title</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4 data-toggle="collapse" data-target="#dBusqueda"><i class="fa fa-search" aria-hidden="true"></i> Buscar <i class="fa fa-chevron-circle-@((existeResultado) ? "down" : "up") fa-pull-right" aria-hidden="true"></i></h4>
+                    <div id="dBusqueda" class="collapse @((!existeResultado) ? "in" : "")">
+                        @using (Html.BeginForm("FiltrarUnidadFiscalizable", "Busqueda", FormMethod.Post, new {enctype = "multipart/form-data", @class = "form-horizontal", @id = "formBusquedaUF"}))
+                        {
+                            <input type="hidden" name="PrimeraBusqueda" id="PrimeraBusqueda" value="@ViewBag.PrimeraBusqueda"/>
+                            <div class="row equal">
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Unidad Fiscalizable</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="unidadFiscalizable"> Unidad Fiscalizable ID </label>
+                                                <div class="col-sm-4">
+                                                    @Html.TextBox("UnidadFiscalizableId", (string) ViewBag.UnidadFiscalizableId, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="palabraClave"> Palabra Clave </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("PalabraClave", (string)ViewBag.PalabraClave, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Region"> Región </label>
+                                                <div class="col-md-4">@Html.DropDownList("Region", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                                <label class="col-md-1 control-label" for="Comuna"> Comuna </label>
+                                                <div class="col-md-4">@Html.DropDownList("Comuna", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Categoria"> Categoría Económica</label>
+                                                <div class="col-md-9">@Html.DropDownList("Categoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="SubCategoria"> Subcategoría Económica</label>
+                                                <div class="col-md-9">@Html.DropDownList("SubCategoria", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" }) </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <h4>Sujeto Regulado</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="unidadFiscalizable"> Rut </label>
+                                                <div class="col-sm-4">
+                                                    @Html.TextBox("RutSujetoRegulado", (string) ViewBag.RutSujetoRegulado, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="razonSocial"> Nombre/Razón Social </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreRazonSocial", (string)ViewBag.NombreRazonSocial, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
+                                                </div>
+                                            </div>
+
+
+
+                                            <h4>Instrumento</h4>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="Nombreproyecto"> Nombre Proyecto </label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextBox("NombreProyecto", (string) ViewBag.NombreProyecto, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="idSea"> ID SEIA </label>
+                                                <div class="col-md-9">
+                                                    <div class="input-group">
+                                                        <input class="form-control" id="idSea" name="idSea" placeholder="Ingresar datos" type="text" value="@ViewBag.IdSeaTexto" readonly>
+                                                        <span class="input-group-btn"><button class="btn btn-default pull-left" type="button" id="btnBuscarRca" onClick="levantarModalRCA('idSea')">Buscar</button></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-3 control-label" for="TipoInstrumento"> Tipo Instrumento </label>
+                                                <div class="col-md-9">@Html.DropDownList("TipoInstrumento", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_selected_text_format = "count > 2", @data_width = "100%", @data_size = "10", multiple = "multiple", @data_actions_box = "true"}) </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr/>
+                            <button type="button" class="btn btn-default" onclick="LimpiarBusqueda()"><i class="fa fa-paint-brush"></i> Limpiar </button>
+                            <button type="button" class="btn btn-default" onclick="obtenerResultadosUnidadFiscalizable()"><i class="fa fa-search"></i> Buscar </button>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+@if (existeResultado)
+{
+    <div class="row" id="rResultado">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <table id="resultado" data-dataTable="true" data-export="true" class='table table-bordered table-condensed table-striped table-hover'>
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre </th>
+                                <th>Dirección</th>
+                                <th>Región</th>
+                                <th>Categoría Económica</th>
+                                <th>Subcategoría Económica</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var uf in Model)
+                            {
+                                <tr>
+                                    <td>@uf.UnidadFiscalizableId</td>
+                                    <td>@uf.Nombre</td>
+                                    <td>@uf.Direccion</td>
+                                    <td>@uf.RegionNombre</td>
+                                    <td nowrap>@uf.CategoriaEconomicaNombre</td>
+                                    <td>@uf.SubCategoriaEconomicaNombre</td>
+                                    <td>
+                                        <a href='@Url.Action("UnidadFiscalizable", "Ficha", new {id = @uf.UnidadFiscalizableId})' title='Ver UnidadFiscalizable' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.PrimeraBusqueda == 1 && !existeResultado)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="alert alert-info">
+                            No se encontraron resultados
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+
+@{Html.RenderAction("_Modal", "UnidadFiscalizable"); }
+<script>
+    
+    $('#UnidadFiscalizableId').on('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    $('#Region').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'Region', 'Comuna');
+    });
+
+    $('#Categoria').change(function () {
+        var urlSubCategoria = '@Url.Action("ObtenerSubCategoriasPorCategorias", "Busqueda")';
+        actualizarSubCategoriasPorCategoria(urlSubCategoria, 'Categoria', 'SubCategoria');
+    });
+
+
+
+    function LimpiarBusqueda() {
+        $("#UnidadFiscalizableId").val('');
+        $("#PalabraClave").val('');
+        $("#NombreRazonSocial").val('');
+        $("#RutSujetoRegulado").val('');
+        $("#Categoria").selectpicker('val', '');
+        $("#SubCategoria").selectpicker('val', '');
+        $("#Region").selectpicker('val', '');
+        $("#Comuna").selectpicker('val', '');
+        $("#NombreProyecto").val('');
+        $("#idSea").val('');
+        $("#TipoInstrumento").selectpicker('val', '');
+    }
+
+    function verificarFormularioUF() {
+        var respuesta = false;
+        //UnidadFiscalizable
+        var unidadFiscalizableId = $("#UnidadFiscalizableId").val();
+        var palabraClave = $("#PalabraClave").val();
+        var unidadFiscalizableNombre = $("#NombreRazonSocial").val();
+        var rutSujetoRegulado = $("#RutSujetoRegulado").val();
+        var subcategoria = $("#SubCategoria  option:selected").val();
+        var categoria = $("#Categoria  option:selected").val();
+        var region = $("#Region  option:selected").val();
+        var comuna = $("#Comuna  option:selected").val();
+        //Instrumentos
+        var idSea = $("#idSea").val();
+        var proyecto = $("#NombreProyecto").val();
+        var instrumento = $("#TipoInstrumento option:selected").val();
+
+     
+
+        if (unidadFiscalizableId !== "" || palabraClave !== "" ||unidadFiscalizableNombre !== "" || rutSujetoRegulado !== "" || subcategoria !== undefined || categoria !== undefined ||
+            region !== undefined || comuna !== undefined || idSea !== "" || proyecto !== "" || instrumento !== undefined ) {
+            respuesta = true;
+        }
+        return respuesta;
+    }
+
+  
+
+
+    function obtenerResultadosUnidadFiscalizable() {
+        if (verificarFormularioUF()) {
+            abrirCargando();
+            $("#PrimeraBusqueda").val(1);
+            $("#formBusquedaUF").submit();
+        } else {
+            cerrarCargando();
+            modalGeneric("Información", "Debe ingresar por lo menos un filtro");
+        }
+    }
+
+
+</script>

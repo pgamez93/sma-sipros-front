@@ -1,0 +1,196 @@
+﻿<div class="modal fade" id="modalBuscarProcesoFiscalizacion" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Procesos de Fiscalización</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarProcesoFiscalizacion" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="row">
+                                        <i class="fa fa-search"></i> <b>Buscador:</b> Expediente de Fiscalización o Nombre Unidad Fiscalizable
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscadorProcesoFiscalizacion", null, new { @class = "form-control" })
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiarProcesoFiscalizacion" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscarProcesoFiscalizacion" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <table id="tblResultadoProcesoFiscalizacion" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Expediente</th>
+                                                    <th>Fecha Ingreso</th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Estado</th>
+                                                    <th>Detalle</th>
+                                                    <th>Seleccionar</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarProcesoFiscalizacion" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarProcesoFiscalizacion" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscarProcesoFiscalizacion = '@Url.Action("BuscarProcesoFiscalizacion", "ProcesoFiscalizacion")';
+        $('#btnLimpiarProcesoFiscalizacion').click(function () {
+            $('#txtBuscadorProcesoFiscalizacion').val('');
+            $('#tblResultadoProcesoFiscalizacion tbody').empty();
+        });
+        $('#btnBuscarProcesoFiscalizacion').click(function () {
+            if ($('#txtBuscadorProcesoFiscalizacion').val().length > 2) {
+                var html = "", cont = 1;
+                $('#tblResultadoProcesoFiscalizacion tbody').empty();
+                $.ajax({
+                    url: urlBuscarProcesoFiscalizacion,
+                    type: 'POST',
+                    data: { txtBuscador: $('#txtBuscadorProcesoFiscalizacion').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoProcesoFiscalizacion != null && data.listadoProcesoFiscalizacion.length > 0) {
+                                $.each(data.listadoProcesoFiscalizacion, function (i, procesoFiscalizacion) {
+                                    var date = new Date(parseInt(procesoFiscalizacion.FechaIngreso.substr(6)));
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td nowrap>" + ((procesoFiscalizacion.Expediente != null) ? procesoFiscalizacion.Expediente.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
+                                    html += "<td nowrap>" + date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear() + "</td>";
+                                    html += "<td>" + ((procesoFiscalizacion.UnidadFiscalizable != null) ? procesoFiscalizacion.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
+                                    html += "<td>" + procesoFiscalizacion.Estado + "</td>";
+                                    html += "<td><a class='verDetalleFiscalizacion cursor-pointer' procesoFiscalizacionId='" + procesoFiscalizacion.ProcesoFiscalizacionId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbProcesoFiscalizacion' value='" + procesoFiscalizacion.ProcesoFiscalizacionId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoProcesoFiscalizacion tbody').append(html);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar el proceso de fiscalización. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        function setearBuscadorProcesoFiscalizacion() {
+            $('#txtBuscadorProcesoFiscalizacion').val('');
+            $('#tblResultadoProcesoFiscalizacion tbody').empty();
+            $('#modalBuscarProcesoFiscalizacion').modal('hide');
+        }
+        function obtenerProcesoFiscalizacionId() {
+            var procesoFiscalizacionId = [];
+            if ($('#tblProcesoFiscalizacion tbody').find('tr').length) {
+                $('#tblProcesoFiscalizacion tbody tr').each(function (i, row) {
+                    procesoFiscalizacionId.push($(row).attr('id'));
+                });
+            } else {
+                procesoFiscalizacionId.push("0");
+            }
+            return procesoFiscalizacionId;
+        }
+        function validarProcesoFiscalizacionIngresada() {
+            var resp = true, arregloProcesoFiscalizacionActual = obtenerProcesoFiscalizacionId();
+            $('#tblResultadoProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]:checked').each(function () {
+                var resultadoProcesoFiscalizacionId = $(this).val();
+                var found = arregloProcesoFiscalizacionActual.some(function (id) {
+                    return id === resultadoProcesoFiscalizacionId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        $('#btnCancelarProcesoFiscalizacion').click(function () {
+            setearBuscadorProcesoFiscalizacion();
+        });
+        $('#btnAceptarProcesoFiscalizacion').click(function () {
+            if ($('#tblResultadoProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]').is(':checked')) {
+                if (validarProcesoFiscalizacionIngresada()) {
+                    $('#tblResultadoProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]:checked').each(function () {
+                        var fila = $(this).closest("tr");
+                        $('#tblProcesoFiscalizacion tbody')
+                            .append($("<tr>")
+                                .attr('id', fila.find('input[name=chbProcesoFiscalizacion]:checked').val())
+                                .append($("<td data-label='#'>")
+                                    .append(($('#tblProcesoFiscalizacion tbody tr').length + 1)))
+                                .append($("<td data-label='Expediente'>")
+                                    .append(fila.find('td:eq(1)').html()))
+                                .append($("<td data-label='Fecha Ingreso'>")
+                                    .append(fila.find('td:eq(2)').text()))
+                                .append($("<td data-label='Estado'>")
+                                    .append(fila.find('td:eq(4)').text()))
+                                .append($("<td style='display: none;'>")
+                                    .append($('<input>')
+                                        .attr('type', 'hidden')
+                                        .attr('name', 'hdnProcesoFiscalizacion')
+                                        .attr('value', fila.find('input[name=chbProcesoFiscalizacion]:checked').val())))
+                                .append($("<td data-label='Acción'>")
+                                    .append($("<ul>")
+                                        .attr('class', 'fa-ul')
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'verDetalleFiscalizacion cursor-pointer')
+                                                .attr('medidaId', fila.find('input[name=chbProcesoFiscalizacion]:checked').val())
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-plus-square'))
+                                                .append(' Ver detalle')))
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'linkEliminarFiscalizacion cursor-pointer')
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-ban'))
+                                                .append(' Eliminar'))))));
+                    });
+                    $('.nav-tabs .active a').html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $('#tblProcesoFiscalizacion tbody tr').length + ")");
+                    if ($('#tblProcesoFiscalizacion').is(':visible') === false) {
+                        $('#tblProcesoFiscalizacion').show();
+                        $('#fiscalizacion .alert-info').remove();
+                    }
+                    setearBuscadorProcesoFiscalizacion();
+                } else
+                    mostrarVentanaError("Una de los procesos de fiscalización que se quiere añadir ya se encuentra incorporada en el listado.");
+            } else
+                mostrarVentanaInformacion("Debe escoger al menos un proceso de fiscalización para añadirlo al formulario.");
+        });
+        $('#frmBuscarProcesoFiscalizacion').keypress(function (e) {
+            if (e.which == 13) {
+                $('#frmBuscarProcesoFiscalizacion button#btnBuscarProcesoFiscalizacion').trigger('click');
+            }
+        });
+    });
+</script>

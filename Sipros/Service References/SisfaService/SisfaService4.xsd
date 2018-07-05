@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/DataTransferObject.Fiscalizacion" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="ArrayOfActividadIdAntecedenteId">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ActividadIdAntecedenteId" nillable="true" type="tns:ActividadIdAntecedenteId" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfActividadIdAntecedenteId" nillable="true" type="tns:ArrayOfActividadIdAntecedenteId" />
+  <xs:complexType name="ActividadIdAntecedenteId">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ActividadId" type="xs:int" />
+      <xs:element minOccurs="0" name="AntecedenteId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ActividadIdAntecedenteId" nillable="true" type="tns:ActividadIdAntecedenteId" />
+</xs:schema>

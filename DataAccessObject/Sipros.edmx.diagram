@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="77">
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteDenuncia" Width="1.875" PointX="44.125" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteEstado" Width="2.375" PointX="41.625" PointY="12.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteMedidaProvisional" Width="2.375" PointX="44.125" PointY="14.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteOficio" Width="2" PointX="47.125" PointY="12.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteProcesoFiscalizacionTipo" Width="1.5" PointX="44.875" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteReporteSeguimiento" Width="1.5" PointX="47.125" PointY="16.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.BeneficioEconomicoCategoria" Width="1.5" PointX="53.875" PointY="59.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.BeneficioEconomicoTipo" Width="1.5" PointX="56.125" PointY="60.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.CategoriaAfectacion" Width="2" PointX="61" PointY="68.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.CategoriaClasificacionInfraccion" Width="1.5" PointX="41.875" PointY="36.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ClasificacionInfraccion" Width="1.5" PointX="44.125" PointY="36.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ExcepcionLog" Width="1.5" PointX="41.875" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.Infraccion" Width="1.5" PointX="44.125" PointY="54.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionBeneficioEconomico" Width="2.625" PointX="57.5" PointY="63.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionBeneficioEconomicoDetalle" Width="1.5" PointX="58.375" PointY="59.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionEstado" Width="1.5" PointX="46.375" PointY="66.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionHechoInstrumento" Width="2.625" PointX="55.625" PointY="75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.Notificacion" Width="1.5" PointX="54.125" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.NotificacionPersona" Width="1.5" PointX="56.375" PointY="8.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.NotificacionTipo" Width="1.5" PointX="51.875" PointY="8.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.OficioTipo" Width="1.5" PointX="44.875" PointY="18" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.OrigenHecho" Width="1.5" PointX="44.125" PointY="57.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.Parametro" Width="1.5" PointX="43.875" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionAntecedenteTipo" Width="2.625" PointX="49.375" PointY="29.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionBitacora" Width="1.5" PointX="46.375" PointY="52.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionDocumento" Width="1.5" PointX="56.625" PointY="48.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionEstado" Width="1.5" PointX="41.625" PointY="49.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionHechoInstrumento" Width="2.5" PointX="54.375" PointY="38.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionInstructor" Width="1.5" PointX="46.375" PointY="76.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuesta" Width="2.25" PointX="51.375" PointY="33" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionReservaExpediente" Width="2.5" PointX="41.625" PointY="45.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionSubTipoPropuesta" Width="2.75" PointX="54.125" PointY="4.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionTipoAccion" Width="2.25" PointX="49.125" PointY="26.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionTipoDocumento" Width="2.625" PointX="54.375" PointY="34.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionTipoFecha" Width="2.125" PointX="53.75" PointY="80.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionTipoPropuesta" Width="2.375" PointX="51" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionCuestionario" Width="1.875" PointX="51.625" PointY="67.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionCuestionarioPregunta" Width="2.75" PointX="49.375" PointY="79.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionEstado" Width="1.5" PointX="41.875" PointY="42.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHechoInstrumento" Width="1.5" PointX="48.625" PointY="51.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHechoMulta" Width="1.5" PointX="48.625" PointY="54.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionInstructor" Width="1.5" PointX="46.375" PointY="58.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionInstructorFiscalia" Width="1.5" PointX="46.375" PointY="62.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionRecurso" Width="2.25" PointX="48.75" PointY="47.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipo" Width="1.5" PointX="41.875" PointY="39.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoDocumento" Width="2.625" PointX="46.375" PointY="32.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoFecha" Width="1.5" PointX="49.375" PointY="60.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionVersion" Width="2.375" PointX="44.75" PointY="86.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProgramaCumplimientoHistorialPublico" Width="3.125" PointX="41.625" PointY="69" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProgramaCumplimientoPersona" Width="1.5" PointX="48.625" PointY="72.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProgramaCumplimientoUnidadFiscalizable" Width="1.5" PointX="48.625" PointY="75.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RecursoImpugnacion" Width="2.125" PointX="46.5" PointY="29.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RelPreInstruccionAgrupacion" Width="1.5" PointX="54.375" PointY="51.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RelPreInstruccionPersona" Width="1.5" PointX="46.375" PointY="68.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RelPreInstruccionUnidadFiscalizable" Width="2.625" PointX="38" PointY="51.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RelPropuestaPreInstruccionTipo" Width="1.5" PointX="56.375" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ReporteSeguimientoTipo" Width="2.125" PointX="44.875" PointY="21" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RequerimientoInformacionDestinatario" Width="3" PointX="53.625" PointY="68.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.RequerimientoInformacionTipo" Width="2.75" PointX="53.625" PointY="71" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.Sancion" Width="1.5" PointX="44.125" PointY="60" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.VWS_ListadoReservaExpediente" Width="1.5" PointX="47.875" PointY="3.75" IsExpanded="true" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE_143" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE_1" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE_2" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE141" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_OFICIOTI" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_REPORTES" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_BENEFICI" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_BENEFICI_1" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_CLASIFIC_REFERENCE_CATEGORI" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_5" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_NOTIFICA_REFERENCE_NOTIFICA" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_NOTIFICA_REFERENCE_NOTIFICA_1" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_77" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_118" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR" ManuallyRouted="false" >
+        </AssociationConnector>
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_76" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_7" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_8" ManuallyRouted="false" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_RECURSOI" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionRequerimientoInformacion" Width="1.5" PointX="60.625" PointY="57.375" IsExpanded="true" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_REQUERIM_127" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_REQUERIM_129" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionFecha" Width="2.125" PointX="56.75" PointY="71.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionFecha" Width="1.5" PointX="51.625" PointY="63.375" IsExpanded="true" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_3" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_17" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_90" />
+        <EntityTypeShape EntityType="SiprosModel.VWS_ListadoAntecedenteDenuncia" Width="1.5" PointX="41.875" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaAgrupacion" Width="2.625" PointX="54.375" PointY="27.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaAntecedente" Width="2.875" PointX="54.375" PointY="31" IsExpanded="true" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_55" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_56" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionAgrupacion" Width="2.125" PointX="51.5" PointY="16.875" IsExpanded="true" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_42" />
+        <EntityTypeShape EntityType="SiprosModel.Eliminar_Denuncia" Width="1.5" PointX="53.875" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.Eliminar_MedidaProvisional" Width="1.5" PointX="41.875" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionHecho" Width="1.5" PointX="51.375" PointY="51.5" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionHechoMateriaReceptor" Width="2.75" PointX="52.5" PointY="74.25" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_CLASIFIC" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_INFRACCI" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_45" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_707" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHecho" Width="1.5" PointX="46.375" PointY="46.625" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_CLASIFIC" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_INFRACCI" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_ORIGENHE" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_16" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_30" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_SANCION" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHechoMateriaReceptor" Width="2.875" PointX="48.625" PointY="23" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_741" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccion" Width="1.5" PointX="44.5" PointY="47.25" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_1" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_11" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_22" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_31" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_4" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_42" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_89" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_40" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_41" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_51" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionBitacora" Width="2" PointX="45.875" PointY="38.875" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoAntecedente" Width="1.75" PointX="43.875" PointY="33.375" />
+        <EntityTypeShape EntityType="SiprosModel.RelProcesoSancionPreInstruccion" Width="1.5" PointX="56.375" PointY="54.875" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROCE_REFERENCE_PREINSTR" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionAntecedente" Width="1.5" PointX="57.75" PointY="42.5" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionAntecedente" Width="1.5" PointX="46.375" PointY="42.625" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_46" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_47" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_74" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionDocumento" Width="1.5" PointX="59.375" PointY="50.5" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_18" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_32" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionUnidadFiscalizable" Width="1.5" PointX="51.375" PointY="37.25" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionPersona" Width="3" PointX="51.375" PointY="82.5" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionPersonaActividadEconomica" Width="3.125" PointX="66" PointY="72.25" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionPersonaActividadEconomica" Width="3.125" PointX="55.5" PointY="83" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_71" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancion" Width="2.25" PointX="59.375" PointY="71.75" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionPersona" Width="2.125" PointX="62.75" PointY="73" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_13" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_PROCESOS_14" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_16" />
+        <EntityTypeShape EntityType="SiprosModel.CircunstanciaValorSeriedad" Width="3.75" PointX="65.5" PointY="58.625" />
+        <EntityTypeShape EntityType="SiprosModel.HistorialDescargaDocumento" Width="1.5" PointX="41.375" PointY="21.5" />
+        <EntityTypeShape EntityType="SiprosModel.HistorialPublicacionDocumento" Width="1.5" PointX="41.375" PointY="25.375" />
+        <EntityTypeShape EntityType="SiprosModel.ModuloTipoDocumento" Width="1.5" PointX="39.125" PointY="23.5" />
+        <AssociationConnector Association="SiprosModel.FK_HISTORIA_REFERENCE_MODULOTI" />
+        <AssociationConnector Association="SiprosModel.FK_HISTORIA_REFERENCE_MODULOTI_1" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionHechoMateriaReceptor" Width="1.5" PointX="65.625" PointY="53.75" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionComponenteAfectacionCircunstancia" Width="3.75" PointX="68.625" PointY="61.625" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_CIRCUNST" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionFactorIncremento" Width="1.5" PointX="64.875" PointY="78" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionInstrumento" Width="1.5" PointX="51.75" PointY="42" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHistorialPublico" Width="1.5" PointX="52.125" PointY="45.375" />
+        <EntityTypeShape EntityType="SiprosModel.AntecedenteProcesoFiscalizacion" Width="1.5" PointX="47.125" PointY="8.25" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE_109" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionDevolucionProcesoFiscalizacion" Width="1.5" PointX="63.25" PointY="38.75" />
+        <EntityTypeShape EntityType="SiprosModel.EstadoProcesoFiscalizacionSancion" Width="1.5" PointX="38.875" PointY="16" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionDevolucion" Width="1.5" PointX="60.625" PointY="37.125" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_785" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionAccion" Width="1.5" PointX="58.25" PointY="34.625" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_125" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_128" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_76" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_77" />
+        <EntityTypeShape EntityType="SiprosModel.RelPropuestaPreInstruccion" Width="1.5" PointX="54.375" PointY="42.125" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_44" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_871" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_43" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancion" Width="1.5" PointX="49.125" PointY="38.5" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_PROCESOS_12" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_1" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_10" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_11" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_19" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_2" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_20" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_23" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_35" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_37" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_432" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_5" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_56" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_6" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_75" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_9" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_98" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_99" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionProgramaCumplimiento" Width="1.5" PointX="51.375" PointY="0.75" />
+        <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_85" />
+        <AssociationConnector Association="SiprosModel.FK_PROGRAMA_REFERENCE_PROCESOS" />
+        <AssociationConnector Association="SiprosModel.FK_PROGRAMA_REFERENCE_PROCESOS_48" />
+        <AssociationConnector Association="SiprosModel.FK_PROGRAMA_REFERENCE_PROCESOS_49" />
+        <EntityTypeShape EntityType="SiprosModel.VWS_ListadoPropuesta" Width="1.5" PointX="38.875" PointY="19" />
+        <EntityTypeShape EntityType="SiprosModel.Eliminar_ProcesoFiscalizacion" Width="1.5" PointX="39.5" PointY="30.125" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionComponenteAfectacion" Width="3.5" PointX="69.875" PointY="56.5" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionHecho" Width="1.5" PointX="63.375" PointY="52.375" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_CATEGORI" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_CLASIFIC" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_INFRACCI" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_11" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_10" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_2" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_4" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_45" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA1" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_15" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_SANCION" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionFactorDisminucion" Width="2.875" PointX="74.125" PointY="56.75" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_1" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

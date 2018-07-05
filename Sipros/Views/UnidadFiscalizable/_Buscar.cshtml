@@ -1,0 +1,447 @@
+﻿@using System.Web.Configuration
+@{
+    bool tipo = ViewBag.Tipo;
+}
+
+<div class="panel-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">
+            <div class="row">
+                <div class="panel panel-modal-interior">
+
+                    <div class="panel-body">
+                        @using (Html.BeginForm("BuscarUnidadesFiscalizables", "UnidadFiscalizable", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", @id = "formBuscarUnidadFiscalizable" }))
+                        {
+                            <h4>Unidad Fiscalizable</h4>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="fUnidadFiscalizableId"> # Id </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    <input class="form-control" id="fUnidadFiscalizableId" name="fUnidadFiscalizableId" placeholder="Ingresar datos" type="text"  onkeypress="return vnumero(event)"  value="">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="fUnidadFiscalizableNombre"> Nombre </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    <input class="form-control" id="fUnidadFiscalizableNombre" name="fUnidadFiscalizableNombre" placeholder="Ingresar datos" type="text" value="">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="Regiones"> Región </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    @Html.DropDownList("Regiones", null, null, new
+                               {
+                                   @class = "selectpicker justified-selection",
+                                   @data_live_search = "true",
+                                   @data_width = "100%",
+                                   @multiple = "multiple",
+                                   @data_selected_text_format = "count > 2",
+                                   @data_actions_box = "true"
+                               })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="comunas"> Comuna </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    @Html.DropDownList("comunas", null, null, new
+                               {
+                                   @class = "selectpicker justified-selection",
+                                   @data_live_search = "true",
+                                   @data_width = "100%",
+                                   @multiple = "multiple",
+                                   @data_selected_text_format = "count > 2",
+                                   @data_actions_box = "true"
+                               })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="categorias"> Categoría </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    @Html.DropDownList("categorias", null, null, new
+                               {
+                                   @class = "selectpicker justified-selection",
+                                   @data_live_search = "true",
+                                   @data_width = "100%",
+                                   @multiple = "multiple",
+                                   @data_selected_text_format = "count > 2",
+                                   @data_actions_box = "true"
+                               })
+                                </div>
+                            </div>
+
+                            <h4>Sujeto Regulado</h4>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="rut"> Rut </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    <input class="form-control" id="rut" name="rut" placeholder="Ingresar datos" type="text" value="">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="regulado"> Sujeto Regulado </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    <input class="form-control" id="regulado" name="regulado" placeholder="Ingresar datos" type="text" value="">
+                                </div>
+                            </div>
+
+                            <h4>Instrumento</h4>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="idSeaUF"> ID SEIA </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    <div class="input-group">
+                                        <input class="form-control" id="idSeaUF" name="idSeaUF" placeholder="Ingresar datos" type="text" value="" readonly>
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default pull-left" type="button" id="btnBuscarRca" onClick="levantarModalRCA('idSeaUF')">Buscar</button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="listaInstrumento"> Instrumento </label>
+                                <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                                    @Html.DropDownList("listaInstrumento", null, null, new
+                               {
+                                   @class = "selectpicker justified-selection",
+                                   @data_live_search = "true",
+                                   @data_width = "100%",
+                                   @multiple = "multiple",
+                                   @data_selected_text_format = "count > 2",
+                                   @data_actions_box = "false",
+                                   @data_max_options ="10"
+                               })
+                                </div>
+                            </div>
+                        }
+                        <button type="button" class="btn btn-default" onclick="limpiarBuscadorUF()"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                        <button type="button" class="btn btn-default" onclick="buscar()"><i class="fa fa-search"></i> Buscar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8">
+            <div class="row">
+                <div class="panel panel-modal-interior">
+                    <h4>Resultado</h4>
+                    @if (!tipo)
+                    {
+                        <div class='checkbox'>
+                            <label>
+                                <input type="checkbox" id="checkTodos" />Marcar/Desmarcar Todos
+                                <span class='cr'><i class='cr-icon fa fa-check'></i></span>
+                            </label>
+                        </div>
+                    }
+
+                    <div id="resultadoUnidadFiscalizable" style="height: 250px; overflow-y: scroll;">
+
+                        <div id="sinResultado">
+                            <div class="panel panel-info" style="height: 100%">
+                                <div class="panel-heading">Información: </div>
+                                <div style="padding: 20px;">No se han encontrado resultados</div>
+                            </div>
+                        </div>
+
+                        <div id="conResultado" style="display: none;">
+
+                            <table id="tResultadoBusqueda" class="table table-bordered table-condensed table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría / Subcategoría</th>
+                                        <th>Región</th>
+                                        <th>Seleccionar UF</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-modal-interior">
+                    <div class="panel-body">
+
+                        <h4>Ubicación geográfica</h4>
+                        <div id="mapa" style="border: 0; height: 231px; width: 100%;"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    
+    $('document').ready(function () {
+        $("#checkTodos").change(function () {
+            $("input:checkbox").prop('checked', $(this).prop("checked"));
+        });
+
+   
+    });
+
+    $(function () {
+        mostrarResultadoBusqueda("mapa", null);
+    });
+
+    var markers = [];
+    var map;
+    var latlngbounds;
+
+    function limpiarBuscadorUF() {
+        $("#fUnidadFiscalizableId").val("");
+        $("#fUnidadFiscalizableNombre").val("");
+        $("#idSeaUF").val('');
+        $("#rut").val('');
+        $("#regulado").val('');
+
+        $("#Regiones").selectpicker('deselectAll');
+        $("#comunas").selectpicker("deselectAll");
+        $("#categorias").selectpicker("deselectAll");
+        $("#listaInstrumento").selectpicker("deselectAll");
+        $("#tResultadoBusqueda > tbody ").html("");
+        $("#conResultado").hide();
+        $("#sinResultado").show();
+        deleteMarkers();
+    }
+
+    function buscar() {
+
+        var idU = $("#fUnidadFiscalizableId").val();
+        var ufN = $("#fUnidadFiscalizableNombre").val();
+        var idS = $("#idSeaUF").val();
+        var rut = $("#rut").val();
+        var rgl = $("#regulado").val();
+
+        var reg = $('#Regiones').val();
+        var com = $('#comunas').val();
+        var cat = $('#categorias').val();
+        var ins = $('#listaInstrumento').val();
+
+        if (idU === "" &&
+            ufN === "" &&
+            idS === "" &&
+            rut === "" &&
+            rgl === "" &&
+            (reg === "" || reg == null) &&
+            (com === "" || com == null) &&
+            (cat === "" || cat == null) &&
+            (ins === "" || ins == null)) {
+            modalGeneric('Información', 'Debe seleccionar al menos un filtro de búsqueda.', '');
+        } else {
+            obtenerResultados(idU, ufN, idS, rut, rgl, reg, com, cat, ins);
+        }
+    }
+
+    function obtenerResultados(idU, ufN, idS, rut, rgl, reg, com, cat, ins) {
+
+        var nulo = [];
+        reg = (reg == null ? nulo : reg);
+        com = (com == null ? nulo : com);
+        cat = (cat == null ? nulo : cat);
+        ins = (ins == null ? nulo : ins);
+
+        $.ajax({
+            type: "post",
+            dataType: "json",
+            url: '@Url.Action("BuscarUnidadesFiscalizables", "UnidadFiscalizable")',
+            data: { ufId: idU, ufNom: ufN, idSea: idS, rut: rut, rgl: rgl, reg: reg.join(','), com: com.join(','), cat: cat.join(','), ins: ins.join(',') },
+            async: true,
+            global: true,
+            success: function (data) {
+                mostrarResultadoBusqueda("mapa", data);
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function mostrarResultadoBusqueda(mapa, data) {
+        var html = "";
+        var contador = 0;
+
+        var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
+        latlngbounds = new google.maps.LatLngBounds();
+        var mapOptions = {
+            zoom: 8, center: punto //,mapTypeId: 'satellite'
+        }
+
+        //El icono del marcador
+        var image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
+            new google.maps.Size(58, 45),
+            new google.maps.Point(0, 0),
+            new google.maps.Point(15, 45)
+        );
+
+        map = new google.maps.Map(document.getElementById(mapa), mapOptions);
+
+        if (data != null) {
+            $("#mapa").show();
+            if (data.length > 0) {
+                $.each(data, function (i, item) {
+                    if(data[i].Latitud != null && data[i].Longitud != null) {
+                        punto = new google.maps.LatLng(data[i].Latitud, data[i].Longitud);
+
+                        contador++;
+                        var infowindow = new google.maps.InfoWindow({ content: "Información" });
+                        var contentString = data[i].Nombre;
+
+                        var marker = new google.maps.Marker({
+                            position: punto,
+                            draggable: false,
+                            animation: google.maps.Animation.DROP,
+                            icon: image,
+                            buborek: contentString
+                        });
+
+                        markers.push(marker);
+
+                        marker.addListener('click', function (e) {
+                            infowindow.setContent(this.buborek);
+                            infowindow.open(map, this);
+                        });
+
+                        google.maps.event.addListener(map, 'click', function () {
+                            infowindow.close();
+                        });
+
+                        latlngbounds.extend(punto);
+                        marker.setMap(map);
+                    }
+
+                    //var categoriaEconomica = [];
+                    //Categoria Economica
+                    //var sub = data[i].SubCategoriaEconomica;
+                    //if (sub != null) {
+                    //    $.each(sub, function (index, info) {
+                    //        if (info.Principal) {
+                    //            categoriaEconomica.push(info.CategoriaEconomica.Nombre + " - " + info.Nombre);
+                    //        }
+                    //    });
+                    //}
+                    //Fin Categoria Economica
+
+                    var region = (data[i].Region == null ? "" : data[i].Region);
+                    html += "<tr>";
+                    html += "<td><div id='ufId_" + data[i].UnidadFiscalizableId + "'>" + data[i].UnidadFiscalizableId + "</div></td>";
+                    html += "<td><div id='ufNombre_" + data[i].UnidadFiscalizableId + "'>" + data[i].Nombre + "</div></td>";
+                    html += "<td>";
+                    if (data[i].CategoriaEconomicaNombre != "" && data[i].CategoriaEconomicaNombre != 'undefined' && data[i].CategoriaEconomicaNombre != null) {
+                        html +=  data[i].CategoriaEconomicaNombre;
+                    }
+                    if (data[i].SubCategoriaEconomicaNombre != "" && data[i].SubCategoriaEconomicaNombre != 'undefined' && data[i].SubCategoriaEconomicaNombre != null) {
+                        html +=  "<br/>"+ data[i].SubCategoriaEconomicaNombre;
+                    }
+                    html += "</td>";
+                    //html += "<td><input type='hidden' id='ufRegionId_" + data[i].UnidadFiscalizableId + "' name='ufRegionId_" + data[i].UnidadFiscalizableId + "' value='" + data[i].RegionId + "' />" + data[i].RegionNombre + "</td>";
+                    html += "<td>";
+                    if (data[i].RegionNombre != "" && data[i].RegionNombre != 'undefined' && data[i].RegionNombre != null) {
+                        html +=  "<input type='hidden' id='ufRegionId_" + data[i].UnidadFiscalizableId + "' name='ufRegionId_" + data[i].UnidadFiscalizableId + "' value='" + data[i].RegionId + "' />" + data[i].RegionNombre + "</td>";
+                    }
+                    html += "</td>";
+                    html += "<td>";
+
+                    if ('@tipo' == 'False') {
+                        html += "<div class='checkbox'><label><input name='uf' type='checkbox' id='uf' value='" + data[i].UnidadFiscalizableId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div>";
+                    } else {
+                        html += "<div class='radio'><label><input name='uf' type='radio' id='uf' value='" + data[i].UnidadFiscalizableId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div>";
+                    }
+                    html += "</td>";
+                    html += "</tr>";
+                });
+
+                $("#conResultado").show();
+                $("#sinResultado").hide();
+                $("#tResultadoBusqueda > tbody ").html("");
+                $("#tResultadoBusqueda > tbody ").append(html);
+            }
+            else {
+                $("#tResultadoBusqueda > tbody ").html("");
+                $("#conResultado").hide();
+                $("#sinResultado").show();
+            }
+
+        } else {
+            $("#tResultadoBusqueda > tbody ").html("");
+            $("#conResultado").hide();
+            $("#sinResultado").show();
+        }
+
+        if (contador === 0) {
+            deleteMarkers();
+        } else {
+            map.setCenter(latlngbounds.getCenter());
+            map.fitBounds(latlngbounds);
+        }
+        
+        cerrarCargando();
+    }
+
+    function infoPunto(id, nombre, direccion, estado, url, subcategoria, categoria, rca, ne, nc, ppda, pc) {
+        var box = '<div id="content"><h3 id="firstHeading" class="firstHeading">' + nombre.toUpperCase() + '</h3>';
+        box += '<div id="bodyContent">Direccion: ' + direccion + '<p>';
+        if (subcategoria !== "undefined" && subcategoria != null && subcategoria !== "") {
+            box += '<p>Categoría:<b>' + categoria + '</b><br/>Subcategoría:<b>' + subcategoria + '</b></p>';
+        }
+        var t = false;
+        box += '<p>Instrumentos<br/>';
+        if (rca > 0) {
+            box += 'RCA:' + rca + '<br/>';
+            t = true;
+        }
+        if (ne > 0) {
+            box += 'NE:' + ne + '<br/>';
+            t = true;
+        }
+        if (nc > 0) {
+            box += 'NC:' + nc + '<br/>';
+            t = true;
+        }
+        if (ppda > 0) {
+            box += 'PPDA:' + ppda + '<br/>';
+            t = true;
+        }
+        if (pc > 0) {
+            box += 'PC:' + pc + '<br/>';
+            t = true;
+        }
+        box += '<p>' + estado + '</p>';
+        if (!t) {
+            box += "Sin instrumentos"
+        }
+        box += '</p>';
+        box += '<div id="botones"><ul><li><span class="sma buscar"></span><a href="' + url + '">Ver detalle</a></li></ul></div></p></div></div>';
+
+        return box;
+    }
+
+    function setMapOnAll(map) {
+        for (var i = 0; i < markers.length; i++) {
+            markers[i].setMap(map);
+        }
+    }
+
+    function clearMarkers() {
+        setMapOnAll(null);
+    }
+
+    function deleteMarkers() {
+        clearMarkers();
+        markers = [];
+    }
+
+    $('#Regiones').change(function () {
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+        actualizarComunasPorRegion(urlComuna, 'Regiones', 'comunas');
+    });
+
+</script>

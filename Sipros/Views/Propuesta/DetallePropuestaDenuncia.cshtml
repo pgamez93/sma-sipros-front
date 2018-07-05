@@ -1,0 +1,119 @@
+﻿@model Sipros.SidenService.DenunciaPropuesta
+
+@{
+    ViewBag.Title = "Detalle de Propuesta de Denuncia";
+    int contador = 1;
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row form-horizontal">
+                            <fieldset class="panel-accion-ficha">
+                                <legend class="panel-accion-ficha">Resumen</legend>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Tipo de Propuesta</b>
+                                    <div class="col-sm-8">
+                                        @Model.GlosaPropuestaTipo
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Responsable</b>
+                                    <div class="col-sm-8">
+                                        @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault().NombreUsuario
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Fecha</b>
+                                    <div class="col-sm-8">
+                                        @Model.FechaIngreso.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Detalle</b>
+                                    <div class="col-sm-8">
+                                        @Model.Detalle
+                                    </div>
+                                </div>
+                                @if (Model.Resolucion != null)
+                                {
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Resolución</b>
+                                        <div class="col-sm-8">
+                                            @((Model.Resolucion == true) ? "Aprobada" : "Rechazada")
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Responsable Resolución</b>
+                                        <div class="col-sm-8">
+                                            @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Convert.ToInt32(Model.ResponsableResolucionId) })).FirstOrDefault().NombreUsuario
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Fecha Resolución</b>
+                                        <div class="col-sm-8">
+                                            @Model.FechaResolucion.Value.ToShortDateString()
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Detalle Resolución</b>
+                                        <div class="col-sm-8">
+                                            @Model.DetalleResolucion
+                                        </div>
+                                    </div>
+                                }
+                            </fieldset>
+                            <fieldset class="panel-accion-ficha">
+                                <legend class="panel-accion-ficha">Denuncia(s) Asociada(s)</legend>
+                                <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Expediente</th>
+                                            <th>Nombre</th>
+                                            <th>Fecha de Ingreso</th>
+                                            <th>Estado</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Denuncia)
+                                        {
+                                            <tr>
+                                                <td data-label="#">@contador</td>
+                                                <td data-label="Expediente">@item.Expediente</td>
+                                                <td data-label="Nombre">@item.Nombre</td>
+                                                <td data-label="Fecha de Ingreso">@item.FechaIngreso.ToShortDateString()</td>
+                                                <td data-label="Estado">@item.Estado</td>
+                                                <td data-label="Acción">
+                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id = item.DenunciaId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                </td>
+                                            </tr>
+                                            contador++;
+                                        }
+                                    </tbody>
+                                </table>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

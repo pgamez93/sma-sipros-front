@@ -1,0 +1,133 @@
+﻿<input type="hidden" id="safaId" name="safaId" value="@ViewBag.safaId">
+<input type="hidden" id="pasoId" name="pasoId" value="@ViewBag.pasoId">
+
+<div class="modal fade" id="mObservacion_0" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Nueva Observación</h4>
+            </div>
+            <div class="modal-body">
+                @Html.TextArea("Observacion0", new { rows = "5", style = "width: 100%; margin-top: 5px;", @class = "form-control", onkeypress = "return vletrasnumeros(event)", onblur = "return vTextPaste(this)" })
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onclick="guardarObservacion(0)"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var obs in @ViewBag.ListadoObservaciones)
+{
+    <div class="modal fade" id="mObservacion_@obs.SafaRepositorioObservacionId" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title">Editar Observación</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.TextArea("Observacion" + (string)@obs.SafaRepositorioObservacionId.ToString(), (string)@obs.Observacion, new { rows = "5", style = "width: 100%; margin-top: 5px;", @class = "form-control", onkeypress = "return vletrasnumeros(event)", onblur = "return vTextPaste(this)" })
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" class="btn btn-default" onClick="guardarObservacion(@obs.SafaRepositorioObservacionId)"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+
+    function guardarObservacion(observacionId) {
+
+        if (validarObservaciones(observacionId)) {
+            
+            var safaId = $("#safaId").val();
+
+            if (observacionId == "" || observacionId == null) {
+                observacionId = 0;
+            }
+
+            var observacion = $("#Observacion" + observacionId).val();
+
+            $.ajax({
+                type: "post",
+                url: '@Url.Action("GuardarObservacion", "SAFA")',
+                data: { safaId: safaId, observacion: observacion, observacionId: observacionId},
+                async: false,
+                global: true,
+                dataType: "json",
+                success: function (data) {
+                    abrirCargando();
+                    window.location.replace('@Url.Action("Mantenedor", "SAFA", new { id = @ViewBag.safaId, pasoId = 3 })');
+                },
+                beforeSend: function () {
+                    abrirCargando();
+                },
+                complete: function () {
+                    cerrarCargando();
+                },
+                error: function (xhr, status, error) {
+                    mostrarError(xhr, status, error);
+                }
+            });
+        }
+    }
+
+    function eliminarObservacion(observacionId) {
+
+        var safaId = $("#safaId").val();
+
+        if (!isNaN(observacionId) && !isNaN(safaId)) {
+
+            if (observacionId != 0 && safaId != 0) {
+
+                $.ajax({
+                    type: "post",
+                    url: '@Url.Action("EliminarObservacion", "SAFA")',
+                    data: { safaId: safaId, observacionId: observacionId },
+                    async: false,
+                    global: true,
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != 0) {
+                            $("#trObs_" + observacionId).remove();
+                        }
+                    },
+                    beforeSend: function () {
+                        abrirCargando();
+                    },
+                    complete: function () {
+                        cerrarCargando();
+                    },
+                    error: function (xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+
+                RedimensionarColumnas();
+            }
+        }
+    }
+
+    function validarObservaciones(observacionId) {
+
+        var valido = true;
+
+        if ($("#Observacion" + observacionId).val() == "") {
+            mensajeErrorTooltip('Observacion' + observacionId, "Debe ingresar una Descripcion", true);
+            valido = false;
+        } else {
+            mensajeErrorTooltip('Observacion' + observacionId, "", false);
+        }
+
+        RedimensionarColumnas();
+
+        return valido;
+    }
+
+</script>

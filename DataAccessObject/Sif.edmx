@@ -1,0 +1,329 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="SifModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="MedidaProvisional">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalId" />
+          </Key>
+          <Property Name="MedidaProvisionalId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MedidaProvisionalEstadoId" Type="int" />
+          <Property Name="MedidaProvisionalSolicitudId" Type="int" />
+          <Property Name="Expediente" Type="varchar" MaxLength="15" Nullable="false" />
+          <Property Name="FechaInicio" Type="datetime" Nullable="false" />
+          <Property Name="FechaTermino" Type="datetime" />
+          <Property Name="ProcesoPublico" Type="bit" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="MedidaProvisionalDocumento">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MedidaProvisionalId" Type="int" Nullable="false" />
+          <Property Name="MedidaProvisionalDocumentoTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="Orden" Type="int" Nullable="false" />
+          <Property Name="NombreDocumento" Type="varchar" MaxLength="200" Nullable="false" />
+          <Property Name="FechaDocumento" Type="datetime" Nullable="false" />
+          <Property Name="Numero" Type="int" />
+          <Property Name="Año" Type="smallint" />
+          <Property Name="InternalFileName" Type="varchar" MaxLength="50" />
+          <Property Name="ContentType" Type="varchar" MaxLength="80" />
+          <Property Name="ContentLength" Type="int" Nullable="false" />
+          <Property Name="ExtensionName" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="Comprimido" Type="bit" Nullable="false" />
+          <Property Name="ProcesoPublico" Type="bit" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
+          <Property Name="Reservado" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="MedidaProvisionalDocumentoProcesoPublico">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoProcesoPublicoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoProcesoPublicoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MedidaProvisionalDocumentoId" Type="int" Nullable="false" />
+          <Property Name="FechaPublicacion" Type="datetime" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="MedidaProvisionalDocumentoTipo">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoTipoId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaDocumentoTipo" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId">
+          <End Role="MedidaProvisional" Type="Self.MedidaProvisional" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="MedidaProvisionalDocumento" Type="Self.MedidaProvisionalDocumento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisional">
+              <PropertyRef Name="MedidaProvisionalId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_3">
+          <End Role="MedidaProvisionalDocumentoTipo" Type="Self.MedidaProvisionalDocumentoTipo" Multiplicity="1" />
+          <End Role="MedidaProvisionalDocumento" Type="Self.MedidaProvisionalDocumento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisionalDocumentoTipo">
+              <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_5">
+          <End Role="MedidaProvisionalDocumento" Type="Self.MedidaProvisionalDocumento" Multiplicity="1" />
+          <End Role="MedidaProvisionalDocumentoProcesoPublico" Type="Self.MedidaProvisionalDocumentoProcesoPublico" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalDocumentoId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumentoProcesoPublico">
+              <PropertyRef Name="MedidaProvisionalDocumentoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="SPS_MedidaProvisionalResumen" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="MedidaProvisionalId" Type="int" Mode="In" />
+        </Function>
+        <EntityContainer Name="SifModelStoreContainer">
+          <EntitySet Name="MedidaProvisional" EntityType="Self.MedidaProvisional" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MedidaProvisionalDocumento" EntityType="Self.MedidaProvisionalDocumento" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MedidaProvisionalDocumentoProcesoPublico" EntityType="Self.MedidaProvisionalDocumentoProcesoPublico" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MedidaProvisionalDocumentoTipo" EntityType="Self.MedidaProvisionalDocumentoTipo" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId" Association="Self.FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId">
+            <End Role="MedidaProvisional" EntitySet="MedidaProvisional" />
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_3" Association="Self.FK_MEDIDAPR_REFERENCE_MEDIDAPR_3">
+            <End Role="MedidaProvisionalDocumentoTipo" EntitySet="MedidaProvisionalDocumentoTipo" />
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_5" Association="Self.FK_MEDIDAPR_REFERENCE_MEDIDAPR_5">
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+            <End Role="MedidaProvisionalDocumentoProcesoPublico" EntitySet="MedidaProvisionalDocumentoProcesoPublico" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="SifModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="MedidaProvisional">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalId" />
+          </Key>
+          <Property Name="MedidaProvisionalId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MedidaProvisionalEstadoId" Type="Int32" />
+          <Property Name="MedidaProvisionalSolicitudId" Type="Int32" />
+          <Property Name="Expediente" Type="String" MaxLength="15" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="FechaInicio" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="FechaTermino" Type="DateTime" Precision="3" />
+          <Property Name="ProcesoPublico" Type="Boolean" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="MedidaProvisionalDocumento" Relationship="SifModel.FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId" FromRole="MedidaProvisional" ToRole="MedidaProvisionalDocumento" />
+        </EntityType>
+        <EntityType Name="MedidaProvisionalDocumentoTipo">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoTipoId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaDocumentoTipo" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="MedidaProvisionalDocumento" Relationship="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_3" FromRole="MedidaProvisionalDocumentoTipo" ToRole="MedidaProvisionalDocumento" />
+        </EntityType>
+        <EntityContainer Name="SifEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="MedidaProvisional" EntityType="Self.MedidaProvisional" />
+          <EntitySet Name="MedidaProvisionalDocumentoTipo" EntityType="Self.MedidaProvisionalDocumentoTipo" />
+          <FunctionImport Name="SPS_MedidaProvisionalResumen" ReturnType="Collection(String)">
+          <Parameter Name="MedidaProvisionalId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <EntitySet Name="MedidaProvisionalDocumentoProcesoPublico" EntityType="SifModel.MedidaProvisionalDocumentoProcesoPublico" />
+          <EntitySet Name="MedidaProvisionalDocumento" EntityType="SifModel.MedidaProvisionalDocumento" />
+          <AssociationSet Name="FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId" Association="SifModel.FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId">
+            <End Role="MedidaProvisional" EntitySet="MedidaProvisional" />
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_3" Association="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_3">
+            <End Role="MedidaProvisionalDocumentoTipo" EntitySet="MedidaProvisionalDocumentoTipo" />
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_5" Association="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_5">
+            <End Role="MedidaProvisionalDocumento" EntitySet="MedidaProvisionalDocumento" />
+            <End Role="MedidaProvisionalDocumentoProcesoPublico" EntitySet="MedidaProvisionalDocumentoProcesoPublico" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="MedidaProvisionalDocumentoProcesoPublico">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoProcesoPublicoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoProcesoPublicoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MedidaProvisionalDocumentoId" Type="Int32" Nullable="false" />
+          <Property Name="FechaPublicacion" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="MedidaProvisionalDocumento" Relationship="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_5" FromRole="MedidaProvisionalDocumentoProcesoPublico" ToRole="MedidaProvisionalDocumento" />
+        </EntityType>
+        <EntityType Name="MedidaProvisionalDocumento">
+          <Key>
+            <PropertyRef Name="MedidaProvisionalDocumentoId" />
+          </Key>
+          <Property Name="MedidaProvisionalDocumentoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MedidaProvisionalId" Type="Int32" Nullable="false" />
+          <Property Name="MedidaProvisionalDocumentoTipoId" Type="Byte" Nullable="false" />
+          <Property Name="Orden" Type="Int32" Nullable="false" />
+          <Property Name="NombreDocumento" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="FechaDocumento" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Numero" Type="Int32" />
+          <Property Name="Año" Type="Int16" />
+          <Property Name="InternalFileName" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="ContentType" Type="String" MaxLength="80" FixedLength="false" Unicode="false" />
+          <Property Name="ContentLength" Type="Int32" Nullable="false" />
+          <Property Name="ExtensionName" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="Comprimido" Type="Boolean" Nullable="false" />
+          <Property Name="ProcesoPublico" Type="Boolean" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
+          <Property Name="Reservado" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="MedidaProvisional" Relationship="SifModel.FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId" FromRole="MedidaProvisionalDocumento" ToRole="MedidaProvisional" />
+          <NavigationProperty Name="MedidaProvisionalDocumentoTipo" Relationship="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_3" FromRole="MedidaProvisionalDocumento" ToRole="MedidaProvisionalDocumentoTipo" />
+          <NavigationProperty Name="MedidaProvisionalDocumentoProcesoPublico" Relationship="SifModel.FK_MEDIDAPR_REFERENCE_MEDIDAPR_5" FromRole="MedidaProvisionalDocumento" ToRole="MedidaProvisionalDocumentoProcesoPublico" />
+        </EntityType>
+        <Association Name="FK_dbo_MedidaProvisionalDocumento_dbo_MedidaProvisional_MedidaProvisionalId">
+          <End Type="SifModel.MedidaProvisional" Role="MedidaProvisional" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="SifModel.MedidaProvisionalDocumento" Role="MedidaProvisionalDocumento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisional">
+              <PropertyRef Name="MedidaProvisionalId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_3">
+          <End Type="SifModel.MedidaProvisionalDocumentoTipo" Role="MedidaProvisionalDocumentoTipo" Multiplicity="1" />
+          <End Type="SifModel.MedidaProvisionalDocumento" Role="MedidaProvisionalDocumento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisionalDocumentoTipo">
+              <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalDocumentoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MEDIDAPR_REFERENCE_MEDIDAPR_5">
+          <End Type="SifModel.MedidaProvisionalDocumento" Role="MedidaProvisionalDocumento" Multiplicity="1" />
+          <End Type="SifModel.MedidaProvisionalDocumentoProcesoPublico" Role="MedidaProvisionalDocumentoProcesoPublico" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="MedidaProvisionalDocumento">
+              <PropertyRef Name="MedidaProvisionalDocumentoId" />
+            </Principal>
+            <Dependent Role="MedidaProvisionalDocumentoProcesoPublico">
+              <PropertyRef Name="MedidaProvisionalDocumentoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="SifModelStoreContainer" CdmEntityContainer="SifEntities">
+          <EntitySetMapping Name="MedidaProvisional">
+            <EntityTypeMapping TypeName="SifModel.MedidaProvisional">
+              <MappingFragment StoreEntitySet="MedidaProvisional">
+                <ScalarProperty Name="MedidaProvisionalId" ColumnName="MedidaProvisionalId" />
+                <ScalarProperty Name="MedidaProvisionalEstadoId" ColumnName="MedidaProvisionalEstadoId" />
+                <ScalarProperty Name="MedidaProvisionalSolicitudId" ColumnName="MedidaProvisionalSolicitudId" />
+                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
+                <ScalarProperty Name="FechaInicio" ColumnName="FechaInicio" />
+                <ScalarProperty Name="FechaTermino" ColumnName="FechaTermino" />
+                <ScalarProperty Name="ProcesoPublico" ColumnName="ProcesoPublico" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MedidaProvisionalDocumentoTipo">
+            <EntityTypeMapping TypeName="SifModel.MedidaProvisionalDocumentoTipo">
+              <MappingFragment StoreEntitySet="MedidaProvisionalDocumentoTipo">
+                <ScalarProperty Name="MedidaProvisionalDocumentoTipoId" ColumnName="MedidaProvisionalDocumentoTipoId" />
+                <ScalarProperty Name="GlosaDocumentoTipo" ColumnName="GlosaDocumentoTipo" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SPS_MedidaProvisionalResumen" FunctionName="SifModel.Store.SPS_MedidaProvisionalResumen" />
+          <EntitySetMapping Name="MedidaProvisionalDocumentoProcesoPublico">
+            <EntityTypeMapping TypeName="SifModel.MedidaProvisionalDocumentoProcesoPublico">
+              <MappingFragment StoreEntitySet="MedidaProvisionalDocumentoProcesoPublico">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="FechaPublicacion" ColumnName="FechaPublicacion" />
+                <ScalarProperty Name="MedidaProvisionalDocumentoId" ColumnName="MedidaProvisionalDocumentoId" />
+                <ScalarProperty Name="MedidaProvisionalDocumentoProcesoPublicoId" ColumnName="MedidaProvisionalDocumentoProcesoPublicoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MedidaProvisionalDocumento">
+            <EntityTypeMapping TypeName="SifModel.MedidaProvisionalDocumento">
+              <MappingFragment StoreEntitySet="MedidaProvisionalDocumento">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="Reservado" ColumnName="Reservado" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+                <ScalarProperty Name="ProcesoPublico" ColumnName="ProcesoPublico" />
+                <ScalarProperty Name="Comprimido" ColumnName="Comprimido" />
+                <ScalarProperty Name="ExtensionName" ColumnName="ExtensionName" />
+                <ScalarProperty Name="ContentLength" ColumnName="ContentLength" />
+                <ScalarProperty Name="ContentType" ColumnName="ContentType" />
+                <ScalarProperty Name="InternalFileName" ColumnName="InternalFileName" />
+                <ScalarProperty Name="Año" ColumnName="Año" />
+                <ScalarProperty Name="Numero" ColumnName="Numero" />
+                <ScalarProperty Name="FechaDocumento" ColumnName="FechaDocumento" />
+                <ScalarProperty Name="NombreDocumento" ColumnName="NombreDocumento" />
+                <ScalarProperty Name="Orden" ColumnName="Orden" />
+                <ScalarProperty Name="MedidaProvisionalDocumentoTipoId" ColumnName="MedidaProvisionalDocumentoTipoId" />
+                <ScalarProperty Name="MedidaProvisionalId" ColumnName="MedidaProvisionalId" />
+                <ScalarProperty Name="MedidaProvisionalDocumentoId" ColumnName="MedidaProvisionalDocumentoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

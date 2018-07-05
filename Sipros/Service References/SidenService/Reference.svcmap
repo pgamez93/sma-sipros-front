@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="e3b4f9d6-153a-47ff-93e7-cde2a941030c" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>false</ReferenceAllAssemblies>
+    <ReferencedAssemblies>
+      <ReferencedAssembly AssemblyName="System" />
+    </ReferencedAssemblies>
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://desarrollo.sma.gob.cl:14/SidenService.svc" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="SidenService.xsd" MetadataType="Schema" ID="5a44a66e-8245-4f44-9bfe-751028900494" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd2" />
+    <MetadataFile FileName="SidenService1.xsd" MetadataType="Schema" ID="95138d3e-7c94-43fa-9c87-96c93e84f57b" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd3" />
+    <MetadataFile FileName="SidenService2.xsd" MetadataType="Schema" ID="d9546b6c-fe73-4737-8e70-7e6b252b718f" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd0" />
+    <MetadataFile FileName="SidenService3.xsd" MetadataType="Schema" ID="c5068a5c-d481-4df0-aa13-63d72104d92f" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd1" />
+    <MetadataFile FileName="SidenService4.xsd" MetadataType="Schema" ID="d16a0239-96c8-4920-9a33-02f13af65d8b" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd4" />
+    <MetadataFile FileName="SidenService5.xsd" MetadataType="Schema" ID="7946d3cc-e135-49b7-a089-432a4a27376b" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?xsd=xsd5" />
+    <MetadataFile FileName="SidenService.disco" MetadataType="Disco" ID="2ff91e90-4a09-4fdd-b0d8-f4bf15cee444" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?disco" />
+    <MetadataFile FileName="Service1.wsdl" MetadataType="Wsdl" ID="247c2a99-ced3-4e7c-92dd-3c63cca4b7c4" SourceId="1" SourceUrl="http://desarrollo.sma.gob.cl:14/SidenService.svc?wsdl" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

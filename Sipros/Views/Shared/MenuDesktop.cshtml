@@ -1,0 +1,169 @@
+﻿@using AutenticacionSma
+@using LibreriaBaseSma.Base;
+@if (SmaSeguridad.IsAuthenticated)
+{
+    var clase = string.Empty;
+    var menuPadre = SmaSeguridad.GetListadoMenu(true);
+    var listadoSubMenu = SmaSeguridad.GetListadoMenu(false);
+
+    <nav class="navbar navbar-default snifamenu">
+        <div class="container">
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                <ul class="nav navbar-nav navbar-left">
+                    @foreach (var menu in menuPadre)
+                    {
+                        if (listadoSubMenu.Any(s => s.PadreId == menu.SmaMenuId))
+                        {
+                            clase = "dropdown-submenu ";
+                        }
+                        <li @(!string.IsNullOrEmpty(menu.HtmlId) ? "id=" + menu.HtmlId : string.Empty) class="@clase.Trim()">
+                            @if (menu.Url.Contains("/"))
+                            {
+                                if (Functions.ValidarUrl(menu.Url))
+                                {
+                                    <a href="@menu.Url" target="_blank">@menu.Nombre</a>
+                                }
+                                else
+                                {
+                                    var menuArray = menu.Url.Split('/');
+                                    @Html.ActionLink(menu.Nombre, menuArray[1], menuArray[0])
+                                }
+                            }
+                            else
+                            {
+                                if (listadoSubMenu.Any(s => s.PadreId == menu.SmaMenuId))
+                                {
+                                    if (menu.Url.Equals("#"))
+                                    {
+                                        <a tabindex="" href="@menu.Url" class="dropdown-toggle" role="button" aria-haspopup="true" aria-expanded="false">@menu.Nombre <i class="fa fa-angle-down"></i></a>
+                                    }
+                                    else
+                                    {
+                                        <a tabindex="" href="@Url.Action("Index", menu.Url)" class="dropdown-toggle" role="button" aria-haspopup="true" aria-expanded="false">@menu.Nombre <i class="fa fa-angle-down"></i></a>
+                                    }
+                                    <ul class="dropdown-menu">
+                                        @foreach (var submenu1 in listadoSubMenu.Where(s => s.PadreId == menu.SmaMenuId))
+                                        {
+                                            if (submenu1.PadreId == menu.SmaMenuId)
+                                            {
+                                                if (listadoSubMenu.Any(s => s.PadreId == submenu1.SmaMenuId))
+                                                {
+                                                    clase = "dropdown-submenu";
+                                                }
+                                                else
+                                                {
+                                                    clase = string.Empty;
+                                                }
+                                                <li class="@clase">
+                                                    @if (Functions.ValidarUrl(submenu1.Url))
+                                                    {
+                                                        <a href="@submenu1.Url" target="_blank">@submenu1.Nombre</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (submenu1.Url.Contains("/"))
+                                                        {
+                                                            var menuArray = submenu1.Url.Split('/');
+                                                            @Html.ActionLink(submenu1.Nombre, menuArray[1], menuArray[0], new { id = string.Empty }, null)
+                                                        }
+                                                        else
+                                                        {
+                                                            if (listadoSubMenu.Any(s => s.PadreId == submenu1.SmaMenuId))
+                                                            {
+                                                                if (submenu1.Url.Equals("#"))
+                                                                {
+                                                                    <a tabindex="-1" href="@submenu1.Url">@submenu1.Nombre</a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @Html.ActionLink(submenu1.Nombre, "Index", submenu1.Url, null, new { @tabindex = "-1" })
+                                                                }
+                                                                <ul class="dropdown-menu">
+                                                                    @foreach (var submenu2 in listadoSubMenu.Where(s => s.PadreId == submenu1.SmaMenuId))
+                                                                    {
+                                                                        if (submenu2.PadreId == submenu1.SmaMenuId)
+                                                                        {
+                                                                            if (listadoSubMenu.Any(s => s.PadreId == submenu1.SmaMenuId))
+                                                                            {
+                                                                                clase = "dropdown-submenu";
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                clase = string.Empty;
+                                                                            }
+                                                                            <li class="@clase">
+                                                                                @if (submenu2.Url.Contains("/"))
+                                                                                {
+                                                                                    var menuArray = submenu2.Url.Split('/');
+                                                                                    @Html.ActionLink(submenu2.Nombre, menuArray[1], menuArray[0], new { id = string.Empty }, null)
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    if (listadoSubMenu.Any(s => s.PadreId == submenu2.SmaMenuId))
+                                                                                    {
+                                                                                        if (submenu1.Url.Equals("#"))
+                                                                                        {
+                                                                                            <a tabindex="-1" href="@submenu2.Url">@submenu2.Nombre</a>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            @Html.ActionLink(submenu2.Nombre, "Index", submenu2.Url, null, new { @tabindex = "-1" })
+                                                                                        }
+                                                                                        <ul class="dropdown-menu">
+                                                                                            @foreach (var submenu3 in listadoSubMenu.Where(s => s.PadreId == submenu2.SmaMenuId))
+                                                                                            {
+                                                                                                if (submenu3.PadreId == submenu2.SmaMenuId)
+                                                                                                {
+                                                                                                    if (listadoSubMenu.Any(s => s.PadreId == submenu2.SmaMenuId))
+                                                                                                    {
+                                                                                                        clase = "dropdown-submenu";
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        clase = string.Empty;
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        </ul>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        @Html.ActionLink(submenu2.Nombre, "Index", submenu2.Url)
+                                                                                    }
+                                                                                }
+                                                                            </li>
+                                                                        }
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.ActionLink(submenu1.Nombre, "Index", submenu1.Url)
+                                                            }
+                                                        }
+                                                    }
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    if (menu.Url.Equals("#"))
+                                    {
+                                        <a tabindex="-1" href="@menu.Url">@menu.Nombre</a>
+                                    }
+                                    else
+                                    {
+                                        @Html.ActionLink(menu.Nombre, "Index", menu.Url)
+                                    }
+                                }
+                            }
+                        </li>
+                        clase = string.Empty;
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+}

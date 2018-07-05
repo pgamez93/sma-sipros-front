@@ -1,0 +1,206 @@
+﻿@using DataTransferObject.Model;
+@model DatoProcesoSancion
+
+@{
+    ViewBag.Title = "Re-Asignar Encargados";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Procedimiento Sancionatorio</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Procedimiento Sancionatorio</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Resumen Procedimiento Sancionatorio</h4>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Expediente">
+                                            <i class="fa fa-gavel"></i> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                        </td>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                        {
+                                                            <li><i class='fa fa-map-marker'></i> @region</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class='fa fa-map-marker'></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            <i class='fa fa-signal'></i> <b>@Model.Estado.Nombre</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-address-card"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Html.BeginForm("AsignarEncargado", "ProcesoSancion", FormMethod.Post, new { id = "frmAsignarEncargado", @class = "form-horizontal" }))
+                            {
+                                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        @Html.Label("ddlInstructor", "Instructor Titular", new { @class = "col-md-4 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        @Html.Label("ddlSuplente", "Instructor Suplente", new { @class = "col-md-4 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-4 control-label" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        function validarInstructor() {
+            if (isNaN(parseInt($('#ddlInstructor').val())))
+                return false;
+            else
+                return true;
+        }
+        function validarSuplente() {
+            if (isNaN(parseInt($('#ddlSuplente').val())))
+                return false;
+            else
+                return true;
+        }
+        function validarTecnico() {
+            if (isNaN(parseInt($('#ddlTecnico').val())))
+                return false;
+            else
+                return true;
+        }
+        $('#frmAsignarEncargado').submit(function (e) {
+            if (validarInstructor() && validarSuplente() && validarTecnico()) {
+                $('.js-loading-bar').modal('show');
+            } else {
+                mostrarVentanaInformacion("Debe seleccionar los encargados del procedimiento sancionatorio obligatoriamente.");
+                e.preventDefault();
+            }
+        });
+    });
+</script>

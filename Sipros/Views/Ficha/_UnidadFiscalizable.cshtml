@@ -1,0 +1,350 @@
+﻿@using System.Web.Configuration
+@using LibreriaBaseSma.BusquedaService
+@model FichaUnidadFiscalizable
+
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="b2"><b><i class="fa fa-industry"></i> @Model.UnidadFiscalizableId - @Model.Nombre</b></div>
+            <h4 data-toggle="collapse" data-target="#dInformacion"><i class="fa fa-address-card-o" aria-hidden="true"></i> Información <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+            <div id="dInformacion" class="collapse in">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <label class="col-md-2 control-label">Dirección</label>
+                                <div class="col-md-4">@Model.Direccion</div>
+                                <label class="col-md-2 control-label">Región</label>
+                                <div class="col-md-4">@Model.RegionNombre</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-2 control-label">Latitud</label>
+                                <div class="col-md-4">@Model.Latitud</div>
+                                <label class="col-md-2 control-label">Longitud</label>
+                                <div class="col-md-4">@Model.Longitud</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-2 control-label">Categoria Económica</label>
+                                <div class="col-md-4">@Html.Raw(@Model.CategoriaEconomicaHtml)</div>
+                                <label class="col-md-2 control-label">Subcategoría Económica</label>
+                                <div class="col-md-4">@Html.Raw(@Model.SubCategoriaEconomicaHtml)</div>
+                            </div>
+                        </div>
+                        @if (Model.Personas.Any())
+                        {
+                            <h4><i class="fa fa-user-circle-o"></i> Titulares</h4>
+                            <ul class="fa-ul">
+                                @foreach (var p in Model.Personas)
+                                {
+                                    <li><i class="fa fa-user"></i> @p.NombreRazonSocial</li>
+                                    <ul class="fa-ul">
+                                        @foreach (var e in p.Emails)
+                                        {
+                                            <li><i class="fa fa-envelope-o"></i> @e.Email</li>
+                                        }
+                                    </ul>
+                                }
+                            </ul>
+                        }
+                    </div>
+                    <div class="col-md-4">
+                        <div class="row">
+                            <div class="panel panel-default">
+                                <div class="panel-body" style="height: 90%;">
+                                    <h4>Mapa</h4>
+                                    <div id="mapa" style="height: 221px; padding-bottom: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4>Información</h4>
+
+            <div class="panel with-nav-tabs panel-template">
+                <div class="panel-heading">
+                    <ul class="nav nav-tabs nav-justified responsive">
+                        <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-clipboard"></i> Instrumentos</a></li>
+                        <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Seguimiento Ambiental</a></li>
+                        <li><a href="#p_3" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
+                        <li><a href="#p_4" data-toggle="tab"><i class="fa fa-search"></i> Fiscalización</a></li>
+                        <li><a href="#p_5" data-toggle="tab"><i class="fa fa-hourglass-end"></i> Medidas Provisionales</a></li>
+                        <li><a href="#p_6" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
+                        @*<li><a href="#p_7" data-toggle="tab"><i class="fa fa-eye-slash"></i> Sanciones</a></li>*@
+                    </ul>
+                </div>
+                <div class="tab-content">
+                    <div class="tab-pane fade active in" id="p_1">
+                        @if (Model.Instrumentos != null && Model.Instrumentos.Any())
+                        {
+                            <table id="tablaInstrumento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Número</th>
+                                        <th>Año</th>
+                                        <th>Nombre</th>
+                                        <th>ID SEIA</th>
+                                        <th>Región</th>
+                                        <th>Autoridad</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var p in Model.Instrumentos.Where(f=>f.TipoInstrumentoId != 9).ToList())
+                                    {
+
+                                        <tr>
+                                            <td nowrap>@p.SiglaInstrumento</td>
+                                            <td nowrap>@p.Numero</td>
+                                            <td nowrap>@p.Año</td>
+                                            <td>@p.NombreProyecto</td>
+                                            <td>@p.IdSea</td>
+                                            <td>@p.RegionAutoridadNombre</td>
+                                            <td nowrap>@p.NombreAutoridad</td>
+                                            <td nowrap>@p.EstadoEdicion</td>
+                                            <td>
+                                                @*<a title='Ver Ficha' id="@p.InstrumentoSmaId" class="btn btn-default btn-xs" @(p.SiglaInstrumento == "RCA" && p.EstadoEdicionId == 1 ? "onclick=verFicha(" + p.InstrumentoSmaId + ")" : (p.SiglaInstrumento == "RCA" && p.EstadoEdicionId != 1) ? "disabled" : "href=" + p.LinkDocumentoExterno)><i class='fa fa-search '></i></a>*@
+                                                <a title='Ver Ficha' id="@p.InstrumentoSmaId" class="btn btn-default btn-xs" @(p.SiglaInstrumento == "RCA"? "onclick=verFicha(" + p.InstrumentoSmaId + ")" :  "href=" + p.LinkDocumentoExterno)><i class='fa fa-search '></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Instrumentos asociados a la Unidad Fiscalizable</div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="p_2">
+
+                        @if (Model.SeguimientosAmbientales != null && Model.SeguimientosAmbientales.Any())
+                        {
+                            <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Tipo Reporte</th>
+                                        <th>Desde</th>
+                                        <th>Hasta</th>
+                                        <th>Nombre Reporte<br />Descripción</th>
+                                        <th>Fecha Envío</th>
+                                        <th>Estado</th>
+                                        <th>Instrumento</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var informe in Model.SeguimientosAmbientales)
+                                    {
+                                        <tr>
+                                            <td>@informe.InformeId</td>
+                                            <td nowrap>@informe.NombreTipoReporte </td>
+                                            <td nowrap>@((informe.Desde != null) ? Convert.ToDateTime(informe.Desde).ToShortDateString() : "")</td>
+                                            <td nowrap>@((informe.Hasta != null) ? Convert.ToDateTime(informe.Hasta).ToShortDateString() : "")</td>
+                                            <td><b>@informe.NombreInforme</b><br />@informe.Descripcion</td>
+                                            <td nowrap>@((informe.FechaInforme != null) ? Convert.ToDateTime(informe.FechaInforme).ToShortDateString() : "")</td>
+                                            <td>@informe.NombreEstado</td>
+                                            <td nowrap>@Html.Raw(informe.InstrumentoCortoHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("SeguimientoAmbiental", "Ficha", new {id = @informe.InformeId})' title='Ver Informe' target="_blank" class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No se han recepcionado Seguimiento Ambiental</div>
+                        }
+
+
+                    </div>
+                    <div class="tab-pane fade" id="p_3">
+
+                        @if (Model.Denuncias != null && Model.Denuncias.Any())
+                        {
+                            <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Nombre Denuncia</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Fecha Respuesta</th>
+                                        <th>Estado</th>
+                                        <th>Criterio</th>
+                                        <th>Tipología</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var denuncia in Model.Denuncias)
+                                    {
+                                        <tr>
+                                            <td>@denuncia.Expediente</td>
+                                            <td>@denuncia.Nombre</td>
+                                            <td>@{ var fecha = Convert.ToDateTime(denuncia.FechaIngreso).ToShortDateString(); }@fecha</td>
+                                            <td>@{ var fechaRespuesta = Convert.ToDateTime(denuncia.FechaRespuesta).ToShortDateString(); }@fechaRespuesta</td>
+                                            <td nowrap>@denuncia.Estado</td>
+                                            <td>@denuncia.CriterioOptimizacion</td>
+                                            <td>@denuncia.Tipologia</td>
+                                            <td>
+                                                <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' target="_blank" class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                                }
+                                </tbody>
+                            </table>
+                                                }
+                                                else
+                                                {
+                                                    <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Denuncias asociadas a la Unidad Fiscalizable</div>
+                                                }
+                    </div>
+                    <div class="tab-pane fade" id="p_4">
+                        @if (Model.ProcesosFiscalizaciones != null && Model.ProcesosFiscalizaciones.Any())
+                        {
+                            <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Año</th>
+                                        <th>Expediente</th>
+                                        <th>Prioridad</th>
+                                        <th>Etapa</th>
+                                        <th>Condición</th>
+                                        <th>Instrumentos</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var p in Model.ProcesosFiscalizaciones)
+                                    {
+                                        <tr>
+                                            <td>@p.Codigo</td>
+                                            <td>@p.AnoCalendario</td>
+                                            <td>@p.Expediente</td>
+                                            <td nowrap>@p.NombrePrioridad</td>
+                                            <td>@p.NombreEtapa</td>
+                                            <td>@p.NombreEstado</td>
+                                            <td nowrap>@Html.Raw(p.InstrumentoCortoHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = @p.ProcesoFiscalizacionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Procesos de Fiscalización asociados a la Unidad Fiscalizable</div>
+                        }
+
+                    </div>
+                    <div class="tab-pane fade" id="p_5">
+                     
+                            @if (Model.MedidasProvisionales != null && Model.MedidasProvisionales.Any())
+                            {
+                                <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                    <thead>
+                                        <tr>
+                                            <th>Expediente</th>
+                                            <th>Estado</th>
+                                            <th>Fecha Inicio</th>
+                                            <th>Fecha Término</th>
+                                            <th>Personas</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var m in Model.MedidasProvisionales)
+                                        {
+                                            <tr>
+                                                <td>@m.Expediente</td>
+                                                <td>@m.Estado</td>
+                                                <td nowrap>@m.FechaInicio</td>
+                                                <td>@m.FechaTermino</td>
+                                                <td nowrap>@Html.Raw(m.PersonaHtml)</td>
+                                                <td>
+                                                    <a href="@Url.Action("MedidaProvisional", "Ficha", new {id = m.MedidaProvisionalId})" title="Ver detalle" class="btn btn-default btn-xs" target="_blank"><i class="fa fa fa-search fa-fw"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info" role="alert">No existen Medidas Provisionales asociados a la Unidad Fiscalizable</div>
+                            }
+                       
+                    </div>
+                    <div class="tab-pane fade" id="p_6">
+                        @if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
+                        {
+                            <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Tipologia</th>
+                                        <th>Estado</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Término</th>
+                                        <th>Instrumentos</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in Model.ProcesosSancionatorios)
+                                    {
+                                        <tr>
+                                            <td>@s.Expediente</td>
+                                            <td>@s.Tipologia</td>
+                                            <td>@s.Estado</td>
+                                            <td nowrap>@s.FechaInicio</td>
+                                            <td>@s.FechaTermino</td>
+                                            <td nowrap>@Html.Raw(s.InstrumentoCortoHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Procesos Sancionatorios asociados a la Unidad Fiscalizable</div>
+                        }
+                    </div>
+                    @*<div class="tab-pane fade" id="p_7"><div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> En construcción</div></div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function verFicha(id) {
+        var url = "@Url.Action("RCA", "Ficha", new {id = "_Id"})".replace("_Id", id);
+        window.location.href = url;
+    }
+
+
+    if ('@Model.Latitud' != null && '@Model.Longitud' != null && '@Model.Latitud' != '' && '@Model.Longitud' != '') {
+        var nombreMapa = "mapa";
+        añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', '@Model.Nombre', null, @Model.UnidadFiscalizableId);
+        cargarMapa(nombreMapa);
+    }
+</script>

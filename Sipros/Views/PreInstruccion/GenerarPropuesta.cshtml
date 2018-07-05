@@ -1,0 +1,142 @@
+﻿@using DataTransferObject.Model;
+@model DatoPreInstruccion
+
+@{
+    ViewBag.Title = "Generar Propuesta";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        @{
+                            Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = Model });
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @using (Html.BeginForm("GenerarPropuesta", "PreInstruccion", FormMethod.Post, new { id = "frmGenerarPropuesta", @class = "form-horizontal" }))
+                        {
+                            @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                            <div class="form-group">
+                                @Html.Label("ddlTipoPropuesta", "Tipo de Propuesta", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("ddlTipoPropuesta", null, "-", new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("ddlSubtipoPropuesta", "Subtipo de Propuesta", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    <select id="ddlSubtipoPropuesta" name="ddlSubtipoPropuesta" class="form-control">
+                                        <option value="">-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.Label("txtDetalle", "Detalle", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                </div>
+                            </div>
+                            <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlSubTipoPropuesta = '@Url.Action("ObtenerSubtipoPropuestaPreInstruccion", "PreInstruccion")';
+        $('#ddlTipoPropuesta').change(function () {
+            $.ajax({
+                url: urlSubTipoPropuesta,
+                type: 'POST',
+                data: { tipoPropuestaId: $(this).val() },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        $('#ddlSubtipoPropuesta').empty();
+                        var items;
+                        if (data.listadoSubtipoPropuesta.length > 0)
+                        {
+                            items = "<option value=''>-</option>";
+                            $.each(data.listadoSubtipoPropuesta, function (i, subtipoPropuesta) {
+                                items += "<option value='" + subtipoPropuesta.Value + "'>" + subtipoPropuesta.Text + "</option>";
+                            });
+                        } else {
+                            items += "<option value='0'>No Aplica</option>";
+                        }
+                        $('#ddlSubtipoPropuesta').append(items);
+                    } else {
+                        mostrarVentanaError(data.Mensaje);
+                    }                    
+                },
+                error: function (e) {
+                    $('#ddlSubTipoPropuesta').empty();
+                    mostrarVentanaError("Ha ocurrido un error al obtener los subtipos de propuestas. Favor de intentarlo nuevamente.");
+                }
+            });
+        });
+        function validarTipoPropuesta() {
+            var ewin = parseInt($('#ddlTipoPropuesta').val());
+            if (isNaN(ewin)) {
+                mostrarVentanaError('Seleccione un Tipo de Propuesta.');
+                return false;
+            } else
+                return true;
+        }
+        function validarSubtipoPropuesta() {
+            var ewin = parseInt($('#ddlSubtipoPropuesta').val());
+            if (isNaN(ewin)) {
+                mostrarVentanaError('Seleccione un Subtipo de Propuesta.');
+                return false;
+            } else
+                return true;
+        }
+        function validarDetalle() {
+            if ($('#txtDetalle').val().length < 4) {
+                mostrarVentanaError('Detalle: Mínimo 4 caracteres.');
+                return false;
+            } else
+                return true;
+        }
+        $('#frmGenerarPropuesta').submit(function (e) {
+            if (validarTipoPropuesta() && validarSubtipoPropuesta() && validarDetalle())
+                $('.js-loading-bar').modal('show');
+            else
+                e.preventDefault();
+        });
+    });
+</script>

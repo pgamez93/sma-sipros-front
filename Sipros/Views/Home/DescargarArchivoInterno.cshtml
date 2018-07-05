@@ -1,0 +1,42 @@
+﻿
+@{
+    ViewBag.Title = "Prueba de Descarga Documento";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-newspaper-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Html.BeginForm("DescargarArchivoInterno", "Home", FormMethod.Post, new { id = "frmAsignarEncargado", @class = "form-horizontal" }))
+                            {
+                                <div class="form-group">
+                                    @Html.Label("txtUrl", "Url Documento Interno", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.TextBox("txtUrl", (string)ViewBag.txtUrl, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <button class="btn btn-default pull-right" type="submit">Descargar</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
