@@ -52,7 +52,6 @@ namespace DataAccessObject
         public virtual DbSet<Parametro> Parametro { get; set; }
         public virtual DbSet<PreInstruccionAntecedenteTipo> PreInstruccionAntecedenteTipo { get; set; }
         public virtual DbSet<PreInstruccionBitacora> PreInstruccionBitacora { get; set; }
-        public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         public virtual DbSet<PreInstruccionEstado> PreInstruccionEstado { get; set; }
         public virtual DbSet<PreInstruccionHechoInstrumento> PreInstruccionHechoInstrumento { get; set; }
         public virtual DbSet<PreInstruccionInstructor> PreInstruccionInstructor { get; set; }
@@ -107,7 +106,6 @@ namespace DataAccessObject
         public virtual DbSet<RelProcesoSancionPreInstruccion> RelProcesoSancionPreInstruccion { get; set; }
         public virtual DbSet<PreInstruccionAntecedente> PreInstruccionAntecedente { get; set; }
         public virtual DbSet<ProcesoSancionAntecedente> ProcesoSancionAntecedente { get; set; }
-        public virtual DbSet<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
         public virtual DbSet<ProcesoSancionUnidadFiscalizable> ProcesoSancionUnidadFiscalizable { get; set; }
         public virtual DbSet<ProcesoSancionPersona> ProcesoSancionPersona { get; set; }
         public virtual DbSet<ModeloSancionPersonaActividadEconomica> ModeloSancionPersonaActividadEconomica { get; set; }
@@ -136,6 +134,8 @@ namespace DataAccessObject
         public virtual DbSet<ModeloSancionComponenteAfectacion> ModeloSancionComponenteAfectacion { get; set; }
         public virtual DbSet<ModeloSancionHecho> ModeloSancionHecho { get; set; }
         public virtual DbSet<ModeloSancionFactorDisminucion> ModeloSancionFactorDisminucion { get; set; }
+        public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
+        public virtual DbSet<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {
@@ -660,6 +660,23 @@ namespace DataAccessObject
                 new ObjectParameter("UnidadFiscalizableId", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_BuscarAntecedenteByUnidadFiscalizableId_Result>("SPS_BuscarAntecedenteByUnidadFiscalizableId", unidadFiscalizableIdParameter);
+        }
+    
+        public virtual ObjectResult<string> SPS_BuscarPreInstruccionPropuestaMasiva(Nullable<bool> buscarPorId, string buscador, string identificador)
+        {
+            var buscarPorIdParameter = buscarPorId.HasValue ?
+                new ObjectParameter("BuscarPorId", buscarPorId) :
+                new ObjectParameter("BuscarPorId", typeof(bool));
+    
+            var buscadorParameter = buscador != null ?
+                new ObjectParameter("Buscador", buscador) :
+                new ObjectParameter("Buscador", typeof(string));
+    
+            var identificadorParameter = identificador != null ?
+                new ObjectParameter("Identificador", identificador) :
+                new ObjectParameter("Identificador", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarPreInstruccionPropuestaMasiva", buscarPorIdParameter, buscadorParameter, identificadorParameter);
         }
     }
 }

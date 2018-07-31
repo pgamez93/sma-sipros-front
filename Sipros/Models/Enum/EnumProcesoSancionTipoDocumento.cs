@@ -46,6 +46,7 @@ namespace Sipros.Models.Enum
         MemoDsc = 44,
         AmpliaciónPlazosDescargosPresentaciónPdC = 48,
         DeclaraNoPresentadoPdc = 49,
-        RegistroAsistenciaCumplimiento = 50
+        RegistroAsistenciaCumplimiento = 50,
+        ReabreProcedimientoSuspendido = 51
     }
 }

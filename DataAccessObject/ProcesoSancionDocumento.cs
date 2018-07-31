@@ -28,14 +28,16 @@ namespace DataAccessObject
         public int ContentLength { get; set; }
         public string ExtensionName { get; set; }
         public bool ProgramaCumplimiento { get; set; }
+        public Nullable<int> UsuarioIdEdicion { get; set; }
+        public Nullable<System.DateTime> FechaRegistroEdicion { get; set; }
         public bool Comprimido { get; set; }
         public bool Reservado { get; set; }
         public bool ProcesoPublico { get; set; }
         public bool EstadoRegistroId { get; set; }
         public int UsuarioId { get; set; }
     
+        public virtual ProcesoSancion ProcesoSancion { get; set; }
         public virtual ProcesoSancionTipoDocumento ProcesoSancionTipoDocumento { get; set; }
         public virtual ProcesoSancionVersion ProcesoSancionVersion { get; set; }
-        public virtual ProcesoSancion ProcesoSancion { get; set; }
     }
 }

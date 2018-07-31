@@ -443,7 +443,7 @@
                                     <p style="font-style: italic; font-size: 12px;"><i class="fa fa-info-circle"></i> Si desea reordenar los documentos, arrastre la fila completa posicionando el mouse en columna <i class="fa fa-arrows-alt"></i></p>
                                 </div>
                                 <div id="antecedente" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoSancionatorio()))
+                                    @if (esJefatura)
                                     {
                                         <a href="@Url.Action("AgregarAntecedente", new {id = Model.ProcesoSancion.ProcesoSancionId})" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Nuevos Antecedentes</a>
                                         <div class="top-buffer"></div>

@@ -113,6 +113,15 @@ namespace Sipros.Models.IRepository
         IList<DatoPreInstruccion> ListadoBuscadorAgrupacion(string textoBuscador, string preinstruccionId);
 
         /// <summary>
+        /// Función que retorna un listado de pre-instrucciones a través de una palabra clave para poder realizar acciones masivas.
+        /// </summary>
+        /// <param name="busquedaPorId">Booleano que indica si se busca por identificador o por palabra clave.</param>
+        /// <param name="textoBuscador">Texto del buscador.</param>
+        /// <param name="preinstruccionId">Identificadores de pre-instrucción que no serán considerados en la búsqueda.</param>
+        /// <returns></returns>
+        IList<DatoPreInstruccion> ListadoBuscadorPropuestaMasiva(bool busquedaPorId, string textoBuscador, string preinstruccionId);
+
+        /// <summary>
         /// Función que retorna un listado de pre-instrucciones asociadas a un usuario determinado.
         /// </summary>
         /// <param name="usuarioId">Identificador del usuario.</param>

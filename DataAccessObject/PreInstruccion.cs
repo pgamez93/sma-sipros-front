@@ -17,7 +17,6 @@ namespace DataAccessObject
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public PreInstruccion()
         {
-            this.PreInstruccionDocumento = new HashSet<PreInstruccionDocumento>();
             this.PreInstruccionReservaExpediente = new HashSet<PreInstruccionReservaExpediente>();
             this.PreInstruccionBitacora = new HashSet<PreInstruccionBitacora>();
             this.PreInstruccionFecha = new HashSet<PreInstruccionFecha>();
@@ -29,6 +28,7 @@ namespace DataAccessObject
             this.RelProcesoSancionPreInstruccion = new HashSet<RelProcesoSancionPreInstruccion>();
             this.PreInstruccionAntecedente = new HashSet<PreInstruccionAntecedente>();
             this.RelPropuestaPreInstruccion = new HashSet<RelPropuestaPreInstruccion>();
+            this.PreInstruccionDocumento = new HashSet<PreInstruccionDocumento>();
         }
     
         public int PreInstruccionId { get; set; }
@@ -39,8 +39,6 @@ namespace DataAccessObject
         public int UsuarioId { get; set; }
     
         public virtual PreInstruccionEstado PreInstruccionEstado { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PreInstruccionReservaExpediente> PreInstruccionReservaExpediente { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
@@ -63,5 +61,7 @@ namespace DataAccessObject
         public virtual ICollection<PreInstruccionAntecedente> PreInstruccionAntecedente { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<RelPropuestaPreInstruccion> RelPropuestaPreInstruccion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
     }
 }
