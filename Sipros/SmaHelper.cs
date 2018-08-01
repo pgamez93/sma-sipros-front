@@ -609,6 +609,7 @@ namespace Sipros
                     (byte) EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC,
                     (byte) EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC,
                     (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos,
+                    (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
                     (byte) EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos,
                     (byte) EnumProcesoSancionTipoDocumento.RegistroAsistenciaCumplimiento,
                     (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC,

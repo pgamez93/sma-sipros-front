@@ -20,7 +20,6 @@ namespace DataAccessObject
             this.ModeloSancion = new HashSet<ModeloSancion>();
             this.RelProcesoSancionPreInstruccion = new HashSet<RelProcesoSancionPreInstruccion>();
             this.ProcesoSancionFecha = new HashSet<ProcesoSancionFecha>();
-            this.ProcesoSancionDocumento = new HashSet<ProcesoSancionDocumento>();
             this.ProcesoSancionVersion = new HashSet<ProcesoSancionVersion>();
             this.ProcesoSancionHecho = new HashSet<ProcesoSancionHecho>();
             this.ProcesoSancionRecurso = new HashSet<ProcesoSancionRecurso>();
@@ -34,6 +33,7 @@ namespace DataAccessObject
             this.ProcesoSancionInstructorFiscalia = new HashSet<ProcesoSancionInstructorFiscalia>();
             this.ProcesoSancionInstructor = new HashSet<ProcesoSancionInstructor>();
             this.ProcesoSancionProgramaCumplimiento = new HashSet<ProcesoSancionProgramaCumplimiento>();
+            this.ProcesoSancionDocumento = new HashSet<ProcesoSancionDocumento>();
         }
     
         public int ProcesoSancionId { get; set; }
@@ -58,8 +58,6 @@ namespace DataAccessObject
         public virtual ICollection<RelProcesoSancionPreInstruccion> RelProcesoSancionPreInstruccion { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ProcesoSancionFecha> ProcesoSancionFecha { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
         public virtual ProcesoSancionTipo ProcesoSancionTipo { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ProcesoSancionVersion> ProcesoSancionVersion { get; set; }
@@ -87,5 +85,7 @@ namespace DataAccessObject
         public virtual ICollection<ProcesoSancionInstructor> ProcesoSancionInstructor { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ProcesoSancionProgramaCumplimiento> ProcesoSancionProgramaCumplimiento { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
     }
 }

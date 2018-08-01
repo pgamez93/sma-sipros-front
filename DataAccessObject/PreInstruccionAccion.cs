@@ -36,8 +36,8 @@ namespace DataAccessObject
         public virtual ICollection<PreInstruccionRequerimientoInformacion> PreInstruccionRequerimientoInformacion { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PreInstruccionDevolucion> PreInstruccionDevolucion { get; set; }
+        public virtual RelPropuestaPreInstruccion RelPropuestaPreInstruccion { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
-        public virtual RelPropuestaPreInstruccion RelPropuestaPreInstruccion { get; set; }
     }
 }

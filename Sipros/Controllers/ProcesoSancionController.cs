@@ -656,8 +656,10 @@ namespace Sipros.Controllers
                 IngresarProcesoSancionFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.Suspensión, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId).ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se ingresa la fecha de la suspensión del proceso sancionatorio.
                 IngresarBitacoraProcesoSancion(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), "Suspensión de Proceso Sancionatorio", formCollection["txtObservacion"].Trim(), true); // Se genera una bitácora en el proceso sancionatorio.
                 GenerarNotificacionProcesoSancionSuspendido(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se genera una notificación a jefatura de la suspensión del proceso sancionatorio.
+                modeloSancionRepository.DesactivarModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId).ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
                 procesoSancion.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.Suspendido; // Se cambia el estado del proceso sancionatorio.
                 procesoSancion.FechaRegistro = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()); // Se asocia la fecha de la suspensión del proceso sancionatorio.
+                procesoSancion.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
                 procesoSancionRepository.Update(procesoSancion); // Se actualiza un registro de la tabla ProcesoSancion.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioSuspendido); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
                 return RedirectToAction("Ficha", new { id = procesoSancionId }); // Redirecciona a la ficha del proceso sancionatorio.
@@ -1421,7 +1423,7 @@ namespace Sipros.Controllers
                     case (byte)EnumProcesoSancionEstado.Suspendido:
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
-                            (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
+                            (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
                             (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
                         break;
@@ -1632,6 +1634,8 @@ namespace Sipros.Controllers
                     ExtensionName = Path.GetExtension(flDocumento.FileName).ToLower(), // Se obtiene la extensión del documento.
                     ProgramaCumplimiento = (listadodocumentoPdC.Contains(Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()))), // Se asocia el flag que indica si el documento es un programa de cumplimiento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumProcesoSancionTipoDocumento.Dictamen), // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -1688,6 +1692,8 @@ namespace Sipros.Controllers
                     ContentLength = flDocumento.ContentLength, // Se asocia el tamaño del documento.
                     ExtensionName = Path.GetExtension(flDocumento.FileName).ToLower(), // Se obtiene la extensión del documento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = (procesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Dictamen), // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -1742,6 +1748,8 @@ namespace Sipros.Controllers
                     ContentLength = documentoDigital.ContentLength, // Se asocia el tamaño del documento.
                     ExtensionName = Path.GetExtension(documentoDigital.FileName).ToLower(), // Se obtiene la extensión del documento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = (procesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Dictamen), // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -1843,7 +1851,6 @@ namespace Sipros.Controllers
                         IngresarProcesoSancionProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDocumentoRepository.Get(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC).ProcesoSancionDocumentoId, Convert.ToBoolean(formCollection["rdoAsistenciaTitular"])); // Se ingresa un registro en la tabla ProcesoSancionProgramaCumplimiento.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PdcRefundido:
-                        //procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del programa de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PdC Refundido", "Se sube el programa de cumplimiento refundido, el cual contiene las condiciones indicadas por la SMA para su respectiva aprobación.", true); // Se genera una bitácora en el proceso sancionatorio.
@@ -1888,28 +1895,6 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Fecha de Notificación Aprobación PdC", "Se sube documento que acredita el envío y recepción de la notificación de la aprobación del programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
-                    case (byte)EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC:
-                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcEjecutado; // Se cambia el estado del proceso sancionatorio.
-                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.EjecuciónSatisfactoriaPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de ejecución satisfactoria del programa de cumplimiento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.TerminoEjecuciónProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaTerminoEjecucionPdC"].Trim())); // Se ingresa la fecha de termino del programa de cumplimiento.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ejecución Satisfactoria de PdC", "Se informa a Fiscalía la ejecución satisfactoria del programa de cumplimiento, con objeto de dictar la Resolución Final correspondiente.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        EnviarCorreoElectronicoEjecucionSatisfactoriaPdC(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a fiscalía informando la ejecución satisfactoria del programa de cumplimiento.
-                        break;
-                    case (byte)EnumProcesoSancionTipoDocumento.DeclaraNoPresentadoPdc:
-                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
-                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
-                        procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.DeclaraNoPresentadoPdC, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha de la declaración de no presentación del programa de cumplimiento.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Declara No Presentado Programa de Cumplimiento", "No se presenta el programa de cumplimiento por parte del infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        break;
-                    case (byte)EnumProcesoSancionTipoDocumento.RechazoPdC:
-                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
-                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
-                        procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del rechazo del progrma de cumplimiento.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Rechazo de Programa de Cumplimiento", "Se rechaza el programa de cumplimiento presentado por el infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        break;
                     case (byte)EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.PdcSolicitaRevisiónDfz, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de revisión a DFZ.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PdC - Solicita Revisión a DFZ", "Se solicita la revisión del programa de cumplimiento presentado por el infractor a DFZ, con el objetivo de determinar si éste se aprueba o se rechaza.", true); // Se genera una bitácora en el proceso sancionatorio.
@@ -1925,21 +1910,40 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PdC - Observaciones de la SMA", "Se indica al infractor las condiciones necesarias para aprobar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
-                    case (byte)EnumProcesoSancionTipoDocumento.Descargos:
+                    case (byte)EnumProcesoSancionTipoDocumento.DeclaraNoPresentadoPdc:
+                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.Descargos, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha de los descargos.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Descargos", "Se sube documento donde el titular presenta sus descargos a los hechos indicados en la formulación de cargos.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.DeclaraNoPresentadoPdC, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha de la declaración de no presentación del programa de cumplimiento.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Declara No Presentado Programa de Cumplimiento", "No se presenta el programa de cumplimiento por parte del infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        break;
+                    case (byte)EnumProcesoSancionTipoDocumento.RechazoPdC:
+                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
+                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
+                        procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del rechazo del progrma de cumplimiento.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Rechazo de Programa de Cumplimiento", "Se rechaza el programa de cumplimiento presentado por el infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
-                        ReiniciarHechoInstrumentoProcesoSancion(procesoSancionDto.ProcesoSancionId); // Se reinician los hechos asociados al proceso sancionatorio.
-                        modeloSancionRepository.DesactivarModeloSancion(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
-                        procesoSancionVersion = ActualizarProcesoSancionVersion(procesoSancionDto.ProcesoSancionId); // Se actualiza la versión del proceso sancionatorio.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reinicia Procedimiento Sancionatorio", "Se reinicia el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                         SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+                        break;
+                    case (byte)EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC:
+                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcEjecutado; // Se cambia el estado del proceso sancionatorio.
+                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.EjecuciónSatisfactoriaPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de ejecución satisfactoria del programa de cumplimiento.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.TerminoEjecuciónProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaTerminoEjecucionPdC"].Trim())); // Se ingresa la fecha de termino del programa de cumplimiento.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ejecución Satisfactoria de PdC", "Se informa a Fiscalía la ejecución satisfactoria del programa de cumplimiento, con objeto de dictar la Resolución Final correspondiente.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        EnviarCorreoElectronicoEjecucionSatisfactoriaPdC(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a fiscalía informando la ejecución satisfactoria del programa de cumplimiento.
+                        break;
+                    case (byte)EnumProcesoSancionTipoDocumento.Descargos:
+                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.Descargos, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha de los descargos.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Descargos", "Se sube documento donde el titular presenta sus descargos a los hechos indicados en la formulación de cargos.", true); // Se genera una bitácora en el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.TerminoProbatorio;
@@ -1984,6 +1988,15 @@ namespace Sipros.Controllers
                         GenerarNotificacionDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionDto.Expediente); // Se genera una notificación a jefatura comunicando la derivación del proceso sancionatorio a fiscalía.
                         GenerarMemoDerivacionDictamenFiscalia(procesoSancionDto); // Se genera el memo de derivación del dictamen.
                         EnviarCorreoElectronicoDictamen(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a Fiscalía informando la aprobación del programa de cumplimiento.
+                        break;
+                    case (byte)EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido:
+                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
+                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
+                        ReiniciarHechoInstrumentoProcesoSancion(procesoSancionDto.ProcesoSancionId); // Se reinician los hechos asociados al proceso sancionatorio.
+                        modeloSancionRepository.DesactivarModeloSancion(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reabre Procedimiento Sancionatorio Suspendido", "Se reabre el procedimiento sancionatorio suspendido.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
                         break;
                     default:
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.

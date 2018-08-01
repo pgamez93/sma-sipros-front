@@ -1571,7 +1571,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que se encarga de retornar una lista de subtipos de propuiestas de un tipo de propuesta determinada.
+        /// Función que se encarga de retornar una lista de subtipos de propuestas de un tipo de propuesta determinada.
         /// </summary>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
         /// <returns></returns>
@@ -1638,6 +1638,29 @@ namespace Sipros.Controllers
             try
             {
                 var result = new { Success = "True", listadoPreInstruccion = preInstruccionRepository.ListadoBuscadorAgrupacion(textoBusqueda, preinstruccionId) };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de pre-instrucciones a través de una palabra clave para poder realizar acciones masivas.
+        /// </summary>
+        /// <param name="busquedaPorId">Booleano que indica si se busca por identificador o por palabra clave.</param>
+        /// <param name="textoBusqueda">Texto del buscador.</param>
+        /// <param name="preinstruccionId">Identificadores de pre-instrucción que no serán considerados en la búsqueda.</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult ListadoBuscadorPropuestaMasiva(bool busquedaPorId, string textoBusqueda, string preinstruccionId)
+        {
+            try
+            {
+                var result = new { Success = "True", ListadoPreInstruccion = preInstruccionRepository.ListadoBuscadorPropuestaMasiva(busquedaPorId, textoBusqueda, preinstruccionId) };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -2131,6 +2154,8 @@ namespace Sipros.Controllers
                     ContentLength = flDocumento.ContentLength, // Se asocia el tamaño del documento.
                     ExtensionName = Path.GetExtension(flDocumento.FileName).ToLower(), // Se obtiene la extensión del documento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = true, // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -3725,6 +3750,8 @@ namespace Sipros.Controllers
                         Nombre = hdnNombreDocumento[i].Trim(), // Se asocia el nombre del documento.
                         InternalFileName = Guid.NewGuid().ToString(), // Se asocia el nombre interno que tendrá el archivo.
                         ProgramaCumplimiento = false, // Se asocia el flag de si el documento aplica a programa de cumplimiento.
+                        UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                        FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                         Comprimido = true, // Se asocia el flag de archivo comprimido.
                         Reservado = false, // Se asocia el flag de documento reservado.
                         ProcesoPublico = false, // Se asocia el flag de documento público.
@@ -4465,6 +4492,8 @@ namespace Sipros.Controllers
                     ContentLength = flDocumento.ContentLength, // Se asocia el tamaño del documento.
                     ExtensionName = Path.GetExtension(flDocumento.FileName).ToLower(), // Se obtiene la extensión del documento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = true, // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.

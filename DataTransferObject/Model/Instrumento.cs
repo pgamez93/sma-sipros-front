@@ -34,6 +34,8 @@ namespace DataTransferObject.Model
                     case 3:
                     case 4:
                         return String.Format("D. S. N° {0}/{1} {2}", Numero, Año, Nombre);
+                    case 9:
+                        return String.Format("{0} {1}", Numero, Nombre);
                     case 14:
                         return String.Format("R.E. N° {0}/{1} {2}", Numero, Año, Nombre);
                     default:

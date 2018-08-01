@@ -177,6 +177,18 @@ namespace Sipros.Models.Repository
             }
         }
 
+        public IList<DatoPreInstruccion> ListadoBuscadorPropuestaMasiva(bool busquedaPorId, string textoBuscador, string preinstruccionId)
+        {
+            try
+            {
+                return preInstruccionDal.ListadoBuscadorPropuestaMasiva(busquedaPorId, textoBuscador, preinstruccionId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         public IList<SPS_PreInstruccionAsignado_ResultDto> ListadoPreInstruccionAsignado(int usuarioId)
         {
             try
