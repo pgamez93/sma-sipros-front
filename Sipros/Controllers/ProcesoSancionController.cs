@@ -4886,7 +4886,7 @@ namespace Sipros.Controllers
                             PersonaId = hdnPersona[i], // Se asocia el identificador de la persona.
                             EstadoRegistroId = true, // Se asocia el flag de registro activo.
                         };
-                    if ((modeloSancionPersona.ModeloSancionPersonaId == 0) || ((modeloSancionPersona.SectorPersonaId != ddlSectorPersona[i]) || (modeloSancionPersona.TipoPersonaTamanoId != ddlTipoPersonaTamano[i]) || (modeloSancionPersona.PctTasaDescuento != (txtTasaDescuento[i] / 100)))) // Se ha modificado algún registro del formulario de la persona.
+                    if ((modeloSancionPersona.ModeloSancionPersonaId == 0) || ((modeloSancionPersona.SectorPersonaId != ddlSectorPersona[i]) || (modeloSancionPersona.TipoPersonaTamanoId != ddlTipoPersonaTamano[i]) || (modeloSancionPersona.PctFactorTamañoEconomico != (txtFactorTamanoEconomico[i] / 100)) || (modeloSancionPersona.PctTasaDescuento != (txtTasaDescuento[i] / 100)))) // Se ha modificado algún registro del formulario de la persona.
                     {
                         modeloSancionPersona.TipoPersonaTamanoId = ddlTipoPersonaTamano[i]; // Se asocia el tamaño de la persona.
                         modeloSancionPersona.SectorPersonaId = ddlSectorPersona[i]; // Se asocia el identificador del sector de la persona.
