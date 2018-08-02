@@ -612,7 +612,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -632,7 +632,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -652,7 +652,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -674,7 +674,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -694,7 +694,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte) EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior).Replace(",", ".")) : "0")"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
                                                                                             }
                                                                                             else
                                                                                             {
@@ -714,7 +714,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -734,7 +734,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@item.ComponenteAfectacion.FactorDisminucion.Total" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", ".")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -784,7 +784,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (Convert.ToString(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -804,7 +804,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (Convert.ToString(item.ComponenteAfectacion.FactorIncremento.Intencionalidad).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorIncremento.Intencionalidad).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -826,7 +826,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (Convert.ToString(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -846,7 +846,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (Convert.ToString(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento).Equals("0,00") ? "0" : Convert.ToString(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento).Replace(",", ".")) : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -866,7 +866,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@item.ComponenteAfectacion.FactorIncremento.Total" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", ".")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -907,7 +907,7 @@
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@(item.TipoPersonaTamano != null ? item.TipoPersonaTamano.Nombre : string.Empty)</td>
                                                                             <td data-label="Factor de Tamaño Económico (%)">
-                                                                                <input type="text" class="form-control numerico" id="txtFactorTamanoEconomico" name="txtFactorTamanoEconomico" onkeypress="return vnrodecimal(event)" value="@item.TamañoEconomico" />
+                                                                                <input type="text" class="form-control numerico" id="txtFactorTamanoEconomico" name="txtFactorTamanoEconomico" onkeypress="return vnrodecimal(event)" value="@item.TamañoEconomico.Value.ToString("##.###").Replace(",", ".")" />
                                                                             </td>
                                                                         </tr>
                                                                         contadorTitular++;
@@ -1214,7 +1214,7 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado).Select(d => d.MontoUta).FirstOrDefault()" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
@@ -1300,7 +1300,7 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado).Select(d => d.MontoUta).FirstOrDefault()" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
@@ -1386,7 +1386,7 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada).Select(d => d.MontoUta).FirstOrDefault()" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
@@ -1472,7 +1472,7 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional).Select(d => d.MontoUta).FirstOrDefault()" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
@@ -1518,7 +1518,7 @@
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@(item.TipoPersonaTamano != null ? item.TipoPersonaTamano.Nombre : string.Empty)</td>
                                                                             <td data-label="Tasa de Descuento Utilizada (%)">
-                                                                                <input type="text" class="form-control numerico" id="txtTasaDescuento" name="txtTasaDescuento" onkeypress="return vnrodecimal(event)" value="@(item.TasaDescuento != null ? item.TasaDescuento : 0)" />
+                                                                                <input type="text" class="form-control numerico" id="txtTasaDescuento" name="txtTasaDescuento" onkeypress="return vnrodecimal(event)" value="@(item.TasaDescuento != null ? item.TasaDescuento.Value.ToString("##.###").Replace(",", ".") : "0")" />
                                                                             </td>
                                                                         </tr>
                                                                         contadorTitular++;
@@ -2294,7 +2294,7 @@
         @if (Model.Estado.EstadoId == (byte)EnumModeloSancionEstado.Nuevo) {
             @:actualizarTamanoEconomico();
         }
-        eliminarComaDecimal();
+        //eliminarComaDecimal();
         function sancionAplicable($ddlSancion) {
             if ($ddlSancion.val() == "2") {
                 return true;
