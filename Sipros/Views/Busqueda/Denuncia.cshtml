@@ -156,7 +156,7 @@
                                     <td>@d.Expediente</td>
                                     <td>@d.Nombre</td>
                                     <td>@d.Tipologia</td>
-                                    <td nowrap>@((d.FechaIngreso != null) ? Convert.ToDateTime(d.FechaIngreso).ToShortDateString() : "")</td>
+                                    <td nowrap>@d.FechaIngreso.ToShortDateString()</td>
                                     <td nowrap>@((d.FechaRespuesta != null) ? Convert.ToDateTime(d.FechaRespuesta).ToShortDateString() : "")</td>
                                     <td>@d.Estado</td>
                                     <td>
@@ -194,8 +194,7 @@
 
 @{Html.RenderAction("_Modal", "UnidadFiscalizable", new { simple = false }); }
 
-<script>
-    
+<script type="text/javascript">
     $('#UnidadFiscalizableId').on('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
     });
@@ -221,8 +220,6 @@
         $("#ExpedienteSancion").val('');
         $("#ExpedienteProcesoFiscalizacion").val('');
         $("#ProcesoFiscalizacionId").val('');
-      
-    
     }
 
     function verificarFormularioUF() {
@@ -262,6 +259,4 @@
             modalGeneric("Información", "Debe ingresar por lo menos un filtro");
         }
     }
-
-
 </script>
