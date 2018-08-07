@@ -718,7 +718,7 @@
                                                     <th>Fecha Ingreso</th>
                                                     <th>Fecha Respuesta</th>
                                                     <th>Estado</th>
-                                                    <th>Criterio</th>
+                                                    <th>Prioridad</th>
                                                     <th>Tipología</th>
                                                     <th>Acciones</th>
                                                 </tr>
@@ -732,7 +732,7 @@
                                                         <td>@{ var fecha = Convert.ToDateTime(denuncia.FechaIngreso).ToShortDateString(); }@fecha</td>
                                                         <td>@{ var fechaRespuesta = Convert.ToDateTime(denuncia.FechaRespuesta).ToShortDateString(); }@fechaRespuesta</td>
                                                         <td nowrap>@denuncia.Estado</td>
-                                                        <td>@denuncia.CriterioOptimizacion</td>
+                                                        <td>@denuncia.Prioridad</td>
                                                         <td>@denuncia.Tipologia</td>
                                                         <td>
                                                             <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
