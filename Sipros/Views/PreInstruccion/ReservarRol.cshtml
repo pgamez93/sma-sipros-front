@@ -10,6 +10,8 @@
     public int ObtenerProcesoSancionTipoId(List<Antecedente> antecedente)
     {
         var procesoSancionTipoId = 0;
+        if ((bool)ViewBag.ExisteAutodenuncia)
+            return procesoSancionTipoId = 1;
         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
             return procesoSancionTipoId = 2;
         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
@@ -95,20 +97,6 @@
         var procesoSancionTipoId = @procesoSancionTipoId;
         var añoActual = @DateTime.Now.Year;
         var urlUltimoExpediente = '@Url.Action("ObtenerProximoExpedienteDisponible", "PreInstruccion")';
-        restringirTipoSancionatorio();
-        function restringirTipoSancionatorio() {
-            if (procesoSancionTipoId > 0) {
-                $('#ddlTipoSancionatorio').val(procesoSancionTipoId).attr('disabled', true);
-                $('#ddlAnoSancionatorio').val(añoActual);
-                rolSancion();
-            }
-        }
-        $('#ddlTipoSancionatorio').change(function () {
-            rolSancion();
-        });
-        $('#ddlAnoSancionatorio').change(function () {
-            rolSancion();
-        });
         function rolSancion() {
             if (!isNaN(parseInt($('#ddlTipoSancionatorio').val())) && !isNaN(parseInt($('#ddlAnoSancionatorio').val()))) {
                 var tipoSancionatorio = $('#ddlTipoSancionatorio option:selected').text().substring(0, 1);
@@ -131,6 +119,20 @@
             } else
                 $('#txtExpediente').val('x-xxx-xxxx');
         }
+        function restringirTipoSancionatorio() {
+            if (procesoSancionTipoId > 0) {
+                $('#ddlTipoSancionatorio').val(procesoSancionTipoId).attr('disabled', true);
+                $('#ddlAnoSancionatorio').val(añoActual);
+                rolSancion();
+            }
+        }
+        restringirTipoSancionatorio();
+        $('#ddlTipoSancionatorio').change(function () {
+            rolSancion();
+        });
+        $('#ddlAnoSancionatorio').change(function () {
+            rolSancion();
+        });
         function validarTipoSancionatorio() {
             if (isNaN(parseInt($('#ddlTipoSancionatorio').val()))) {
                 mensajeErrorTooltipInput($('#ddlTipoSancionatorio'), 'Seleccione un Tipo de Sancionatorio.', true);

@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Linq;
 using System.Diagnostics;
-using Sipros.SidenService;
+using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
+using LibreriaBaseSma.SidenService;
 
 namespace Sipros.Models.Repository
 {
@@ -14,7 +15,7 @@ namespace Sipros.Models.Repository
     public class RSiden : ISiden
     {
         #region Métodos
-        public SidenService.Proceso AsociarDenunciadoPorFormulacionCargos(int[] denunciaId, int[] personaId, int usuarioId)
+        public Proceso AsociarDenunciadoPorFormulacionCargos(List<int> denunciaId, List<int> personaId, int usuarioId)
         {
             try
             {
@@ -28,7 +29,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public SidenService.Proceso FinalizarDenunciaPorFormulacionCargos(int[] denunciaId, Documento documento, int usuarioId)
+        public Proceso FinalizarDenunciaPorFormulacionCargos(List<int> denunciaId, Documento documento, int usuarioId)
         {
             try
             {
@@ -47,7 +48,7 @@ namespace Sipros.Models.Repository
             try
             {
                 using (var ws = new ServiceClient("EndPointTcpSiden"))
-                    return ws.GetDenunciaById(new int[] { id }).FirstOrDefault();
+                    return ws.ObtenerDenunciaPorId(new List<int>() { id }).FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -61,7 +62,7 @@ namespace Sipros.Models.Repository
             try
             {
                 using (var ws = new ServiceClient("EndPointTcpSiden"))
-                    return ws.GetDenunciaById(id.ToArray()).ToList();
+                    return ws.ObtenerDenunciaPorId(id.ToList());
             }
             catch (Exception ex)
             {
@@ -75,7 +76,7 @@ namespace Sipros.Models.Repository
             try
             {
                 using (var ws = new ServiceClient("EndPointTcpSiden"))
-                    return ws.GetDenunciaByUnidadFiscalizableIdRegionId(((unidadFiscalizableId.Count > 0) ? unidadFiscalizableId.ToArray() : null), ((regionId.Count > 0) ? regionId.ToArray() : null));
+                    return ws.ObtenerDenunciaPorUnidadFiscalizableIdRegionId(((unidadFiscalizableId.Count > 0) ? unidadFiscalizableId.ToList() : null), ((regionId.Count > 0) ? regionId.ToList() : null));
             }
             catch (Exception ex)
             {
@@ -98,7 +99,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<Propuesta> ListarPropuestaPendientePreInstruccion()
+        public IList<DenunciaPropuesta> ListarPropuestaPendientePreInstruccion()
         {
             try
             {
@@ -112,7 +113,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<PropuestaRespondida> ListarPropuestaPreInstruccion(int añoPropuesta)
+        public IList<DenunciaPropuesta> ListarPropuestaPreInstruccion(int añoPropuesta)
         {
             try
             {
@@ -126,12 +127,25 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public SidenService.Proceso RespuestaPropuestaPreInstruccion(int propuestaId, bool respuesta, string detalle, int usuarioId)
+        public Proceso RespuestaPropuestaPreInstruccion(int propuestaId, bool respuesta, string detalle, int usuarioId)
         {
             try
             {
                 using (var ws = new ServiceClient("EndPointTcpSiden"))
                     return ws.RespuestaPropuestaPreInstruccion(propuestaId, respuesta, detalle, usuarioId);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public Boolean ExisteAutodenuncia(List<int> id)
+        {
+            try
+            {
+                return GetDenunciaById(id).Any(d => d.Tipologia.TipologiaId == (byte)EnumDenunciaTipologia.Autodenuncia);
             }
             catch (Exception ex)
             {
