@@ -2422,7 +2422,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado a la División de Fiscalía.'. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
+                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado a la División de Fiscalía. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
                 var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.Dictamen, descripcion, procesoSancionId); // Se genera la notificación de la asignación de encargados.
                 notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
                 foreach (var item in SmaHelper.ObtenerJefatura()) // Se recorre el listado. TODO añadir jefatura de fiscalía.
