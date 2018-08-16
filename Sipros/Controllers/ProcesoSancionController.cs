@@ -2393,6 +2393,8 @@ namespace Sipros.Controllers
                     ContentLength = 1, // Se asocia el tamaño del documento.
                     ExtensionName = ".pdf", // Se obtiene la extensión del documento.
                     Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Reservado = false, // Se asocia el flag de documento reservado.
                     ProcesoPublico = false, // Se asocia el flag de documento público.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -4090,6 +4092,8 @@ namespace Sipros.Controllers
                         ExtensionName = Path.GetExtension(hdnDocumento[posDocumento].FileName).ToLower(), // Se obtiene la extensión del documento.
                         ProgramaCumplimiento = false, // Se asocia el flag de si el documento aplica a programa de cumplimiento.
                         Comprimido = true, // Se asocia el flag de archivo comprimido.
+                        UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                        FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                         Reservado = (hdnTipoDocumento[i] == (byte)EnumProcesoSancionTipoDocumento.Dictamen), // Se asocia el flag de documento reservado.
                         ProcesoPublico = false, // Se asocia el flag de documento público.
                         EstadoRegistroId = true, // Se asocia el flag de registro activo.
@@ -6161,25 +6165,9 @@ namespace Sipros.Controllers
             {
                 double beneficioEconomico = 0; // Se declara la variable que tendrá el total del beneficio económico asociado al hecho.
                 var ddlBeneficioEconomico = (byte[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la categoría del beneficio económico.
-                var txtMultaCostoEvitado = (string[])formCollection.GetValue("txtMultaCostoEvitado").ConvertTo(typeof(string[])); // Se genera un arreglo de double del costo evitado en UTA.
-                var txtMultaCostoRetrasado = (string[])formCollection.GetValue("txtMultaCostoRetrasado").ConvertTo(typeof(string[])); // Se genera un arreglo de double del costo retrasado en UTA.
-                var txtMultaGananciaAnticipada = (string[])formCollection.GetValue("txtMultaGananciaAnticipada").ConvertTo(typeof(string[])); // Se genera un arreglo de double de la ganancia anticipada en UTA.
-                var txtMultaGananciaAdicional = (string[])formCollection.GetValue("txtMultaGananciaAdicional").ConvertTo(typeof(string[])); // Se genera un arreglo de double de la ganancia adicional en UTA.
-                var chbCostoEvitado = String.Format("chbCostoEvitado_{0}", (posicionHecho + 1)); // Se obtiene el nombre del input donde se determinó si hubo costo evitado.
-                var chbCostoRetrasado = String.Format("chbCostoRetrasado_{0}", (posicionHecho + 1)); // Se obtiene el nombre del input donde se determinó si hubo costo retrasado.
-                var chbGananciaIlicitaAnticipada = String.Format("chbGananciaIlicitaAnticipada_{0}", (posicionHecho + 1)); // Se obtiene el nombre del input donde se determinó si hubo ganancia ilicitada anticipada.
-                var chbGananciaIlicitaAdicional = String.Format("chbGananciaIlicitaAdicional_{0}", (posicionHecho + 1)); // Se obtiene el nombre del input donde se determinó si hubo ganancia ilicitada anticipada o adicional.
+                var txtMultaBeneficioEconomico = (string[])formCollection.GetValue("txtMultaBeneficioEconomico").ConvertTo(typeof(string[])); // Se genera un arreglo de string del total del beneficio económico en UTA.
                 if (ddlBeneficioEconomico[posicionHecho] == (byte)EnumBeneficioEconomicoCategoria.SiConfigura) // No se registra el beneficio económico.
-                {
-                    if (!string.IsNullOrEmpty(formCollection[chbCostoEvitado])) // Costo Evitado.
-                        beneficioEconomico += Convert.ToDouble(txtMultaCostoEvitado[posicionHecho].Replace(".", ",")); // Se suma el monto asociado al costo evitado.
-                    if (!string.IsNullOrEmpty(formCollection[chbCostoRetrasado])) // Costo Retrasado.
-                        beneficioEconomico += Convert.ToDouble(txtMultaCostoRetrasado[posicionHecho].Replace(".", ",")); // Se suma el monto asociado al costo retrasado.
-                    if (!string.IsNullOrEmpty(formCollection[chbGananciaIlicitaAnticipada])) // Ganancia Ilicita Anticipada.
-                        beneficioEconomico += Convert.ToDouble(txtMultaGananciaAnticipada[posicionHecho].Replace(".", ",")); // Se suma el monto asociado al ganancia ilicita anticipada.
-                    if (!string.IsNullOrEmpty(formCollection[chbGananciaIlicitaAdicional])) // Ganancia Ilicita Adicional.
-                        beneficioEconomico += Convert.ToDouble(txtMultaGananciaAdicional[posicionHecho].Replace(".", ",")); // Se suma el monto asociado al ganancia ilicita adicional.
-                }
+                    beneficioEconomico = Convert.ToDouble(txtMultaBeneficioEconomico[posicionHecho].Replace(".", ",")); // Se obtiene el total del beneficio económico del hecho.
                 return beneficioEconomico;
             }
             catch (Exception)

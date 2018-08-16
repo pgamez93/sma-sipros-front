@@ -224,6 +224,7 @@
     <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
     <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\Enum\EnumDenunciaTipologia.cs" />
     <Compile Include="Models\Enum\EnumDestino.cs" />
     <Compile Include="Models\Enum\EnumDevolucionMotivo.cs" />
     <Compile Include="Models\Enum\EnumEstadoProcesoFiscalizacion.cs" />
@@ -437,16 +438,6 @@
     <Compile Include="Models\Xml\Antecedente.cs" />
     <Compile Include="Models\Xml\Encargado.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Service References\SidenService\Reference.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Compile>
-    <Compile Include="Service References\SisfaService\Reference.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Compile>
     <Compile Include="SmaHelper.cs" />
     <Compile Include="Startup.cs" />
   </ItemGroup>
@@ -1400,58 +1391,6 @@
     <Content Include="Scripts\respond.min.js" />
     <Content Include="Scripts\geojson\lim2.json" />
     <Content Include="Scripts\geojson\regiones.topojson" />
-    <None Include="Service References\SidenService\Service1.wsdl" />
-    <None Include="Service References\SidenService\SidenService.disco" />
-    <Content Include="Service References\SidenService\Sipros.SidenService.Denuncia.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SidenService\Sipros.SidenService.DenunciaPropuesta.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SidenService\Sipros.SidenService.Proceso.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SidenService\Sipros.SidenService.Propuesta.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SidenService\Sipros.SidenService.PropuestaRespondida.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <None Include="Service References\SidenService\SidenService.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SidenService\SidenService1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SidenService\SidenService2.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SidenService\SidenService3.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SidenService\SidenService4.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SidenService\SidenService5.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\configuration91.svcinfo" />
-    <None Include="Service References\SisfaService\configuration.svcinfo" />
-    <None Include="Service References\SisfaService\Reference.svcmap">
-      <Generator>WCF Proxy Generator</Generator>
-      <LastGenOutput>Reference.cs</LastGenOutput>
-    </None>
-    <None Include="Service References\SidenService\configuration91.svcinfo" />
-    <None Include="Service References\SidenService\configuration.svcinfo" />
-    <None Include="Service References\SidenService\Reference.svcmap">
-      <Generator>WCF Proxy Generator</Generator>
-      <LastGenOutput>Reference.cs</LastGenOutput>
-    </None>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionInstrumentoSmaDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <None Include="Service References\SisfaService\Sisfa1.wsdl" />
-    <None Include="Service References\SisfaService\SisfaService.disco" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -1562,44 +1501,8 @@
     <Content Include="Views\Ficha\ProcesoFiscalizacion.cshtml" />
     <Content Include="Views\Ficha\_ProcesoFiscalizacion.cshtml" />
     <Content Include="Views\Ficha\_ProcesoSancion.cshtml" />
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionOrganismoSectorialDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionOrigenTipoDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionPersonaDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.ProcesoFiscalizacionUnidadFiscalizableDto.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
-    <Content Include="Service References\SisfaService\Sipros.SisfaService.RespuestaProceso.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Content>
     <Content Include="Views\Ficha\MedidaProvisional.cshtml" />
     <Content Include="Views\Ficha\_MedidaProvisional.cshtml" />
-    <None Include="Service References\SisfaService\SisfaService.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\SisfaService1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\SisfaService2.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\SisfaService3.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\SisfaService4.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Service References\SisfaService\SisfaService5.xsd">
-      <SubType>Designer</SubType>
-    </None>
     <Content Include="Views\Home\DescargarArchivoInterno.cshtml" />
     <Content Include="Views\Denuncia\Index.cshtml" />
     <Content Include="Views\Denuncia\Resultado.cshtml" />
@@ -1635,10 +1538,6 @@
       <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>
       <Name>DataTransferObject</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <WCFMetadataStorage Include="Service References\SidenService\" />
-    <WCFMetadataStorage Include="Service References\SisfaService\" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />

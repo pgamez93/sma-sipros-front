@@ -559,24 +559,23 @@ namespace Sipros.Controllers
         {
             try
             {
-                if (!preInstruccionRepository.Exists(id)) // No existe el registro.
+                var proceso = ValidarFormularioReservaExpediente(id); // Se validan las condiciones mínimas para realizar la acción.
+                if (!proceso.Respuesta) // Existe algún error de validación.
                 {
-                    TempData["Error"] = "No existen registros de la Pre-Instrucción en el sistema.";
-                    return View("Error");
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
+                    return View("Error"); // Redirecciona a la página de error.
                 }
-                if (!SmaHelper.ValidarAccesoPreInstruccion(id)) // Se valida que el usuario este asociado al caso.
-                {
-                    TempData["Error"] = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
-                    return View("Error");
-                }
-                if (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) // Existe ya una reserva asociada a la pre-instrucción.
-                {
-                    TempData["Error"] = "Ya existe una reserva de rol sancionatorio asociado a la pre-instrucción, por lo que no es posible realizar nuevamente esta acción.";
-                    return View("Error");
-                }
+                var existeAutodenuncia = false; // Se define variable que se utilizará para validar la existencia de la autodenuncia.
                 ViewBag.ddlTipoSancionatorio = new SelectList(procesoSancionTipoRepository.FetchAll(), "ProcesoSancionTipoId", "GlosaTipo"); // Se genera un dropdownlist de los tipos de sancionatorios.
                 ViewBag.ddlAnoSancionatorio = new SelectList(SmaHelper.ObtenerRangoFechaDropDownList()); // Se genera un dropdownlist con un rango de año disponible para realizar la reserva de rol.
-                return View(preInstruccionRepository.Resumen(id)); // Se obtiene un resumen de la pre-instrucción.
+                var preInstruccion = preInstruccionRepository.Resumen(id); // Se obtiene un resumen de la pre-instrucción.
+                if (preInstruccion.Antecedentes.Any(d => d.Tipo.Equals("DEN"))) // Se valida si existen denuncias asociadas a la pre-instrucción.
+                {
+                    ISiden sidenRepository = new RSiden(); // Se crea una instancia al repositorio al webservice de SIDEN.
+                    existeAutodenuncia = sidenRepository.ExisteAutodenuncia(preInstruccion.Antecedentes.Where(d => d.Tipo.Equals("DEN")).Select(d => d.AntecedenteId).ToList()); // Se valida si existe una denuncia de tipo autodenuncia.
+                }
+                ViewBag.ExisteAutodenuncia = existeAutodenuncia; // Se asocia la variable que valida la existencia de la autodenuncia.
+                return View(preInstruccion);
             }
             catch (Exception ex)
             {
@@ -802,6 +801,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
+                var existeAutodenuncia = false; // Se define variable que se utilizará para validar la existencia de la autodenuncia.
                 int? tipoSancionatorioId = null; // Se declara la variable que contendrá el identificador del tipo de sancionatorio si se ha reservado un expediente sancionatorio.
                 var preInstruccion = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen de la pre-instrucción.
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
@@ -821,6 +821,12 @@ namespace Sipros.Controllers
                 ViewBag.ddlSectorPersona = new SelectList(Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre"); // Se genera un dropdownlist del sector de la persona.
                 ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica(); // Se genera un dropdownlist de la actividad económica.
                 ViewBag.ListadoTipoPersonaTamano = Persona.FetchAllTipoPersonaTamano(); // Se genera un dropdownlist del tamaño de persona.
+                if (preInstruccion.Antecedentes.Any(d => d.Tipo.Equals("DEN"))) // Se valida si existen denuncias asociadas a la pre-instrucción.
+                {
+                    ISiden sidenRepository = new RSiden(); // Se crea una instancia al repositorio al webservice de SIDEN.
+                    existeAutodenuncia = sidenRepository.ExisteAutodenuncia(preInstruccion.Antecedentes.Where(d => d.Tipo.Equals("DEN")).Select(d => d.AntecedenteId).ToList()); // Se valida si existe una denuncia de tipo autodenuncia.
+                }
+                ViewBag.ExisteAutodenuncia = existeAutodenuncia; // Se asocia la variable que valida la existencia de la autodenuncia.
                 return View(preInstruccion);
             }
             catch (Exception ex)
@@ -2556,6 +2562,42 @@ namespace Sipros.Controllers
         /// Función que válida las condiciones mínimos para realizar la reserva de expediente de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        private Proceso ValidarFormularioReservaExpediente(int preInstruccionId)
+        {
+            try
+            {
+                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+                if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
+                    return proceso;
+                }
+                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
+                    return proceso;
+                }
+                if (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(preInstruccionId)) // Existe ya una reserva asociada a la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Ya existe una reserva de rol sancionatorio asociado a la pre-instrucción, por lo que no es posible realizar nuevamente esta acción.";
+                    return proceso;
+                }
+                return proceso;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que válida las condiciones mínimos para realizar la reserva de expediente de una pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="expediente">Expediente del sancionatorio.</param>
         /// <returns></returns>
         private Proceso ValidarFormularioReservaExpediente(int preInstruccionId, string expediente)
@@ -3999,8 +4041,8 @@ namespace Sipros.Controllers
                 if (listadoAntecedente.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas al sancionatorio.
                 {
                     var listadoDenuncia = listadoAntecedente.Where(p => p.Tipo.Equals("DEN")).ToList(); // Se obtienen las denuncias que son antecedentes de la formulación de cargos.
-                    AsociarDenunciadoPorFormulacionCargos(procesoSancionDto.ProcesoSancionId, listadoDenuncia.Select(a => a.AntecedenteId).ToArray()); // Se asocian los titulares al listado de denuncias.
-                    FinalizarDenunciaPorFormulacionCargos(procesoSancionDto, listadoDenuncia.Select(a => a.AntecedenteId).ToArray()); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
+                    AsociarDenunciadoPorFormulacionCargos(procesoSancionDto.ProcesoSancionId, listadoDenuncia.Select(a => a.AntecedenteId).ToList()); // Se asocian los titulares al listado de denuncias.
+                    FinalizarDenunciaPorFormulacionCargos(procesoSancionDto, listadoDenuncia.Select(a => a.AntecedenteId).ToList()); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
                     EnviarCorreoDenunciasFormulacionCargos(procesoSancionDto.Expediente, listadoDenuncia); // Se envía un correo al equipo de denuncias, informando de las denuncias que se han terminado al formular cargos.
                 }
             }
@@ -4015,13 +4057,13 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         /// <param name="denunciaId">Arreglo que contiene las denuncias asociadas a la formulación de cargos.</param>
-        private void AsociarDenunciadoPorFormulacionCargos(int procesoSancionId, int[] denunciaId)
+        private void AsociarDenunciadoPorFormulacionCargos(int procesoSancionId, List<int> denunciaId)
         {
             try
             {
                 ISiden sidenRepository = new RSiden(); // Se crea una instancia al repositorio al webservice de SIDEN.
                 IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona(); // Se crea una instancia al repositorio de la tabla ProcesoSancionPersona.
-                var personaId = procesoSancionPersonaRepository.FetchAll(procesoSancionId).Select(p => p.PersonaId).ToArray(); // Se obtienen los titulares asociados al proceso sancionatorio.
+                var personaId = procesoSancionPersonaRepository.FetchAll(procesoSancionId).Select(p => p.PersonaId).ToList(); // Se obtienen los titulares asociados al proceso sancionatorio.
                 sidenRepository.AsociarDenunciadoPorFormulacionCargos(denunciaId, personaId, SmaSeguridad.UserId); // Se asocian los titulares al listado de denuncias.
             }
             catch (Exception)
@@ -4034,8 +4076,8 @@ namespace Sipros.Controllers
         /// Función que se encarga de dar termino a las denuncias asociadas a una formulación de cargos determinada.
         /// </summary>
         /// <param name="procesoSancionDto">Objeto procesoSancionDto.</param>
-        /// <param name="denunciaId">Arreglo que contiene las denuncias asociadas a la formulación de cargos.</param>
-        private void FinalizarDenunciaPorFormulacionCargos(ProcesoSancionDto procesoSancionDto, int[] denunciaId)
+        /// <param name="denunciaId">Listado que contiene las denuncias asociadas a la formulación de cargos.</param>
+        private void FinalizarDenunciaPorFormulacionCargos(ProcesoSancionDto procesoSancionDto, List<int> denunciaId)
         {
             try
             {
@@ -4056,7 +4098,7 @@ namespace Sipros.Controllers
                         if (!IonicZip.ComprimirArchivo(pathZip, procesoSancionDocumento.InternalFileName, nuevaRutaDocumento + @"\")) // Se comprime el archivo y se copia a la carpeta final.
                             throw new Exception(); // En caso de error genera una excepción.
                     }
-                    SidenService.Documento documentoFormulacionCargo = new SidenService.Documento // Se crea una instancia del objeto Documento.
+                    LibreriaBaseSma.SidenService.Documento documentoFormulacionCargo = new LibreriaBaseSma.SidenService.Documento // Se crea una instancia del objeto Documento.
                     {
                         InternalFileName = procesoSancionDocumento.InternalFileName, // Se asocia el nombre interno del archivo.
                         ContentLength = procesoSancionDocumento.ContentLength, // Se asocia el tamaño del archivo.

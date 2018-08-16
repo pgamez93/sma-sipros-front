@@ -1,4 +1,4 @@
-﻿using Sipros.SisfaService;
+﻿using LibreriaBaseSma.SisfaService;
 
 namespace Sipros.Models.IRepository
 {

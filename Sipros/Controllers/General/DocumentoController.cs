@@ -185,7 +185,7 @@ namespace Sipros.Controllers.General
                 }
                 else // Archivo normal.
                 {
-                    System.IO.File.Copy(documentoFilePath, pathNewFileName); // Se cambia de nombre el archivo.
+                    System.IO.File.Copy(documentoFilePath, pathNewFileName, true); // Se cambia de nombre el archivo.
                     if (procesoSancionDocumento.ContentType == "application/zip" || procesoSancionDocumento.ContentType == "application/x-zip-compressed")
                         return File(System.IO.File.OpenRead(pathNewFileName), procesoSancionDocumento.ContentType, downloadFileName + ".zip");
                     else if (procesoSancionDocumento.ContentType == "application/octet-stream" || procesoSancionDocumento.ContentType == "application/rar")
@@ -237,7 +237,7 @@ namespace Sipros.Controllers.General
                 }
                 else // Archivo normal.
                 {
-                    System.IO.File.Copy(documentoFilePath, pathNewFileName); // Se cambia de nombre el archivo.
+                    System.IO.File.Copy(documentoFilePath, pathNewFileName, true); // Se cambia de nombre el archivo.
                     if (medidaProvisionalDocumento.ContentType == "application/zip" || medidaProvisionalDocumento.ContentType == "application/x-zip-compressed")
                         return File(System.IO.File.OpenRead(pathNewFileName), medidaProvisionalDocumento.ContentType, downloadFileName + ".zip");
                     else if (medidaProvisionalDocumento.ContentType == "application/octet-stream" || medidaProvisionalDocumento.ContentType == "application/rar")

@@ -27,6 +27,8 @@
     public int ObtenerProcesoSancionTipoId(List<Antecedente> antecedente)
     {
         var procesoSancionTipoId = 0;
+        if ((bool)ViewBag.ExisteAutodenuncia)
+            return procesoSancionTipoId = 1;
         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
             return procesoSancionTipoId = 2;
         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))

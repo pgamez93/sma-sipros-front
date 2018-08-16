@@ -1,6 +1,6 @@
 ﻿@using Sipros.Models.Enum;
-@using Sipros.SidenService;
 @using DataTransferObject.Dto;
+@using LibreriaBaseSma.SidenService;
 @model IList<VWS_ListadoPropuestaDto>
 
 @{
@@ -9,7 +9,7 @@
     var listadoPropuestaAccion = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
     var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
     IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionRespondida;
-    IList<PropuestaRespondida> listadoDenunciaRespondida = ViewBag.DenunciaRespondida;
+    IList<DenunciaPropuesta> listadoDenunciaRespondida = ViewBag.DenunciaRespondida;
 }
 
 
@@ -274,25 +274,27 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach (PropuestaRespondida item in listadoDenunciaRespondida)
+                                                    @foreach (DenunciaPropuesta item in listadoDenunciaRespondida)
                                                     {
                                                         <tr>
                                                             <td data-label="#">@contadorDenuncia</td>
                                                             <td data-label="Fecha" nowrap="nowrap">@item.FechaIngreso.ToShortDateString()</td>
                                                             <td data-label="Expediente" nowrap="nowrap">
-                                                                <ul class="sin-orden">
-                                                                    @if (item.Expedientes.Contains(","))
-                                                                    {
-                                                                        foreach (var expediente in item.Expedientes.Split(','))
+                                                                @if (item.Denuncia.Any())
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var denuncia in item.Denuncia)
                                                                         {
-                                                                            <li>@expediente</li>
+                                                                            <ul class="sin-orden">
+                                                                                <li>@denuncia.Expediente</li>
+                                                                            </ul>
                                                                         }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <li>@item.Expedientes</li>
-                                                                    }
-                                                                </ul>
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @:Sin Información
+                                                                }
                                                             </td>
                                                             <td data-label="Detalle">
                                                                 @if (item.Detalle.Length > 40)

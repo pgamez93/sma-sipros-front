@@ -1149,7 +1149,8 @@
                                                     <li class="active"><a href="#costo-evitado" data-toggle="pill">Costo Evitado</a></li>
                                                     <li><a href="#costo-retrasado" data-toggle="pill">Costo Retrasado</a></li>
                                                     <li><a href="#ganancia-anticipada" data-toggle="pill">Ganancia Ilicita Anticipada</a></li>
-                                                    <li><a href="#ganancia-adicional" data-toggle="pill">Ganancia Ilicita Adicional</a></li>
+                                                    <li><a href="#ganancia-adicional" data-toggle="pill">Ganancia Ilicita Adicional</a></li>													
+													<li><a href="#total-beneficio-economico" data-toggle="pill">Total Beneficio Económico</a></li>													
                                                     <li><a href="#tasa-descuento" data-toggle="pill">Tasa de Descuento</a></li>
                                                 </ul>
                                                 <div class="tab-content col-md-10" style="border: 0; padding-top: 0;">
@@ -1496,6 +1497,52 @@
                                                                 </div>
                                                             }
                                                         </div>
+                                                    </div>
+													<div class="tab-pane" id="total-beneficio-economico">
+														<div class="padding-25">
+                                                            <table id="tblTotalBeneficioEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="col-sm-2">Hecho #</th>
+                                                                        <th class="col-sm-6">Descripción</th>
+                                                                        <th class="col-sm-4">Beneficio Económico (UTA)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (Hecho item in Model.Infracciones.Hecho)
+                                                                    {
+                                                                        <tr id="tbe-@item.Numero">
+                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                            <td data-label="Descripción">@item.Detalle</td>
+                                                                            <td data-label="Beneficio Económico (UTA)">
+                                                                                @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
+																				{
+																					if (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+																					{
+																						if (item.BeneficioEconomico.MontoUta != null)
+																						{
+																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.MontoUta.Value.ToString("##.###").Replace(",", ".")" />
+																						}
+																						else
+																						{
+																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																						}
+																					}
+																					else
+																					{
+																						<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																					}
+																				}
+																				else
+																				{
+																					<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																				}
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>                                                        
                                                     </div>
                                                     <div class="tab-pane" id="tasa-descuento">
                                                         <div class="padding-25">
@@ -2236,31 +2283,6 @@
 }
 
 <script type="text/javascript">
-    function eliminarComaDecimal() {
-        $('.numerico').each(function (i) {
-            var valorInput = $(this).val();
-            var arreglo = "";
-            if (valorInput === "0,00" || valorInput === "0,000" || valorInput === "0.00" || valorInput === "0.000" || valorInput === "0") {
-                $(this).val("0");
-            } else {
-                var pat = /,/;
-                if (pat.test(valorInput)) {
-                    arreglo = valorInput.split(",");
-                    if (arreglo[1] === "00" || arreglo[1] === "000" || arreglo[1] === "00000")
-                        $(this).val(arreglo[0]);
-                    else
-                        $(this).val(valorInput.replace(',', '.'));
-                } else
-                    $(this).val(valorInput.replace(',', '.'));
-                pat = /./;
-                if (pat.test(valorInput)) {
-                    arreglo = valorInput.split(".");
-                    if (arreglo[1] === "00" || arreglo[1] === "000" || arreglo[1] === "00000")
-                        $(this).val(arreglo[0]);
-                }
-            }
-        });
-    }
     function actualizarResumenInfraccion() {
         var html = "", instrumentoHtml = "", cuerpoHtml = "";
         $('#tblResumenHecho tbody').empty();
@@ -2294,7 +2316,6 @@
         @if (Model.Estado.EstadoId == (byte)EnumModeloSancionEstado.Nuevo) {
             @:actualizarTamanoEconomico();
         }
-        //eliminarComaDecimal();
         function sancionAplicable($ddlSancion) {
             if ($ddlSancion.val() == "2") {
                 return true;
@@ -2316,14 +2337,7 @@
         function obtenerBeneficioEconomico(numHecho) {
             var beneficioEconomico = 0;
             if ($('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')').find('#ddlBeneficioEconomico option:selected').val() === "1") {
-                if ($("input[name='chbCostoEvitado_" + numHecho + "']").is(":checked"))
-                    beneficioEconomico += parseFloat($('#tab-ce-' + numHecho).find('input[name="txtMultaCostoEvitado"]').val());
-                if ($("input[name='chbCostoRetrasado_" + numHecho + "']").is(":checked"))
-                    beneficioEconomico += parseFloat($('#tab-cr-' + numHecho).find('input[name="txtMultaCostoRetrasado"]').val());
-                if ($("input[name='chbGananciaIlicitaAnticipada_" + numHecho + "']").is(":checked"))
-                    beneficioEconomico += parseFloat($('#tab-ga-' + numHecho).find('input[name="txtMultaGananciaAnticipada"]').val());
-                if ($("input[name='chbGananciaIlicitaAdicional_" + numHecho + "']").is(":checked"))
-                    beneficioEconomico += parseFloat($('#tab-gia-' + numHecho).find('input[name="txtMultaGananciaAdicional"]').val());
+				beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
             }
             return beneficioEconomico;
         }
@@ -2639,10 +2653,22 @@
             $newPanel.find(".panel-collapse").attr("id", "tab-gia-" + hash);
             $("#accordion-gia").append($newPanel.fadeIn());
         }
+		function agregarTotalBeneficioEconomico() {
+            var html = "";
+			var numeroHecho = ($('#accordion .panel.panel-default:visible').length);
+			html += "<tr id='tbe-" + numeroHecho + "'>";
+			html += "<td data-label='Hecho #'>" + numeroHecho + "</td>";
+			html += "<td data-label='Descripción'></td>";
+			html += "<td data-label='Beneficio Económico (UTA)'>";
+			html += "<input type='text' class='form-control numerico' id='txtMultaBeneficioEconomico' name='txtMultaBeneficioEconomico' onkeypress='return vnrodecimal(event)' readonly='readonly' />";
+			html += "</td></tr>";
+			$('#tblTotalBeneficioEconomico tbody').append(html);
+        }
         function actualizarHechoBeneficioEconomico() {
             $('#accordion .panel.panel-default').each(function (i, row) {
                 var detalleHecho = $(row).find("textarea[name='txtDetalle']").val();
                 $('#tblBeneficioEconomico tbody tr:eq(' + i + ') td:eq(1)').text(((detalleHecho.length > 90) ? detalleHecho.substring(0, 90) + "..." : detalleHecho));
+				$('#tblTotalBeneficioEconomico tbody tr:eq(' + i + ') td:eq(1)').text(((detalleHecho.length > 90) ? detalleHecho.substring(0, 90) + "..." : detalleHecho));
             });
         }
         $("#btnAgregarHecho").on("click", function () {
@@ -2655,6 +2681,7 @@
             agregarCostoRetrasado();
             agregarGananciaAnticipada();
             agregarGananciaAdicional();
+			agregarTotalBeneficioEconomico();
             actualizarResumenInfraccion();
         });
         function numeracionHecho() {
@@ -3356,6 +3383,56 @@
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
+		function validarRangoTamanoEconomico(tipoPersonaTamanoId, factorTamanoEconomico) {
+			var resp = false;
+			switch (tipoPersonaTamanoId) {
+				case "2": // MICRO 1
+					if (factorTamanoEconomico >= 0.03 && factorTamanoEconomico <= 0.15)
+						resp = true;
+					break;
+				case "3": // MICRO 2
+					if (factorTamanoEconomico >= 0.15 && factorTamanoEconomico <= 0.53)
+						resp = true;
+					break;
+				case "4": // MICRO 3
+					if (factorTamanoEconomico >= 0.53 && factorTamanoEconomico <= 1.53)
+						resp = true;
+					break;
+				case "5": // PEQUEÑA 1
+					if (factorTamanoEconomico >= 1.53 && factorTamanoEconomico <= 3.13)
+						resp = true;
+					break;
+				case "6": // PEQUEÑA 2
+					if (factorTamanoEconomico >= 3.13 && factorTamanoEconomico <= 6.88)
+						resp = true;
+					break;
+				case "7": // PEQUEÑA 3
+					if (factorTamanoEconomico >= 6.88 && factorTamanoEconomico <= 15.63)
+						resp = true;
+					break;
+				case "8": // MEDIANA 1
+					if (factorTamanoEconomico >= 15.63 && factorTamanoEconomico <= 31.25)
+						resp = true;
+					break;
+				case "9": // MEDIANA 2
+					if (factorTamanoEconomico >= 31.25 && factorTamanoEconomico <= 62.50)
+						resp = true;
+					break;
+				case "10": // GRANDE 1
+					if (factorTamanoEconomico >= 62.50 && factorTamanoEconomico <= 100.00)
+						resp = true;
+					break;
+				case "11": // GRANDE 2
+				case "12": // GRANDE 3
+				case "13": // GRANDE 4
+					if (factorTamanoEconomico >= 100.00 && factorTamanoEconomico <= 100.00)
+						resp = true;
+					break;
+				default:
+					resp = false;
+			}
+			return resp;
+		}
         function validarFactorTamanoEconomico($txtFactorTamanoEconomico) {
             if ($txtFactorTamanoEconomico.val().length == 0) {
                 $txtFactorTamanoEconomico.val(0);
@@ -3366,9 +3443,14 @@
                     mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {
-                        mensajeErrorTooltipInput($txtFactorTamanoEconomico, '', false);
-                        return true;
+                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {                        
+						if (validarRangoTamanoEconomico($('#tblTitular tbody tr#' + $txtFactorTamanoEconomico.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), parseFloat($txtFactorTamanoEconomico.val()))) {
+							mensajeErrorTooltipInput($txtFactorTamanoEconomico, '', false);
+							return true;
+						} else {
+							mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Porcentaje incorrecto', true);
+							return false;
+						}
                     } else {
                         mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Porcentaje incorrecto', true);
                         return false;
@@ -3677,10 +3759,12 @@
         function accionCostoEvitado($chbCostoEvitado, numeroHecho) {
             if ($chbCostoEvitado.is(":checked")) {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', false);
-                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);
+                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);				
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', true);
                 $('#ce-' + numeroHecho).find('input').prop('readOnly', true);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', true);
             }
         }
         $(document).on('change', 'input[name^="chbCostoEvitado_"]', function () {
@@ -3690,9 +3774,11 @@
             if ($chbCostoRetrasado.is(":checked")) {
                 $('#cr-' + numeroHecho).find('textarea').prop('readOnly', false);
                 $('#cr-' + numeroHecho).find('input').prop('readOnly', false);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#cr-' + numeroHecho).find('textarea').prop('readOnly', true);
                 $('#cr-' + numeroHecho).find('input').prop('readOnly', true);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', true);
             }
         }
         $(document).on('change', 'input[name^="chbCostoRetrasado_"]', function () {
@@ -3702,9 +3788,11 @@
             if ($chbGananciaIlicitaAnticipada.is(":checked")) {
                 $('#ga-' + numeroHecho).find('textarea').prop('readOnly', false);
                 $('#ga-' + numeroHecho).find('input').prop('readOnly', false);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#ga-' + numeroHecho).find('textarea').prop('readOnly', true);
                 $('#ga-' + numeroHecho).find('input').prop('readOnly', true);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', true);
             }
         }
         $(document).on('change', 'input[name^="chbGananciaIlicitaAnticipada_"]', function () {
@@ -3714,9 +3802,11 @@
             if ($chbGananciaIlicitaAdicional.is(":checked")) {
                 $('#gia-' + numeroHecho).find('textarea').prop('readOnly', false);
                 $('#gia-' + numeroHecho).find('input').prop('readOnly', false);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#gia-' + numeroHecho).find('textarea').prop('readOnly', true);
                 $('#gia-' + numeroHecho).find('input').prop('readOnly', true);
+				$('#tbe-' + numeroHecho).find('input').prop('readOnly', true);
             }
         }
         $(document).on('change', 'input[name^="chbGananciaIlicitaAdicional_"]', function () {
@@ -3918,9 +4008,26 @@
             });
             return resp;
         }
+		function validarTotalBeneficioEconomicoMasivo() {
+            var resp = true;
+            $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                    if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
+                        resp = validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
+						if (!resp) {
+							$('a[href$="#total-beneficio-economico"]').trigger('click');
+							
+							validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
+							return false;
+						}
+                    }
+                }
+            });
+            return resp;
+        }
         function validarInputBeneficioEconomicoMasivo() {
             var resp = false;
-            if (validarCategoriaBeneficioEconomico() && validarRadioBeneficioEconomico() && validarCostoEvitadoMasivo() && validarCostoRetrasadoMasivo() && validarGananciaAnticipadaMasivo() && validarGananciaAdicionalMasivo()) {
+            if (validarCategoriaBeneficioEconomico() && validarRadioBeneficioEconomico() && validarCostoEvitadoMasivo() && validarCostoRetrasadoMasivo() && validarGananciaAnticipadaMasivo() && validarGananciaAdicionalMasivo() && validarTotalBeneficioEconomicoMasivo()) {
                 resp = true;
             }
             return resp;

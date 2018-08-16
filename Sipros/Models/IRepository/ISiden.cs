@@ -1,6 +1,6 @@
 ﻿using System;
-using Sipros.SidenService;
 using System.Collections.Generic;
+using LibreriaBaseSma.SidenService;
 
 namespace Sipros.Models.IRepository
 {
@@ -16,7 +16,7 @@ namespace Sipros.Models.IRepository
         /// <param name="personaId">Arreglo que contiene identificadores de personas.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
         /// <returns></returns>
-        SidenService.Proceso AsociarDenunciadoPorFormulacionCargos(int[] denunciaId, int[] personaId, int usuarioId);
+        Proceso AsociarDenunciadoPorFormulacionCargos(List<int> denunciaId, List<int> personaId, int usuarioId);
 
         /// <summary>
         /// Función que se encarga de cambiar el estado de las denuncias a "Términado" y copia el documento de formulación de cargos en sus respectivo repositorio de documentos.
@@ -25,7 +25,7 @@ namespace Sipros.Models.IRepository
         /// <param name="documento">Objeto Documento.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
         /// <returns></returns>
-        SidenService.Proceso FinalizarDenunciaPorFormulacionCargos(int[] denunciaId, Documento documento, int usuarioId);
+        Proceso FinalizarDenunciaPorFormulacionCargos(List<int> denunciaId, Documento documento, int usuarioId);
 
         /// <summary>
         /// Función que retorna un objeto de una denuncia determinada.
@@ -60,14 +60,14 @@ namespace Sipros.Models.IRepository
         /// Función que retorna un listado de propuestas pendientes de derivación de denuncias a pre-instrucción.
         /// </summary>
         /// <returns></returns>
-        IList<Propuesta> ListarPropuestaPendientePreInstruccion();
+        IList<DenunciaPropuesta> ListarPropuestaPendientePreInstruccion();
 
         /// <summary>
         /// Función que retorna un listado de propuestas respondidas de un año determinado.
         /// </summary>
         /// <param name="añoPropuesta">Año a visualizar.</param>
         /// <returns></returns>
-        IList<PropuestaRespondida> ListarPropuestaPreInstruccion(int añoPropuesta);
+        IList<DenunciaPropuesta> ListarPropuestaPreInstruccion(int añoPropuesta);
 
         /// <summary>
         /// Función que se encarga de responder una propuesta de derivación de denuncias a pre-instrucción.
@@ -77,6 +77,13 @@ namespace Sipros.Models.IRepository
         /// <param name="detalle">Detalle de la propuesta.</param>
         /// <param name="usuarioId">Identificador del usuario que realizó la acción.</param>
         /// <returns></returns>
-        SidenService.Proceso RespuestaPropuestaPreInstruccion(int propuestaId, bool respuesta, string detalle, int usuarioId);
+        Proceso RespuestaPropuestaPreInstruccion(int propuestaId, bool respuesta, string detalle, int usuarioId);
+
+        /// <summary>
+        /// Función que se encarga de validar si existe una denuncia de tipo Autodenuncia de un listado de denuncias determinado.
+        /// </summary>
+        /// <param name="id">Listado de identificadores de denuncias.</param>
+        /// <returns></returns>
+        Boolean ExisteAutodenuncia(List<int> id);
     }
 }
