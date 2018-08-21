@@ -1841,7 +1841,6 @@ namespace Sipros.Controllers
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo Presentación de PdC", "Se amplía el plazo para que el titular presente el programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcAnálisis; // Se cambia el estado del proceso sancionatorio.

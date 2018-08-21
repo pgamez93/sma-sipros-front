@@ -4,10 +4,12 @@ using System.Web;
 using System.Text;
 using System.Linq;
 using System.Web.Mvc;
+using iTextSharp.text;
 using AutenticacionSma;
 using Sipros.Models.Xml;
 using System.Diagnostics;
 using Sipros.Models.Enum;
+using iTextSharp.text.pdf;
 using System.Globalization;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
@@ -17,6 +19,7 @@ using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
+using LibreriaBaseSma.DiccionarioService;
 
 namespace Sipros.Controllers
 {
@@ -1538,8 +1541,153 @@ namespace Sipros.Controllers
         {
             try
             {
+                var preInstruccionDirectory = SmaHelper.ObtenerDirectorioDocumentoPreInstruccion(32); // Se genera el path donde se guardará el documento.
+                if (!Directory.Exists(preInstruccionDirectory)) // Se verifica si existe el directorio.
+                    Directory.CreateDirectory(preInstruccionDirectory); // Se crea el directorio.
 
-                return View();
+                DocumentoConfiguracion documentoConfiguracion = new DocumentoConfiguracion("Comprobante", preInstruccionDirectory, "PDF");
+                documentoConfiguracion.RutaArchivoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se guardará el archivo temporalmente.
+                documentoConfiguracion.EsComprimido = false;
+
+                string titulo = String.Format("MEMORANDUM D.S.C. - DEVOLUCIÓN N° {0}/{1}", 129, DateTime.Today.Year);
+                string materia = "DEVUELVE ACTAS DE FISCALIZACIÓN POR PRESENTAR HALLAZGOS DE MENOR DE ENTIDAD NO SUSCEPTIBLES DE DAR INICIO A UN PROCEDIMIENTO SANCIONATORIO";
+                
+                documentoConfiguracion.HeadSMA = new DocumentoImagen("logoComprobante.png", 273, 80);
+                documentoConfiguracion.HeadGob = new DocumentoImagen("LogoGobierno.png", 80, 80);
+                documentoConfiguracion.FootSMA = new DocumentoImagen("logo-pie.png", 35, 35);
+                //documentoConfiguracion.FootTimbre = new DocumentoImagen("sello-enviado-dsc.png", 80, 80);
+                documentoConfiguracion.FootTimbre = null;
+                
+                List<KeyValuePair<DocumentoTipoParrafo, object>> texto = new List<KeyValuePair<DocumentoTipoParrafo, object>>();
+                
+                #region Encabezado Documento
+                var memorandumDocumento = new MemorandumDocumento(); // Se crea una instancia del objeto MemorandumDocumento.
+                memorandumDocumento.Encabezado.Titulo = titulo; // Se asocia el titulo del documento.
+                memorandumDocumento.Encabezado.Materia = materia; // Se asocia la materia del documento.
+                memorandumDocumento.Encabezado.Destinatario = new MemorandumPersona("SR. RUBÉN VERDUGO", "JEFE DIVISIÓN DE FISCALIZACIÓN"); // Se asocia el destinatario del documento.
+                memorandumDocumento.Encabezado.Remitente = new MemorandumPersona("MARIE CLAUDE PLUMER BODIN", "JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO"); // Se asocia el remitente del documento.
+                #endregion
+
+                #region Cuerpo
+                var fontCuerpoMemo = new Font(Font.FontFamily.HELVETICA, 11, Font.NORMAL, BaseColor.BLACK);
+
+                #region Parrafo Inicial
+                string parrafo1 = "En el marco de la investigación de los hallazgos en relación con el cumplimiento a las Normas de Emisión de residuos líquidos industriales (RILes), en particular, [DS. 90/2000/DS. 46/2002], esta División, tras el análisis y examen de información de los expedientes de fiscalización, derivados por la División de Fiscalización para el periodo XXXXXX, es posible apreciar lo siguiente:";
+                var parrafoDoc = new Paragraph(parrafo1, fontCuerpoMemo);
+                parrafoDoc.Alignment = Element.ALIGN_JUSTIFIED; // Se asocia la alineación justified.
+                parrafoDoc.SpacingBefore = 20; // espacio antes de chantar el parrafo.
+                parrafoDoc.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                //parrafoDoc.Leading = 31; // Espacio entre lineas (vertical).
+                //parrafoDoc.IndentationLeft = 100; // Se añade sangria al parrafo completo.
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), parrafoDoc));
+
+                string textoA = "Los informes que se indican presentan sólo un hallazgo de menor entidad, no susceptible para dar inicio a un procedimiento sancionatorio administrativo, tales como: [informe de autocontrol presentado fuera de plazo; superación mínima de concentración de parámetro y no informa el parámetro en la frecuencia exigida].";
+                string textoB = "En otros casos,  del análisis de los resultados de la inspección ambiental, no se constató incumplimiento alguno al [D.S. N° 90/2000/D.S. N° 46/2002].";
+
+                List listado = new List(false, true, 20f);
+                listado.IsLowercase = true;
+                listado.IndentationLeft = 40f;
+                listado.Add(new ListItem(textoA, fontCuerpoMemo));
+                listado.Add(new ListItem(textoB, fontCuerpoMemo));
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), listado));
+
+                string parrafo2 = "En razón de lo anterior, esta División devuelve los siguientes informes de fiscalización ambiental, relativa a la Unidad Fiscalizable [nombre unidad fiscalizable], cuyo titular es [Razón social titular UF]:";
+                var parrafoDoc2 = new Paragraph(parrafo2, fontCuerpoMemo);
+                parrafoDoc2.Alignment = Element.ALIGN_JUSTIFIED; // Se asocia la alineación justified.
+                parrafoDoc2.SpacingBefore = 5; // espacio antes de chantar el parrafo.
+                parrafoDoc2.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), parrafoDoc2));
+                #endregion
+
+                #region Listado de PF
+                List list = new List(List.ORDERED, 20f);
+                list.SetListSymbol("\u2022");
+                list.IndentationLeft = 20f;
+                list.Add(new ListItem("DFZ-2014-230-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-321-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-243-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-242-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-185-V-NE-IA", fontCuerpoMemo));
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), list));
+                #endregion
+
+                #region Motivo Devolución
+                var encabezadoDevolucion = new Paragraph("MOTIVO DE DEVOLUCIÓN:", new Font(Font.FontFamily.HELVETICA, 11, Font.BOLD, BaseColor.BLACK));
+                encabezadoDevolucion.Alignment = Element.ALIGN_LEFT;
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), encabezadoDevolucion));
+
+                var motivo = "Informe presenta sólo un hallazgo de menor de entidad no susceptible de dar inicio a un procedimiento sancionatorio. (Informe de autocontrol presentado fuera de plazo).";
+                var cuerpoDevolucion = new Paragraph(motivo, fontCuerpoMemo);
+                cuerpoDevolucion.Alignment = Element.ALIGN_JUSTIFIED;
+                cuerpoDevolucion.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), cuerpoDevolucion));
+                #endregion
+
+                #region Pie de Pagina
+                string piePagina = "En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.";
+                var parrafoDoc3 = new Paragraph(piePagina, fontCuerpoMemo);
+                parrafoDoc3.Alignment = Element.ALIGN_JUSTIFIED; // Se asocia la alineación justified.
+                parrafoDoc3.SpacingBefore = 5; // espacio antes de chantar el parrafo.
+                parrafoDoc3.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), parrafoDoc3));
+
+                string parrafoFinal = "Sin otro particular, le saluda atentamente,";
+                var parrafoDocFinal = new Paragraph(parrafoFinal, fontCuerpoMemo);
+                parrafoDocFinal.Alignment = Element.ALIGN_JUSTIFIED; // Se asocia la alineación justified.
+                parrafoDocFinal.SpacingBefore = 10; // espacio antes de chantar el parrafo.
+                parrafoDocFinal.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), parrafoDocFinal));
+                #endregion
+
+                #region Tabla Firma
+
+                MemorandumFirma memorandumFirma = new MemorandumFirma
+                {
+                    Cargo = "JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO",
+                    //Departamento = "DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO",
+                    Organismo = "SUPERINTENDENCIA DEL MEDIO AMBIENTE",
+                    Firmante = "MARIE CLAUDE PLUMER BODIN"
+                };
+
+                PdfPTable firma = new PdfPTable(1); // Se genera una tabla con 1 columna.
+                firma.TotalWidth = 300f; // Se define el ancho de la tabla.
+                firma.LockedWidth = true; // Para que tome el cambio anterior.
+
+                PdfPCell cellfirma1 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Firmante, fontCuerpoMemo)));
+                cellfirma1.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+                cellfirma1.PaddingTop = 4f; // Se define el padding top de la celda.
+                cellfirma1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+                cellfirma1.Border = 0;
+                cellfirma1.HorizontalAlignment = Element.ALIGN_CENTER;
+                firma.AddCell(cellfirma1); // Se añade la celda a la tabla.
+
+                PdfPCell cellfirma2 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Cargo, fontCuerpoMemo)));
+                cellfirma2.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+                cellfirma2.PaddingTop = 4f; // Se define el padding top de la celda.
+                cellfirma2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+                cellfirma2.Border = 0;
+                cellfirma2.HorizontalAlignment = Element.ALIGN_CENTER;
+                firma.AddCell(cellfirma2); // Se añade la celda a la tabla.
+
+                PdfPCell cellfirma4 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Organismo, fontCuerpoMemo)));
+                cellfirma4.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+                cellfirma4.PaddingTop = 4f; // Se define el padding top de la celda.
+                cellfirma4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+                cellfirma4.Border = 0;
+                cellfirma4.HorizontalAlignment = Element.ALIGN_CENTER;
+                firma.AddCell(cellfirma4); // Se añade la celda a la tabla.
+
+                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), firma));
+                #endregion
+
+                #endregion
+
+                memorandumDocumento.Parrafos = texto;
+
+                //Genera comprobante.
+                var docConfiguracion = DocumentoSharp.GenerarMemorandum(documentoConfiguracion, memorandumDocumento, Functions.ObtenerGuid());
+
+                return View("Success");
             }
             catch (Exception ex)
             {

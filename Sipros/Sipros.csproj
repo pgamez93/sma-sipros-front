@@ -475,6 +475,9 @@
     <Content Include="Images\logo-pie.png" />
     <Content Include="Images\logo-pie2.png" />
     <Content Include="Images\logo.svg" />
+    <Content Include="Images\logoCompobante.png" />
+    <Content Include="Images\logoComprobante.png" />
+    <Content Include="Images\LogoGobierno.png" />
     <Content Include="Images\logoSMA_memo.png" />
     <Content Include="Images\mapa-expediente.png" />
     <Content Include="Images\mapa-full.png" />
