@@ -1553,9 +1553,8 @@ namespace Sipros.Controllers
                 string materia = "DEVUELVE ACTAS DE FISCALIZACIÓN POR PRESENTAR HALLAZGOS DE MENOR DE ENTIDAD NO SUSCEPTIBLES DE DAR INICIO A UN PROCEDIMIENTO SANCIONATORIO";
                 
                 documentoConfiguracion.HeadSMA = new DocumentoImagen("logoComprobante.png", 273, 80);
-                documentoConfiguracion.HeadGob = new DocumentoImagen("LogoGobierno.png", 80, 80);
+                documentoConfiguracion.HeadGob = new DocumentoImagen("Gobierno-de-Chile.jpg", 80, 80);
                 documentoConfiguracion.FootSMA = new DocumentoImagen("logo-pie.png", 35, 35);
-                //documentoConfiguracion.FootTimbre = new DocumentoImagen("sello-enviado-dsc.png", 80, 80);
                 documentoConfiguracion.FootTimbre = null;
                 
                 List<KeyValuePair<DocumentoTipoParrafo, object>> texto = new List<KeyValuePair<DocumentoTipoParrafo, object>>();
@@ -1602,7 +1601,7 @@ namespace Sipros.Controllers
                 #region Listado de PF
                 List list = new List(List.ORDERED, 20f);
                 list.SetListSymbol("\u2022");
-                list.IndentationLeft = 20f;
+                list.IndentationLeft = 40f;
                 list.Add(new ListItem("DFZ-2014-230-V-NE-IA", fontCuerpoMemo));
                 list.Add(new ListItem("DFZ-2014-321-V-NE-IA", fontCuerpoMemo));
                 list.Add(new ListItem("DFZ-2014-243-V-NE-IA", fontCuerpoMemo));
@@ -1640,44 +1639,12 @@ namespace Sipros.Controllers
                 #endregion
 
                 #region Tabla Firma
-
-                MemorandumFirma memorandumFirma = new MemorandumFirma
+                memorandumDocumento.Firma = new MemorandumFirma
                 {
                     Cargo = "JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO",
-                    //Departamento = "DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO",
                     Organismo = "SUPERINTENDENCIA DEL MEDIO AMBIENTE",
                     Firmante = "MARIE CLAUDE PLUMER BODIN"
                 };
-
-                PdfPTable firma = new PdfPTable(1); // Se genera una tabla con 1 columna.
-                firma.TotalWidth = 300f; // Se define el ancho de la tabla.
-                firma.LockedWidth = true; // Para que tome el cambio anterior.
-
-                PdfPCell cellfirma1 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Firmante, fontCuerpoMemo)));
-                cellfirma1.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma1.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma1.Border = 0;
-                cellfirma1.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma1); // Se añade la celda a la tabla.
-
-                PdfPCell cellfirma2 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Cargo, fontCuerpoMemo)));
-                cellfirma2.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma2.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma2.Border = 0;
-                cellfirma2.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma2); // Se añade la celda a la tabla.
-
-                PdfPCell cellfirma4 = new PdfPCell(new Paragraph(new Chunk(memorandumDocumento.Firma.Organismo, fontCuerpoMemo)));
-                cellfirma4.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma4.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma4.Border = 0;
-                cellfirma4.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma4); // Se añade la celda a la tabla.
-
-                texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), firma));
                 #endregion
 
                 #endregion
@@ -1687,6 +1654,7 @@ namespace Sipros.Controllers
                 //Genera comprobante.
                 var docConfiguracion = DocumentoSharp.GenerarMemorandum(documentoConfiguracion, memorandumDocumento, Functions.ObtenerGuid());
 
+                
                 return View("Success");
             }
             catch (Exception ex)

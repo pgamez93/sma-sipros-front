@@ -21,6 +21,10 @@
     {
         return String.Format("{0}/{1}/{2}", fecha.Day.ToString().PadLeft(2, '0'), fecha.Month.ToString().PadLeft(2, '0'), fecha.Year);
     }
+    public bool PermitirEditarFechaDocumento(byte tipoDocumentoId)
+    {
+        return ((new List<byte>() {(byte) EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos, (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC, (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC}).Any(t => t == tipoDocumentoId) == false);
+    }
 }
 
 <div class="container contenido">
@@ -171,7 +175,14 @@
                                     @Html.Label("txtFechaDocumento", "Fecha Documento", new { @class = "col-sm-5 control-label" })
                                     <div class="col-sm-7">
                                         <div class="input-group date" id="datetimepicker">
-                                            @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control", @readonly = "readonly" })
+                                            @if (PermitirEditarFechaDocumento(procesoSancionDocumento.ProcesoSancionTipoDocumentoId))
+                                            {
+                                                @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control" })
+                                            }
+                                            else
+                                            {
+                                                @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control", @readonly = "readonly" })
+                                            }
                                             <span class="input-group-addon">
                                                 <span class="glyphicon glyphicon-calendar"></span>
                                             </span>
@@ -296,7 +307,7 @@
         var fechaTerminoAproxEjecucionPdC = '@fechaTerminoAproxEjecucionPdC';
         $('#datetimepicker').datetimepicker({
             format: 'DD/MM/YYYY',
-            ignoreReadonly: true,
+            ignoreReadonly: false,
             daysOfWeekDisabled: [0],
             minDate: new Date('2013-06-01'),
             maxDate: Date.now(),
