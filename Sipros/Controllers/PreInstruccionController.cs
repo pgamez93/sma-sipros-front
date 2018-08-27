@@ -1553,10 +1553,10 @@ namespace Sipros.Controllers
                 string materia = "DEVUELVE ACTAS DE FISCALIZACIÓN POR PRESENTAR HALLAZGOS DE MENOR DE ENTIDAD NO SUSCEPTIBLES DE DAR INICIO A UN PROCEDIMIENTO SANCIONATORIO";
                 
                 documentoConfiguracion.HeadSMA = new DocumentoImagen("logoComprobante.png", 273, 80);
-                documentoConfiguracion.HeadGob = new DocumentoImagen("Gobierno-de-Chile.jpg", 80, 80);
-                documentoConfiguracion.FootSMA = new DocumentoImagen("logo-pie.png", 35, 35);
-                documentoConfiguracion.FootTimbre = null;
-                
+                documentoConfiguracion.HeadGob = new DocumentoImagen("LogoGobierno.jpg", 80, 80);
+                documentoConfiguracion.FootSMA = null;
+                documentoConfiguracion.FootTimbre = new DocumentoImagen("sello-enviado-dsc.png", 100, 100);
+
                 List<KeyValuePair<DocumentoTipoParrafo, object>> texto = new List<KeyValuePair<DocumentoTipoParrafo, object>>();
                 
                 #region Encabezado Documento
@@ -1607,6 +1607,8 @@ namespace Sipros.Controllers
                 list.Add(new ListItem("DFZ-2014-243-V-NE-IA", fontCuerpoMemo));
                 list.Add(new ListItem("DFZ-2014-242-V-NE-IA", fontCuerpoMemo));
                 list.Add(new ListItem("DFZ-2014-185-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-147-V-NE-IA", fontCuerpoMemo));
+                list.Add(new ListItem("DFZ-2014-951-V-NE-IA", fontCuerpoMemo));
                 texto.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), list));
                 #endregion
 
@@ -1651,9 +1653,15 @@ namespace Sipros.Controllers
 
                 memorandumDocumento.Parrafos = texto;
 
+                memorandumDocumento.Distribucion = new MemorandumFirmaDistribucion
+                {
+                    Adjunto = new List<string> { "Lo indicado" },
+                    Cc = new List<string> { "División de Sanción y Cumplimiento" },
+                    Distribucion = new List<string> { "SGA" }
+                };
+
                 //Genera comprobante.
                 var docConfiguracion = DocumentoSharp.GenerarMemorandum(documentoConfiguracion, memorandumDocumento, Functions.ObtenerGuid());
-
                 
                 return View("Success");
             }

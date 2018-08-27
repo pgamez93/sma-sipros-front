@@ -2457,6 +2457,7 @@ namespace Sipros.Controllers
 
         /// <summary>
         /// Método que genera el memo derivación DSC a Fiscalia entrega Dictamen.
+        /// TODO: Hay que cambiar dicha función a la que se dispuso en liberria base sma.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         /// <param name="rutaDocumento">Ruta del documento a generar.</param>
@@ -2544,7 +2545,7 @@ namespace Sipros.Controllers
                 cell2.Border = 0;
                 tablaEncabezado.AddCell(cell2); // Se añade la celda a la tabla.
 
-                PdfPCell cell3 = new PdfPCell(new Paragraph(new Chunk("De:", arialNegrita)));
+                PdfPCell cell3 = new PdfPCell(new Paragraph(new Chunk("DE:", arialNegrita)));
                 cell3.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
                 cell3.PaddingTop = 4f; // Se define el padding top de la celda.
                 cell3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
@@ -2575,14 +2576,14 @@ namespace Sipros.Controllers
                 cell7.Border = 0;
                 tablaEncabezado.AddCell(cell7); // Se añade la celda a la tabla.
 
-                PdfPCell cell8 = new PdfPCell(new Paragraph(new Chunk("Fecha:", arialNegrita)));
+                PdfPCell cell8 = new PdfPCell(new Paragraph(new Chunk("FECHA:", arialNegrita)));
                 cell8.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
                 cell8.PaddingTop = 4f; // Se define el padding top de la celda.
                 cell8.PaddingBottom = 5f; // Se define el padding bottom de la celda.
                 cell8.Border = 0;
                 tablaEncabezado.AddCell(cell8); // Se añade la celda a la tabla.
 
-                PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(DateTime.Today), arialNegrita)));
+                PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper(), arialNegrita)));
                 cell9.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
                 cell9.PaddingTop = 4f; // Se define el padding top de la celda.
                 cell9.PaddingBottom = 5f; // Se define el padding bottom de la celda.
