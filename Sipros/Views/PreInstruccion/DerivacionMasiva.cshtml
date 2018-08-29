@@ -1,7 +1,27 @@
 ﻿
 @{
     ViewBag.Title = "Propuesta de Derivación Masiva";
+    var i = 1;
 }
+
+<style type="text/css">
+    .color-rojo {
+        color: #ff0000;
+        font-weight: bold;
+    }
+     .parrafo-documento {
+        margin-top: 15px;
+        text-indent: 5em;
+        text-align: justify;
+     }
+    .parrafo-documento:hover, .parrafo-encabezado:hover, .parrafo-listado:hover {
+        background-color: #1e90ff;
+        border: 5px;
+        border-color: #808080;
+        color: #fff;
+        cursor: pointer;
+    }
+</style>
 
 <div class="container contenido">
     <div class="row">
@@ -18,132 +38,351 @@
     <div class="row">
         <div class="col-md-12">
             <div class="row">
-                @using (Html.BeginForm("DerivacionMasiva", "PreInstruccion", FormMethod.Post, new { id = "frmDerivacionMasiva", @class = "form-horizontal", @autocomplete = "off" }))
-                {
-                    <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
+                <div class="panel panel-default">
+                    <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="panel panel-default">
-                                        <div class="panel-body">
-                                            <h4>Paso N°1: Tipo de Derivación</h4>
-                                            <div class="form-group top-buffer">
-                                                @Html.Label("ddlTipoDerivacion", "Tipo de Derivación", new {@class = "col-sm-5 control-label"})
-                                                <div class="col-sm-7">
-                                                    <select id="ddlTipoDerivacion" name="ddlTipoDerivacion" class="form-control">
-                                                        <option>-</option>
-                                                        <option value="1">Carta de Advertencia</option>
-                                                        <option value="2">Devolución Definitiva</option>
-                                                    </select>
+                            @using (Html.BeginForm("DerivacionMasiva", "PreInstruccion", FormMethod.Post, new { id = "frmDerivacionMasiva", @class = "form-horizontal", @autocomplete = "off" }))
+                            {
+                                @Html.Hidden("hdnMateriaDevolucion")
+                                @Html.Hidden("hdnParrafo_1")
+                                @Html.Hidden("hdnParrafo_2")
+                                @Html.Hidden("hdnParrafo_3")
+                                @Html.Hidden("hdnParrafo_4")
+                                @Html.Hidden("hdnMotivoDevolucion")
+                                <ul id="myTab" class="nav nav-tabs responsive">
+                                    <li class="disabled"><a data-toggle="tab" href="#general"><i class="fa fa-file-o"></i> Paso 1: General</a></li>
+                                    <li class="disabled active"><a href="#documento"><i class="fa fa-file-text-o"></i> Paso 2: Documento</a></li>
+                                </ul>
+                                <div class="tab-content responsive">
+                                    <div id="general" class="tab-pane fade in">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="row">
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <h4>Paso N°1: Tipo de Derivación</h4>
+                                                            <div class="form-group top-buffer">
+                                                                @Html.Label("ddlTipoDerivacion", "Tipo de Derivación", new { @class = "col-sm-5 control-label" })
+                                                                <div class="col-sm-7">
+                                                                    <select id="ddlTipoDerivacion" name="ddlTipoDerivacion" class="form-control">
+                                                                        <option>-</option>
+                                                                        @*<option value="1">Carta de Advertencia</option>*@
+                                                                        <option value="2">Devolución Definitiva</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="row">
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <h4>Paso N°2: Pre-Instrucciones</h4>
+                                                            <a class="btn btn-default" role="button" data-toggle="modal" data-target="#modalBuscarPreInstruccion"><i class="fa fa-plus"></i> Agregar Pre-Instrucción</a>
+                                                            <div class="top-buffer"></div>
+                                                            <table id="tblPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Proceso de Fiscalización</th>
+                                                                        <th>Titular</th>
+                                                                        <th>Unidad Fiscalizable</th>
+                                                                        <th>Estado</th>
+                                                                        <th>Instructor</th>
+                                                                        <th>Suplente</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody></tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="row">
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <h4>Paso N°3: Propuesta a la Jefatura</h4>
+                                                            <div class="form-group top-buffer">
+                                                                @Html.Label("txtDetalle", "Motivo/Razón", new {@class = "col-sm-5 control-label"})
+                                                                <div class="col-sm-7">
+                                                                    @Html.TextArea("txtDetalle", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <button type="button" id="btnTabDocumento" class="btn btn-default btn-tab pull-right" data-activate="#documento"><i class="fa fa-arrow-right"></i> Siguiente</button>
+                                            </div>
+                                        </div>
+                                        <div class="top-buffer"></div>
+                                    </div>
+                                    <div id="documento" class="tab-pane fade in active">
+                                        <div class="padding-25">
+                                            <div class="row">
+                                                <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
+                                                    <div class="row">
+                                                        <div id="documento-devolucion">
+                                                            <div id="cabecera-devolucion">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-6">
+                                                                                <img width="340" height="100" src="~/Images/logoCompobante.png">
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <img class="pull-right" width="100" height="100" src="~/Images/LogoGobierno.jpg">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="titulo-devolucion">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12 top-buffer text-center">
+                                                                                <b style="font-size: 25px;">MEMORANDUM D.S.C - DEVOLUCIÓN N° XXX/@DateTime.Today.Year</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="encabezado-devolucion" style="font-size: 14px;">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row" style="margin-top: 35px;">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>A:</b>
+                                                                            </div>
+                                                                            <div class="col-md-11" style="text-align: left;">
+                                                                                <b>SR. RUBÉN VERDUGO<br />JEFE DIVISIÓN DE FISCALIZACIÓN</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row top-buffer">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>DE:</b>
+                                                                            </div>
+                                                                            <div class="col-md-11" style="text-align: left;">
+                                                                                <b>MARIE CLAUDE PLUMER BODIN<br />JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row top-buffer">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>MAT.:</b>
+                                                                            </div>
+                                                                            <div id="materia-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left;">
+                                                                                <b>UT ENIM AD MINIMA VENIAM, QUIS NOSTRUM EXERCITATIONEM ULLAM CORPORIS SUSCIPIT LABORIOSAM, NISI UT ALIQUID EX EA COMMODI CONSEQUATUR</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row top-buffer">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>FECHA:</b>
+                                                                            </div>
+                                                                            <div class="col-md-11" style="text-align: left;">
+                                                                                <b>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper()</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <hr />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="parrafo-devolucion">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <p id="parrafo_1" class="parrafo-documento">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum:</p>
+                                                                        <div id="parrafo_2" class="top-buffer text-justify parrafo-listado">
+                                                                            <ol type="a" style="padding-left: 10em;">
+                                                                                <li>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</li>
+                                                                                <li>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</li>
+                                                                            </ol>
+                                                                        </div>
+                                                                        <div id="parrafo_3" class="top-buffer text-justify">
+                                                                            <p style="text-indent: 5em;">En razón de lo anterior, esta División devuelve los siguientes informes de fiscalización ambiental, relativa a la Unidad Fiscalizable <span class="color-rojo">[nombre unidad fiscalizable]</span>, cuyo titular es <span class="color-rojo">[Razón social titular UF]</span>:</p>
+                                                                            <ol id="olProcesoFiscalizacion" type="1" style="padding-left: 10em;">
+                                                                                <li>DFZ-2014-230-V-NE-IA</li>
+                                                                                <li>DFZ-2014-321-V-NE-IA</li>
+                                                                                <li>DFZ-2014-243-V-NE-IA</li>
+                                                                                <li>DFZ-2014-242-V-NE-IA</li>
+                                                                                <li>DFZ-2014-185-V-NE-IA</li>
+                                                                                <li>DFZ-2014-147-V-NE-IA</li>
+                                                                                <li>DFZ-2014-951-V-NE-IA</li>
+                                                                            </ol>
+                                                                        </div>
+
+                                                                        <div class="top-buffer text-justify">
+                                                                            <b>MOTIVO DE DEVOLUCIÓN:</b>
+                                                                            <p id="parrafo-motivo-devolucion" class="parrafo-documento">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga. Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae. Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat.</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="firma-devolucion">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12 top-buffer">
+                                                                                <p style="text-align: justify; text-indent: 5em;">
+                                                                                    En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12 top-buffer">
+                                                                                <p style="text-align: justify; text-indent: 5em;">
+                                                                                    Sin otro particular, le saluda atentamente,
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12 text-center" style="margin-top: 100px;">
+                                                                                <b style="font-size: 14px;">MARIE CLAUDE PLUMER BODIN<br />JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO<br />SUPERINTENDENCIA DEL MEDIO AMBIENTE</b>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div id="cc-devolucion">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row" style="margin-top: 60px;">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                /SGA
+                                                                            </div>
+                                                                            <div class="col-md-11"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>Adjunto:</b>
+                                                                            </div>
+                                                                            <div class="col-md-11" style="text-align: left;">
+                                                                                Lo indicado
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="row">
+                                                                            <div class="col-md-1" style="text-align: right;">
+                                                                                <b>C.C:</b>
+                                                                            </div>
+                                                                            <div class="col-md-11" style="text-align: left;">
+                                                                                División de Sanción y Cumplimiento
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="top-buffer"></div>
+                                                    <button id="btnEnviar" class="btn btn-default pull-right" type="button"><i class="fa fa-file-text-o"></i> Generar Propuesta</button>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="panel panel-default">
-                                        <div class="panel-body">
-                                            <h4>Paso N°2: Pre-Instrucciones</h4>
-                                            <a class="btn btn-default" role="button" data-toggle="modal" data-target="#modalBuscarPreInstruccion"><i class="fa fa-plus"></i> Agregar Pre-Instrucción</a>
-                                            <div class="top-buffer"></div>
-                                            <table id="tblPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Proceso de Fiscalización</th>
-                                                        <th>Titular</th>
-                                                        <th>Unidad Fiscalizable</th>
-                                                        <th>Estado</th>
-                                                        <th>Instructor</th>
-                                                        <th>Suplente</th>
-                                                        <th>&nbsp;</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody></tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="panel panel-default">
-                                        <div class="panel-body">
-                                            <h4>Paso N°3: Propuesta a la Jefatura</h4>
-                                            <div class="form-group top-buffer">
-                                                @Html.Label("txtDetalle", "Motivo/Razón", new { @class = "col-sm-5 control-label" })
-                                                <div class="col-sm-7">
-                                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <button class="btn btn-default pull-right" id="btnEnviar" type="submit">Enviar Propuesta</button>
-                                </div>
-                            </div>
+                            }
                         </div>
                     </div>
-                }
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="modalBuscarPreInstruccion" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
-    <div class="modal-dialog" style="width: 75%" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title">Buscador de Pre-Instrucción</h4>
-            </div>
-            <div class="modal-body form-horizontal">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="row">
-                            <div class="padding-left-right-25 margin-top-10">
-                                <div class="row">
-                                    <div class="col-sm-6" style="padding-left: 0;">
-                                        <i class="fa fa-search"></i> <span id="lblBuscadorPreInstruccion">Buscador: Número de la Pre-Instrucción</span>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="checkbox" style="margin-top: 0;">
-                                            <label>
-                                                <input id="chbBuscadorPreInstruccion" name="chbBuscadorPreInstruccion" type="checkbox" value="true"> Buscar por palabra Clave
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
+<div class="modal-web">
+    <div class="modal fade" id="modalBuscarPreInstruccion" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 75%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Buscador de Pre-Instrucción</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25 margin-top-10">
+                                    <div class="row">
+                                        <div class="col-sm-6" style="padding-left: 0;">
+                                            <i class="fa fa-search"></i> <span id="lblBuscadorPreInstruccion">Buscador: Número de la Pre-Instrucción</span>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="form-group">
-                                        <div class="col-sm-12">
-                                            <div class="input-group">
-                                                @Html.TextBox("txtBuscadorPreInstruccion", null, new { @class = "form-control", @placeholder = "Número de la Pre-Instrucción" })
-                                                <span class="input-group-btn">
-                                                    <button type="button" id="btnLimpiarBuscadorPreInstruccion" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
-                                                    <button type="button" id="btnBuscarBuscadorPreInstruccion" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
-                                                </span>
+                                        <div class="col-sm-6">
+                                            <div class="checkbox" style="margin-top: 0;">
+                                                <label>
+                                                    <input id="chbBuscadorPreInstruccion" name="chbBuscadorPreInstruccion" type="checkbox" value="true"> Buscar por palabra Clave
+                                                    <span class="cr">
+                                                        <i class="cr-icon fa fa-check"></i>
+                                                    </span>
+                                                </label>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div id="divResultadoPreInstruccion" class="row" style="display: none;">
-                                    <table id="tblResultadoPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                        <thead>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscadorPreInstruccion", null, new {@class = "form-control", @placeholder = "Número de la Pre-Instrucción"})
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiarBuscadorPreInstruccion" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscarBuscadorPreInstruccion" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="divResultadoPreInstruccion" class="row" style="display: none;">
+                                        <table id="tblResultadoPreInstruccion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
                                             <tr>
                                                 <th>#</th>
                                                 <th>Proceso de Fiscalización</th>
@@ -155,27 +394,102 @@
                                                 <th>Detalle</th>
                                                 <th>Seleccionar</th>
                                             </tr>
-                                        </thead>
-                                        <tbody></tbody>
-                                    </table>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="btnCancelarBuscarPreInstruccion" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                <button type="button" id="btnAgregarBuscarPreInstruccion" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+                <div class="modal-footer">
+                    <button type="button" id="btnCancelarBuscarPreInstruccion" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" id="btnAgregarBuscarPreInstruccion" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalEditarParrafo" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 45%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Editar Párrafo</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25 margin-top-10">
+                                    <div class="row">
+                                        <div class="form-group padding-left-right-25">
+                                            @Html.Hidden("hdnParrafoId")
+                                            @Html.TextArea("txtParrafo", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnCancelarParrafo" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" id="btnAceptarParrafo" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*<div class="modal fade" id="modalEditarParrafoHtml" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 45%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Editar Párrafo</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25 margin-top-10">
+                                    <div class="row">
+                                        <div class="form-group padding-left-right-25">
+                                            @Html.TextArea("txtParrafoHtml", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnCancelarParrafo" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    <button type="button" id="btnAceptarParrafo" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>*@
 </div>
 
 <script type="text/javascript">
     $(document).ready(function () {
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlBuscarPreInstruccion = '@Url.Action("ListadoBuscadorPropuestaMasiva", "PreInstruccion")';
+        function activateTab(selector) {
+            $(selector).on('click.twbstab', function () { $(this).tab('show'); })
+                .closest('.disabled').removeClass('disabled');
+            $('.nav-tabs > .active').next('li').find('a').trigger('click');
+        }
+        activateTab('#myTab a:first');
+        /*$("#txtParrafo").wysihtml5({
+            "font-styles": false, //Font styling, e.g. h1, h2, etc. 
+            "emphasis": false, //Italics, bold, etc. 
+            "lists": true, //(Un)ordered lists, e.g. Bullets, Numbers. 
+            "html": false, //Button which allows you to edit the generated HTML. 
+            "link": false, //Button to insert a link. 
+            "image": false, //Button to insert an image. 
+            "color": false //Button to change color of font 
+        });*/
         function configDefectoBuscarPreInstruccion() {
             $("input[name='chbBuscadorPreInstruccion']").prop("checked", false);
             $('#txtBuscadorPreInstruccion').val('');
@@ -329,6 +643,85 @@
                 mostrarVentanaInformacion("Debe escoger al menos una pre-instrucción para añadirla al formulario.");
             }
         });
-
+        function validarPreInstruccion() {
+            if ($('#tblPreInstruccion tbody tr').length > 1) {
+                return true;
+            } else {
+                mostrarVentanaError("Para realizar una devolución se deben indicar dos o más preinstrucciones. Favor de asociar otra pre-instrucción.");
+                return false;
+            }
+        }
+        function validarDetalle() {
+            if ($('#txtDetalle').val().length === 0) {
+                mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución de las pre-instrucciones seleccionadas.");
+                return false;
+            } else {
+                return true;
+            }
+        }
+        $('#btnTabDocumento').click(function () {
+            activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+            /*if (validarPreInstruccion() && validarDetalle()) {
+                activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+            }*/
+        });
+        //olProcesoFiscalizacion
+        function configurarFormularioParrafo(parrafoId, texto, esHtml) {
+            $('#hdnParrafoId').val(parrafoId);
+            if (esHtml) {
+                /*$('#txtParrafo').wysihtml5({
+                    "font-styles": false, //Font styling, e.g. h1, h2, etc. 
+                    "emphasis": false, //Italics, bold, etc. 
+                    "lists": true, //(Un)ordered lists, e.g. Bullets, Numbers. 
+                    "html": false, //Button which allows you to edit the generated HTML. 
+                    "link": false, //Button to insert a link. 
+                    "image": false, //Button to insert an image. 
+                    "color": false //Button to change color of font 
+                }).data("wysihtml5").editor.setValue('test');*/
+                $('#txtParrafo').wysihtml5({"html": true}).data("wysihtml5").editor.setValue(texto.trim());
+            } else {
+                //desactivar wysihtml5
+                $('#txtParrafo').val(texto.trim());
+            }
+            $('#modalEditarParrafo').modal('show');
+        }
+        $('.parrafo-documento').click(function () {
+            configurarFormularioParrafo($(this).attr('id'), $(this).text(), false);
+        });
+        $('.parrafo-encabezado').click(function () {
+            configurarFormularioParrafo($(this).attr('id'), $(this).find('b:first').text(), false);
+        });
+        $('.parrafo-listado').click(function () {
+            configurarFormularioParrafo($(this).attr('id'), $(this).html(), true);
+        });
+        function setearParrafo() {
+            $('#hdnParrafoId').val('');
+            $('#txtParrafo').val('');
+        }
+        $('#btnCancelarParrafo').click(function() {
+            setearParrafo();
+        });
+        $('#btnAceptarParrafo').click(function () {
+            switch($('#hdnParrafoId').val()) {
+                case "materia-devolucion":
+                    $('#hdnMateriaDevolucion').val($('#txtParrafo').val().toUpperCase());
+                    $('#' + $('#hdnParrafoId').val() + ' b:first').text($('#txtParrafo').val().toUpperCase());
+                    break;
+                case "parrafo_1":
+                case "parrafo-motivo-devolucion":
+                    $('#hdnMotivoDevolucion').val($('#txtParrafo').val());
+                    $("#" + $('#hdnParrafoId').val()).text($('#txtParrafo').val());
+                    break;
+                case "parrafo_2":
+                    break;
+            }
+            setearParrafo();
+        });
+        $('#btnEnviar').click(function (e) {
+            if (validarPreInstruccion() && validarDetalle()) {
+                abrirCargando();
+            }
+            e.preventDefault();
+        });
     });
 </script>
