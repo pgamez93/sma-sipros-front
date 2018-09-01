@@ -14,7 +14,7 @@
         text-indent: 5em;
         text-align: justify;
      }
-    .parrafo-documento:hover, .parrafo-encabezado:hover, .parrafo-listado:hover {
+    .parrafo-documento:hover, .parrafo-encabezado:hover, .parrafo-listado:hover, #destinatario-devolucion:hover, #remitente-devolucion:hover {
         background-color: #1e90ff;
         border: 5px;
         border-color: #808080;
@@ -41,8 +41,10 @@
                 <div class="panel panel-default">
                     <div class="panel-body">
                         <div class="row">
-                            @using (Html.BeginForm("DerivacionMasiva", "PreInstruccion", FormMethod.Post, new { id = "frmDerivacionMasiva", @class = "form-horizontal", @autocomplete = "off" }))
+                            @using (Html.BeginForm("PropuestaMasiva", "PreInstruccion", FormMethod.Post, new { id = "frmPropuestaMasiva", @class = "form-horizontal", @autocomplete = "off" }))
                             {
+                                @Html.Hidden("hdnDestinatario")
+                                @Html.Hidden("hdnRemitente")
                                 @Html.Hidden("hdnMateriaDevolucion")
                                 @Html.Hidden("hdnParrafo_1")
                                 @Html.Hidden("hdnParrafo_2")
@@ -166,8 +168,8 @@
                                                                             <div class="col-md-1" style="text-align: right;">
                                                                                 <b>A:</b>
                                                                             </div>
-                                                                            <div class="col-md-11" style="text-align: left;">
-                                                                                <b>SR. RUBÉN VERDUGO<br />JEFE DIVISIÓN DE FISCALIZACIÓN</b>
+                                                                            <div id="destinatario-devolucion" class="col-md-11" style="text-align: left;">
+                                                                                <b>NOMBRE COMPLETO<br />JEFE DIVISIÓN DE FISCALIZACIÓN</b>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -178,8 +180,8 @@
                                                                             <div class="col-md-1" style="text-align: right;">
                                                                                 <b>DE:</b>
                                                                             </div>
-                                                                            <div class="col-md-11" style="text-align: left;">
-                                                                                <b>MARIE CLAUDE PLUMER BODIN<br />JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO</b>
+                                                                            <div id="remitente-devolucion" class="col-md-11" style="text-align: left;">
+                                                                                <b>NOMBRE COMPLETO<br />JEFE DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO</b>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -240,7 +242,6 @@
                                                                                 <li>DFZ-2014-951-V-NE-IA</li>
                                                                             </ol>
                                                                         </div>
-
                                                                         <div class="top-buffer text-justify">
                                                                             <b>MOTIVO DE DEVOLUCIÓN:</b>
                                                                             <p id="parrafo-motivo-devolucion" class="parrafo-documento">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga. Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae. Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat.</p>
@@ -275,7 +276,7 @@
                                                                     <div class="col-md-12">
                                                                         <div class="row">
                                                                             <div class="col-md-12 text-center" style="margin-top: 100px;">
-                                                                                <b style="font-size: 14px;">MARIE CLAUDE PLUMER BODIN<br />JEFA DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO<br />SUPERINTENDENCIA DEL MEDIO AMBIENTE</b>
+                                                                                <b style="font-size: 14px;"><span id="nombre-jefe-firma">MARIE CLAUDE PLUMER BODIN</span><br/>JEFE DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO<span id="subrogante-firma"></span><br />SUPERINTENDENCIA DEL MEDIO AMBIENTE</b>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -410,6 +411,43 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalDestinatarioRemitente" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 45%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Destinatario y Remitente del Memorándum</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25 margin-top-10">
+                                    <div class="row">
+                                        <div class="form-group">
+                                            @Html.Label("ddlDestinatario", "Destinatario", new {@class = "col-sm-5 control-label"})
+                                            <div class="col-sm-7">
+                                                @Html.DropDownList("ddlDestinatario", null, new {@class = "form-control"})
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.Label("ddlRemitente", "Remitente", new { @class = "col-sm-5 control-label" })
+                                            <div class="col-sm-7">
+                                                @Html.DropDownList("ddlRemitente", null, new { @class = "form-control" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnAceptarDestinatarioRemitente" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="modalEditarParrafo" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
         <div class="modal-dialog" style="width: 45%" role="document">
             <div class="modal-content">
@@ -428,34 +466,8 @@
                                             @Html.TextArea("txtParrafo", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btnCancelarParrafo" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                    <button type="button" id="btnAceptarParrafo" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Aceptar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    @*<div class="modal fade" id="modalEditarParrafoHtml" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
-        <div class="modal-dialog" style="width: 45%" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <h4 class="modal-title">Editar Párrafo</h4>
-                </div>
-                <div class="modal-body form-horizontal">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="padding-left-right-25 margin-top-10">
-                                    <div class="row">
-                                        <div class="form-group padding-left-right-25">
-                                            @Html.TextArea("txtParrafoHtml", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
-                                        </div>
+                                    <div id="nota-listado" class="row text-right" style="display: none;">
+                                        <span class="nota-buscador" style="font-size: 12px;">*El texto que se encuentra entre un <b>asterisco</b> y un <b>punto y asterisco</b> se convertrá en un elemento del listado.*</span>
                                     </div>
                                 </div>
                             </div>
@@ -468,7 +480,7 @@
                 </div>
             </div>
         </div>
-    </div>*@
+    </div>
 </div>
 
 <script type="text/javascript">
@@ -481,15 +493,6 @@
             $('.nav-tabs > .active').next('li').find('a').trigger('click');
         }
         activateTab('#myTab a:first');
-        /*$("#txtParrafo").wysihtml5({
-            "font-styles": false, //Font styling, e.g. h1, h2, etc. 
-            "emphasis": false, //Italics, bold, etc. 
-            "lists": true, //(Un)ordered lists, e.g. Bullets, Numbers. 
-            "html": false, //Button which allows you to edit the generated HTML. 
-            "link": false, //Button to insert a link. 
-            "image": false, //Button to insert an image. 
-            "color": false //Button to change color of font 
-        });*/
         function configDefectoBuscarPreInstruccion() {
             $("input[name='chbBuscadorPreInstruccion']").prop("checked", false);
             $('#txtBuscadorPreInstruccion').val('');
@@ -665,26 +668,65 @@
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
             }*/
         });
+
         //olProcesoFiscalizacion
-        function configurarFormularioParrafo(parrafoId, texto, esHtml) {
+        
+        function configurarDestinatarioRemitente() {
+            $('#destinatario-devolucion').html("<b>" + $('#ddlDestinatario option:selected').text() + "<br>JEFE DIVISIÓN DE FISCALIZACIÓN" + ($('#ddlDestinatario option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
+            $('#remitente-devolucion').html("<b>" + $('#ddlRemitente option:selected').text() + "<br>JEFE DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO" + ($('#ddlRemitente option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
+            $('#nombre-jefe-firma').text($('#ddlRemitente option:selected').text());
+            $('#subrogante-firma').text(($('#ddlRemitente option:selected').val() === "Subrogante" ? " (S)" : ""));
+        }
+        $('#myTab a').click(function () {
+            switch ($(this).attr('href')) {
+                case "#documento":
+                    configurarDestinatarioRemitente();
+                    //mostrar ventana de tutorial
+                    break;
+                default:
+                    break;
+            }
+        });
+        $('#btnAceptarDestinatarioRemitente').click(function () {
+            configurarDestinatarioRemitente();
+        });
+        function transformarListadoToTexto(liHtml) {
+            var texto = "", listado = liHtml.trim().split("</li>");
+            for (var i = 0; i < listado.length - 1; i++) {
+                if (i !== (listado.length - 2))
+                    texto += listado[i].trim().replace(/<li>/g, '*') + "*\n\n";
+                else
+                    texto += listado[i].trim().replace(/<li>/g, '*') + "*";
+            }
+            return texto;
+        }
+        function transformarTextoToListado(texto) {
+            var listadoHtml = "", listado = texto.trim().split(".*");
+            listadoHtml = "<ol type='a' style='padding-left: 10em;'>";
+            for (var i = 0; i < listado.length - 1; i++) {
+                if (listado[i].trim() !== "")
+                    listadoHtml += listado[i].trim().replace(/\*/g, '<li>') + ".</li>";
+            }
+            listadoHtml += "</ol>";
+            return listadoHtml;
+        }
+        function configurarFormularioParrafo(parrafoId, texto, listadoHtml) {
             $('#hdnParrafoId').val(parrafoId);
-            if (esHtml) {
-                /*$('#txtParrafo').wysihtml5({
-                    "font-styles": false, //Font styling, e.g. h1, h2, etc. 
-                    "emphasis": false, //Italics, bold, etc. 
-                    "lists": true, //(Un)ordered lists, e.g. Bullets, Numbers. 
-                    "html": false, //Button which allows you to edit the generated HTML. 
-                    "link": false, //Button to insert a link. 
-                    "image": false, //Button to insert an image. 
-                    "color": false //Button to change color of font 
-                }).data("wysihtml5").editor.setValue('test');*/
-                $('#txtParrafo').wysihtml5({"html": true}).data("wysihtml5").editor.setValue(texto.trim());
+            if (listadoHtml) {
+                $('#txtParrafo').val(transformarListadoToTexto(texto));
+                $('#nota-listado').show();
             } else {
-                //desactivar wysihtml5
                 $('#txtParrafo').val(texto.trim());
+                $('#nota-listado').hide();
             }
             $('#modalEditarParrafo').modal('show');
         }
+        $('#destinatario-devolucion').click(function () {
+            $('#modalDestinatarioRemitente').modal('show');
+        });
+        $('#remitente-devolucion').click(function () {
+            $('#modalDestinatarioRemitente').modal('show');
+        });
         $('.parrafo-documento').click(function () {
             configurarFormularioParrafo($(this).attr('id'), $(this).text(), false);
         });
@@ -692,7 +734,7 @@
             configurarFormularioParrafo($(this).attr('id'), $(this).find('b:first').text(), false);
         });
         $('.parrafo-listado').click(function () {
-            configurarFormularioParrafo($(this).attr('id'), $(this).html(), true);
+            configurarFormularioParrafo($(this).attr('id'), $(this).find('ol').html(), true);
         });
         function setearParrafo() {
             $('#hdnParrafoId').val('');
@@ -708,18 +750,27 @@
                     $('#' + $('#hdnParrafoId').val() + ' b:first').text($('#txtParrafo').val().toUpperCase());
                     break;
                 case "parrafo_1":
-                case "parrafo-motivo-devolucion":
-                    $('#hdnMotivoDevolucion').val($('#txtParrafo').val());
+                    $('#hdnParrafo_1').val($('#txtParrafo').val());
                     $("#" + $('#hdnParrafoId').val()).text($('#txtParrafo').val());
                     break;
                 case "parrafo_2":
+                    var listadoHtml = transformarTextoToListado($('#txtParrafo').val());
+                    $('#hdnParrafo_2').val(listadoHtml);
+                    $("#" + $('#hdnParrafoId').val()).html(listadoHtml);
+                    break;
+                case "parrafo-motivo-devolucion":
+                    $('#hdnMotivoDevolucion').val($('#txtParrafo').val());
+                    $("#" + $('#hdnParrafoId').val()).text($('#txtParrafo').val());
                     break;
             }
             setearParrafo();
         });
         $('#btnEnviar').click(function (e) {
-            if (validarPreInstruccion() && validarDetalle()) {
+            if (validarPreInstruccion() && validarDetalle() && $('#hdnMateriaDevolucion').length > 0 && $('#hdnParrafo_1').length > 0 && $('#hdnParrafo_2').length > 0 && $('#hdnMotivoDevolucion').length > 0) {
+                $('#hdnDestinatario').val($('#ddlDestinatario').val());
+                $('#hdnRemitente').val($('#ddlRemitente').val());
                 abrirCargando();
+                $('#frmPropuestaMasiva').submit();
             }
             e.preventDefault();
         });

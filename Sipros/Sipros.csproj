@@ -232,6 +232,7 @@
     <Compile Include="Models\Enum\EnumMedidaProvisionalTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumModeloSancionEstado.cs" />
     <Compile Include="Models\Enum\EnumNotificacionTipo.cs" />
+    <Compile Include="Models\Enum\EnumOrganigramaElemento.cs" />
     <Compile Include="Models\Enum\EnumOrigenHecho.cs" />
     <Compile Include="Models\Enum\EnumPerfil.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionAntecedenteTipo.cs" />
@@ -436,6 +437,7 @@
     <Compile Include="Models\Repository\RSisfa.cs" />
     <Compile Include="Models\Repository\RUniversal.cs" />
     <Compile Include="Models\Xml\Antecedente.cs" />
+    <Compile Include="Models\Xml\Memorandum.cs" />
     <Compile Include="Models\Xml\Encargado.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SmaHelper.cs" />
@@ -1485,7 +1487,7 @@
     <Content Include="Views\Denuncia\_Buscar.cshtml" />
     <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\DevolucionDefinitiva.cshtml" />
-    <Content Include="Views\PreInstruccion\DerivacionMasiva.cshtml" />
+    <Content Include="Views\PreInstruccion\PropuestaMasiva.cshtml" />
     <Content Include="Views\MedidaProvisional\Solicitud.cshtml" />
     <Content Include="Views\PreInstruccion\Infraccion.cshtml" />
     <Content Include="Views\Instrumento\_Buscar.cshtml" />

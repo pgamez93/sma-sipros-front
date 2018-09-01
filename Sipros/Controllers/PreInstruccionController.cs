@@ -1444,7 +1444,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Funciónque retorna un formulario con las infracciones asociadas a una pre-instrucción determinada.
+        /// Función que retorna un formulario con las infracciones asociadas a una pre-instrucción determinada.
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
@@ -1518,14 +1518,15 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Función que retorna un formulario que genera propuestas masivas de pre-instrucción.
         /// </summary>
         /// <returns></returns>
-        public ActionResult DerivacionMasiva()
+        public ActionResult PropuestaMasiva()
         {
             try
             {
-
+                ViewBag.ddlDestinatario = new SelectList(ObtenerListadoJefaturaDivision((int)EnumOrganigramaElemento.DivisiónFiscalización), "Value", "Text"); // Se genera un dropdownlist de la jefatura de fiscalización.
+                ViewBag.ddlRemitente = new SelectList(ObtenerListadoJefaturaDivision((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento), "Value", "Text"); // Se genera un dropdownlist de la jefatura de sanción.
                 return View();
             }
             catch (Exception ex)
@@ -1535,13 +1536,45 @@ namespace Sipros.Controllers
             }
         }
 
-        //
-        [HttpPost]
-        public ActionResult DerivacionMasiva(FormCollection formCollection)
+        /// <summary>
+        /// Función que procesa las variables enviadas por 'post' desde el formulario.
+        /// Función que se encarga de generar una propuesta masiva de pre-instrucciones.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <returns></returns>
+        [HttpPost, ValidateInput(false)]
+        public ActionResult PropuestaMasiva(FormCollection formCollection)
         {
             try
             {
+                var proceso = ValidarFormularioPropuestaMasiva(formCollection); // Se validan las condiciones mínimas para realizar la acción.
+                if (!proceso.Respuesta) // Existe algún error de validación.
+                {
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
+                    return View("Error"); // Redirecciona a la página de error.
+                }
+                var encabezadoXml = new EncabezadoMemorandum(); // Se crea una instancia de la clase EncabezadoMemorandum.
+                var parrafosXml = new ParrafoMemorandumCollection(); // Se crea una instancia de la colección ParrafoMemorandum.
+                var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim()); // Se obtiene la información del destinatario.
+                var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim()); // Se obtiene la información del remitente.
+                GenerarXmlEncabezadoMemorandum(encabezadoXml, formCollection["hdnMateriaDevolucion"].Trim(), destinatario, remitente); // Se genera el objeto que contiene el encabezado del memorándum.
                 
+                //var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
+
+                /*
+
+
+                
+                
+                GenerarXmlPreInstruccion(antecedentesXml, hdnPreInstruccion); // Se genera una colección que contiene la información de las pre-instrucciones.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                IngresarPreInstruccionPropuestaAgrupacion(preInstruccionPropuesta.PreInstruccionPropuestaId, encargadoXml, antecedentesXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaAgrupacion.
+                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se genera la notificación a jefatura de la propuesta.
+                EnviarEmailPropuestaAgrupacion(preInstruccionPropuesta, hdnPreInstruccion); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta de agrupación de pre-instrucción.
+
+
+                */
+
                 return View("Success");
             }
             catch (Exception ex)
@@ -5928,6 +5961,172 @@ namespace Sipros.Controllers
                     return (int)EnumDevolucionMotivo.CartaAdvertenciaConcluida;
                 default:
                     return 0;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la jefatura y el subrogrante de un elemento determinado para cargarse en un dropdownlist.
+        /// </summary>
+        /// <param name="organigramaElementoId">Identificador del elemento del organigrama.</param>
+        /// <returns></returns>
+        public static IList<SelectListItem> ObtenerListadoJefaturaDivision(int organigramaElementoId)
+        {
+            try
+            {
+                var listadoSelectListItem = new List<SelectListItem>();
+                var organigramaElemento = Organigrama.ObtenerOrganigramaEstructuraPorId(organigramaElementoId);
+                if (organigramaElemento == null)
+                    return listadoSelectListItem;
+                listadoSelectListItem.Add(organigramaElemento.Funcionarios.Select(i => new SelectListItem
+                {
+                    Value = "Titular",
+                    Text = i.NombreCompleto2
+                }).FirstOrDefault());
+                listadoSelectListItem.Add(organigramaElemento.Funcionarios.Select(i => new SelectListItem
+                {
+                    Value = "Subrogante",
+                    Text = i.SubroganteNombreCompleto2
+                }).FirstOrDefault());
+                return listadoSelectListItem;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que válida las condiciones mínimos para realizar una propuesta masiva de devolución o carta de advertencia.
+        /// TODO: Añadir validaciones.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <returns></returns>
+        private Proceso ValidarFormularioPropuestaMasiva(FormCollection formCollection)
+        {
+            try
+            {
+                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+                /*if (string.IsNullOrEmpty(formCollection["hdnNumero"])) // Se valida el número del hecho de la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe incorporar obligatoriamente un hecho infraccional a la Pre-Instrucción.";
+                    return proceso;
+                }
+                var hdnNumero = (byte[])formCollection.GetValue("hdnNumero").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del número asociado al hecho.
+                if (string.IsNullOrEmpty(formCollection["txtDetalle"])) // Se valida el detalle del hecho de la Pre-Instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe incorporar obligatoriamente el detalle del hecho a la Pre-Instrucción.";
+                    return proceso;
+                }
+                var txtDetalle = (string[])formCollection.GetValue("txtDetalle").ConvertTo(typeof(string[])); // Se genera un arreglo de string del detalle del hecho.
+                if (string.IsNullOrEmpty(formCollection["ddlInfraccion"])) // Se valida la infracción del hecho de la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe seleccionar obligatoriamente la infracción a todos los hechos de la Pre-Instrucción.";
+                    return proceso;
+                }
+                var ddlInfraccion = (byte[])formCollection.GetValue("ddlInfraccion").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la infracción.
+                if (string.IsNullOrEmpty(formCollection["ddlClasificacion"])) // Se valida la clasificación de la infracción del hecho de la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe seleccionar obligatoriamente la clasificación de la infracción a todos los hechos de la Pre-Instrucción.";
+                    return proceso;
+                }
+                var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la clasificación.
+                if (string.IsNullOrEmpty(formCollection["hdnInstrumentoSmaId"]) || string.IsNullOrEmpty(formCollection["hdnCantidadInstrumento"])) // Se validan los instrumentos del hecho de la pre-instrucción.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe incorporar obligatoriamente al menos un instrumento a todos los hechos de la Pre-Instrucción.";
+                    return proceso;
+                }
+                var hdnInstrumentoSmaId = (string[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(string[])); // Se genera un arreglo de int del identificador del instrumento.
+                var hdnCantidadInstrumento = (int[])formCollection.GetValue("hdnCantidadInstrumento").ConvertTo(typeof(int[])); // Se genera un arreglo de int de la cantidad de instrumentos asociados al hecho.
+                for (var i = 0; i < hdnNumero.Length; i++) // Se recorre el listado.
+                {
+                    if (string.IsNullOrEmpty(txtDetalle[i])) // Se valida el hecho.
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = String.Format("Se debe ingresar el detalle del hecho n°{0}.", hdnNumero[i]);
+                        return proceso;
+                    }
+                    if (ddlInfraccion[i] == 0) // Se valida la infracción del hecho.
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = String.Format("Se debe seleccionar la infracción del hecho n°{0}.", hdnNumero[i]);
+                        return proceso;
+                    }
+                    if (ddlClasificacion[i] == 0) // Se valida la clasificación de la infracción del hecho.
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = String.Format("Se debe seleccionar la clasificación de la infracción del hecho n°{0}.", hdnNumero[i]);
+                        return proceso;
+                    }
+                    if (hdnCantidadInstrumento[i] == 0) // Se valida el instrumento asociado hecho.
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = String.Format("Se debe ingresar al menos un instrumento al hecho n°{0}.", hdnNumero[i]);
+                        return proceso;
+                    }
+                }*/
+                return proceso;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="organigramaElementoId">Identificador del elemento del organigrama.</param>
+        /// <param name="valor">Titular o Subrogante</param>
+        /// <returns></returns>
+        private PersonaMemorandum ObtenerPersonaMemorandum(int organigramaElementoId, string valor)
+        {
+            try
+            {
+                var personaMemorandum = new PersonaMemorandum(); // Se crea el objeto PersonaMemorandum.
+                var funcionarioElemento = Organigrama.ObtenerOrganigramaEstructuraPorId(organigramaElementoId).Funcionarios.FirstOrDefault(); ; // Se obtiene el funcionario asociado al elemento.
+                if (valor.Equals("Titular")) // Titular
+                {
+                    personaMemorandum.Nombre = funcionarioElemento.NombreCompleto2.ToUpper(); // Se obtiene el nombre del jefe de DFZ.
+                    personaMemorandum.Cargo = funcionarioElemento.CargoNombre.ToUpper(); // Se obtiene el nombre del cargo del jefe de DFZ.
+                }
+                else // Subrogante
+                {
+                    personaMemorandum.Nombre = funcionarioElemento.SubroganteNombreCompleto2.ToUpper(); // Se obtiene el nombre subrogante del jefe de la división.
+                    personaMemorandum.Cargo = funcionarioElemento.CargoNombre.ToUpper() + " (S)"; // Se obtiene el nombre del cargo del jefe de la división (subrogante).
+                }
+                return personaMemorandum;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con el encabezado de un memorándum.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="materiaMemoranum">Materia del memorándum.</param>
+        /// <param name="destinatarioMemorandum">Objeto PersonaMemorandum.</param>
+        /// <param name="remitenteDestinatario">Objeto PersonaMemorandum.</param>
+        private void GenerarXmlEncabezadoMemorandum(EncabezadoMemorandum encabezadoMemorandum, string materiaMemoranum, PersonaMemorandum destinatarioMemorandum, PersonaMemorandum remitenteDestinatario)
+        {
+            try
+            {
+                encabezadoMemorandum.Materia = materiaMemoranum; // Se asocia la materia del documento.
+                encabezadoMemorandum.Destinatario = destinatarioMemorandum.Nombre; // Se asocia el nombre del destinatario.
+                encabezadoMemorandum.CargoDestinatario = destinatarioMemorandum.Cargo; // Se asocia el cargo del destinatario.
+                encabezadoMemorandum.Remitente = remitenteDestinatario.Nombre; // Se asocia el nombre del remitente.
+                encabezadoMemorandum.CargoRemitente = remitenteDestinatario.Cargo; // Se asocia el cargo del remitente.
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
         #endregion
