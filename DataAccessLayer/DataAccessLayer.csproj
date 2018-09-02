@@ -125,6 +125,7 @@
     <Compile Include="PreInstruccionPropuestaAgrupacionDal.cs" />
     <Compile Include="PreInstruccionPropuestaAntecedenteDal.cs" />
     <Compile Include="PreInstruccionPropuestaDal.cs" />
+    <Compile Include="PreInstruccionPropuestaDevolucionDal.cs" />
     <Compile Include="PreInstruccionRequerimientoInformacionDal.cs" />
     <Compile Include="PreInstruccionReservaExpedienteDal.cs" />
     <Compile Include="PreInstruccionSubTipoPropuestaDal.cs" />

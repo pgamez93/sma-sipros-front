@@ -776,7 +776,7 @@ namespace Sipros.Controllers
                 var antecedentesXml = new AntecedenteCollection(); // Se crea una instancia de la colección Antecedentes.
                 GenerarXmlEncargado(encargadoXml, hdnInstructor, hdnSuplente, hdnTecnico); // Se genera la colección que contiene los encargados de la agrupación de pre-instrucción.
                 GenerarXmlPreInstruccion(antecedentesXml, hdnPreInstruccion); // Se genera una colección que contiene la información de las pre-instrucciones.
-                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, null, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaAgrupacion(preInstruccionPropuesta.PreInstruccionPropuestaId, encargadoXml, antecedentesXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaAgrupacion.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se genera la notificación a jefatura de la propuesta.
                 EnviarEmailPropuestaAgrupacion(preInstruccionPropuesta, hdnPreInstruccion); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta de agrupación de pre-instrucción.
@@ -1553,28 +1553,14 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                var encabezadoXml = new EncabezadoMemorandum(); // Se crea una instancia de la clase EncabezadoMemorandum.
-                var parrafosXml = new ParrafoMemorandumCollection(); // Se crea una instancia de la colección ParrafoMemorandum.
-                var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim()); // Se obtiene la información del destinatario.
-                var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim()); // Se obtiene la información del remitente.
-                GenerarXmlEncabezadoMemorandum(encabezadoXml, formCollection["hdnMateriaDevolucion"].Trim(), destinatario, remitente); // Se genera el objeto que contiene el encabezado del memorándum.
-                
-                //var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
-
-                /*
-
-
-                
-                
-                GenerarXmlPreInstruccion(antecedentesXml, hdnPreInstruccion); // Se genera una colección que contiene la información de las pre-instrucciones.
-                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
-                IngresarPreInstruccionPropuestaAgrupacion(preInstruccionPropuesta.PreInstruccionPropuestaId, encargadoXml, antecedentesXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaAgrupacion.
-                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se genera la notificación a jefatura de la propuesta.
-                EnviarEmailPropuestaAgrupacion(preInstruccionPropuesta, hdnPreInstruccion); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta de agrupación de pre-instrucción.
-
-
-                */
-
+                switch (Convert.ToByte(formCollection["ddlTipoPropuesta"])) // Se valida el tipo de propuesta.
+                {
+                    case (byte)EnumPreInstruccionTipoPropuesta.CartaAdvertencia:
+                        break;
+                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                        GenerarPropuestaMasivaDevolucion(formCollection); // Se genera la propuesta masiva de devolución.
+                        break;
+                }
                 return View("Success");
             }
             catch (Exception ex)
@@ -2414,8 +2400,9 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
+        /// <param name="subtipoPropuestaId">Identificador del subtipo de propuesta.</param>
         /// <param name="detalle">Detalle de la propuesta.</param>
-        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(IEnumerable<int> preInstruccionId, byte tipoPropuestaId, string detalle)
+        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(IEnumerable<int> preInstruccionId, byte tipoPropuestaId, byte? subtipoPropuestaId, string detalle)
         {
             try
             {
@@ -2431,6 +2418,7 @@ namespace Sipros.Controllers
                 {
                     PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId, // Se asocia el identificador de la propuesta.
                     PreInstruccionTipoPropuestaId = tipoPropuestaId, // Se asocia el identificador del tipo de propuesta.
+                    PreInstruccionSubTipoPropuestaId = (subtipoPropuestaId != null) ? Convert.ToByte(subtipoPropuestaId) : (byte?)null, // Se asocia el identificador del subtipo de propuesta.
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
                     UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario.
@@ -2488,8 +2476,6 @@ namespace Sipros.Controllers
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
         private void GenerarNotificacionPropuesta(int preInstruccionPropuestaId, byte tipoPropuestaId)
         {
-            const string titulo = "PreInstrucción - Propuesta"; // Se define el título de la notificación.
-            var sb = new StringBuilder();
             try
             {
                 IPreInstruccionTipoPropuesta preInstruccionTipoPropuestaRepository = new RPreInstruccionTipoPropuesta();
@@ -6078,7 +6064,33 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Método que se encarga de realizar una propuesta masiva de devolución de procesos de fiscalización.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        private void GenerarPropuestaMasivaDevolucion(FormCollection formCollection)
+        {
+            try
+            {
+                var encabezadoXml = new EncabezadoMemorandum(); // Se crea una instancia de la clase EncabezadoMemorandum.
+                var parrafosXml = new ParrafoMemorandumCollection(); // Se crea una instancia de la colección ParrafoMemorandum.
+                var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim()); // Se obtiene la información del destinatario.
+                var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim()); // Se obtiene la información del remitente.
+                var preInstruccionId = (int[])formCollection.GetValue("hdnPreInstruccion").ConvertTo(typeof(int[])); // Se obtiene un listado de los identificadores de las pre-instrucciones asociadas.
+                GenerarXmlEncabezadoMemorandum(encabezadoXml, formCollection["hdnMateriaDevolucion"].Trim(), destinatario, remitente); // Se genera el objeto que contiene el encabezado del memorándum.
+                GenerarXmlParrafoMemorandum(parrafosXml, formCollection); // Se genera la colección con los parrafos del memorándum.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, Convert.ToByte(formCollection["ddlSubtipoPropuesta"]), formCollection["txtDetalle"]); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                IngresarPreInstruccionPropuestaDevolucion(preInstruccionPropuesta.PreInstruccionPropuestaId, encabezadoXml, parrafosXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaDevolucion.
+                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva); // Se genera la notificación a jefatura de la propuesta.
+                EnviarEmailPropuestaMasivaDevolucion(preInstruccionPropuesta, preInstruccionId); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta masiva de devolución.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera un objeto PersonaMemorandum con información del titular o subrogante de una división determinada.
         /// </summary>
         /// <param name="organigramaElementoId">Identificador del elemento del organigrama.</param>
         /// <param name="valor">Titular o Subrogante</param>
@@ -6123,6 +6135,156 @@ namespace Sipros.Controllers
                 encabezadoMemorandum.CargoDestinatario = destinatarioMemorandum.Cargo; // Se asocia el cargo del destinatario.
                 encabezadoMemorandum.Remitente = remitenteDestinatario.Nombre; // Se asocia el nombre del remitente.
                 encabezadoMemorandum.CargoRemitente = remitenteDestinatario.Cargo; // Se asocia el cargo del remitente.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con los parrafos del memorándum.
+        /// </summary>
+        /// <param name="parrafoMemorandumCollection">Colección que contiene los parrafos del documento de memorándum.</param>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        private void GenerarXmlParrafoMemorandum(ParrafoMemorandumCollection parrafoMemorandumCollection, FormCollection formCollection)
+        {
+            try
+            {
+                for (var numeroParrafo = 1; numeroParrafo <= 4; numeroParrafo++) // 4 parrafos por defecto.
+                {
+                    var hdnParrafo = !string.IsNullOrEmpty(formCollection["hdnParrafo_" + numeroParrafo]) ? formCollection["hdnParrafo_" + numeroParrafo].Trim() : null; // Se obtiene el parrafo del memorándum.
+                    if (string.IsNullOrEmpty(hdnParrafo)) // No existe el parrafo.
+                        continue;
+                    var parrafoMemorandum = new ParrafoMemorandum // Se crea una instancia del objeto ParrafoMemorandum.
+                    {
+                        Numero = numeroParrafo.ToString(), // Se asocia el número de parrafo.
+                        Texto = hdnParrafo.Trim(), // Se asocia el texto del parrafo.
+                        Tipo = (numeroParrafo == 2) ? "L" : "P" // Se asocia el tipo de parrafo.
+                    };
+                    parrafoMemorandumCollection.Add(parrafoMemorandum); // Se ingresa el parrafo a la colección de éste.
+                }
+                var motivoMemorandum = new ParrafoMemorandum // Se crea una instancia del objeto ParrafoMemorandum.
+                {
+                    Texto = formCollection["hdnMotivoDevolucion"].Trim(), // Se asocia el texto del parrafo.
+                    Tipo = "M" // Se asocia el tipo de parrafo.
+                };
+                parrafoMemorandumCollection.Add(motivoMemorandum); // Se ingresa el motivo de la devolución a la colección de éste.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PreInstruccionPropuestaAgrupacion.
+        /// </summary>
+        /// <param name="preInstruccionPropuestaId">Identificador de la propuesta.</param>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="parrafoMemorandumCollection">Objeto ParrafoMemorandumCollection.</param>
+        private void IngresarPreInstruccionPropuestaDevolucion(int preInstruccionPropuestaId, EncabezadoMemorandum encabezadoMemorandum, ParrafoMemorandumCollection parrafoMemorandumCollection)
+        {
+            try
+            {
+                IPreInstruccionPropuestaDevolucion preInstruccionPropuestaDevolucionRepository = new RPreInstruccionPropuestaDevolucion(); // Se crea una instancia al repositorio de la tabla PreInstruccionPropuestaDevolucion.
+                var preInstruccionPropuestaDevolucion = new PreInstruccionPropuestaDevolucionDto // Se crea una instancia del objeto PreInstruccionPropuestaDevolucion.
+                {
+                    PreInstruccionPropuestaId = preInstruccionPropuestaId, // Se asocia el identificador de la propuesta de pre-instrucción.
+                    EncabezadoXml = encabezadoMemorandum.GetXml().InnerXml, // Se obtiene el xml con el encabezado del documento.
+                    ParrafoXml = parrafoMemorandumCollection.GetXml().InnerXml, // Se obtiene el xml con los parrafos del documento.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                };
+                preInstruccionPropuestaDevolucionRepository.Add(preInstruccionPropuestaDevolucion); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuestaDevolucion.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de enviar un correo electrónico a la jefatura informando de la propuesta de devolución masiva.
+        /// </summary>
+        /// <param name="preInstruccionPropuestaDto">Objeto PreInstruccionPropuestaDto.</param>
+        /// <param name="preInstruccionId">Lista que contiene los identificadores de las pre-instrucciones asociadas.</param>
+        private void EnviarEmailPropuestaMasivaDevolucion(PreInstruccionPropuestaDto preInstruccionPropuestaDto, IEnumerable<int> preInstruccionId)
+        {
+            const string subject = "Propuesta de Devolución Masiva - SIPROS";
+            var sb = new StringBuilder();
+            try
+            {
+                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+                sb.Append("<p>Desde SIPROS ha sido propuesta la devolución masiva de las siguientes pre-instrucciones:</p>");
+                sb.Append("<ol>");
+                foreach (var item in preInstruccionId) // Se recorre el listado
+                {
+                    var preInstruccion = preInstruccionRepository.Resumen(item); // Se obtiene el resumen de una pre-instrucción determinada.
+                    sb.Append(String.Format("<li>Pre-Instrucción Id: {0} <ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+                    if (preInstruccion.Personas.Any()) // Existen personas asociadas.
+                    {
+                        sb.Append("<li>Titular(es)<ul>");
+                        foreach (var persona in preInstruccion.Personas) // Se recorre el listado de titulares.
+                            sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
+                    {
+                        sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                        foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
+                    {
+                        sb.Append("<li>Antecedente(s)<ul>");
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                        {
+                            sb.Append("<li>Informes de Fiscalización<ul>");
+                            foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                                sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                            sb.Append("</ul></li>");
+                        }
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                        {
+                            sb.Append("<li>Denuncias<ul>");
+                            foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                                sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                            sb.Append("</ul></li>");
+                        }
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                        {
+                            sb.Append("<li>Medidas Provisionales<ul>");
+                            foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                                sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                            sb.Append("</ul></li>");
+                        }
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                        {
+                            sb.Append("<li>Reportes de Seguimiento<ul>");
+                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                                sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                            sb.Append("</ul></li>");
+                        }
+                        sb.Append("</ul></li>");
+                    }
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ol>");
+                sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
+                sb.Append("<p>Detalle Propuesta: <b>" + preInstruccionPropuestaDto.Detalle + "</b></p>");
+                sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Detalle", "Propuesta", new { id = preInstruccionPropuestaDto.PreInstruccionPropuestaId }) + "'>aquí</a>.</p>");
+                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+                var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
+                var cc = Functions.ObtenerInformacionUsuario().Email; // Se asocian los destinatarios que se copian en el correo.
+                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
+                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
             }
             catch (Exception)
             {

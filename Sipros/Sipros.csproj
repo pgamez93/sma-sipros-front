@@ -284,6 +284,7 @@
     <Compile Include="Models\IRepository\IModeloSancionPersona.cs" />
     <Compile Include="Models\IRepository\IModeloSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\IRepository\IPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionPropuestaDevolucion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionCuestionario.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionHechoMulta.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionHistorialPublico.cs" />
@@ -374,6 +375,7 @@
     <Compile Include="Models\Repository\RModeloSancionPersona.cs" />
     <Compile Include="Models\Repository\RModeloSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\Repository\RPreInstruccionDevolucionProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionPropuestaDevolucion.cs" />
     <Compile Include="Models\Repository\RProcesoSancionCuestionario.cs" />
     <Compile Include="Models\Repository\RProcesoSancionHechoMulta.cs" />
     <Compile Include="Models\Repository\RProcesoSancionHistorialPublico.cs" />

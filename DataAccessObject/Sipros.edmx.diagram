@@ -222,6 +222,8 @@
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_19" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_18" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_32" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

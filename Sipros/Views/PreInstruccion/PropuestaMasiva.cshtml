@@ -52,11 +52,11 @@
                                 @Html.Hidden("hdnParrafo_4")
                                 @Html.Hidden("hdnMotivoDevolucion")
                                 <ul id="myTab" class="nav nav-tabs responsive">
-                                    <li class="disabled"><a data-toggle="tab" href="#general"><i class="fa fa-file-o"></i> Paso 1: General</a></li>
-                                    <li class="disabled active"><a href="#documento"><i class="fa fa-file-text-o"></i> Paso 2: Documento</a></li>
+                                    <li class="disabled active"><a data-toggle="tab" href="#general"><i class="fa fa-file-o"></i> Paso 1: General</a></li>
+                                    <li class="disabled"><a href="#documento"><i class="fa fa-file-text-o"></i> Paso 2: Documento</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
-                                    <div id="general" class="tab-pane fade in">
+                                    <div id="general" class="tab-pane fade in active">
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div class="row">
@@ -64,12 +64,20 @@
                                                         <div class="panel-body">
                                                             <h4>Paso N°1: Tipo de Derivación</h4>
                                                             <div class="form-group top-buffer">
-                                                                @Html.Label("ddlTipoDerivacion", "Tipo de Derivación", new { @class = "col-sm-5 control-label" })
+                                                                @Html.Label("ddlTipoPropuesta", "Tipo de Derivación", new {@class = "col-sm-5 control-label"})
                                                                 <div class="col-sm-7">
-                                                                    <select id="ddlTipoDerivacion" name="ddlTipoDerivacion" class="form-control">
+                                                                    <select id="ddlTipoPropuesta" name="ddlTipoPropuesta" class="form-control">
                                                                         <option>-</option>
                                                                         @*<option value="1">Carta de Advertencia</option>*@
-                                                                        <option value="2">Devolución Definitiva</option>
+                                                                        <option value="5">Devolución Definitiva</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                @Html.Label("ddlSubtipoPropuesta", "Subtipo de Propuesta", new { @class = "col-sm-5 control-label" })
+                                                                <div class="col-sm-7">
+                                                                    <select id="ddlSubtipoPropuesta" name="ddlSubtipoPropuesta" class="form-control">
+                                                                        <option value="">-</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -130,7 +138,7 @@
                                         </div>
                                         <div class="top-buffer"></div>
                                     </div>
-                                    <div id="documento" class="tab-pane fade in active">
+                                    <div id="documento" class="tab-pane fade in">
                                         <div class="padding-25">
                                             <div class="row">
                                                 <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
@@ -487,12 +495,55 @@
     $(document).ready(function () {
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlBuscarPreInstruccion = '@Url.Action("ListadoBuscadorPropuestaMasiva", "PreInstruccion")';
+        var urlSubTipoPropuesta = '@Url.Action("ObtenerSubtipoPropuestaPreInstruccion", "PreInstruccion")';
         function activateTab(selector) {
             $(selector).on('click.twbstab', function () { $(this).tab('show'); })
                 .closest('.disabled').removeClass('disabled');
             $('.nav-tabs > .active').next('li').find('a').trigger('click');
         }
         activateTab('#myTab a:first');
+        $('#ddlTipoPropuesta').change(function () {
+            $.ajax({
+                url: urlSubTipoPropuesta,
+                type: 'POST',
+                data: { tipoPropuestaId: $(this).val() },
+                success: function (data) {
+                    if (data.Success === "True") {
+                        $('#ddlSubtipoPropuesta').empty();
+                        var items;
+                        if (data.listadoSubtipoPropuesta.length > 0) {
+                            items = "<option value=''>-</option>";
+                            $.each(data.listadoSubtipoPropuesta, function (i, subtipoPropuesta) {
+                                items += "<option value='" + subtipoPropuesta.Value + "'>" + subtipoPropuesta.Text + "</option>";
+                            });
+                        } else {
+                            items += "<option value='0'>No Aplica</option>";
+                        }
+                        $('#ddlSubtipoPropuesta').append(items);
+                    } else {
+                        mostrarVentanaError(data.Mensaje);
+                    }
+                },
+                error: function (e) {
+                    $('#ddlSubTipoPropuesta').empty();
+                    mostrarVentanaError("Ha ocurrido un error al obtener los subtipos de propuestas. Favor de intentarlo nuevamente.");
+                }
+            });
+        });
+        function validarTipoPropuesta() {
+            if (isNaN(parseInt($('#ddlTipoPropuesta').val()))) {
+                mostrarVentanaInformacion('Seleccione un Tipo de Propuesta.');
+                return false;
+            } else
+                return true;
+        }
+        function validarSubtipoPropuesta() {
+            if (isNaN(parseInt($('#ddlSubtipoPropuesta').val()))) {
+                mostrarVentanaInformacion('Seleccione un Subtipo de Propuesta.');
+                return false;
+            } else
+                return true;
+        }
         function configDefectoBuscarPreInstruccion() {
             $("input[name='chbBuscadorPreInstruccion']").prop("checked", false);
             $('#txtBuscadorPreInstruccion').val('');
@@ -663,14 +714,13 @@
             }
         }
         $('#btnTabDocumento').click(function () {
-            activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
-            /*if (validarPreInstruccion() && validarDetalle()) {
+            if (validarTipoPropuesta() && validarSubtipoPropuesta() && validarPreInstruccion() && validarDetalle()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
-            }*/
+            }
         });
 
         //olProcesoFiscalizacion
-        
+
         function configurarDestinatarioRemitente() {
             $('#destinatario-devolucion').html("<b>" + $('#ddlDestinatario option:selected').text() + "<br>JEFE DIVISIÓN DE FISCALIZACIÓN" + ($('#ddlDestinatario option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
             $('#remitente-devolucion').html("<b>" + $('#ddlRemitente option:selected').text() + "<br>JEFE DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO" + ($('#ddlRemitente option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
@@ -765,8 +815,40 @@
             }
             setearParrafo();
         });
+        function validarMateriaDevolucion() {
+            if ($('#hdnMateriaDevolucion').val().length === 0) {
+                mostrarVentanaInformacion("Falta declarar la materia de la devolución.");
+                return false;
+            } else {
+                return true;
+            }
+        }
+        function validarPrimerParrafoDevolucion() {
+            if ($('#hdnParrafo_1').val().length === 0) {
+                mostrarVentanaInformacion("Falta declarar el primer parrafo de la devolución.");
+                return false;
+            } else {
+                return true;
+            }
+        }
+        function validarSegundoParrafoDevolucion() {
+            if ($('#hdnParrafo_2').val().length === 0) {
+                mostrarVentanaInformacion("Falta declarar el segundo parrafo de la devolución.");
+                return false;
+            } else {
+                return true;
+            }
+        }
+        function validarMotivoDevolucion() {
+            if ($('#hdnMotivoDevolucion').val().length === 0) {
+                mostrarVentanaInformacion("Falta declarar el motivo de la devolución.");
+                return false;
+            } else {
+                return true;
+            }
+        }
         $('#btnEnviar').click(function (e) {
-            if (validarPreInstruccion() && validarDetalle() && $('#hdnMateriaDevolucion').length > 0 && $('#hdnParrafo_1').length > 0 && $('#hdnParrafo_2').length > 0 && $('#hdnMotivoDevolucion').length > 0) {
+            if (validarPreInstruccion() && validarDetalle() && validarMateriaDevolucion() && validarPrimerParrafoDevolucion() && validarSegundoParrafoDevolucion() && validarMotivoDevolucion()) {
                 $('#hdnDestinatario').val($('#ddlDestinatario').val());
                 $('#hdnRemitente').val($('#ddlRemitente').val());
                 abrirCargando();

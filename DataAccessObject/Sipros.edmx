@@ -644,6 +644,18 @@
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
         </EntityType>
+        <EntityType Name="PreInstruccionPropuestaDevolucion">
+          <Key>
+            <PropertyRef Name="PreInstruccionPropuestaDevolucionId" />
+          </Key>
+          <Property Name="PreInstruccionPropuestaDevolucionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PreInstruccionPropuestaId" Type="int" Nullable="false" />
+          <Property Name="EncabezadoXml" Type="xml" Nullable="false" />
+          <Property Name="ParrafoXml" Type="xml" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
             <PropertyRef Name="PreInstruccionRequerimientoInformacionId" />
@@ -1803,6 +1815,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_PREINSTR_REFERENCE_PREINSTR_156">
+          <End Role="PreInstruccionPropuesta" Type="Self.PreInstruccionPropuesta" Multiplicity="1" />
+          <End Role="PreInstruccionPropuestaDevolucion" Type="Self.PreInstruccionPropuestaDevolucion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionPropuesta">
+              <PropertyRef Name="PreInstruccionPropuestaId" />
+            </Principal>
+            <Dependent Role="PreInstruccionPropuestaDevolucion">
+              <PropertyRef Name="PreInstruccionPropuestaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_PREINSTR_REFERENCE_PREINSTR_22">
           <End Role="PreInstruccion" Type="Self.PreInstruccion" Multiplicity="1" />
           <End Role="PreInstruccionReservaExpediente" Type="Self.PreInstruccionReservaExpediente" Multiplicity="*" />
@@ -2791,6 +2815,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="PreInstruccionPropuesta" EntityType="Self.PreInstruccionPropuesta" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionPropuestaAgrupacion" EntityType="Self.PreInstruccionPropuestaAgrupacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionPropuestaAntecedente" EntityType="Self.PreInstruccionPropuestaAntecedente" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PreInstruccionPropuestaDevolucion" EntityType="Self.PreInstruccionPropuestaDevolucion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionRequerimientoInformacion" EntityType="Self.PreInstruccionRequerimientoInformacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionReservaExpediente" EntityType="Self.PreInstruccionReservaExpediente" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionSubTipoPropuesta" EntityType="Self.PreInstruccionSubTipoPropuesta" Schema="dbo" store:Type="Tables" />
@@ -3074,6 +3099,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_PREINSTR_REFERENCE_PREINSTR_128" Association="Self.FK_PREINSTR_REFERENCE_PREINSTR_128">
             <End Role="PreInstruccionAccion" EntitySet="PreInstruccionAccion" />
             <End Role="PreInstruccionRequerimientoInformacion" EntitySet="PreInstruccionRequerimientoInformacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTR_REFERENCE_PREINSTR_156" Association="Self.FK_PREINSTR_REFERENCE_PREINSTR_156">
+            <End Role="PreInstruccionPropuesta" EntitySet="PreInstruccionPropuesta" />
+            <End Role="PreInstruccionPropuestaDevolucion" EntitySet="PreInstruccionPropuestaDevolucion" />
           </AssociationSet>
           <AssociationSet Name="FK_PREINSTR_REFERENCE_PREINSTR_22" Association="Self.FK_PREINSTR_REFERENCE_PREINSTR_22">
             <End Role="PreInstruccion" EntitySet="PreInstruccion" />
@@ -3674,6 +3703,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="PreInstruccionPropuestaAgrupacion" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_55" FromRole="PreInstruccionPropuesta" ToRole="PreInstruccionPropuestaAgrupacion" />
           <NavigationProperty Name="PreInstruccionPropuestaAntecedente" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_56" FromRole="PreInstruccionPropuesta" ToRole="PreInstruccionPropuestaAntecedente" />
           <NavigationProperty Name="RelPropuestaPreInstruccion" Relationship="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_43" FromRole="PreInstruccionPropuesta" ToRole="RelPropuestaPreInstruccion" />
+          <NavigationProperty Name="PreInstruccionPropuestaDevolucion" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" FromRole="PreInstruccionPropuesta" ToRole="PreInstruccionPropuestaDevolucion" />
         </EntityType>
         <EntityType Name="PreInstruccionReservaExpediente">
           <Key>
@@ -4966,6 +4996,11 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_PROCESOS_REFERENCE_PROCESOS_32" Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_32">
             <End Role="ProcesoSancionVersion" EntitySet="ProcesoSancionVersion" />
             <End Role="ProcesoSancionDocumento" EntitySet="ProcesoSancionDocumento" />
+          </AssociationSet>
+          <EntitySet Name="PreInstruccionPropuestaDevolucion" EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" />
+          <AssociationSet Name="FK_PREINSTR_REFERENCE_PREINSTR_156" Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156">
+            <End Role="PreInstruccionPropuesta" EntitySet="PreInstruccionPropuesta" />
+            <End Role="PreInstruccionPropuestaDevolucion" EntitySet="PreInstruccionPropuestaDevolucion" />
           </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -6962,6 +6997,31 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="PreInstruccionPropuestaDevolucion">
+          <Key>
+            <PropertyRef Name="PreInstruccionPropuestaDevolucionId" />
+          </Key>
+          <Property Name="PreInstruccionPropuestaDevolucionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PreInstruccionPropuestaId" Type="Int32" Nullable="false" />
+          <Property Name="EncabezadoXml" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ParrafoXml" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="PreInstruccionPropuesta" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" FromRole="PreInstruccionPropuestaDevolucion" ToRole="PreInstruccionPropuesta" />
+        </EntityType>
+        <Association Name="FK_PREINSTR_REFERENCE_PREINSTR_156">
+          <End Type="SiprosModel.PreInstruccionPropuesta" Role="PreInstruccionPropuesta" Multiplicity="1" />
+          <End Type="SiprosModel.PreInstruccionPropuestaDevolucion" Role="PreInstruccionPropuestaDevolucion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionPropuesta">
+              <PropertyRef Name="PreInstruccionPropuestaId" />
+            </Principal>
+            <Dependent Role="PreInstruccionPropuestaDevolucion">
+              <PropertyRef Name="PreInstruccionPropuestaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8570,6 +8630,19 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="ProcesoSancionTipoDocumentoId" ColumnName="ProcesoSancionTipoDocumentoId" />
                 <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
                 <ScalarProperty Name="ProcesoSancionDocumentoId" ColumnName="ProcesoSancionDocumentoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PreInstruccionPropuestaDevolucion">
+            <EntityTypeMapping TypeName="SiprosModel.PreInstruccionPropuestaDevolucion">
+              <MappingFragment StoreEntitySet="PreInstruccionPropuestaDevolucion">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="ParrafoXml" ColumnName="ParrafoXml" />
+                <ScalarProperty Name="EncabezadoXml" ColumnName="EncabezadoXml" />
+                <ScalarProperty Name="PreInstruccionPropuestaId" ColumnName="PreInstruccionPropuestaId" />
+                <ScalarProperty Name="PreInstruccionPropuestaDevolucionId" ColumnName="PreInstruccionPropuestaDevolucionId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -110,6 +110,7 @@
     <Compile Include="Assembler\PreInstruccionPropuestaAgrupacionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionPropuestaAntecedenteAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionPropuestaAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionPropuestaDevolucionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionRequerimientoInformacionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionReservaExpedienteAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionSubTipoPropuestaAssembler.cs" />
@@ -237,6 +238,7 @@
     <Compile Include="Dto\PreInstruccionInstructorDto.cs" />
     <Compile Include="Dto\PreInstruccionPropuestaAgrupacionDto.cs" />
     <Compile Include="Dto\PreInstruccionPropuestaAntecedenteDto.cs" />
+    <Compile Include="Dto\PreInstruccionPropuestaDevolucionDto.cs" />
     <Compile Include="Dto\PreInstruccionPropuestaDto.cs" />
     <Compile Include="Dto\PreInstruccionRequerimientoInformacionDto.cs" />
     <Compile Include="Dto\PreInstruccionReservaExpedienteDto.cs" />

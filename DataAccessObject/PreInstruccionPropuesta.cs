@@ -21,6 +21,7 @@ namespace DataAccessObject
             this.PreInstruccionPropuestaAgrupacion = new HashSet<PreInstruccionPropuestaAgrupacion>();
             this.PreInstruccionPropuestaAntecedente = new HashSet<PreInstruccionPropuestaAntecedente>();
             this.RelPropuestaPreInstruccion = new HashSet<RelPropuestaPreInstruccion>();
+            this.PreInstruccionPropuestaDevolucion = new HashSet<PreInstruccionPropuestaDevolucion>();
         }
     
         public int PreInstruccionPropuestaId { get; set; }
@@ -41,5 +42,7 @@ namespace DataAccessObject
         public virtual ICollection<PreInstruccionPropuestaAntecedente> PreInstruccionPropuestaAntecedente { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<RelPropuestaPreInstruccion> RelPropuestaPreInstruccion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
     }
 }

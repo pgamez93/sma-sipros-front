@@ -33,6 +33,7 @@ namespace Sipros.Controllers
         private IRelPropuestaPreInstruccion relPropuestaPreInstruccionRepository = new RRelPropuestaPreInstruccion();
         private IRelPreInstruccionAgrupacion relPreInstruccionAgrupacionRepository = new RRelPreInstruccionAgrupacion();
         private IPreInstruccionPropuestaAgrupacion preInstruccionPropuestaAgrupacionRepository = new RPreInstruccionPropuestaAgrupacion();
+        private IPreInstruccionPropuestaDevolucion preInstruccionPropuestaDevolucionRepository = new RPreInstruccionPropuestaDevolucion();
         private IPreInstruccionPropuestaAntecedente preInstruccionPropuestaAntecedenteRepository = new RPreInstruccionPropuestaAntecedente();
         #endregion
 
@@ -122,6 +123,14 @@ namespace Sipros.Controllers
                     case (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente:
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
+                        break;
+                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                        var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
+                        if (preInstruccionPropuestaDevolucion != null) // Existe registro.
+                        {
+                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                        }
                         break;
                     default:
                         break;
@@ -2009,6 +2018,60 @@ namespace Sipros.Controllers
                 var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
                 var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
                 Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="encabezadoXml">String que contiene el xml del encabezado de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPropuestaDevolucion(string encabezadoXml)
+        {
+            var doc = new XmlDocument();
+            try
+            {
+                doc.LoadXml(encabezadoXml); // Se lee el xml del encabezado de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("EncabezadoMemorandum")
+                        select
+                            new Models.Xml.EncabezadoMemorandum
+                            {
+                                Materia = Functions.GetValorString(Xml.GetValorElemento(x, "Materia")), // Se obtiene la materia del memorándum.
+                                Destinatario = Functions.GetValorString(Xml.GetValorElemento(x, "Destinatario")), // Se obtiene el nombre del destinatario.
+                                CargoDestinatario = Functions.GetValorString(Xml.GetValorElemento(x, "CargoDestinatario")), // Se obtiene el cargo del destinatario.
+                                Remitente = Functions.GetValorString(Xml.GetValorElemento(x, "Remitente")), // Se obtiene el nombre del remitente.
+                                CargoRemitente = Functions.GetValorString(Xml.GetValorElemento(x, "CargoRemitente")) // Se obtiene el cargo del remitente.
+                            }).SingleOrDefault();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de los parrafos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="antecedenteXml">String que contiene el xml de los parrafos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPropuestaDevolucion(string antecedenteXml)
+        {
+            var doc = new XmlDocument();
+            try
+            {
+                doc.LoadXml(antecedenteXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("ParrafoMemorandumCollection").Elements("ParrafoMemorandum")
+                        select
+                            new Models.Xml.ParrafoMemorandum
+                            {
+                                Tipo = Functions.GetValorString(Xml.GetValorElemento(x, "Tipo")), // Se obtiene el tipo de de parrafo.
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del parrafo.
+                                Numero = Functions.GetValorString(Xml.GetValorElemento(x, "Numero")), // Se obtiene el número del parrafo.
+                            }).ToList();
             }
             catch (Exception)
             {

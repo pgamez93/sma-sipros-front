@@ -245,6 +245,9 @@
     <Compile Include="PreInstruccionPropuestaAntecedente.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="PreInstruccionPropuestaDevolucion.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PreInstruccionRequerimientoInformacion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

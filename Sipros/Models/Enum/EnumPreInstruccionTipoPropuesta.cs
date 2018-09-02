@@ -11,6 +11,7 @@ namespace Sipros.Models.Enum
         AgruparPreInstrucción = 6,
         AgregarAntecedente = 7,
         EliminarAntecedente = 8,
-        AsistenciaCorrecciónTemprana = 9
+        AsistenciaCorrecciónTemprana = 9,
+        CartaAdvertencia = 10
     }
 }

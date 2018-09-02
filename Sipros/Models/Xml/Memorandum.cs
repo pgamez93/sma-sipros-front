@@ -64,17 +64,17 @@ namespace Sipros.Models.Xml
         public ParrafoMemorandum()
         {
             fields.Clear();
-            fields.Add("Orden", Constants.NullString);
+            fields.Add("Numero", Constants.NullString);
             fields.Add("Tipo", Constants.NullString);
             fields.Add("Texto", Constants.NullString);
         }
         #endregion
 
         #region Propiedades
-        public String Orden
+        public String Numero
         {
-            get { return (String)fields["Orden"]; }
-            set { fields["Orden"] = value; }
+            get { return (String)fields["Numero"]; }
+            set { fields["Numero"] = value; }
         }
 
         public String Tipo
