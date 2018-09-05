@@ -1,7 +1,5 @@
 ﻿using System;
 using DataAccessLayer;
-using System.Diagnostics;
-using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;

@@ -1336,7 +1336,7 @@ namespace Sipros.Controllers
                 var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
                 var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
                 IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-                DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
+                SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
                 DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
             }
             catch (Exception)
@@ -1394,41 +1394,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-
-        /// <summary>
-        /// Método que se encarga de realizar una devolución parcial de procesos de fiscalización a SISFA.
-        /// </summary>
-        /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
-        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
-        /// <param name="descripcion">Motivo de la devolución.</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
-        private void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
-        {
-            try
-            {
-                ISisfa sisfaRepository = new RSisfa();// Se crea una instancia al repositorio del servicio de SISFA.
-                IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
-                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
-                {
-                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
-                    try
-                    {
-                        var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId); // Se deriva el proceso de fiscalización a SISFA.
-                        if (!respuesta.Respuesta) // Existe un error.
-                            throw new Exception(respuesta.Mensaje); // Se levanta la excepción manualmente.
-                    }
-                    catch (Exception ex)
-                    {
-                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
+        
         /// <summary>
         /// Método que actualiza el estado de un listado de antecedentes de procesos de fiscalización a "Devolución Definitiva".
         /// </summary>

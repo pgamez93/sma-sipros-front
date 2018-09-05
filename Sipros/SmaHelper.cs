@@ -771,6 +771,40 @@ namespace Sipros
         }
 
         /// <summary>
+        /// Método que se encarga de realizar una devolución parcial de procesos de fiscalización a SISFA.
+        /// </summary>
+        /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        /// <param name="descripcion">Motivo de la devolución.</param>
+        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        public static void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        {
+            try
+            {
+                ISisfa sisfaRepository = new RSisfa();// Se crea una instancia al repositorio del servicio de SISFA.
+                IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
+                {
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
+                    try
+                    {
+                        var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId); // Se deriva el proceso de fiscalización a SISFA.
+                        if (!respuesta.Respuesta) // Existe un error.
+                            throw new Exception(String.Format("ProcesoFiscalizacionId {0} : {1}", procesoFiscalizacionId, respuesta.Mensaje)); // Se levanta la excepción manualmente.
+                    }
+                    catch (Exception ex)
+                    {
+                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna obtiene el texto dentro uno o más tag html del mismo tipo.
         /// </summary>
         /// <param name="textoHtml">Texto html a limpiar. Ejemplo: <li>Primer texto a obtener</li><li>Segundo texto a obterner</li></param>
