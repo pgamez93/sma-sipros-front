@@ -809,7 +809,7 @@ namespace Sipros.Controllers
         /// <param name="numeroMemorandum">Número del memorándum.</param>
         /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
         /// <returns></returns>
-        private DocumentoConfiguracion GenerarMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, IList<ParrafoMemorandum> listadoParrafoMemorandum, IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> listadoProcesoFiscalizacion, DateTime fechaDocumento, short numeroMemorandum, string nombreInternoDocumento)
+        private DocumentoConfiguracion GenerarMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, IList<ParrafoMemorandum> listadoParrafoMemorandum, IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> listadoProcesoFiscalizacion, DateTime fechaDocumento, int numeroMemorandum, string nombreInternoDocumento)
         {
             try
             {
@@ -863,7 +863,7 @@ namespace Sipros.Controllers
         /// <param name="numeroMemorandum">Número del memorándum.</param>
         /// <param name="fechaDocumento">Fecha del documento.</param>
         /// <returns></returns>
-        private MemorandumDocumento GenerarEncabezadoMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, short numeroMemorandum, DateTime fechaDocumento)
+        private MemorandumDocumento GenerarEncabezadoMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, int numeroMemorandum, DateTime fechaDocumento)
         {
             try
             {
@@ -1144,7 +1144,7 @@ namespace Sipros.Controllers
         /// <param name="detalleResolucion">Detalle de la resolución de la propuesta.</param>
         /// <param name="numeroMemorandum">Número del memorándum.</param>
         /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
-        private void IngresarDevolucionDefinitiva(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, DateTime fechaDocumento, string detalleResolucion, short numeroMemorandum, string nombreInternoDocumento)
+        private void IngresarDevolucionDefinitiva(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, DateTime fechaDocumento, string detalleResolucion, int numeroMemorandum, string nombreInternoDocumento)
         {
             try
             {
@@ -1171,7 +1171,7 @@ namespace Sipros.Controllers
         /// <param name="nombreDocumento">Nombre del Documento.</param>
         /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
         /// </summary>
-        private void GuardarMemorandumPreInstruccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, DateTime fechaDocumento, short numeroMemorandum, string nombreDocumento, string nombreInternoDocumento)
+        private void GuardarMemorandumPreInstruccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, DateTime fechaDocumento, int numeroMemorandum, string nombreDocumento, string nombreInternoDocumento)
         {
             try
             {

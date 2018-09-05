@@ -57,6 +57,6 @@ namespace Sipros.Models.IRepository
         /// <param name="añoActual">Año del documento.</param>
         /// <param name="tipoDocumentoId">Identificador del tipo de documento.</param>
         /// <returns></returns>
-        Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId);
+        Int32 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId);
     }
 }

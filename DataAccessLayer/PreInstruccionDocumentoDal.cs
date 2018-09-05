@@ -158,13 +158,13 @@ namespace DataAccessLayer
         /// <param name="añoActual">Año del documento.</param>
         /// <param name="tipoDocumentoId">Identificador del tipo de documento.</param>
         /// <returns></returns>
-        public Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
+        public Int32 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    short? ultimoMemo = ctx.PreInstruccionDocumento.Where(p => p.PreInstruccionTipoDocumentoId == tipoDocumentoId && p.FechaDocumento.Year == añoActual && p.Numero != null && p.EstadoRegistroId).OrderByDescending(p => p.Numero).Select(p => p.Numero).FirstOrDefault();
+                    int? ultimoMemo = ctx.PreInstruccionDocumento.Where(p => p.PreInstruccionTipoDocumentoId == tipoDocumentoId && p.FechaDocumento.Year == añoActual && p.Numero != null && p.EstadoRegistroId).OrderByDescending(p => p.Numero).Select(p => p.Numero).FirstOrDefault();
                     return ((ultimoMemo == null) ? (short)1 : Convert.ToInt16(ultimoMemo + 1));
                 }
             }

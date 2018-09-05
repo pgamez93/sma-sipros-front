@@ -134,8 +134,8 @@ namespace DataAccessObject
         public virtual DbSet<ModeloSancionComponenteAfectacion> ModeloSancionComponenteAfectacion { get; set; }
         public virtual DbSet<ModeloSancionHecho> ModeloSancionHecho { get; set; }
         public virtual DbSet<ModeloSancionFactorDisminucion> ModeloSancionFactorDisminucion { get; set; }
-        public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         public virtual DbSet<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
+        public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         public virtual DbSet<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
@@ -680,15 +680,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarPreInstruccionPropuestaMasiva", buscarPorIdParameter, buscadorParameter, identificadorParameter);
         }
     
-        public virtual ObjectResult<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result> SPS_ProcesoFiscalizacionUnidadFiscalizable(string preInstruccionId)
-        {
-            var preInstruccionIdParameter = preInstruccionId != null ?
-                new ObjectParameter("PreInstruccionId", preInstruccionId) :
-                new ObjectParameter("PreInstruccionId", typeof(string));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result>("SPS_ProcesoFiscalizacionUnidadFiscalizable", preInstruccionIdParameter);
-        }
-    
         public virtual ObjectResult<SPS_InformacionInstructorByPreInstruccionId_Result> SPS_InformacionInstructorByPreInstruccionId(string preInstruccionId)
         {
             var preInstruccionIdParameter = preInstruccionId != null ?
@@ -696,6 +687,15 @@ namespace DataAccessObject
                 new ObjectParameter("PreInstruccionId", typeof(string));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_InformacionInstructorByPreInstruccionId_Result>("SPS_InformacionInstructorByPreInstruccionId", preInstruccionIdParameter);
+        }
+    
+        public virtual ObjectResult<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result> SPS_ProcesoFiscalizacionUnidadFiscalizable(string preInstruccionId)
+        {
+            var preInstruccionIdParameter = preInstruccionId != null ?
+                new ObjectParameter("PreInstruccionId", preInstruccionId) :
+                new ObjectParameter("PreInstruccionId", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result>("SPS_ProcesoFiscalizacionUnidadFiscalizable", preInstruccionIdParameter);
         }
     }
 }

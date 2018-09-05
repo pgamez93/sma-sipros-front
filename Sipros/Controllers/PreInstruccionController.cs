@@ -19,7 +19,6 @@ using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
-using LibreriaBaseSma.DiccionarioService;
 
 namespace Sipros.Controllers
 {
@@ -4549,7 +4548,7 @@ namespace Sipros.Controllers
                     Orden = (byte)preInstruccionDocumentoRepository.ObtenerProximoOrden(preInstruccionId), // Se asocia el orden del documento.
                     FechaDocumento = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), // Se asocia la fecha del documento.
                     Nombre = Path.GetFileNameWithoutExtension(flDocumento.FileName), // Se asocia el nombre del documento.
-                    Numero = !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt16(formCollection["txtNumero"].Trim()) : (Int16?)null, // Se asocia el número del documento.
+                    Numero = !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, // Se asocia el número del documento.
                     Año = !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, // Se asocia el año del documento.
                     InternalFileName = Guid.NewGuid().ToString(), // Se asocia el nombre interno que tendrá el archivo.
                     ContentType = flDocumento.ContentType, // Se asocia el tipo de archivo del documento.

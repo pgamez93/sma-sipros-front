@@ -90,7 +90,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
+        public Int32 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
         {
             try
             {

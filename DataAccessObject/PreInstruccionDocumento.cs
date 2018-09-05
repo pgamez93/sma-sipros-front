@@ -21,7 +21,7 @@ namespace DataAccessObject
         public byte Orden { get; set; }
         public System.DateTime FechaDocumento { get; set; }
         public string Nombre { get; set; }
-        public Nullable<short> Numero { get; set; }
+        public Nullable<int> Numero { get; set; }
         public Nullable<short> Año { get; set; }
         public string InternalFileName { get; set; }
         public string ContentType { get; set; }
