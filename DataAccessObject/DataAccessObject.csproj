@@ -447,6 +447,9 @@
     <Compile Include="SPS_BuscarAntecedenteByUnidadFiscalizableId_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="SPS_InformacionInstructorByPreInstruccionId_Result.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="SPS_ListadoPropuestaAgrupacionPreInstruccion_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
@@ -469,6 +472,9 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="SPS_ProcesoFiscalizacionNoAsignado_Result.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SPS_ProcesoFiscalizacionUnidadFiscalizable_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="SPS_ProcesoSancionPdCByPersonaId_Result.cs">

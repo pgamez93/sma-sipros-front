@@ -1,10 +1,13 @@
 ﻿using System;
+using System.IO;
 using System.Xml;
 using System.Text;
 using System.Linq;
 using System.Web.Mvc;
+using iTextSharp.text;
 using System.Xml.Linq;
 using AutenticacionSma;
+using Sipros.Models.Xml;
 using Sipros.Models.Enum;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
@@ -24,10 +27,14 @@ namespace Sipros.Controllers
     {
         #region Propiedades
         private ISiden sidenRepository = new RSiden();
+        private IEliminar eliminarRepository = new REliminar();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
+        private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
+        private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();
+        private IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion();
         private IPreInstruccionAgrupacion preInstruccionAgrupacionRepository = new RPreInstruccionAgrupacion();
         private IPreInstruccionInstructor preInstruccionInstructorRepository = new RPreInstruccionInstructor();
         private IRelPropuestaPreInstruccion relPropuestaPreInstruccionRepository = new RRelPropuestaPreInstruccion();
@@ -246,11 +253,9 @@ namespace Sipros.Controllers
                     return View("Error"); // Redirecciona a la página de error.
                 }
                 var preInstruccionPropuesta = preInstruccionPropuestaRepository.GetById(hdnPropuesta); // Se obtiene un registro de la tabla PreInstruccionPropuesta.
-                preInstruccionPropuesta.ResolucionUsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario.
-                preInstruccionPropuesta.DetalleResolucion = txtDetalle.Trim(); // Se asocia el detalle de la resolución.
-                preInstruccionPropuesta.FechaResolucion = DateTime.Now; // Se asocia la fecha y hora actual.
-                preInstruccionPropuesta.Resolucion = rdoResolucion; // Se asocia el flag de la resolución de la propuesta.
-                preInstruccionPropuestaRepository.Update(preInstruccionPropuesta); // Se actualiza un registro de la tabla PreInstruccionPropuesta.
+                ActualizarPreInstruccionPropuesta(preInstruccionPropuesta, txtDetalle, rdoResolucion); // Se actualiza la propuesta con su respectiva resolución.
+                if (rdoResolucion) // Se ha aprobado la propuesta de agrupación de pre-instrucción.
+                    EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
                 GenerarNotificacionPropuestaRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, true); // Se genera notificación de la respuesta de la propuesta.
                 EnviarEmailPropuestaRespuesta(preInstruccionPropuesta); // Se envía un correo electrónico informando lo realizado.
                 return RedirectToAction("Ficha", "PreInstruccion", new { id = relPropuestaPreInstruccionRepository.ObtenerPreInstruccionId(preInstruccionPropuesta.PreInstruccionPropuestaId) }); // Redirecciona a la ficha de la pre-instrucción.
@@ -726,6 +731,772 @@ namespace Sipros.Controllers
                     return proceso;
                 }
                 return proceso;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de generar la propuesta de acción de pre-instrucción al momento de aprobarse una propuesta determinada.
+        /// </summary>
+        /// <param name="preInstruccionPropuestaDto">Objeto PreInstruccionPropuestaDto.</param>
+        private void EjecutarAccionPropuestaPreInstruccion(PreInstruccionPropuestaDto preInstruccionPropuestaDto)
+        {
+            try
+            {
+                IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio de la tabla RelPropuestaPreInstruccionTipo.
+                var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
+                switch (relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
+                {
+                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                        var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
+                        if (preInstruccionPropuestaDevolucion != null) // Existe registro.
+                        {
+                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
+                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
+                            var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
+                            var encabezadoDocumento = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            var parrafoDocumento = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            var motivoDevolucion = parrafoDocumento.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(); // Se obtiene el motivo de la devolución.
+                            var listadoPreInstruccionId = relPropuestaPreInstruccionRepository.ObtenerListadoPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene el listado de pre-instruccciones asociadas a la propuesta.
+                            var procesoFiscalizacion = preInstruccionRepository.ListadoProcesoFiscalizacionUnidadFiscalizable(listadoPreInstruccionId); // Se obtiene un listado de procesos de fiscalización asociadas a las pre-instrucciones.
+                            foreach (var unidadFiscalizableId in procesoFiscalizacion.Select(p => p.UnidadFiscalizableId).Distinct().ToList()) // Se recorre el listado de unidades fiscalizables.
+                            {
+                                var listadoProcesoFiscalizacion = procesoFiscalizacion.Where(p => p.UnidadFiscalizableId == unidadFiscalizableId).ToList(); // Se obtiene el listado de procesos de fiscalización asociados a la unidad fiscalizable.
+                                var fechaDocumento = DateTime.Today; // Se obtiene la fecha del sistema.
+                                var numeroMemorandum = preInstruccionDocumentoRepository.ObtenerProximoNumeroDocumento(fechaDocumento.Year, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme); // Se obtiene el número del memo.
+                                var nombreInternoDocumento = Functions.ObtenerGuid(); // Se asocia el nombre interno que tendrá el archivo.
+                                GenerarMemorandumDevolucion(encabezadoDocumento, parrafoDocumento, listadoProcesoFiscalizacion, fechaDocumento, numeroMemorandum, nombreInternoDocumento); // Se genera el documento de devolución.
+                                foreach (var preInstruccionId in listadoProcesoFiscalizacion.Select(p => p.PreInstruccionId).Distinct()) // Se recorre el listado de pre-instrucción.
+                                {
+                                    if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
+                                    {
+                                        var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
+                                        var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId); // Se obtiene un listado de pre-instrucciones agrupadas.
+                                        foreach (var item in listadoPreInstruccion) // Se recorre el listado.
+                                            IngresarDevolucionDefinitiva(item.PreInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
+                                    }
+                                    else // Caso contrario.
+                                        IngresarDevolucionDefinitiva(preInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
+                                }
+                            }
+                            foreach (var preInstruccionId in listadoPreInstruccionId) // Se recorre el listado.
+                            {
+                                PreInstruccionDerivacionTotal(preInstruccionId, motivoDevolucion, tipoDevolucionMotivo); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
+                                GenerarNotificacionDevolucionDefinitiva(preInstruccionId); // Se genera la notificación de la devolución definitiva de informe.
+                            }
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que permite generar un documento memorándum de devolución.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Ojeto EncabezadoMemorandum que contiene la información del encabezado del documento.</param>
+        /// <param name="listadoParrafoMemorandum">Listado del objeto ParrafoMemorandum que contiene los párrafos del documento.</param>
+        /// <param name="listadoProcesoFiscalizacion">Listado de procesos de fiscalización que se devolverán en el documento.</param>
+        /// <param name="fechaDocumento">Fecha del documento.</param>
+        /// <param name="numeroMemorandum">Número del memorándum.</param>
+        /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
+        /// <returns></returns>
+        private DocumentoConfiguracion GenerarMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, IList<ParrafoMemorandum> listadoParrafoMemorandum, IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> listadoProcesoFiscalizacion, DateTime fechaDocumento, short numeroMemorandum, string nombreInternoDocumento)
+        {
+            try
+            {
+                List<KeyValuePair<DocumentoTipoParrafo, object>> texto = new List<KeyValuePair<DocumentoTipoParrafo, object>>(); // Se genera un listado donde se irá añadiendo el contenido del documento.
+                var fontCuerpoMemo = new Font(Font.FontFamily.HELVETICA, 11, Font.NORMAL, BaseColor.BLACK); // Se declara el objeto Font, que contiene el estilo de letra a utilizar en el documento.
+                var documentoConfiguracion = ConfigurarDocumentoMemorandumDevolucion(); // Se define la configuración del documento de devolución.
+                var memorandumDocumento = GenerarEncabezadoMemorandumDevolucion(encabezadoMemorandum, numeroMemorandum, fechaDocumento); // Se genera el encabezado del documento.
+                memorandumDocumento.Firma = GenerarFirmaMemorandumDevolucion(encabezadoMemorandum); // Se genera la firma del documento.
+                memorandumDocumento.Distribucion = GenerarFirmaDistribucionMemorandumDevolucion(listadoProcesoFiscalizacion.Select(p => p.PreInstruccionId).Distinct().ToList()); // Se genera la firma de distribución del documento.
+                AñadirParrafoMemorandumDevolucion(texto, listadoParrafoMemorandum, fontCuerpoMemo); // Se añaden los párrafos del documento.
+                AñadirUnidadFiscalizablePersonaMemorandumDevolucion(texto, listadoProcesoFiscalizacion, fontCuerpoMemo); // Se añade el párrafo con información de la unidad fiscalizale y su titular.
+                AñadirListadoExpedienteMemorandumDevolucion(texto, listadoProcesoFiscalizacion, fontCuerpoMemo); // Se añade el listado de expedientes de procesos de fiscalización.
+                AñadirMotivoDevolucionMemorandum(texto, listadoParrafoMemorandum.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(), fontCuerpoMemo); // Se añade el motivo de la devolución al documento.
+                AñadirTextoFinalDocumentoDevolucion(texto, fontCuerpoMemo); // Se añade texto final del documento.
+                memorandumDocumento.Parrafos = texto; // Se asocia el parrafo del documento.
+                return DocumentoSharp.GenerarMemorandum(documentoConfiguracion, memorandumDocumento, nombreInternoDocumento); // Se genera el memorándum de devolución.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que define la configuración del documento de deovolución.
+        /// </summary>
+        /// <returns></returns>
+        private DocumentoConfiguracion ConfigurarDocumentoMemorandumDevolucion()
+        {
+            try
+            {
+                var documentoConfiguracion = new DocumentoConfiguracion("Comprobante", string.Empty, "PDF"); // Se crea una instancia del objeto DocumentoConfiguracion.
+                documentoConfiguracion.RutaArchivoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se guardará el archivo temporalmente.
+                documentoConfiguracion.EsComprimido = false; // No comprimir el archivo.
+                documentoConfiguracion.HeadSMA = new DocumentoImagen("logoComprobante.png", 273, 80); // Se define el logo de la SMA.
+                documentoConfiguracion.HeadGob = new DocumentoImagen("LogoGobierno.jpg", 80, 80); // Se define el logo del gobierno.
+                documentoConfiguracion.FootSMA = null; // Se define como nulo el footer del documento.
+                documentoConfiguracion.FootTimbre = new DocumentoImagen("sello-enviado-dsc.png", 100, 100); // Se define el timbre del documento.
+                return documentoConfiguracion; // Retorna el objeto DocumentoConfiguracion.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera el encabezado del memorándum de devolución.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="numeroMemorandum">Número del memorándum.</param>
+        /// <param name="fechaDocumento">Fecha del documento.</param>
+        /// <returns></returns>
+        private MemorandumDocumento GenerarEncabezadoMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum, short numeroMemorandum, DateTime fechaDocumento)
+        {
+            try
+            {
+                var memorandumDocumento = new MemorandumDocumento(); // Se crea una instancia del objeto MemorandumDocumento.
+                memorandumDocumento.Encabezado.Titulo = String.Format("MEMORANDUM D.S.C. - DEVOLUCIÓN N° {0}/{1}", numeroMemorandum, fechaDocumento.Year); // Se asocia el titulo del documento.
+                memorandumDocumento.Encabezado.Materia = encabezadoMemorandum.Materia; // Se asocia la materia del documento.
+                memorandumDocumento.Encabezado.Destinatario = new MemorandumPersona(encabezadoMemorandum.Destinatario, encabezadoMemorandum.CargoDestinatario); // Se asocia el destinatario del documento.
+                memorandumDocumento.Encabezado.Remitente = new MemorandumPersona(encabezadoMemorandum.Remitente, encabezadoMemorandum.CargoRemitente); // Se asocia el remitente del documento.
+                // TODO: añadir fecha del documento para parámetro.
+                return memorandumDocumento; // Retorna el objeto MemorandumDocumento.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un objeto Paragraph con la información de un párrafo para añadir al documento.
+        /// </summary>
+        /// <param name="texto">Contenido del párrafo.</param>
+        /// <param name="primerParrafo">Flag que valida si el texto es el primer párrafo del documento.</param>
+        /// <param name="font">Objeto Font.</param>
+        /// <returns></returns>
+        private Paragraph GenerarParrafoMemorandumDevolucion(string texto, bool primerParrafo, Font font)
+        {
+            try
+            {
+                var parrafoDoc = new Paragraph(texto, font); // Se genera una nueva instancia del objeto Paragraph.
+                parrafoDoc.Alignment = Element.ALIGN_JUSTIFIED; // Se asocia la alineación justified.
+                parrafoDoc.SpacingBefore = primerParrafo ? 20 : 5; // espacio antes de chantar el parrafo.
+                parrafoDoc.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                return parrafoDoc; // Retorna el objeto Paragraph.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un objeto Paragraph con la información de un párrafo para añadir al documento.
+        /// </summary>
+        /// <param name="parrafoMemorandum">Objeto ParrafoMemorandum.</param>
+        /// <param name="font">Objeto Font.</param>
+        /// <returns></returns>
+        private Paragraph GenerarParrafoMemorandumDevolucion(ParrafoMemorandum parrafoMemorandum, Font font)
+        {
+            try
+            {
+                return GenerarParrafoMemorandumDevolucion(parrafoMemorandum.Texto, parrafoMemorandum.Numero.Equals("1"), font);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de añadir los párrafos del documento de devolución.
+        /// </summary>
+        /// <param name="listadoParrafo">Listado donde se guadan los párrafos del documento.</param>
+        /// <param name="listadoParrafoMemorandum">Listado que contiene los parrafos a guardar en el documento.</param>
+        /// <param name="font">Objeto Font.</param>
+        private void AñadirParrafoMemorandumDevolucion(List<KeyValuePair<DocumentoTipoParrafo, object>> listadoParrafo, IList<ParrafoMemorandum> listadoParrafoMemorandum, Font font)
+        {
+            try
+            {
+                foreach (var parrafo in listadoParrafoMemorandum.OrderBy(p => p.Numero).ToList()) // Se recorre el listado de párrafos del documento.
+                {
+                    switch (parrafo.Tipo) // Se valida el tipo de párrafo.
+                    {
+                        case "P": // Párrafo.
+                            listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), GenerarParrafoMemorandumDevolucion(parrafo, font))); // Se añade el párrafo al documento.
+                            break;
+                        case "L": // Listado.
+                            listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), GenerarListadoParrafoMemorandumDevolucion(parrafo.Texto, font))); // Se añade el listado al documento.
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de generar un listado a añadir el parrafo del documento.
+        /// </summary>
+        /// <param name="listadoHtml">Listado en Html a incorporar en el documento.</param>
+        /// <param name="font">Objeto Font.</param>
+        /// <returns></returns>
+        private List GenerarListadoParrafoMemorandumDevolucion(string listadoHtml, Font font)
+        {
+            try
+            {
+                List listado = new List(false, true, 20f); // Se genera una nueva instancia del objeto List.
+                listado.IsLowercase = true; // Se define el listado en minúscula.
+                listado.IndentationLeft = 40f; // Se añade el padding left del listado.
+                foreach (var texto in ObtenerTextoListadoMemorandumDevolucion(listadoHtml)) // Se recorre el listado.
+                    listado.Add(new ListItem(texto, font)); // Se añade el texto al listado.
+                return listado; // Retorna el objeto List.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que obtiene un arreglo con el texto a incorporar como listado en el documento de devolución.
+        /// </summary>
+        /// <param name="listadoHtml">Listado html que contiene el texto a extrar.</param>
+        /// <returns></returns>
+        private String[] ObtenerTextoListadoMemorandumDevolucion(string listadoHtml)
+        {
+            try
+            {
+                listadoHtml = listadoHtml.Replace("<ol type='a' style='padding-left: 10em;'>", string.Empty); // Se elimina el tag html ol.
+                listadoHtml = listadoHtml.Replace("</ol>", string.Empty); // Se elimina el tag html ol.
+                return SmaHelper.ObtenerTextoLimpioHtml(listadoHtml, "li"); // Se obtiene el texto asociado al listado.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un objeto Paragraph con la información de la unidad fiscalizable y el titular a añadir en el documento de devolución.
+        /// </summary>
+        /// <param name="listadoParrafo">Listado donde se guadan los párrafos del documento.</param>
+        /// <param name="listadoProcesoFiscalizacion">Listado que contiene información de procesos de fiscalización y sus unidades fiscalizables.</param>
+        /// <param name="font">Objeto Font.</param>
+        /// <returns></returns>
+        private void AñadirUnidadFiscalizablePersonaMemorandumDevolucion(List<KeyValuePair<DocumentoTipoParrafo, object>> listadoParrafo, IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> listadoProcesoFiscalizacion, Font font)
+        {
+            try
+            {
+                var persona = LibreriaBaseSma.Servicios.Persona.GetPersonaByUnidadFiscalizableId(listadoProcesoFiscalizacion.Select(l => l.UnidadFiscalizableId).FirstOrDefault()); // Se obtiene la información del titular.
+                var parrafo = "En razón de lo anterior, esta División devuelve los siguientes informes de fiscalización ambiental, relativa a la Unidad Fiscalizable [nombre unidad fiscalizable], cuyo titular es [Razón social titular UF]:";
+                parrafo = parrafo.Replace("[nombre unidad fiscalizable]", listadoProcesoFiscalizacion.Select(l => l.UnidadFiscalizableNombre).FirstOrDefault()); // Se añade el nombre de la unidad fiscalizable.
+                if (persona != null && persona.Any()) // Existe registro de persona.
+                    parrafo = parrafo.Replace("[Razón social titular UF]", string.Join(", ", persona.Select(p => p.NombreRazonSocial).Distinct())); // Se elimina contenido asociado al titular.
+                else // Caso contrario.
+                    parrafo = parrafo.Replace(", cuyo titular es [Razón social titular UF]", string.Empty); // Se elimina contenido asociado al titular.
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), GenerarParrafoMemorandumDevolucion(parrafo, false, font))); // Se añade el texto al listado de parrafo.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un objeto Paragraph con el listado de los expedientes de los procesos de fiscalización del del documento de devolución.
+        /// </summary>
+        /// <param name="listadoParrafo">Listado donde se guadan los párrafos del documento.</param>
+        /// <param name="listadoProcesoFiscalizacion">Listado que contiene información de procesos de fiscalización.</param>
+        /// <param name="font">Objeto Font.</param>
+        /// <returns></returns>
+        private void AñadirListadoExpedienteMemorandumDevolucion(List<KeyValuePair<DocumentoTipoParrafo, object>> listadoParrafo, IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> listadoProcesoFiscalizacion, Font font)
+        {
+            try
+            {
+                List list = new List(List.ORDERED, 20f); // Se genera una nueva instancia del objeto List.
+                list.SetListSymbol("\u2022"); // Se define el simbolo del listado.
+                list.IndentationLeft = 40f; // Se añade el padding left del listado.
+                foreach (var item in listadoProcesoFiscalizacion) // Se recorre el listado.
+                    list.Add(new ListItem(item.Expediente, font)); // Se añade el expediente del procesos de fiscalización al listado.
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), list)); // Se añade el listado al parrafo.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de añadir el motivo de la devolución al documento.
+        /// </summary>
+        /// <param name="listadoParrafo">Listado donde se guadan los párrafos del documento.</param>
+        /// <param name="motivoDevolucion">Motivo de la devolución.</param>
+        /// <param name="font">Objeto Font.</param>
+        private void AñadirMotivoDevolucionMemorandum(List<KeyValuePair<DocumentoTipoParrafo, object>> listadoParrafo, string motivoDevolucion, Font font)
+        {
+            try
+            {
+                var tituloDevolucion = new Paragraph("MOTIVO DE DEVOLUCIÓN:", new Font(Font.FontFamily.HELVETICA, 11, Font.BOLD, BaseColor.BLACK)); // Se define el título de la devolución.
+                tituloDevolucion.Alignment = Element.ALIGN_LEFT; // Se define el tipo de alineación.
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), tituloDevolucion)); // Se añade el título al listado de parrafo.
+                var cuerpoDevolucion = new Paragraph(motivoDevolucion, font); // Se genera una nueva instancia del objeto Paragraph.
+                cuerpoDevolucion.Alignment = Element.ALIGN_JUSTIFIED; // Se define el tipo de alineación.
+                cuerpoDevolucion.FirstLineIndent = 20; // Se define la sangría de la primera línea.
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), cuerpoDevolucion)); // Se añade el texto al listado de parrafo.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de añadir el texto final al documento de devolución.
+        /// </summary>
+        /// <param name="listadoParrafo">Listado donde se guadan los párrafos del documento.</param>
+        /// <param name="font">Objeto Font.</param>
+        private void AñadirTextoFinalDocumentoDevolucion(List<KeyValuePair<DocumentoTipoParrafo, object>> listadoParrafo, Font font)
+        {
+            try
+            {
+                const string texto1 = "En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.";
+                const string texto2 = "Sin otro particular, le saluda atentamente,";
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), GenerarParrafoMemorandumDevolucion(texto1, false, font)));
+                listadoParrafo.Add(new KeyValuePair<DocumentoTipoParrafo, object>(new DocumentoTipoParrafo(), GenerarParrafoMemorandumDevolucion(texto2, false, font)));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera la firma del memorándum de devolución.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <returns></returns>
+        private MemorandumFirma GenerarFirmaMemorandumDevolucion(EncabezadoMemorandum encabezadoMemorandum)
+        {
+            try
+            {
+                var memorandumFirma = new MemorandumFirma // Se crea una instancia del objeto MemorandumFirma.
+                {
+                    Cargo = encabezadoMemorandum.CargoRemitente, // Se asocia el cargo del remitente.
+                    Organismo = "SUPERINTENDENCIA DEL MEDIO AMBIENTE", // Se asocia el organismo del remitente.
+                    Firmante = encabezadoMemorandum.Remitente // Se asocia el nombre del remitente.
+                }; // Retorna el objeto MemorandumFirma.
+                return memorandumFirma; // Retorna el objeto MemorandumFirma.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que genera la firma de distribución del memorándum de devolución.
+        /// </summary>
+        /// <param name="listadoPreInstruccionId">Listado de identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        private MemorandumFirmaDistribucion GenerarFirmaDistribucionMemorandumDevolucion(IEnumerable<int> listadoPreInstruccionId)
+        {
+            try
+            {
+                var memorandumFirmaDistribucion = new MemorandumFirmaDistribucion // Se crea una instancia del objeto MemorandumFirmaDistribucion.
+                {
+                    Adjunto = new List<string> { "Lo indicado" }, // Se define el texto adjunto.
+                    Cc = new List<string> { "División de Sanción y Cumplimiento" }, // Se define las copias del documento.
+                    Distribucion = SmaHelper.ObtenerSiglaInstructor(listadoPreInstruccionId) // Se añade las iniciales de los instructores de la pre-instrucción.
+                };
+                return memorandumFirmaDistribucion;// Retorna el objeto MemorandumFirmaDistribucion.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion, PreInstruccionDevolucion y PreInstruccionDocumento.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        /// <param name="fechaDocumento">Fecha del documento.</param>
+        /// <param name="detalleResolucion">Detalle de la resolución de la propuesta.</param>
+        /// <param name="numeroMemorandum">Número del memorándum.</param>
+        /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
+        private void IngresarDevolucionDefinitiva(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, DateTime fechaDocumento, string detalleResolucion, short numeroMemorandum, string nombreInternoDocumento)
+        {
+            try
+            {
+                var preInstruccionAccion = IngresarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.DevoluciónDefinitiva, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, fechaDocumento, detalleResolucion); // Se ingresa un registro en la tabla PreInstruccionAccion.
+                IngresarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo); // Se ingresa un registro en la tabla PreInstruccionDevolucion.
+                IngresarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.DevoluciónDefinitivaInforme, fechaDocumento); // Se ingresa la fecha del registro de la devolución definitiva de informe.
+                GuardarMemorandumPreInstruccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme, preInstruccionAccion.PreInstruccionAccionId, fechaDocumento, numeroMemorandum, "MEMO DEVOLUCIÓN", nombreInternoDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+                ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, fechaDocumento); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
+                IngresarPreInstruccionBitacora(preInstruccionId, "Se realiza una devolución definitiva de informe a DFZ."); // Se ingresa una bitácora automática de la acción en la pre-instrucción.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de generar un memo en formato pdf y de registrarlo en un proceso sancionatorio determinado.
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="preInstruccionTipoDocumentoId">Identificador del tipo de documento.</param>
+        /// <param name="preInstruccionAccionId">Identificador de la acción de la pre-instrucción.</param>
+        /// <param name="fechaDocumento">Fecha del documento.</param>
+        /// <param name="numeroMemorandum">Número del memorándum.</param>
+        /// <param name="nombreDocumento">Nombre del Documento.</param>
+        /// <param name="nombreInternoDocumento">Nombre interno del documento.</param>
+        /// </summary>
+        private void GuardarMemorandumPreInstruccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, DateTime fechaDocumento, short numeroMemorandum, string nombreDocumento, string nombreInternoDocumento)
+        {
+            try
+            {
+                var rutaDocumento = Path.Combine(SmaHelper.ObtenerDirectorioTemporalDocumento(), nombreInternoDocumento); // Se obtiene la ruta del archivo.
+                var directorioPreInstruccion = SmaHelper.ObtenerDirectorioDocumentoPreInstruccion(preInstruccionId); // Se genera el path donde se guardará el documento.
+                var fileInfo = new FileInfo(rutaDocumento); // Se crea una instancia del objeto FileInfo con la información del documento.
+                var preInstruccionDocumento = new PreInstruccionDocumentoDto // Se crea una instancia del objeto PreInstruccionDocumentoDto.
+                {
+                    PreInstruccionId = preInstruccionId, // Se asocia el identificador de la pre-instrucción.
+                    PreInstruccionTipoDocumentoId = preInstruccionTipoDocumentoId, // Se asocia el identificador del tipo de documento.
+                    PreInstruccionAccionId = preInstruccionAccionId, // Se asocia el identificador de la acción de la pre-instrucción.
+                    Orden = (byte)preInstruccionDocumentoRepository.ObtenerProximoOrden(preInstruccionId), // Se asocia el orden del documento.
+                    FechaDocumento = DateTime.Today, // Se asocia la fecha del documento.
+                    Nombre = nombreDocumento, // Se asocia el nombre del documento.
+                    Numero = numeroMemorandum, // Se asocia el número del documento.
+                    Año = Convert.ToInt16(fechaDocumento.Year), // Se asocia el año del documento.
+                    InternalFileName = nombreInternoDocumento, // Se asocia el nombre interno que tendrá el archivo.
+                    ContentType = "application/pdf", // Se asocia el tipo de archivo del documento.
+                    ContentLength = (int)fileInfo.Length, // Se asocia el tamaño del documento.
+                    ExtensionName = ".pdf", // Se obtiene la extensión del documento.
+                    Comprimido = true, // Se asocia el flag de archivo comprimido.
+                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                    Reservado = false, // Se asocia el flag de documento reservado.
+                    ProcesoPublico = false, // Se asocia el flag de documento público.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                };
+                if (!Directory.Exists(directorioPreInstruccion)) // Se verifica si existe el directorio.
+                    Directory.CreateDirectory(directorioPreInstruccion); // Se crea el directorio.
+                if (!IonicZip.ComprimirArchivo(rutaDocumento, nombreInternoDocumento, directorioPreInstruccion + @"\")) // Se comprime el archivo y se copia a la carpeta final.
+                {
+                    TempData["Error"] = String.Format("Ha ocurrido un error al comprimir el archivo {0}.", nombreDocumento); // Se asigna un mensaje de error personalizado.
+                    throw new Exception(TempData["Error"].ToString()); // Se genera una excepción con un mensaje personalizado del error.
+                }
+                preInstruccionDocumentoRepository.Add(preInstruccionDocumento); // Se ingresa un registro en la tabla PreInstruccionDocumento.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de actualizar el estado y fecha de una pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="preInstruccionEstadoId">Identificador del estado de la pre-instrucción.</param>
+        /// <param name="fechaUltimoEstado">Fecha del último estado.</param>
+        private void ActualizarPreInstruccion(int preInstruccionId, byte preInstruccionEstadoId, DateTime fechaUltimoEstado)
+        {
+            try
+            {
+                var preInstruccion = preInstruccionRepository.GetById(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccion.
+                if (preInstruccion != null) // Existe el registro
+                {
+                    preInstruccion.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
+                    preInstruccion.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
+                    preInstruccion.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario.
+                    preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PreInstruccionBitacora.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="detalle">Detalle de la bitácora.</param>
+        private void IngresarPreInstruccionBitacora(int preInstruccionId, string detalle)
+        {
+            try
+            {
+                IPreInstruccionBitacora preInstruccionBitacoraRepository = new RPreInstruccionBitacora(); // Se crea una instancia al repositorio de la tabla PreInstruccionAccion.
+                var preInstruccionBitacora = new PreInstruccionBitacoraDto // Se crea una instancia del objeto PreInstruccionBitacoraDto.
+                {
+                    PreInstruccionId = preInstruccionId, // Se asocia el identificador de la pre-instrucción.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                    Detalle = detalle.Trim(), // Se asocia el detalle de la bitácora.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                };
+                preInstruccionBitacoraRepository.Add(preInstruccionBitacora); // Se ingresa un registro en la tabla PreInstruccionBitacora.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion.
+        /// </summary>
+        /// <param name="preInstruccionTipoAccionId">Identificador del tipo de acción de la pre-instrucción.</param>
+        /// <param name="relPropuestaPreInstruccionId">Identificador de la relación de la propuesta de la pre-instrucción.</param>
+        /// <param name="fecha">Fecha de la acción.</param>
+        /// <param name="detalle">Detalle de la acción.</param>
+        /// <returns></returns>
+        private PreInstruccionAccionDto IngresarPreInstruccionAccion(byte preInstruccionTipoAccionId, int relPropuestaPreInstruccionId, DateTime fecha, string detalle)
+        {
+            try
+            {
+                var preInstruccionAccion = new PreInstruccionAccionDto // Se crea un nuevo objeto PreInstruccionAccionDto.
+                {
+                    PreInstruccionTipoAccionId = preInstruccionTipoAccionId, // Se asocia el tipo de acción.
+                    RelPropuestaPreInstruccionId = relPropuestaPreInstruccionId, // Se asocia el identificador de la relación de la propuesta de la pre-instrucción.
+                    Fecha = fecha, // Se asocia la fecha de la acción.
+                    Detalle = detalle.Trim(), // Se asocia el detalle de la acción.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario.
+                };
+                return preInstruccionAccionRepository.Add(preInstruccionAccion); // Se ingresa un registro en la tabla PreInstruccionAccion.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar un registro en la tabla PreInstruccionDevolucion.
+        /// </summary>
+        /// <param name="preInstruccionAccionDto">Objeto PreInstruccionAccionDto.</param>
+        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        private Int32 IngresarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        {
+            try
+            {
+                var preInstruccionDevolucion = new PreInstruccionDevolucionDto // Se crea una instancia del objeto PreInstruccionDevolucionDto.
+                {
+                    PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId, // Se asocia el identificador de la acción de pre-instrucción.
+                    TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId, // Se asocia el identificador del motivo de la devolución.
+                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                };
+                preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion); // Se ingresa un nuevo registro en la tabla PreInstruccionDevolucion.
+                return preInstruccionDevolucion.PreInstruccionDevolucionId; // Retorna el identificador de la tabla.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de realizar la derivación parcial de una pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="descripcion">Motivo de la devolución.</param>
+        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        private void PreInstruccionDerivacionTotal(int preInstruccionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        {
+            try
+            {
+                var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.DevoluciónDefinitiva).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
+                var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
+                var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
+                IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+                DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
+                DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que permite obtener los procesos de fiscalización asociados a una pre-instrucción que se encuentran disponibles para realizar una devolución.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        private IList<int> ObtenerProcesoFiscalizacionDisponibleDevolucion(int preInstruccionId)
+        {
+            try
+            {
+                var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa }; // Se declaran los estados no disponibles para filtrarlos.
+                IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente(); // Se crea una instancia al repositorio de la tabla PreInstruccionAntecedente.
+                var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización); // Se obtienen los procesos de fiscalización asociados a la pre-instrucción.
+                var listadoProcesoFiscalizacionId = eliminarRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.ToList()).Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).Select(e => e.AntecedenteId); // Se obtienen los proceso de fiscalización que no esten devueltos ni publicados en SNIFA.
+                return listadoProcesoFiscalizacionId.ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+        /// </summary>
+        /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        private void IngresarPreInstruccionDevolucionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId)
+        {
+            try
+            {
+                IPreInstruccionDevolucionProcesoFiscalizacion preInstruccionDevolucionProcesoFiscalizacionRepository = new RPreInstruccionDevolucionProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
+                {
+                    var preInstruccionDevolucionProcesoFiscalizacion = new PreInstruccionDevolucionProcesoFiscalizacionDto // Se crea una instancia del objeto PreInstruccionDevolucionProcesoFiscalizacionDto.
+                    {
+                        PreInstruccionDevolucionId = preInstruccionDevolucionId, // Se asocia el identificador de la devolución de la pre-instrucción.
+                        ProcesoFiscalizacionId = procesoFiscalizacionId, // Se asocia el identificador del proceso de fiscalización.
+                        FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                        EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                        UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                    };
+                    preInstruccionDevolucionProcesoFiscalizacionRepository.Add(preInstruccionDevolucionProcesoFiscalizacion); // Se ingresa un nuevo registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de realizar una devolución parcial de procesos de fiscalización a SISFA.
+        /// </summary>
+        /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        /// <param name="descripcion">Motivo de la devolución.</param>
+        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        private void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        {
+            try
+            {
+                ISisfa sisfaRepository = new RSisfa();// Se crea una instancia al repositorio del servicio de SISFA.
+                IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
+                {
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
+                    try
+                    {
+                        var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId); // Se deriva el proceso de fiscalización a SISFA.
+                        if (!respuesta.Respuesta) // Existe un error.
+                            throw new Exception(respuesta.Mensaje); // Se levanta la excepción manualmente.
+                    }
+                    catch (Exception ex)
+                    {
+                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que actualiza el estado de un listado de antecedentes de procesos de fiscalización a "Devolución Definitiva".
+        /// </summary>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        private static void DevolucionAntecedenteProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId)
+        {
+            try
+            {
+                IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
+                {
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la AntecedenteProcesoFiscalizacion.  
+                    if (antecedenteProcesoFiscalizacion != null) // Existe el registro.
+                    {
+                        antecedenteProcesoFiscalizacion.AntecedenteEstadoId = (byte)EnumAntecedenteEstado.DevoluciónDefinitiva; // Se cambia el estado del antecedente.
+                        antecedenteProcesoFiscalizacion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
+                        antecedenteProcesoFiscalizacion.UsuarioId = SmaSeguridad.UserId; // Se asocia el identificador del usuario que realizó la acción.
+                        antecedenteProcesoFiscalizacionRepository.Update(antecedenteProcesoFiscalizacion); // Se actualiza un registro de la tabla AntecedenteProcesoFiscalizacion.
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de generar una notificación al subir una devolución definitiva de informe a DFZ de una pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        private void GenerarNotificacionDevolucionDefinitiva(int preInstruccionId)
+        {
+            const string titulo = "Devolución Definitiva de Informe a DFZ"; // Se define el título de la notificación.
+            var descripcion = new StringBuilder();
+            try
+            {
+                var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
+                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
+                listadoUsuario.AddRange(SmaHelper.ObtenerJefatura()); // Se añaden la jefatura para que les aparezca la notificación correspondiente.
+                descripcion.Append("Se ha realizado una devolución definitiva de informe a DFZ asociada a la pre-instrucción " + preInstruccionId + ". Para ver el detalle, ");
+                descripcion.Append("<a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "'>clic aquí</a>.");
+                var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.PreInstruccionDevolucionDefinitiva, titulo, descripcion.ToString(), preInstruccionId); // Se genera la notificación de la asignación de encargados.
+                notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
+                foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
+                    notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de actualizar una propuesta determinada.
+        /// </summary>
+        /// <param name="preInstruccionPropuestaDto">Objeto PreInstruccionPropuestaDto.</param>
+        /// <param name="detalleResolucion">Detalle de la resolución de la propuesta.</param>
+        /// <param name="resolucion">Resolución de la propuesta.</param>
+        private void ActualizarPreInstruccionPropuesta(PreInstruccionPropuestaDto preInstruccionPropuestaDto, string detalleResolucion, bool resolucion)
+        {
+            try
+            {
+                preInstruccionPropuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario.
+                preInstruccionPropuestaDto.DetalleResolucion = detalleResolucion.Trim(); // Se asocia el detalle de la resolución.
+                preInstruccionPropuestaDto.FechaResolucion = DateTime.Now; // Se asocia la fecha y hora actual.
+                preInstruccionPropuestaDto.Resolucion = resolucion; // Se asocia el flag de la resolución de la propuesta.
+                preInstruccionPropuestaRepository.Update(preInstruccionPropuestaDto); // Se actualiza un registro de la tabla PreInstruccionPropuesta.
             }
             catch (Exception)
             {

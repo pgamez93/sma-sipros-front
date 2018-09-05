@@ -13,6 +13,7 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
 
@@ -718,6 +719,92 @@ namespace Sipros
                 IProcesoSancionAntecedente procesoSancionAntecedenteRepository = new RProcesoSancionAntecedente(); // Se crea una instancia al repositorio de la tabla ProcesoSancionAntecedente.
                 var listadoProcesoFiscalizacionId = procesoSancionAntecedenteRepository.ObtenerListadoAntecedenteId(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización); // Se obtienen los procesos de fiscalización asociados al proceso sancionatorio.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(listadoProcesoFiscalizacionId, estadoGeneralId); // Se actualizan los estados de los procesos de fiscalización.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el tipo de devolución asignada a un tipo de propuesta de pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionTipoPropuestaId">Identificador del tipo de propuesta de pre-instrucción.</param>
+        /// <returns></returns>
+        public static Int32 GetTipoDevolucionByPreInstruccionTipoPropuestaId(byte preInstruccionTipoPropuestaId)
+        {
+            switch (preInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
+            {
+                case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
+                    return (int)EnumTipoDevolucion.DerivaciónParcial;
+                case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    return (int)EnumTipoDevolucion.DerivaciónDefinitiva;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el motivo de la devolución asignada a un tipo de propuesta de pre-instrucción determinada.
+        /// </summary>
+        /// <param name="preInstruccionSubTipoPropuestaId">Identificador del subtipo de propuesta de pre-instrucción.</param>
+        /// <returns></returns>
+        public static Int32 GetDevolucionMotivoByPreInstruccionTipoPropuestaId(byte preInstruccionSubTipoPropuestaId)
+        {
+            switch (preInstruccionSubTipoPropuestaId) // Se valida el subtipo de propuesta.
+            {
+                case (byte)EnumPreInstruccionSubTipoPropuesta.PrecisarContenidoInforme:
+                    return (int)EnumDevolucionMotivo.PrecisarContenidoInforme;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.ComplementarContenidoInforme:
+                    return (int)EnumDevolucionMotivo.ComplementarContenidoInforme;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfracciones:
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.ObservacionesRespectoFiscalización:
+                    return (int)EnumDevolucionMotivo.ObservacionesRespectoFiscalización;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.AsistenciaCorrecciónTempranaConcluida:
+                    return (int)EnumDevolucionMotivo.AsistenciaCorrecciónTempranaConcluida;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.CartaAdvertenciaConcluida:
+                    return (int)EnumDevolucionMotivo.CartaAdvertenciaConcluida;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna obtiene el texto dentro uno o más tag html del mismo tipo.
+        /// </summary>
+        /// <param name="textoHtml">Texto html a limpiar. Ejemplo: <li>Primer texto a obtener</li><li>Segundo texto a obterner</li></param>
+        /// <param name="tagHtml">Nombre del tag html. Ejemplo: li.</param>
+        /// <returns></returns>
+        public static String[] ObtenerTextoLimpioHtml(string textoHtml, string tagHtml)
+        {
+            try
+            {
+                var texto = Regex.Split(textoHtml, String.Format("</{0}>", tagHtml)); // Se genera un arreglo.
+                for (var i = 0; i < texto.Length; i++) // Se recorre el arreglo.
+                    texto[i] = texto[i].Replace(String.Format("<{0}>", tagHtml), string.Empty); // Se limpia el html del texto.
+                return texto;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que obtiene la sigla del instructor titular de un listado de pre-instrucciones.
+        /// </summary>
+        /// <param name="listadoPreInstruccionId">Listado de identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        public static List<String> ObtenerSiglaInstructor(IEnumerable<int> listadoPreInstruccionId)
+        {
+            try
+            {
+                IPreInstruccionInstructor preInstruccionInstructorRepository = new RPreInstruccionInstructor(); // Se crea una instancia al repositorio de la tabla PreInstruccionInstructor.
+                var listadoInstructor = preInstruccionInstructorRepository.ObtenerInformacionInstructor(listadoPreInstruccionId); // Se obtiene un listado de instructores asociados a un listado de pre-instrucciones.
+                if (listadoInstructor.Any() == false) // No existen registros.
+                    return new List<string>(); // Retorna listado vacío.
+                return listadoInstructor.Select(l => l.Sigla).ToList(); // Retorna el listado de siglas de los instructores.
             }
             catch (Exception)
             {

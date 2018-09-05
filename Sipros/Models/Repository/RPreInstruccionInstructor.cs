@@ -24,10 +24,9 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.GetById(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
 
@@ -37,10 +36,9 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.GetByPreInstruccionId(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
 
@@ -50,10 +48,9 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.Add(preInstruccionInstructorDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
 
@@ -63,10 +60,9 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.Update(preInstruccionInstructorDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
 
@@ -76,9 +72,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.ValidarEncargadoPreInstruccion(preInstruccionId, usuarioId);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -89,10 +84,22 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionInstructorDal.ObtenerListadoHistoricoEncargados(id);
             }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public IList<SPS_InformacionInstructorByPreInstruccionId_ResultDto> ObtenerInformacionInstructor(IEnumerable<int> preInstruccionId)
+        {
+            try
+            {
+                return preInstruccionInstructorDal.ObtenerInformacionInstructor(string.Join(",", preInstruccionId));
+            }
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
         #endregion

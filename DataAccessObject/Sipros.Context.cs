@@ -679,5 +679,23 @@ namespace DataAccessObject
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarPreInstruccionPropuestaMasiva", buscarPorIdParameter, buscadorParameter, identificadorParameter);
         }
+    
+        public virtual ObjectResult<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result> SPS_ProcesoFiscalizacionUnidadFiscalizable(string preInstruccionId)
+        {
+            var preInstruccionIdParameter = preInstruccionId != null ?
+                new ObjectParameter("PreInstruccionId", preInstruccionId) :
+                new ObjectParameter("PreInstruccionId", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result>("SPS_ProcesoFiscalizacionUnidadFiscalizable", preInstruccionIdParameter);
+        }
+    
+        public virtual ObjectResult<SPS_InformacionInstructorByPreInstruccionId_Result> SPS_InformacionInstructorByPreInstruccionId(string preInstruccionId)
+        {
+            var preInstruccionIdParameter = preInstruccionId != null ?
+                new ObjectParameter("PreInstruccionId", preInstruccionId) :
+                new ObjectParameter("PreInstruccionId", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_InformacionInstructorByPreInstruccionId_Result>("SPS_InformacionInstructorByPreInstruccionId", preInstruccionIdParameter);
+        }
     }
 }

@@ -151,6 +151,29 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que retorna el último número de un tipo de documento determinado.
+        /// </summary>
+        /// <param name="añoActual">Año del documento.</param>
+        /// <param name="tipoDocumentoId">Identificador del tipo de documento.</param>
+        /// <returns></returns>
+        public Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    short? ultimoMemo = ctx.PreInstruccionDocumento.Where(p => p.PreInstruccionTipoDocumentoId == tipoDocumentoId && p.FechaDocumento.Year == añoActual && p.Numero != null && p.EstadoRegistroId).OrderByDescending(p => p.Numero).Select(p => p.Numero).FirstOrDefault();
+                    return ((ultimoMemo == null) ? (short)1 : Convert.ToInt16(ultimoMemo + 1));
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }

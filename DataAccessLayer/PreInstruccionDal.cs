@@ -375,6 +375,25 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que retorna un listado de procesos de fiscalización asociadas a un listado de pre-instrucciones.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        public IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> ListadoProcesoFiscalizacionUnidadFiscalizable(string preInstruccionId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                    return ctx.SPS_ProcesoFiscalizacionUnidadFiscalizable(preInstruccionId).ToList().ToDTOs();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
 
         #region MapearObjeto

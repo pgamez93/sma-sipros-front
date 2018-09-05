@@ -163,6 +163,7 @@
     <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacion_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_InformacionInstructorByPreInstruccionId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_NotificacionUsuario_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_PanelControlSancionatorio_ResultAssembler.cs" />
@@ -171,6 +172,7 @@
     <Compile Include="Assembler\SPS_PreInstruccionHistorialEstado_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_PreInstruccionHistorialInstructor_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_ProcesoFiscalizacionNoAsignado_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_ProcesoSancionPdCByPersonaId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_ProgramaCumplimientoByProcesoFiscalizacionId_ResultAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoAntecedenteDenunciaAssembler.cs" />
@@ -292,6 +294,7 @@
     <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultDto.cs" />
     <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacion_ResultDto.cs" />
     <Compile Include="Dto\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto.cs" />
+    <Compile Include="Dto\SPS_InformacionInstructorByPreInstruccionId_ResultDto.cs" />
     <Compile Include="Dto\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto.cs" />
     <Compile Include="Dto\SPS_NotificacionUsuario_ResultDto.cs" />
     <Compile Include="Dto\SPS_PanelControlSancionatorio_ResultDto.cs" />
@@ -300,6 +303,7 @@
     <Compile Include="Dto\SPS_PreInstruccionHistorialEstado_ResultDto.cs" />
     <Compile Include="Dto\SPS_PreInstruccionHistorialInstructor_ResultDto.cs" />
     <Compile Include="Dto\SPS_ProcesoFiscalizacionNoAsignado_ResultDto.cs" />
+    <Compile Include="Dto\SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto.cs" />
     <Compile Include="Dto\SPS_ProcesoSancionPdCByPersonaId_ResultDto.cs" />
     <Compile Include="Dto\SPS_ProgramaCumplimientoByProcesoFiscalizacionId_ResultDto.cs" />
     <Compile Include="Dto\VWS_ListadoAntecedenteDenunciaDto.cs" />

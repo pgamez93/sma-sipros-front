@@ -25,9 +25,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDal.Exists(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -210,6 +209,19 @@ namespace Sipros.Models.Repository
             }
             catch (Exception)
             {
+                throw;
+            }
+        }
+
+        public IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> ListadoProcesoFiscalizacionUnidadFiscalizable(IEnumerable<int> preInstruccionId)
+        {
+            try
+            {
+                return preInstruccionDal.ListadoProcesoFiscalizacionUnidadFiscalizable(string.Join(",", preInstruccionId));
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }

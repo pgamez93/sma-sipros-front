@@ -134,5 +134,12 @@ namespace Sipros.Models.IRepository
         /// <param name="preInstruccionId">Identificador de una pre-instrucción.</param>
         /// <returns></returns>
         IList<SPS_PreInstruccionDevolucion_ResultDto> ListadoDevolucionProcesoFiscalizacion(int preInstruccionId);
+
+        /// <summary>
+        /// Función que retorna un listado de procesos de fiscalización asociadas a un listado de pre-instrucciones.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        IList<SPS_ProcesoFiscalizacionUnidadFiscalizable_ResultDto> ListadoProcesoFiscalizacionUnidadFiscalizable(IEnumerable<int> preInstruccionId);
     }
 }

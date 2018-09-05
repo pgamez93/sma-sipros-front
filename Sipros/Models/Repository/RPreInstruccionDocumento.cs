@@ -24,9 +24,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.Exists(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -37,9 +36,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.GetById(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -50,9 +48,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.Add(preInstruccionDocumentoDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -63,9 +60,8 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.Update(preInstruccionDocumentoDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -76,10 +72,9 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.FetchAll(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
         
@@ -89,10 +84,21 @@ namespace Sipros.Models.Repository
             {
                 return preInstruccionDocumentoDal.ObtenerProximoOrden(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return Int32.MinValue;
+                throw;
+            }
+        }
+
+        public Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
+        {
+            try
+            {
+                return preInstruccionDocumentoDal.ObtenerProximoNumeroDocumento(añoActual, tipoDocumentoId);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
         #endregion

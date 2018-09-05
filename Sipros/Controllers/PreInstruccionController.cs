@@ -1132,8 +1132,8 @@ namespace Sipros.Controllers
                     return View("Error"); // Redirecciona a la página de error.
                 }
                 var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaRepository.ObtenerUltimaPropuestaAprobada(hdnPreInstruccion).PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                var tipoDevolucionId = GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
-                var devolucionMotivoId = GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
+                var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
+                var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
                 var tipoDevolucionMotivo = Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
                 if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(hdnPreInstruccion)) // La pre-Instrucción se encuentra agrupada.
                 {
@@ -1208,8 +1208,8 @@ namespace Sipros.Controllers
                     return View("Error"); // Redirecciona a la página de error.
                 }
                 var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaRepository.ObtenerUltimaPropuestaAprobada(hdnPreInstruccion).PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                var tipoDevolucionId = GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
-                var devolucionMotivoId = GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
+                var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
+                var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
                 var tipoDevolucionMotivo = Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
                 if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(hdnPreInstruccion)) // La pre-Instrucción se encuentra agrupada.
                 {
@@ -5905,51 +5905,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-
-        /// <summary>
-        /// Función que retorna el tipo de devolución asignada a un tipo de propuesta de pre-instrucción determinada.
-        /// </summary>
-        /// <param name="preInstruccionTipoPropuestaId">Identificador del tipo de propuesta de pre-instrucción.</param>
-        /// <returns></returns>
-        private Int32 GetTipoDevolucionByPreInstruccionTipoPropuestaId(byte preInstruccionTipoPropuestaId)
-        {
-            switch (preInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
-            {
-                case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                    return (int)EnumTipoDevolucion.DerivaciónParcial;
-                case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
-                    return (int)EnumTipoDevolucion.DerivaciónDefinitiva;
-                default:
-                    return 0;
-            }
-        }
-
-        /// <summary>
-        /// Función que retorna el motivo de la devolución asignada a un tipo de propuesta de pre-instrucción determinada.
-        /// </summary>
-        /// <param name="preInstruccionSubTipoPropuestaId">Identificador del subtipo de propuesta de pre-instrucción.</param>
-        /// <returns></returns>
-        private Int32 GetDevolucionMotivoByPreInstruccionTipoPropuestaId(byte preInstruccionSubTipoPropuestaId)
-        {
-            switch (preInstruccionSubTipoPropuestaId) // Se valida el subtipo de propuesta.
-            {
-                case (byte)EnumPreInstruccionSubTipoPropuesta.PrecisarContenidoInforme:
-                    return (int)EnumDevolucionMotivo.PrecisarContenidoInforme;
-                case (byte)EnumPreInstruccionSubTipoPropuesta.ComplementarContenidoInforme:
-                    return (int)EnumDevolucionMotivo.ComplementarContenidoInforme;
-                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfracciones:
-                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
-                case (byte)EnumPreInstruccionSubTipoPropuesta.ObservacionesRespectoFiscalización:
-                    return (int)EnumDevolucionMotivo.ObservacionesRespectoFiscalización;
-                case (byte)EnumPreInstruccionSubTipoPropuesta.AsistenciaCorrecciónTempranaConcluida:
-                    return (int)EnumDevolucionMotivo.AsistenciaCorrecciónTempranaConcluida;
-                case (byte)EnumPreInstruccionSubTipoPropuesta.CartaAdvertenciaConcluida:
-                    return (int)EnumDevolucionMotivo.CartaAdvertenciaConcluida;
-                default:
-                    return 0;
-            }
-        }
-
+        
         /// <summary>
         /// Función que retorna la jefatura y el subrogrante de un elemento determinado para cargarse en un dropdownlist.
         /// </summary>

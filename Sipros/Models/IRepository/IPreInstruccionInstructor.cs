@@ -51,5 +51,12 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador de la tabla PreInstruccionInstructor.</param>
         /// <returns></returns>
         IList<SPS_PreInstruccionHistorialInstructor_ResultDto> ObtenerListadoHistoricoEncargados(int id);
+
+        /// <summary>
+        /// Función que retorna información básica de instructores asociados a un listado de pre-instrucciones.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        IList<SPS_InformacionInstructorByPreInstruccionId_ResultDto> ObtenerInformacionInstructor(IEnumerable<int> preInstruccionId);
     }
 }

@@ -5,7 +5,6 @@ using System.Data.Entity;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
-using DataTransferObject.Model;
 using System.Collections.Generic;
 using DataTransferObject.Assembler;
 
@@ -141,6 +140,27 @@ namespace DataAccessLayer
                 using (var ctx = new SiprosEntities())
                 {
                     return ctx.SPS_PreInstruccionHistorialInstructor(id).ToList().ToDTOs();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna información básica de instructores asociados a un listado de pre-instrucciones.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificadores de pre-instrucción.</param>
+        /// <returns></returns>
+        public IList<SPS_InformacionInstructorByPreInstruccionId_ResultDto> ObtenerInformacionInstructor(string preInstruccionId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.SPS_InformacionInstructorByPreInstruccionId(preInstruccionId).ToList().ToDTOs();
                 }
             }
             catch (Exception ex)

@@ -50,5 +50,13 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador de la tabla PreInstruccion.</param>
         /// <returns></returns>
         Int32 ObtenerProximoOrden(int id);
+
+        /// <summary>
+        /// Función que retorna el último número de un tipo de documento determinado.
+        /// </summary>
+        /// <param name="añoActual">Año del documento.</param>
+        /// <param name="tipoDocumentoId">Identificador del tipo de documento.</param>
+        /// <returns></returns>
+        Int16 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId);
     }
 }

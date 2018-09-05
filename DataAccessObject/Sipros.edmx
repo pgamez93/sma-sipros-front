@@ -2694,6 +2694,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="expedienteFiscalizacion" Type="varchar" Mode="In" />
           <Parameter Name="expediente" Type="varchar" Mode="In" />
         </Function>
+        <Function Name="SPS_InformacionInstructorByPreInstruccionId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="PreInstruccionId" Type="varchar" Mode="In" />
+        </Function>
         <Function Name="SPS_ListadoPropuestaAgrupacionPreInstruccion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="Pendiente" Type="bit" Mode="In" />
         </Function>
@@ -2740,6 +2743,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="PreInstruccionId" Type="int" Mode="In" />
         </Function>
         <Function Name="SPS_ProcesoFiscalizacionNoAsignado" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="PreInstruccionId" Type="varchar" Mode="In" />
+        </Function>
         <Function Name="SPS_ProcesoSancion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="ProcesoSancionId" Type="int" Mode="In" />
         </Function>
@@ -5002,6 +5008,12 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="PreInstruccionPropuesta" EntitySet="PreInstruccionPropuesta" />
             <End Role="PreInstruccionPropuestaDevolucion" EntitySet="PreInstruccionPropuestaDevolucion" />
           </AssociationSet>
+          <FunctionImport Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionUnidadFiscalizable_Result)">
+          <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="SPS_InformacionInstructorByPreInstruccionId" ReturnType="Collection(SiprosModel.SPS_InformacionInstructorByPreInstruccionId_Result)">
+            <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
+          </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -7022,6 +7034,21 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <ComplexType Name="SPS_ProcesoFiscalizacionUnidadFiscalizable_Result">
+          <Property Type="Int32" Name="PreInstruccionId" Nullable="false" />
+          <Property Type="Int32" Name="ProcesoFiscalizacionId" Nullable="false" />
+          <Property Type="String" Name="Expediente" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="UnidadFiscalizableId" Nullable="false" />
+          <Property Type="String" Name="UnidadFiscalizableNombre" Nullable="false" MaxLength="386" />
+        </ComplexType>
+        <ComplexType Name="SPS_InformacionInstructorByPreInstruccionId_Result">
+          <Property Type="Int32" Name="UsuarioId" Nullable="false" />
+          <Property Type="String" Name="Nombres" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="Paterno" Nullable="true" MaxLength="50" />
+          <Property Type="String" Name="Materno" Nullable="true" MaxLength="50" />
+          <Property Type="String" Name="NombreCompleto" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="Sigla" Nullable="true" MaxLength="3" />
+        </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8646,6 +8673,29 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SPS_ProcesoFiscalizacionUnidadFiscalizable" FunctionName="SiprosModel.Store.SPS_ProcesoFiscalizacionUnidadFiscalizable">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_ProcesoFiscalizacionUnidadFiscalizable_Result">
+                <ScalarProperty Name="PreInstruccionId" ColumnName="PreInstruccionId" />
+                <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
+                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
+                <ScalarProperty Name="UnidadFiscalizableId" ColumnName="UnidadFiscalizableId" />
+                <ScalarProperty Name="UnidadFiscalizableNombre" ColumnName="UnidadFiscalizableNombre" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SPS_InformacionInstructorByPreInstruccionId" FunctionName="SiprosModel.Store.SPS_InformacionInstructorByPreInstruccionId">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_InformacionInstructorByPreInstruccionId_Result">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="Nombres" ColumnName="Nombres" />
+                <ScalarProperty Name="Paterno" ColumnName="Paterno" />
+                <ScalarProperty Name="Materno" ColumnName="Materno" />
+                <ScalarProperty Name="NombreCompleto" ColumnName="NombreCompleto" />
+                <ScalarProperty Name="Sigla" ColumnName="Sigla" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

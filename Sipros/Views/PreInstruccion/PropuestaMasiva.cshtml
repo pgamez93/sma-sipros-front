@@ -163,7 +163,7 @@
                                                                     <div class="col-md-12">
                                                                         <div class="row">
                                                                             <div class="col-md-12 top-buffer text-center">
-                                                                                <b style="font-size: 25px;">MEMORANDUM D.S.C - DEVOLUCIÓN N° XXX/@DateTime.Today.Year</b>
+                                                                                <b style="font-size: 25px;">MEMORANDUM D.S.C. - DEVOLUCIÓN N° XXX/@DateTime.Today.Year</b>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -722,9 +722,6 @@
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
             }
         });
-
-        //olProcesoFiscalizacion
-
         function configurarDestinatarioRemitente() {
             $('#destinatario-devolucion').html("<b>" + $('#ddlDestinatario option:selected').text() + "<br>JEFE DIVISIÓN DE FISCALIZACIÓN" + ($('#ddlDestinatario option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
             $('#remitente-devolucion').html("<b>" + $('#ddlRemitente option:selected').text() + "<br>JEFE DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO" + ($('#ddlRemitente option:selected').val() === "Subrogante" ? " (S)" : "") + "</b>");
