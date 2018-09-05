@@ -214,14 +214,14 @@
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_SANCION" />
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionFactorDisminucion" Width="2.875" PointX="74.125" PointY="56.75" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_1" />
-        <EntityTypeShape EntityType="SiprosModel.PreInstruccionDocumento" Width="1.5" PointX="60.5" PointY="41.375" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionDocumento" Width="1.5" PointX="59.375" PointY="50.25" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_11" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_77" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_19" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_18" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_32" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionDocumento" Width="1.5" PointX="60.5" PointY="41.375" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_11" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_77" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
