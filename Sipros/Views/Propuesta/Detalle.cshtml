@@ -6,6 +6,7 @@
     ViewBag.Title = "Detalle de Propuesta de Pre-Instrucción";
     Sipros.Models.Xml.Encargado encargadoXml = (ViewBag.Encargado != null) ? ViewBag.Encargado : null;
     IList<Sipros.Models.Xml.Antecedente> antecedenteXml = (ViewBag.Antecedente != null) ? ViewBag.Antecedente : null;
+    IList<Sipros.Models.Xml.ParrafoMemorandum> parrafoDevolucionXml = (ViewBag.Parrafo != null) ? ViewBag.Parrafo : null;
     int contador = 1;
 }
 
@@ -28,6 +29,19 @@
     }
 }
 
+<style type="text/css">
+    .color-rojo {
+        color: #ff0000;
+        font-weight: bold;
+    }
+
+    .parrafo-documento {
+        margin-top: 15px;
+        text-indent: 5em;
+        text-align: justify;
+    }
+</style>
+
 <div class="container contenido">
     <div class="row">
         <div class="col-md-12">
@@ -42,7 +56,7 @@
             </div>
         </div>
     </div>
-    @if (Model.TipoPropuestaId != (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción)
+    @if (Model.TipoPropuestaId != (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción && ViewBag.Encabezado == null)
     {
         <div class="row">
             <div class="col-md-12">
@@ -346,6 +360,15 @@
                                                 @Model.Detalle
                                             </div>
                                         </div>
+                                        if (ViewBag.Encabezado != null && ViewBag.Parrafo != null)
+                                        {
+                                            <div class="form-group">
+                                                <b class="col-sm-5 control-label">Documento</b>
+                                                <div class="col-sm-7">
+                                                    <a data-toggle="modal" data-target="#modalDocumentoDevolucion"><i class="fa fa-file-pdf-o"></i> Previsualizar Documento</a>
+                                                </div>
+                                            </div>
+                                        }
                                         if (Model.Resolucion != null)
                                         {
                                             <div class="form-group">
@@ -373,7 +396,7 @@
                                                 </div>
                                             </div>
                                         }
-                                        break;
+                                    break;
                                 }
                             </div>
                         </div>
@@ -383,6 +406,224 @@
         </div>
     </div>
 </div>
+
+@if (ViewBag.Encabezado != null && ViewBag.Parrafo != null)
+{
+    <div class="modal fade" id="modalDocumentoDevolucion" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 45%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Previsualización del Documento</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-25">
+                                    <div class="row">
+                                        <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
+                                            <div class="row">
+                                                <div id="documento-devolucion">
+                                                    <div id="cabecera-devolucion">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-6">
+                                                                        <img width="340" height="100" src="~/Images/logoCompobante.png">
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <img class="pull-right" width="100" height="100" src="~/Images/LogoGobierno.jpg">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="titulo-devolucion">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 top-buffer text-center">
+                                                                        <b style="font-size: 25px;">MEMORANDUM D.S.C. - DEVOLUCIÓN N° XXX/@DateTime.Today.Year</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="encabezado-devolucion" style="font-size: 14px;">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row" style="margin-top: 35px;">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>A:</b>
+                                                                    </div>
+                                                                    <div class="col-md-11" style="text-align: left;">
+                                                                        <b>@ViewBag.Encabezado.Destinatario<br />@ViewBag.Encabezado.CargoDestinatario</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row top-buffer">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>DE:</b>
+                                                                    </div>
+                                                                    <div class="col-md-11" style="text-align: left;">
+                                                                        <b>@ViewBag.Encabezado.Remitente<br />@ViewBag.Encabezado.CargoRemitente</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row top-buffer">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>MAT.:</b>
+                                                                    </div>
+                                                                    <div id="materia-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left;">
+                                                                        <b>@ViewBag.Encabezado.Materia</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row top-buffer">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>FECHA:</b>
+                                                                    </div>
+                                                                    <div class="col-md-11" style="text-align: left;">
+                                                                        <b>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper()</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <hr />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="parrafo-devolucion">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <p id="parrafo_1" class="parrafo-documento">@parrafoDevolucionXml.Where(p => p.Tipo == "P" && p.Numero == "1").Select(p => p.Texto).FirstOrDefault()</p>
+                                                                <div id="parrafo_2" class="top-buffer text-justify parrafo-listado">
+                                                                    @(new HtmlString(parrafoDevolucionXml.Where(p => p.Tipo == "L" && p.Numero == "2").Select(p => p.Texto).FirstOrDefault()))
+                                                                </div>
+                                                                <div id="parrafo_3" class="top-buffer text-justify">
+                                                                    <p style="text-indent: 5em;">En razón de lo anterior, esta División devuelve los siguientes informes de fiscalización ambiental, relativa a la Unidad Fiscalizable <span class="color-rojo">[nombre unidad fiscalizable]</span>, cuyo titular es <span class="color-rojo">[Razón social titular UF]</span>:</p>
+                                                                    <ol id="olProcesoFiscalizacion" type="1" style="padding-left: 10em;">
+                                                                        <li>DGI-2018-1-XIII-RCA</li>
+                                                                        <li>DGI-2018-2-XIII-NE</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>.</li>
+                                                                        <li>DGI-2018-8-XIII-NE</li>
+                                                                    </ol>
+                                                                </div>
+                                                                <div class="top-buffer text-justify">
+                                                                    <b>MOTIVO DE DEVOLUCIÓN:</b>
+                                                                    <p class="parrafo-documento">@parrafoDevolucionXml.Where(p => p.Tipo == "M").Select(p => p.Texto).FirstOrDefault()</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="firma-devolucion">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 top-buffer">
+                                                                        <p style="text-align: justify; text-indent: 5em;">
+                                                                            En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 top-buffer">
+                                                                        <p style="text-align: justify; text-indent: 5em;">
+                                                                            Sin otro particular, le saluda atentamente,
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 text-center" style="margin-top: 50px;">
+                                                                        <img width="130" src="~/Images/sello-enviado-dsc.png"><br /><br />
+                                                                        <b style="font-size: 14px;">@ViewBag.Encabezado.Remitente<br />@ViewBag.Encabezado.CargoRemitente<br />SUPERINTENDENCIA DEL MEDIO AMBIENTE</b>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="cc-devolucion">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row" style="margin-top: 60px;">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        /[XXX]
+                                                                    </div>
+                                                                    <div class="col-md-11"></div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>Adjunto:</b>
+                                                                    </div>
+                                                                    <div class="col-md-11" style="text-align: left;">
+                                                                        Lo indicado
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <div class="col-md-1" style="text-align: right;">
+                                                                        <b>C.C:</b>
+                                                                    </div>
+                                                                    <div class="col-md-11" style="text-align: left;">
+                                                                        División de Sanción y Cumplimiento
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnAceptarDestinatarioRemitente" class="btn btn-default" data-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <script type="text/javascript">
     $('.panel-resumen').slideDown();

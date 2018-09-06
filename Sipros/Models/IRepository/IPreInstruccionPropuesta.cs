@@ -80,10 +80,11 @@ namespace Sipros.Models.IRepository
         IList<VWS_ListadoPropuestaDto> ObtenerPropuestasPendientes();
 
         /// <summary>
-        /// Función que retorna un listado de propuestas agrupación de pre-instrucción pendientes.
+        /// Función que retorna un listado de propuestas pendientes de un tipo de propuesta determinado.
         /// </summary>
+        /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
         /// <returns></returns>
-        IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> ObtenerPropuestasAgrupacionPendientes();
+        IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasPendientes(byte tipoPropuestaId);
 
         /// <summary>
         /// Función que retorna un listado de propuestas de pre-instrucción pendientes.
@@ -93,11 +94,12 @@ namespace Sipros.Models.IRepository
         IList<VWS_ListadoPropuestaDto> ObtenerPropuestasRespondidas(int año);
 
         /// <summary>
-        /// Función que retorna un listado de propuestas de agrupación pre-instrucción respondidas.
+        /// Función que retorna un listado de propuestas respondidas de un tipo de propuestas determinado.
         /// </summary>
+        /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
         /// <param name="año">Año de las propuestas respondidas.</param>
         /// <returns></returns>
-        IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> ObtenerPropuestasAgrupacionRespondidas(int año);
+        IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasRespondidas(byte tipoPropuestaId, int año);
 
         /// <summary>
         /// Función que retorna un listado de identificadores de propuestas de pre-instrucción asociadas a un usuario.

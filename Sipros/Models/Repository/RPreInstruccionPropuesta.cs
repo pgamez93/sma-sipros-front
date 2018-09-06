@@ -137,11 +137,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> ObtenerPropuestasAgrupacionPendientes()
+        public IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasPendientes(byte tipoPropuestaId)
         {
             try
             {
-                return preInstruccionPropuestaDal.ObtenerPropuestasAgrupacionPendientes();
+                return preInstruccionPropuestaDal.ObtenerPropuestasPendientes(tipoPropuestaId);
             }
             catch (Exception)
             {
@@ -161,11 +161,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> ObtenerPropuestasAgrupacionRespondidas(int año)
+        public IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasRespondidas(byte tipoPropuestaId, int año)
         {
             try
             {
-                return preInstruccionPropuestaDal.ObtenerPropuestasAgrupacionRespondidas(año);
+                return preInstruccionPropuestaDal.ObtenerPropuestasRespondidas(tipoPropuestaId, año);
             }
             catch (Exception)
             {

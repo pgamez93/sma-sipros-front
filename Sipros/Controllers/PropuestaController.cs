@@ -75,7 +75,8 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.ddlAño = new SelectList(SmaHelper.ObtenerFechaHistoricoDropDownList().OrderByDescending(r => r)); // Se genera un dropdownlist con los años de existencia de la SMA.
-                ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasAgrupacionRespondidas(ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
+                ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
+                ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
                 ViewBag.DenunciaRespondida = sidenRepository.ListarPropuestaPreInstruccion(ddlAño); // Se obtiene un listado de propuestas respondidas de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas(ddlAño));
             }
@@ -94,7 +95,8 @@ namespace Sipros.Controllers
         {
             try
             {
-                ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasAgrupacionPendientes(); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
+                ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
+                ViewBag.DevolucionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva); // Se obtiene un listado de propuestas de devolución de pre-instrucción pendientes.
                 ViewBag.DenunciaPendiente = sidenRepository.ListarPropuestaPendientePreInstruccion(); // Se obtiene un listado de propuestas pendientes de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
@@ -446,11 +448,8 @@ namespace Sipros.Controllers
                         var preInstruccionPropuesta = preInstruccionPropuestaRepository.GetById(item); // Se obtiene un registro de la tabla PreInstruccionPropuesta.
                         if (preInstruccionPropuesta != null) // Existe el registro.
                         {
-                            preInstruccionPropuesta.ResolucionUsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario.
-                            preInstruccionPropuesta.DetalleResolucion = "Aprobado masivamente."; // Se asocia el detalle de la resolución.
-                            preInstruccionPropuesta.FechaResolucion = DateTime.Now; // Se asocia la fecha y hora actual.
-                            preInstruccionPropuesta.Resolucion = true; // Se asocia el flag de la resolución de la propuesta.
-                            preInstruccionPropuestaRepository.Update(preInstruccionPropuesta); // Se actualiza un registro de la tabla PreInstruccionPropuesta.
+                            ActualizarPreInstruccionPropuesta(preInstruccionPropuesta, "Aprobado masivamente.", true); // Se actualiza la propuesta con su respectiva resolución.
+                            EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
                             GenerarNotificacionPropuestaRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, true); // Se genera notificación de la respuesta de la propuesta.
                             usuarioAprobado.Add(preInstruccionPropuesta.ResponsableUsuarioId); // Se ingresa el correo al listado.
                         }
@@ -466,11 +465,7 @@ namespace Sipros.Controllers
                         var preInstruccionPropuesta = preInstruccionPropuestaRepository.GetById(item); // Se obtiene un registro de la tabla PreInstruccionPropuesta.
                         if (preInstruccionPropuesta != null) // Existe el registro.
                         {
-                            preInstruccionPropuesta.ResolucionUsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario.
-                            preInstruccionPropuesta.DetalleResolucion = "Rechazado masivamente."; // Se asocia el detalle de la resolución.
-                            preInstruccionPropuesta.FechaResolucion = DateTime.Now; // Se asocia la fecha y hora actual.
-                            preInstruccionPropuesta.Resolucion = false; // Se asocia el flag de la resolución de la propuesta.
-                            preInstruccionPropuestaRepository.Update(preInstruccionPropuesta); // Se actualiza un registro de la tabla PreInstruccionPropuesta.
+                            ActualizarPreInstruccionPropuesta(preInstruccionPropuesta, "Rechazado masivamente.", false); // Se actualiza la propuesta con su respectiva resolución.
                             GenerarNotificacionPropuestaRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, false); // Se genera notificación de la respuesta de la propuesta.
                             usuarioRechazado.Add(preInstruccionPropuesta.ResponsableUsuarioId); // Se ingresa el correo al listado.
                         }

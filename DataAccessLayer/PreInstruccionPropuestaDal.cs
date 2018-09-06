@@ -154,14 +154,14 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return (PreInstruccionPropuestaAssembler.ToDTOs(from pp in ctx.PreInstruccionPropuesta
+                    return (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals
                             rel.PreInstruccionPropuestaId
                         where
                             rel.PreInstruccionId == id && rel.EstadoRegistroId && pp.Resolucion == null &&
                             pp.EstadoRegistroId
-                        orderby pp.PreInstruccionPropuestaId descending 
-                        select pp).FirstOrDefault());
+                        orderby pp.PreInstruccionPropuestaId descending
+                        select pp).FirstOrDefault().ToDTO();
                 }
             }
             catch (Exception ex)
@@ -182,14 +182,14 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return (PreInstruccionPropuestaAssembler.ToDTOs(from pp in ctx.PreInstruccionPropuesta
+                    return (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals
                             rel.PreInstruccionPropuestaId
                         where
                             rel.PreInstruccionId == id && rel.EstadoRegistroId && pp.Resolucion == true &&
                             pp.EstadoRegistroId
                         orderby pp.PreInstruccionPropuestaId descending
-                        select pp).FirstOrDefault());
+                        select pp).FirstOrDefault().ToDTO();
                 }
             }
             catch (Exception ex)
@@ -274,7 +274,29 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna un listado de propuestas pendientes de un tipo de propuesta determinado.
+        /// </summary>
+        /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
+        /// <returns></returns>
+        public IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasPendientes(byte tipoPropuestaId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.SPS_ListadoPropuestaPreInstruccion(tipoPropuestaId, true).ToList().ToDTOs();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un listado de propuestas agrupación de pre-instrucción pendientes.
+        /// TODO: Eliminar ya que se reemplaza con el procedimiento almacenado SPS_ListadoPropuestaPreInstruccion.
         /// </summary>
         /// <returns></returns>
         public IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> ObtenerPropuestasAgrupacionPendientes()
@@ -315,7 +337,30 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna un listado de propuestas respondidas de un tipo de propuestas determinado.
+        /// </summary>
+        /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
+        /// <param name="año">Año de las propuestas respondidas.</param>
+        /// <returns></returns>
+        public IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> ObtenerPropuestasRespondidas(byte tipoPropuestaId, int año)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.SPS_ListadoPropuestaPreInstruccion(tipoPropuestaId, false).Where(p => p.Año == año).ToList().ToDTOs();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un listado de propuestas de agrupación pre-instrucción respondidas.
+        /// TODO: Eliminar ya que se reemplaza con el procedimiento almacenado SPS_ListadoPropuestaPreInstruccion.
         /// </summary>
         /// <param name="año">Año de las propuestas respondidas.</param>
         /// <returns></returns>

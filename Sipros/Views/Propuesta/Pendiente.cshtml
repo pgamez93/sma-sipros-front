@@ -7,10 +7,11 @@
 @{
     ViewBag.Title = "Listado de Propuestas Pendientes";
     int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1, contadorDenuncia = 1;
-    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
+    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
     var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
-    IList<SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionPendiente;
+    IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionPendiente;
     IList<DenunciaPropuesta> listadoDenunciaPendiente = ViewBag.DenunciaPendiente;
+    IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoDevolucionPendiente = ViewBag.DevolucionPendiente;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
@@ -42,7 +43,7 @@
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="preinstruccion" class="tab-pane fade in active">
-                                    @if (Model.Any(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))
+                                    @if (Model.Any(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)) || listadoDevolucionPendiente.Any())
                                     {
                                         if (esJefatura)
                                         {
@@ -71,6 +72,65 @@
                                                         <td data-label="#">@contadorPreInstruccion</td>
                                                         <td data-label="Pre-Instrucción">
                                                             <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                        </td>
+                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                        <td data-label="Propuesta">@item.TipoPropuesta</td>
+                                                        <td data-label="Responsable">@item.Responsable</td>
+                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        {
+                                                            <td data-label="Acción">
+                                                                <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
+                                                            </td>
+                                                            <td data-label="Aprobar">
+                                                                <div class="radio">
+                                                                    <label>
+                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
+                                                                        <span class="cr">
+                                                                            <i class="cr-icon fa fa-check"></i>
+                                                                        </span>
+                                                                    </label>
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Rechazar">
+                                                                <div class="radio">
+                                                                    <label>
+                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
+                                                                        <span class="cr">
+                                                                            <i class="cr-icon fa fa-check"></i>
+                                                                        </span>
+                                                                    </label>
+                                                                </div>
+                                                            </td>
+                                                        }
+                                                        else if (esJefatura)
+                                                        {
+                                                            <td data-label="Acción">
+                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                            </td>
+                                                            <td data-label="Aprobar">&nbsp;</td>
+                                                            <td data-label="Rechazar">&nbsp;</td>
+                                                        }
+                                                    </tr>
+                                                    contadorPreInstruccion++;
+                                                }
+                                                @foreach (SPS_ListadoPropuestaPreInstruccion_ResultDto item in listadoDevolucionPendiente)
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorPreInstruccion</td>
+                                                        <td data-label="Pre-Instrucción">
+                                                            @if (item.PreInstruccionId.Contains(","))
+                                                            {
+                                                                <ul class="fa-ul">
+                                                                    @foreach (string id in item.PreInstruccionId.Split(','))
+                                                                    {
+                                                                        <li><a href="@Url.Action("Ficha", "PreInstruccion", new {id = id})" target="_blank"><i class="fa-li fa fa-book"></i> @id</a></li>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                            }
                                                         </td>
                                                         <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                         <td data-label="Propuesta">@item.TipoPropuesta</td>
@@ -227,7 +287,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach (SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto item in listadoAgrupacionPendiente)
+                                                @foreach (SPS_ListadoPropuestaPreInstruccion_ResultDto item in listadoAgrupacionPendiente)
                                                 {
                                                     <tr>
                                                         <td data-label="#">@contadorAgrupacion</td>

@@ -697,5 +697,18 @@ namespace DataAccessObject
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionUnidadFiscalizable_Result>("SPS_ProcesoFiscalizacionUnidadFiscalizable", preInstruccionIdParameter);
         }
+    
+        public virtual ObjectResult<SPS_ListadoPropuestaPreInstruccion_Result> SPS_ListadoPropuestaPreInstruccion(Nullable<byte> tipoPropuestaId, Nullable<bool> pendiente)
+        {
+            var tipoPropuestaIdParameter = tipoPropuestaId.HasValue ?
+                new ObjectParameter("TipoPropuestaId", tipoPropuestaId) :
+                new ObjectParameter("TipoPropuestaId", typeof(byte));
+    
+            var pendienteParameter = pendiente.HasValue ?
+                new ObjectParameter("Pendiente", pendiente) :
+                new ObjectParameter("Pendiente", typeof(bool));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ListadoPropuestaPreInstruccion_Result>("SPS_ListadoPropuestaPreInstruccion", tipoPropuestaIdParameter, pendienteParameter);
+        }
     }
 }

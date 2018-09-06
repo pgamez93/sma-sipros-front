@@ -453,6 +453,9 @@
     <Compile Include="SPS_ListadoPropuestaAgrupacionPreInstruccion_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="SPS_ListadoPropuestaPreInstruccion_Result.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="SPS_NotificacionUsuario_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

@@ -2700,6 +2700,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_ListadoPropuestaAgrupacionPreInstruccion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="Pendiente" Type="bit" Mode="In" />
         </Function>
+        <Function Name="SPS_ListadoPropuestaPreInstruccion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="TipoPropuestaId" Type="tinyint" Mode="In" />
+          <Parameter Name="Pendiente" Type="bit" Mode="In" />
+        </Function>
         <Function Name="SPS_ListarProcesoSancionBuscadorSafa" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="UnidadFiscalizableId" Type="varchar" Mode="In" />
         </Function>
@@ -5009,10 +5013,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="PreInstruccionPropuestaDevolucion" EntitySet="PreInstruccionPropuestaDevolucion" />
           </AssociationSet>
           <FunctionImport Name="SPS_InformacionInstructorByPreInstruccionId" ReturnType="Collection(SiprosModel.SPS_InformacionInstructorByPreInstruccionId_Result)">
-            <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
+          <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionUnidadFiscalizable_Result)">
-            <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
+          <Parameter Name="PreInstruccionId" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="SPS_ListadoPropuestaPreInstruccion" ReturnType="Collection(SiprosModel.SPS_ListadoPropuestaPreInstruccion_Result)">
+            <Parameter Name="TipoPropuestaId" Mode="In" Type="Byte" />
+            <Parameter Name="Pendiente" Mode="In" Type="Boolean" />
           </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -7049,6 +7057,20 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="UnidadFiscalizableId" Nullable="false" />
           <Property Type="String" Name="UnidadFiscalizableNombre" Nullable="false" MaxLength="386" />
         </ComplexType>
+        <ComplexType Name="SPS_ListadoPropuestaPreInstruccion_Result">
+          <Property Type="Int32" Name="PreInstruccionPropuestaId" Nullable="false" />
+          <Property Type="String" Name="PreInstruccionId" Nullable="true" />
+          <Property Type="Int32" Name="Año" Nullable="true" />
+          <Property Type="DateTime" Name="FechaRegistro" Nullable="false" Precision="23" />
+          <Property Type="Byte" Name="TipoPropuestaId" Nullable="false" />
+          <Property Type="String" Name="TipoPropuesta" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="Detalle" Nullable="false" />
+          <Property Type="String" Name="Responsable" Nullable="true" MaxLength="30" />
+          <Property Type="DateTime" Name="FechaResolucion" Nullable="true" Precision="23" />
+          <Property Type="String" Name="DetalleResolucion" Nullable="false" MaxLength="2500" />
+          <Property Type="String" Name="Resolutor" Nullable="true" MaxLength="30" />
+          <Property Type="Boolean" Name="Resolucion" Nullable="true" />
+        </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8693,6 +8715,24 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="Expediente" ColumnName="Expediente" />
                 <ScalarProperty Name="UnidadFiscalizableId" ColumnName="UnidadFiscalizableId" />
                 <ScalarProperty Name="UnidadFiscalizableNombre" ColumnName="UnidadFiscalizableNombre" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SPS_ListadoPropuestaPreInstruccion" FunctionName="SiprosModel.Store.SPS_ListadoPropuestaPreInstruccion">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_ListadoPropuestaPreInstruccion_Result">
+                <ScalarProperty Name="PreInstruccionPropuestaId" ColumnName="PreInstruccionPropuestaId" />
+                <ScalarProperty Name="PreInstruccionId" ColumnName="PreInstruccionId" />
+                <ScalarProperty Name="Año" ColumnName="Año" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="TipoPropuestaId" ColumnName="TipoPropuestaId" />
+                <ScalarProperty Name="TipoPropuesta" ColumnName="TipoPropuesta" />
+                <ScalarProperty Name="Detalle" ColumnName="Detalle" />
+                <ScalarProperty Name="Responsable" ColumnName="Responsable" />
+                <ScalarProperty Name="FechaResolucion" ColumnName="FechaResolucion" />
+                <ScalarProperty Name="DetalleResolucion" ColumnName="DetalleResolucion" />
+                <ScalarProperty Name="Resolutor" ColumnName="Resolutor" />
+                <ScalarProperty Name="Resolucion" ColumnName="Resolucion" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
