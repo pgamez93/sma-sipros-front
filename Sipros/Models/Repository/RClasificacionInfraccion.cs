@@ -1,7 +1,5 @@
 ﻿using System;
 using DataAccessLayer;
-using System.Diagnostics;
-using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
@@ -18,16 +16,27 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
+        public ClasificacionInfraccionDto GetById(byte id)
+        {
+            try
+            {
+                return clasificacionInfraccionDal.GetById(id);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         public IList<ClasificacionInfraccionDto> FetchAll()
         {
             try
             {
                 return clasificacionInfraccionDal.FetchAll();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
+                throw;
             }
         }
         #endregion

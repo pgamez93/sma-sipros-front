@@ -2325,7 +2325,7 @@
         }
         function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
             var componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
-            return (componenteAfectacion < 1 ? 1 : componenteAfectacion);
+            return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
         }
         function obtenerComponenteAfectacion(numHecho) {
             var valorSeriedad = parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val());
@@ -2341,6 +2341,20 @@
             }
             return beneficioEconomico;
         }
+        function redondearMultaHaciaAbajo(montoUta) {
+            var montoFinal = 0;
+            if (montoUta > 1)
+            {
+                var b = parseFloat(montoUta % 1);
+                if (b < 0.5)
+                    montoFinal = Math.round(montoUta);
+                else if (b >= 0.5)
+                    montoFinal = parseFloat(Math.trunc(montoUta) + 0.5);
+            }
+            else
+                montoFinal = 1;
+            return montoFinal;
+        }
         function calcularMultaFinal(clasificacionInfraccion, componenteAfectacion, beneficioEconomico) {
             var totalMulta = parseFloat(componenteAfectacion + beneficioEconomico);
             switch (clasificacionInfraccion) {
@@ -2354,7 +2368,7 @@
                     totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
                     break;
             }
-            return ((totalMulta >= 10) ? totalMulta.toFixed(0) : totalMulta.toFixed(1));
+            return ((totalMulta >= 10) ? totalMulta.toFixed(0) : redondearMultaHaciaAbajo(totalMulta));
         }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);

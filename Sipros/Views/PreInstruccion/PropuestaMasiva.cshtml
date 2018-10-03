@@ -567,6 +567,30 @@
                 $("#txtBuscadorPreInstruccion").attr("placeholder", "Número de la Pre-Instrucción");
             }
         });
+        function validarTextoBuscadorPreInstruccion() {
+            if (!$('#chbBuscadorPreInstruccion').is(':checked')) {
+                if ($('#txtBuscadorPreInstruccion').val().length > 0) {
+                    if (!$('#txtBuscadorPreInstruccion').val().match(/^[0-9,]+$/)) {
+                        mensajeErrorTooltip('txtBuscadorPreInstruccion', 'Existen caracteres inválidos.', true);
+                        return false;
+                    } else {
+                        mensajeErrorTooltip('txtBuscadorPreInstruccion', '', false);
+                        return true;
+                    }
+                } else {
+                    mensajeErrorTooltip('txtBuscadorPreInstruccion', '', false);
+                    return true;
+                }
+            } else {
+                mensajeErrorTooltip('txtBuscadorPreInstruccion', '', false);
+                return true;
+            }
+        }
+        $('#txtBuscadorPreInstruccion').blur(validarTextoBuscadorPreInstruccion);
+        $('#txtBuscadorPreInstruccion').keyup(validarTextoBuscadorPreInstruccion);
+        $("#txtBuscadorPreInstruccion").bind('paste', function () {
+            validarTextoBuscadorPreInstruccion();
+        });
         $('#btnLimpiarBuscadorPreInstruccion').click(function () {
             $('#txtBuscadorPreInstruccion').val('');
             $('#tblResultadoPreInstruccion tbody').empty();
@@ -629,42 +653,44 @@
         $('#btnBuscarBuscadorPreInstruccion').click(function () {
             var html = "";
             if ($('#txtBuscadorPreInstruccion').val().length > 2) {
-                $('#tblResultadoPreInstruccion tbody').empty();
-                $.ajax({
-                    url: urlBuscarPreInstruccion,
-                    type: 'POST',
-                    data: { busquedaPorId: ($('#chbBuscadorPreInstruccion').is(':checked') ? false : true), textoBusqueda: $('#txtBuscadorPreInstruccion').val().trim(), preinstruccionId: obtenerPreInstruccionId() },
-                    success: function (data) {
-                        if (data.Success === "True") {
-                            if (data.ListadoPreInstruccion != null && data.ListadoPreInstruccion.length > 0) {
-                                $.each(data.ListadoPreInstruccion, function (i, preinstruccion) {
+                if (validarTextoBuscadorPreInstruccion()) {
+                    $('#tblResultadoPreInstruccion tbody').empty();
+                    $.ajax({
+                        url: urlBuscarPreInstruccion,
+                        type: 'POST',
+                        data: { busquedaPorId: ($('#chbBuscadorPreInstruccion').is(':checked') ? false : true), textoBusqueda: $('#txtBuscadorPreInstruccion').val().trim(), preinstruccionId: obtenerPreInstruccionId() },
+                        success: function (data) {
+                            if (data.Success === "True") {
+                                if (data.ListadoPreInstruccion != null && data.ListadoPreInstruccion.length > 0) {
+                                    $.each(data.ListadoPreInstruccion, function (i, preinstruccion) {
+                                        html += "<tr>";
+                                        html += "<td>" + preinstruccion.PreInstruccion.PreInstruccionId + "</td>";
+                                        html += "<td>" + ((preinstruccion.Antecedentes != null) ? obtenerAntecedente(preinstruccion.Antecedentes) : "-") + "</td>";
+                                        html += "<td>" + ((preinstruccion.Personas != null) ? obtenerTitular(preinstruccion.Personas) : "-") + "</td>";
+                                        html += "<td>" + ((preinstruccion.UnidadesFiscalizables != null) ? obtenerUnidadFiscalizable(preinstruccion.UnidadesFiscalizables) : "-") + "</td>";
+                                        html += "<td>" + ((preinstruccion.Estado != null) ? preinstruccion.Estado.Nombre : "-") + "</td>";
+                                        html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.TitularId != null) ? preinstruccion.Encargado.Titular : "-") : "-") + "</td>";
+                                        html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.SuplenteId != null) ? preinstruccion.Encargado.Suplente : "-") : "-") + "</td>";
+                                        html += "<td nowrap><a href='" + (urlFichaPreInstruccion + "/" + preinstruccion.PreInstruccion.PreInstruccionId) + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                        html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPreInstruccion' value='" + preinstruccion.PreInstruccion.PreInstruccionId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                        html += "</tr>";
+                                    });
+                                } else {
                                     html += "<tr>";
-                                    html += "<td>" + preinstruccion.PreInstruccion.PreInstruccionId + "</td>";
-                                    html += "<td>" + ((preinstruccion.Antecedentes != null) ? obtenerAntecedente(preinstruccion.Antecedentes) : "-") + "</td>";
-                                    html += "<td>" + ((preinstruccion.Personas != null) ? obtenerTitular(preinstruccion.Personas) : "-") + "</td>";
-                                    html += "<td>" + ((preinstruccion.UnidadesFiscalizables != null) ? obtenerUnidadFiscalizable(preinstruccion.UnidadesFiscalizables) : "-") + "</td>";
-                                    html += "<td>" + ((preinstruccion.Estado != null) ? preinstruccion.Estado.Nombre : "-") + "</td>";
-                                    html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.TitularId != null) ? preinstruccion.Encargado.Titular : "-") : "-") + "</td>";
-                                    html += "<td>" + ((preinstruccion.Encargado != null) ? ((preinstruccion.Encargado.SuplenteId != null) ? preinstruccion.Encargado.Suplente : "-") : "-") + "</td>";
-                                    html += "<td nowrap><a href='" + (urlFichaPreInstruccion + "/" + preinstruccion.PreInstruccion.PreInstruccionId) + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
-                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPreInstruccion' value='" + preinstruccion.PreInstruccion.PreInstruccionId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "<td colspan='9' style='text-align:center;'>No se han encontrado resultados.</td>";
                                     html += "</tr>";
-                                });
+                                }
+                                $('#tblResultadoPreInstruccion').append(html);
+                                $('#divResultadoPreInstruccion').show();
                             } else {
-                                html += "<tr>";
-                                html += "<td colspan='9' style='text-align:center;'>No se han encontrado resultados.</td>";
-                                html += "</tr>";
+                                mostrarVentanaError(data.Mensaje);
                             }
-                            $('#tblResultadoPreInstruccion').append(html);
-                            $('#divResultadoPreInstruccion').show();
-                        } else {
-                            mostrarVentanaError(data.Mensaje);
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al buscar la pre-instrucción.");
                         }
-                    },
-                    error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al buscar la pre-instrucción.");
-                    }
-                });
+                    });
+                }
             } else {
                 mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
             }

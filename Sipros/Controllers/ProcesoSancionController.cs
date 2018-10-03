@@ -5349,7 +5349,7 @@ namespace Sipros.Controllers
             try
             {
                 var componenteAfectacion = ((valorSeriedad * (1 + Convert.ToDouble(factorIncremento / 100) - (Convert.ToDouble(factorDisminucion / 100)))) * Convert.ToDouble(tamañoEconomico));
-                return (componenteAfectacion < 1 ? 1 : componenteAfectacion);
+                return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
             }
             catch (Exception)
             {
@@ -5852,7 +5852,7 @@ namespace Sipros.Controllers
                     foreach (var modeloSancionHecho in listadoHechoModeloSancion) // Se recorre el listado.
                     {
                         if (modeloSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta) // Se valida que la sanción no sea una multa.
-                            multaTotal += AproximarValorMultaUta(Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se aproxima el valor de la multa.
+                            multaTotal += AproximarValorMultaUta(Convert.ToByte(modeloSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se aproxima el valor de la multa.
                     }
                 }
                 return (multaTotal > 0) ? multaTotal : (double?)null;
@@ -5866,13 +5866,75 @@ namespace Sipros.Controllers
         /// <summary>
         /// Función que se encarga de aproximar el valor de la multa.
         /// </summary>
+        /// <param name="clasificacionInfraccionId">Identificador de la clasificación de la infracción.</param>
         /// <param name="multaUta">Valor de la multa.</param>
         /// <returns></returns>
-        private Double AproximarValorMultaUta(decimal multaUta)
+        private Double AproximarValorMultaUta(byte clasificacionInfraccionId, decimal multaUta)
         {
             try
             {
-                return Convert.ToDouble((multaUta >= 10) ? Math.Round(multaUta) : Math.Round(multaUta, 1));
+                return Convert.ToDouble((multaUta >= 10) ? ValidarClasificacionRangoMulta(clasificacionInfraccionId, Math.Round(multaUta)) : RedondearMultaHaciaAbajo(multaUta));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que valida el valor de la multa asociada a la clasificación de la infracción.
+        /// </summary>
+        /// <param name="clasificacionInfraccionId">Identificador de la clasificación de la infracción.</param>
+        /// <param name="totalMulta">Valor de la multa.</param>
+        /// <returns></returns>
+        private Decimal ValidarClasificacionRangoMulta(byte clasificacionInfraccionId, decimal totalMulta)
+        {
+            try
+            {
+                IClasificacionInfraccion clasificacionInfraccionRepository = new RClasificacionInfraccion(); // Se crea una instancia al repositorio de la tabla ClasificacionInfraccion.
+                switch (clasificacionInfraccionRepository.GetById(clasificacionInfraccionId).CategoriaClasificacionInfraccionId) // Se valida la categoría de la clasificación de la infracción.
+                {
+                    case (byte)EnumCategoriaClasificacionInfraccion.Gravísimas:
+                        totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
+                        break;
+                    case (byte)EnumCategoriaClasificacionInfraccion.Graves:
+                        totalMulta = (5000 < totalMulta) ? 5000 : totalMulta;
+                        break;
+                    case (byte)EnumCategoriaClasificacionInfraccion.Leves:
+                        totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
+                        break;
+                }
+                return totalMulta; // Retorna la multa final.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de redondear la multa hacia abajo, entendiendo que el número más cercano y divisible por 0,5.
+        /// Ejemplo N°1: Multa de 2,8 UTA se redondea a 2,5.
+        /// Ejemplo N°2: Multa de 3.3 UTA se redondea a 3.0.
+        /// </summary>
+        /// <param name="montoUta">Valor de la multa.</param>
+        /// <returns></returns>
+        private static Decimal RedondearMultaHaciaAbajo(decimal montoUta)
+        {
+            try
+            {
+                decimal montoFinal = 0; // Se declara la variable montoFinal.
+                if (montoUta > 1) // Mayor a una 1 UTA.
+                {
+                    double b = Convert.ToDouble(montoUta % 1); // Se obtiene el mod del monto UTA.
+                    if (b < 0.5) // Menor a 0.5
+                        montoFinal = Math.Round(montoUta); // Se redondea a entero.
+                    else if (b >= 0.5) // Mayor o igual a 0.5
+                        montoFinal = Convert.ToDecimal((long)montoUta + 0.5); // Se aproxima al número más cercano y divisible por 0.5.
+                }
+                else // Caso contrario.
+                    montoFinal = 1; // Valor mínimo 1 UTA.
+                return montoFinal; // Retorna el valor final de la multa.
             }
             catch (Exception)
             {
@@ -5950,7 +6012,7 @@ namespace Sipros.Controllers
                 {
                     var procesoSancionHecho = RegistrarProcesoSancionHecho(procesoSancionId, modeloSancionHecho); // Se ingresa un nuevo registro en la tabla ProcesoSancionHecho.
                     if (procesoSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta) // Se valida que la sanción no sea una multa.
-                        RegistrarProcesoSancionHechoMulta(procesoSancionHecho.ProcesoSancionHechoId, Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMulta.
+                        RegistrarProcesoSancionHechoMulta(procesoSancionHecho.ProcesoSancionHechoId, Convert.ToByte(procesoSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMulta.
                     RegistrarProcesoSancionHechoInstrumento(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoInstrumento.
                     RegistrarProcesoSancionHechoMateriaReceptor(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMateriaReceptor.
                 }
@@ -5999,8 +6061,9 @@ namespace Sipros.Controllers
         /// Función que se encarga de ingresar una multa a un hecho determinado.
         /// </summary>
         /// <param name="procesoSancionHechoId">Identificador de la tabla ProcesoSancionHecho.</param>
+        /// <param name="clasificacionInfraccionId">Identificador de la clasificación de la infracción.</param>
         /// <param name="multaUta">Multa asociada al hecho.</param>
-        private void RegistrarProcesoSancionHechoMulta(int procesoSancionHechoId, decimal multaUta)
+        private void RegistrarProcesoSancionHechoMulta(int procesoSancionHechoId, byte clasificacionInfraccionId, decimal multaUta)
         {
             try
             {
@@ -6008,7 +6071,7 @@ namespace Sipros.Controllers
                 var procesoSancionHechoMulta = new ProcesoSancionHechoMultaDto // Se crea una instancia del objeto ProcesoSancionHechoMultaDto.
                 {
                     ProcesoSancionHechoId = procesoSancionHechoId, // Se asocia el identificador del hecho asociado al proceso sancionatorio.
-                    MultaUta = AproximarValorMultaUta(multaUta), // Se asocia el monto en UTA asociada al hecho.
+                    MultaUta = AproximarValorMultaUta(clasificacionInfraccionId, multaUta), // Se asocia el monto en UTA asociada al hecho.
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
                     UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario que realizó la acción.
@@ -6096,19 +6159,7 @@ namespace Sipros.Controllers
             {
                 var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la clasificación.
                 var totalMulta = (CalcularComponenteAfectacionHecho(modeloSancionId, posicionHecho, formCollection) + CalcularBeneficioEconomicoHecho(posicionHecho, formCollection)); // Se calcula la multa total asociada la hecho.
-                switch (ddlClasificacion[posicionHecho]) // Se valida la categoría de la clasificación de la infracción.
-                {
-                    case (byte)EnumCategoriaClasificacionInfraccion.Gravísimas:
-                        totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
-                        break;
-                    case (byte)EnumCategoriaClasificacionInfraccion.Graves:
-                        totalMulta = (5000 < totalMulta) ? 5000 : totalMulta;
-                        break;
-                    case (byte)EnumCategoriaClasificacionInfraccion.Leves:
-                        totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
-                        break;
-                }
-                return totalMulta; // Retorna la multa total asociada la hecho.
+                return AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta)); // Retorna el valor de la multa.
             }
             catch (Exception)
             {

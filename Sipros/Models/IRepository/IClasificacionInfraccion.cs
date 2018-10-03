@@ -9,6 +9,13 @@ namespace Sipros.Models.IRepository
     interface IClasificacionInfraccion
     {
         /// <summary>
+        /// Función que retorna un registro de la tabla ClasificacionInfraccion.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla ClasificacionInfraccion.</param>
+        /// <returns></returns>
+        ClasificacionInfraccionDto GetById(byte id);
+
+        /// <summary>
         /// Función que retorna un listado de las clasificaciones de las infracciones.
         /// </summary>
         /// <returns></returns>
