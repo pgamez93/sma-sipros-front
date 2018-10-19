@@ -5803,8 +5803,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                if (modeloSancionDto.MontoUta != null) // Existe multa asociada al modelo sancionatorio.
-                    ActualizarMultaSancionatorio(modeloSancionDto.ProcesoSancionId, modeloSancionDto.ModeloSancionId); // Se actualiza un registro de la tabla ProcesoSancion.
+                ActualizarMultaSancionatorio(modeloSancionDto.ProcesoSancionId, modeloSancionDto.ModeloSancionId); // Se actualiza un registro de la tabla ProcesoSancion.
                 ActualizarTitularSancionatorio(modeloSancionDto.ProcesoSancionId, modeloSancionDto.ModeloSancionId); // Se actualiza un registro de la tabla ProcesoSancionPersona.
                 ActualizarHechoSancionatorio(modeloSancionDto.ProcesoSancionId, modeloSancionDto.ModeloSancionId);  // Se actualiza un registro de la tabla ProcesoSancionHecho.
             }

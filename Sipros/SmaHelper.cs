@@ -688,7 +688,7 @@ namespace Sipros
                 IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
                 foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
                 {
-                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla AntecedenteProcesoFiscalizacion.
                     try
                     {
                         var respuesta = sisfaRepository.ActualizarEstadoDerivacion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, estadoGeneralId, SmaSeguridad.UserId); // Se actualiza el estado del proceso de fiscalización.
