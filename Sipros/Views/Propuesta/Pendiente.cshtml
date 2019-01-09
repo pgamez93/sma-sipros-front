@@ -76,7 +76,7 @@
                                                         <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                         <td data-label="Propuesta">@item.TipoPropuesta</td>
                                                         <td data-label="Responsable">@item.Responsable</td>
-                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
                                                                 <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
@@ -94,21 +94,13 @@
                                                             <td data-label="Rechazar">
                                                                 <div class="radio">
                                                                     <label>
-                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
+                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId"/>
                                                                         <span class="cr">
                                                                             <i class="cr-icon fa fa-check"></i>
                                                                         </span>
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                        }
-                                                        else if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">&nbsp;</td>
-                                                            <td data-label="Rechazar">&nbsp;</td>
                                                         }
                                                     </tr>
                                                     contadorPreInstruccion++;
@@ -135,7 +127,7 @@
                                                         <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                         <td data-label="Propuesta">@item.TipoPropuesta</td>
                                                         <td data-label="Responsable">@item.Responsable</td>
-                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
                                                                 <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
@@ -160,14 +152,6 @@
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                        }
-                                                        else if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">&nbsp;</td>
-                                                            <td data-label="Rechazar">&nbsp;</td>
                                                         }
                                                     </tr>
                                                     contadorPreInstruccion++;
@@ -216,7 +200,7 @@
                                                         <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                         <td data-label="Propuesta">@item.TipoPropuesta</td>
                                                         <td data-label="Responsable">@item.Responsable</td>
-                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
                                                                 <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
@@ -241,14 +225,6 @@
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                        }
-                                                        else if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">&nbsp;</td>
-                                                            <td data-label="Rechazar">&nbsp;</td>
                                                         }
                                                     </tr>
                                                     contadorAntecedente++;
@@ -319,7 +295,7 @@
                                                             }
                                                         </td>
                                                         <td data-label="Responsable">@item.Responsable</td>
-                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
                                                                 <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
@@ -344,14 +320,6 @@
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                        }
-                                                        else if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">&nbsp;</td>
-                                                            <td data-label="Rechazar">&nbsp;</td>
                                                         }
                                                     </tr>
                                                     contadorAgrupacion++;
@@ -424,7 +392,7 @@
                                                             }
                                                         </td>
                                                         <td data-label="Responsable">@item.Responsable</td>
-                                                        @if ((esJefatura) && (!SmaSeguridad.UserName.Equals(item.Responsable)))
+                                                        @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
                                                                 <a href="@Url.Action("RespuestaPropuestaDenuncia", "Propuesta", new {id = item.DenunciaPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
@@ -449,14 +417,6 @@
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                        }
-                                                        else if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("DetallePropuestaDenuncia", "Propuesta", new {id = item.DenunciaPropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">&nbsp;</td>
-                                                            <td data-label="Rechazar">&nbsp;</td>
                                                         }
                                                     </tr>
                                                     contadorDenuncia++;

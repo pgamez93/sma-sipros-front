@@ -465,7 +465,7 @@
                                                             <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Estado Fiscalía">@item.Estado</td>
                                                             <td data-label="Link">
-                                                                <a class="verDetalleMedida cursor-pointer" medidaId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                             </td>
                                                         </tr>
                                                         contadorMedida++;

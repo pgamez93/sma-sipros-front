@@ -367,7 +367,7 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 var preInstruccion = preInstruccionRepository.Resumen(id); // Se obtiene un resumen de la pre-instrucción.
-                ViewBag.ddlTipoDocumento = new SelectList(preInstruccionTipoDocumentoRepository.FetchAll(ObtenerListadoDocumentoPreInstruccion(preInstruccion.Estado.EstadoId)), "PreInstruccionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documento.
+                ViewBag.ddlTipoDocumento = new SelectList(preInstruccionTipoDocumentoRepository.FetchAll(ObtenerListadoDocumentoPreInstruccion(preInstruccion.Estado.EstadoId, id)), "PreInstruccionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documento.
                 ViewBag.OrdenDocumento = preInstruccionDocumentoRepository.ObtenerProximoOrden(id); // Se obtiene el orden del nuevo documento.
                 return View(preInstruccion); // Se énvía la información de la pre-instrucción al formulario.
             }
@@ -2028,8 +2028,9 @@ namespace Sipros.Controllers
         /// Función que retorna un listado de documentos posibles a subir a una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionEstadoId">Identificador del estado de la pre-instrucción.</param>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId)
+        private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
         {
             try
             {
@@ -2042,8 +2043,15 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.OficiosOrganismosPúblicosSinPreviaSolicitudSma,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDsc,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDfz,
-                    (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional
+                    (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
+                    (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
                 });
+
+                var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+                if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
+                {
+                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
+                }
                 if (preInstruccionEstadoId == (byte) EnumPreInstruccionEstado.RequerimientoInformación)
                 {
                     listadoDocumento.AddRange(

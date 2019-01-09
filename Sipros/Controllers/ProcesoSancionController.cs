@@ -756,7 +756,7 @@ namespace Sipros.Controllers
                         System.IO.File.Move(Path.Combine(rutaDirectorioTemporal, procesoSancionDocumento.InternalFileName), Path.Combine(rutaDirectorioTemporal, procesoSancionDocumento.Orden + "_" + nombreDocumento)); // Se cambia el nombre al documento descomprimido.
                     }
                     else // Archivo normal.
-                        System.IO.File.Copy(rutaDirectorioTemporal, Path.Combine(rutaDirectorioTemporal, procesoSancionDocumento.Orden + "_" + nombreDocumento)); // Se cambia el nombre al documento descomprimido.
+                        System.IO.File.Copy(rutaDocumento, Path.Combine(rutaDirectorioTemporal, procesoSancionDocumento.Orden + "_" + nombreDocumento)); // Se cambia el nombre al documento descomprimido.
                 }
                 GenerarPortadaArchivoConsolidado(procesoSancionRepository.Resumen(id), rutaDirectorioTemporal); // Se debe generar archivo 0 de portada para el archivo consolidado.
                 if (!IonicZip.ComprimirCarpeta(rutaDirectorioTemporal, procesoSancion.Expediente, rutaDirectorioTemporal)) // Se comprime la carpeta temporal con los documentos y se guarda en misma carpeta temporal.
