@@ -35,6 +35,10 @@ namespace Sipros.Models.Enum
         PdcObservacionesDfz = 42,
         PdcObservacionesSma = 43,
         ResoluciónArchivado = 44,
-        DeclaraNoPresentadoPdC = 47
+        DeclaraNoPresentadoPdC = 47,
+        NotificaciónResoluciónFinalAutodenuncia = 48,
+        NotificaciónResoluciónFinalPdC = 49,
+        FechaLímiteDictamen = 50,
+        FechaLímiteAprobaciónRechazoPdC = 51
     }
 }
