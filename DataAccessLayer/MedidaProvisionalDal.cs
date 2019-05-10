@@ -91,19 +91,22 @@ namespace DataAccessLayer
         /// <param name="listadoRegion">Listado de regiones filtradas.</param>
         /// <param name="listadoComuna">Listado de comunas filtradas.</param>
         /// <param name="expediente">Expediente de Fiscalización.</param>
+        /// <param name="expedienteProcesoSancion">Expediente de Proceso Sancion.</param>
         /// <returns></returns>
-        public IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, string listadoRegion, string listadoComuna, string expediente)
+        public IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, string listadoRegion, string listadoComuna, string expediente, string  expedienteProcesoSancion)
         {
             var doc = new XmlDocument();
             var csql = string.Empty;
             try
             {
-                string sql = String.Format("EXEC [Sif].[dbo].[SPS_BuscarMedidaProvisional] {0}, {1}, {2}, {3}, {4}",
+                string sql = String.Format(
+                    "EXEC [Sif].[dbo].[SPS_BuscarMedidaProvisional] {0}, {1}, {2}, {3}, {4}, {5}",
                     !string.IsNullOrEmpty(nombre) ? String.Format("'{0}'", nombre) : "NULL",
                     !string.IsNullOrEmpty(listadoRegion) ? String.Format("'{0}'", listadoRegion) : "NULL",
                     !string.IsNullOrEmpty(listadoComuna) ? String.Format("'{0}'", listadoComuna) : "NULL",
                     "NULL",
-                    !string.IsNullOrEmpty(expediente) ? String.Format("'{0}'", expediente) : "NULL");
+                    !string.IsNullOrEmpty(expediente) ? String.Format("'{0}'", expediente) : "NULL",
+                    !string.IsNullOrEmpty(expedienteProcesoSancion) ? String.Format("'{0}'", expedienteProcesoSancion) : "NULL");
                 using (var ctx = new SiprosEntities())
                     csql = ctx.Database.SqlQuery<String>(sql).SingleOrDefault();
                 if (string.IsNullOrEmpty(csql))
