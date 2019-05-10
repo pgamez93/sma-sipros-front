@@ -39,6 +39,7 @@ namespace Sipros.Controllers
                 ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1); // Se obtiene un listado de sancionatorios asociados al usuario.
                 ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2); // Se obtiene un listado de sancionatorios terminados asociados al usuario.
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3); // Se obtiene un listado de sancionatorios en PdC en ejecución asociados al usuario.
+                ViewBag.ListadoControlPlazosPdcEjecucion = procesoSancionRepository.FetchAllByUsuarioId(1, 4); // Se obtiene un listado de control de plazos para los pdC en ejecucion.
                 ViewBag.ListadoPreInstruccion = preInstruccionRepository.ListadoPreInstruccionAsignado(SmaSeguridad.UserId); // Se obtiene un listado de las pre-instrucciones asociadas al usuario.
                 ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId); // Se obtiene un listado de las notificaciones pendientes del usuario.
                 return View();
