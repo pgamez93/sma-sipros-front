@@ -73,7 +73,7 @@ namespace Sipros.Controllers
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtMedidaProvisional = buscadorMedidaProvisional; // Se asocia el expediente de la medida provisional.
-                ViewBag.txtProcesoSancion = buscadorProcesoSancion; // Se asocia el expediente de la medida provisional.
+                ViewBag.txtProcesoSancion = buscadorProcesoSancion; // Se asocia el expediente de la proceso sancion.
                 return View(medidaProvisionalRepository.BuscarMedidaProvisional(buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorMedidaProvisional, buscadorProcesoSancion));
             }
             catch (Exception ex)
