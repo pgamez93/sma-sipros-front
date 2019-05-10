@@ -64,6 +64,7 @@ namespace Sipros.Controllers
                 var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
                 var buscadorComuna = !string.IsNullOrEmpty(formCollection["ddlComuna"]) ? (int[])formCollection.GetValue("ddlComuna").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las comunas filtradas en el buscador.
                 var buscadorMedidaProvisional = !string.IsNullOrEmpty(formCollection["txtMedidaProvisional"]) ? formCollection["txtMedidaProvisional"].Trim() : null; // Se obtiene el expediente de la medida provisional descrita en el buscador.
+                var buscadorProcesoSancion = !string.IsNullOrEmpty(formCollection["txtProcesoSancion"]) ? formCollection["txtProcesoSancion"].Trim() : null; // Se obtiene el expediente del Procedimiento Sancionatorio descrita en el buscador.
                 var listadoRegion = Diccionario.FetchAllRegion(); // Se obtiene un listado de todas las regiones de Chile.
                 ViewBag.ListadoRegion = listadoRegion; // Se asocia el listado de regiones.
                 ViewBag.ListadoComuna = Diccionario.FetchAllComuna(); // Se obtiene un listado de todas las comunas de Chile.
@@ -72,7 +73,8 @@ namespace Sipros.Controllers
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtMedidaProvisional = buscadorMedidaProvisional; // Se asocia el expediente de la medida provisional.
-                return View(medidaProvisionalRepository.BuscarMedidaProvisional(buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorMedidaProvisional));
+                ViewBag.txtProcesoSancion = buscadorProcesoSancion; // Se asocia el expediente de la proceso sancion.
+                return View(medidaProvisionalRepository.BuscarMedidaProvisional(buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorMedidaProvisional, buscadorProcesoSancion));
             }
             catch (Exception ex)
             {

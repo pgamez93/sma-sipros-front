@@ -65,7 +65,12 @@
                                     @Html.TextBox("txtMedidaProvisional", null, new { @class = "form-control", @placeholder = "Ingresar datos" })
                                 </div>
                             </div>
-
+                            <div class="form-group">
+                                @Html.Label("txtProcesoSancion", "Expediente Procedimiento Sancionatorio", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.TextBox("txtProcesoSancion", null, new { @class = "form-control", @placeholder = "Ingresar datos" })
+                                </div>
+                            </div>
                             <button class="btn btn-default pull-right" type="button" id="btnLimpiar">Reiniciar Búsqueda</button>
                             <button class="btn btn-default pull-right hidden-mobile" id="btnEnviar">Buscar</button>
                             <div class="clearfix"></div>
@@ -103,6 +108,7 @@
             $("#txtNombre").val("");
             $('.selectpicker').selectpicker('deselectAll');
             $("#txtMedidaProvisional").val("");
+            $("#txtProcesoSancion").val("");
         });
         $('#ddlRegion').change(function () {
             var regiones = $("#ddlRegion").val(), info = "";
@@ -139,7 +145,7 @@
             $("#ddlComuna").selectpicker('refresh');
         });
         $('#btnEnviar').click(function(e) {
-            if ($("#txtNombre").val() === "" && $("#ddlRegion").val() === null && $("#ddlComuna").val() === null && $("#txtMedidaProvisional").val() === "") {
+            if ($("#txtNombre").val() === "" && $("#ddlRegion").val() === null && $("#ddlComuna").val() === null && $("#txtMedidaProvisional").val() === "" && $("#txtProcesoSancion").val() === "") {
                 $('#myModal').modal();
                 e.preventDefault();
             } else {

@@ -55,11 +55,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, int[] listadoRegion, int[] listadoComuna, string expediente)
+        public IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, int[] listadoRegion, int[] listadoComuna, string expediente, string expedienteProcesoSancion)
         {
             try
             {
-                return medidaProvisionalDal.BuscarMedidaProvisional(nombre, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, expediente);
+                return medidaProvisionalDal.BuscarMedidaProvisional(nombre, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, expediente, expedienteProcesoSancion);
             }
             catch (Exception ex)
             {
