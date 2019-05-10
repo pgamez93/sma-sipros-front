@@ -1786,7 +1786,7 @@ namespace Sipros.Controllers
             try
             {
                 bool actualizarSancionatorio = true; // Se declara variable que indica actualizar un proceso sancionatorio.
-                DateTime fechalimite, fechaLimitePresentacionPdC, fechaLimiteDescargos; // Se declaran variables de fechas a utilizar.
+                DateTime fechalimite, fechaLimitePresentacionPdC, fechaLimiteDescargos,fechaLimiteDictamen; // Se declaran variables de fechas a utilizar.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 switch (procesoSancionTipoDocumentoId) // Se valida el tipo de documento.
                 {
@@ -1804,6 +1804,10 @@ namespace Sipros.Controllers
                         fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15); // Se genera la fecha límite de presentación de descargos.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la fecha límite de descargos.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
+
+                        fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen); // Se ingresa la fecha límite dictamen.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
