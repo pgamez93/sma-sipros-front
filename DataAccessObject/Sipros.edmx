@@ -6060,13 +6060,13 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="DiasDesdePdCAprobacion" Nullable="true" />
           <Property Type="Boolean" Name="ProcesoPublico" Nullable="false" />
           <Property Type="String" Name="Encargados" Nullable="false" MaxLength="1" />
-          <Property Type="DateTime" Name="FechaNotifFormulacionCargos" Nullable="false" Precision="23" />
-          <Property Type="DateTime" Name="FechaLimiteDictamen" Nullable="false" Precision="23" />
-          <Property Type="Int32" Name="DiasRestantesDictamen" Nullable="false" />
-          <Property Type="DateTime" Name="FechaLimitePDC" Nullable="false" Precision="23" />
-          <Property Type="Int32" Name="DiasRestantesPDC" Nullable="false" />
-          <Property Type="Int32" Name="DiasHabilesFAPDC" Nullable="false" />
-          <Property Type="Int32" Name="Suspencion" Nullable="false" />
+          <Property Type="DateTime" Name="FechaNotifFormulacionCargos" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="FechaLimiteDictamen" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="DiasRestantesDictamen" Nullable="true" />
+          <Property Type="DateTime" Name="FechaLimitePDC" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="DiasRestantesPDC" Nullable="true" />
+          <Property Type="Int32" Name="DiasHabilesFAPDC" Nullable="true" />
+          <Property Type="Boolean" Name="Suspencion" Nullable="true" />
         </ComplexType>
         <ComplexType Name="SPS_PreInstruccionAsignado_Result">
           <Property Type="Int32" Name="PreInstruccionId" Nullable="false" />

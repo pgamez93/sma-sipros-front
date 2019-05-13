@@ -24,12 +24,12 @@ namespace DataAccessObject
         public Nullable<int> DiasDesdePdCAprobacion { get; set; }
         public bool ProcesoPublico { get; set; }
         public string Encargados { get; set; }
-        public System.DateTime FechaNotifFormulacionCargos { get; set; }
-        public System.DateTime FechaLimiteDictamen { get; set; }
-        public int DiasRestantesDictamen { get; set; }
-        public System.DateTime FechaLimitePDC { get; set; }
-        public int DiasRestantesPDC { get; set; }
-        public int DiasHabilesFAPDC { get; set; }
-        public int Suspencion { get; set; }
+        public Nullable<System.DateTime> FechaNotifFormulacionCargos { get; set; }
+        public Nullable<System.DateTime> FechaLimiteDictamen { get; set; }
+        public Nullable<int> DiasRestantesDictamen { get; set; }
+        public Nullable<System.DateTime> FechaLimitePDC { get; set; }
+        public Nullable<int> DiasRestantesPDC { get; set; }
+        public Nullable<int> DiasHabilesFAPDC { get; set; }
+        public Nullable<bool> Suspencion { get; set; }
     }
 }
