@@ -3,12 +3,14 @@
 
 @{
     ViewBag.Title = "Inicio";
-    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1;
+    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1, cont5 = 1;
     IList<SPS_NotificacionUsuario_ResultDto> listadoNotificacion = ViewBag.Notificacion;
     IList<SPS_PreInstruccionAsignado_ResultDto> listadoPreInstruccion = ViewBag.ListadoPreInstruccion;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorio = ViewBag.ListadoSancionatorio;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioTerminado = ViewBag.ListadoSancionatorioTerminado;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioPdcAprobado = ViewBag.ListadoSancionatorioPdcAprobado;
+
+    IList<SPS_PanelControlSancionatorio_ResultDto> listadoControlPlazosPdcEjecucion = ViewBag.ListadoControlPlazosPdcEjecucion;
 }
 
 @if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita })) == false)
@@ -27,6 +29,7 @@
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-folder"></i> Control de Plazos (@listadoControlPlazosPdcEjecucion.Count())</a></li>
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
@@ -374,6 +377,76 @@
                                             </div>
                                         }
                                     </div>
+                                    <div id="control-plazos" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        @if (listadoControlPlazosPdcEjecucion.Any())
+                                        {
+                                            <table id="tblProcesoSancionEjecucion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Estado</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Titular</th>
+                                                        <th>Encargados</th>
+                                                        <th>Fecha Formulación de Cargo</th>
+                                                        <th>Fecha Notificación Formulación de Cargos</th>
+                                                        <th>Fecha Límite Dictamen</th>
+                                                        <th>Días restantes para Dictamen</th>
+                                                        <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                        <th>Días restantes para PDC</th>
+                                                        <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
+                                                        <th>Suspensión</th>
+                                                        <th>Detalles</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazosPdcEjecucion)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont5</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
+                                                            <td data-label="Titular">@procesoSancion.Titular</td>
+                                                            <td data-label="Encargados">@procesoSancion.Encargados</td>
+                                                            <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaNotifFormulacionCargos</td>
+                                                            <td data-label="Fecha Notificación Formulación de Cargos">@procesoSancion.FechaNotifFormulacionCargos</td>
+                                                            <td data-label="Fecha Límite Dictamen">@procesoSancion.FechaLimiteDictamen</td>
+                                                            <td data-label="Días restantes para Dictamen">@procesoSancion.DiasRestantesDictamen</td>
+                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)" >@procesoSancion.FechaLimitePDC</td>
+                                                            <td data-label="Días restantes para PDC">@procesoSancion.DiasRestantesPDC</td>
+                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@procesoSancion.DiasHabilesFAPDC</td>
+                                                            
+
+                                                            @if (@procesoSancion.Suspencion == true)
+                                                            {
+                                                                <td data-label="Suspensión">SI</td>
+                                                            }
+                                                            else
+                                                            {
+                                                                <td data-label="Suspensión">NO</td>
+                                                            }
+                                                            
+
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont5++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info" role="alert">
+                                                No tiene control de plazos para visualizar.
+                                            </div>
+                                        }
+                                    </div>
+
                                     <div id="notificaciones" class="tab-pane fade in">
                                         <div class="top-buffer"></div>
                                         @if (listadoNotificacion.Any())
