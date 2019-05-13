@@ -1786,11 +1786,12 @@ namespace Sipros.Controllers
             try
             {
                 bool actualizarSancionatorio = true; // Se declara variable que indica actualizar un proceso sancionatorio.
-                DateTime fechalimite, fechaLimitePresentacionPdC, fechaLimiteDescargos,fechaLimiteDictamen, fechaLimiteAprobacionRechazoPdc; // Se declaran variables de fechas a utilizar.
+                DateTime fechalimite, fechaLimitePresentacionPdC, fechaLimiteDescargos; // Se declaran variables de fechas a utilizar.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 switch (procesoSancionTipoDocumentoId) // Se valida el tipo de documento.
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
+                        DateTime fechaLimiteDictamen; // Se declara fecha a utilizar.
                         var fechaNotificacionFdC = fechaDocumento; // Se declara la fecha de notificación de la formulación de cargos.
                         var tipoNotificacionFdC = Convert.ToBoolean(formCollection["rdoTipoNotificacion"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
                         if (!tipoNotificacionFdC) // Notificación Carta Certificada.
@@ -1846,16 +1847,15 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
+                        DateTime fechaLimiteAprobacionRechazoPdc; // Se declara fecha a utilizar.
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcAnálisis; // Se cambia el estado del proceso sancionatorio.
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del programa de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Presentación de PdC", "Se presenta el programa de cumplimiento, en el cual el infractor propone una serie de medidas correctivas para que sean evaluadas por la SMA.", true); // Se genera una bitácora en el proceso sancionatorio.
                         IngresarProcesoSancionProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDocumentoRepository.Get(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC).ProcesoSancionDocumentoId, Convert.ToBoolean(formCollection["rdoAsistenciaTitular"])); // Se ingresa un registro en la tabla ProcesoSancionProgramaCumplimiento.
-
-                        fechaLimiteAprobacionRechazoPdc = Diccionario.SumarDiaHabil(fechaDocumento, 60); // Se genera la fecha límite 
+                        fechaLimiteAprobacionRechazoPdc = Diccionario.SumarDiaHabil(fechaDocumento, 60); // Se genera la fecha límite para Aprobacion o Rechazo de  Pdc
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteAprobaciónRechazoPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteAprobacionRechazoPdc); // Se ingresa la fecha límite de Aprobación o Rechazo del PDC.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteAprobacionRechazoPdc, "Fecha Límite Aprobación o Rechazo PDC", " Fecha límite que tiene DSC para aprobar o rechazar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
-
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PdcRefundido:
                         procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
