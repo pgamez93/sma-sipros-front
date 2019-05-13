@@ -302,15 +302,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionNoAsignado_Result>("SPS_ProcesoFiscalizacionNoAsignado");
         }
     
-        public virtual ObjectResult<SPI_AntecedenteDenuncia_Result> SPI_AntecedenteDenuncia(Nullable<int> denunciaPropuestaId)
-        {
-            var denunciaPropuestaIdParameter = denunciaPropuestaId.HasValue ?
-                new ObjectParameter("DenunciaPropuestaId", denunciaPropuestaId) :
-                new ObjectParameter("DenunciaPropuestaId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_AntecedenteDenuncia_Result>("SPI_AntecedenteDenuncia", denunciaPropuestaIdParameter);
-        }
-    
         public virtual ObjectResult<SPI_PreInstruccionMasivo_Result> SPI_PreInstruccionMasivo(Nullable<int> instructorId, Nullable<int> suplenteId, Nullable<int> tecnicoId, string procesosFiscalizacion, Nullable<int> usuarioId)
         {
             var instructorIdParameter = instructorId.HasValue ?
@@ -711,142 +702,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ListadoPropuestaPreInstruccion_Result>("SPS_ListadoPropuestaPreInstruccion", tipoPropuestaIdParameter, pendienteParameter);
         }
     
-        public virtual ObjectResult<f_A_SPS_BuscarProcesoFiscalizacion_Result> f_A_SPS_BuscarProcesoFiscalizacion(string nombre, string regiones, string comunas, Nullable<System.DateTime> fechaInicio, Nullable<System.DateTime> fechaTermino, string estado, string expediente)
-        {
-            var nombreParameter = nombre != null ?
-                new ObjectParameter("nombre", nombre) :
-                new ObjectParameter("nombre", typeof(string));
-    
-            var regionesParameter = regiones != null ?
-                new ObjectParameter("regiones", regiones) :
-                new ObjectParameter("regiones", typeof(string));
-    
-            var comunasParameter = comunas != null ?
-                new ObjectParameter("comunas", comunas) :
-                new ObjectParameter("comunas", typeof(string));
-    
-            var fechaInicioParameter = fechaInicio.HasValue ?
-                new ObjectParameter("fechaInicio", fechaInicio) :
-                new ObjectParameter("fechaInicio", typeof(System.DateTime));
-    
-            var fechaTerminoParameter = fechaTermino.HasValue ?
-                new ObjectParameter("fechaTermino", fechaTermino) :
-                new ObjectParameter("fechaTermino", typeof(System.DateTime));
-    
-            var estadoParameter = estado != null ?
-                new ObjectParameter("estado", estado) :
-                new ObjectParameter("estado", typeof(string));
-    
-            var expedienteParameter = expediente != null ?
-                new ObjectParameter("expediente", expediente) :
-                new ObjectParameter("expediente", typeof(string));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<f_A_SPS_BuscarProcesoFiscalizacion_Result>("f_A_SPS_BuscarProcesoFiscalizacion", nombreParameter, regionesParameter, comunasParameter, fechaInicioParameter, fechaTerminoParameter, estadoParameter, expedienteParameter);
-        }
-    
-        public virtual int sp_alterdiagram(string diagramname, Nullable<int> owner_id, Nullable<int> version, byte[] definition)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            var versionParameter = version.HasValue ?
-                new ObjectParameter("version", version) :
-                new ObjectParameter("version", typeof(int));
-    
-            var definitionParameter = definition != null ?
-                new ObjectParameter("definition", definition) :
-                new ObjectParameter("definition", typeof(byte[]));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_alterdiagram", diagramnameParameter, owner_idParameter, versionParameter, definitionParameter);
-        }
-    
-        public virtual int sp_creatediagram(string diagramname, Nullable<int> owner_id, Nullable<int> version, byte[] definition)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            var versionParameter = version.HasValue ?
-                new ObjectParameter("version", version) :
-                new ObjectParameter("version", typeof(int));
-    
-            var definitionParameter = definition != null ?
-                new ObjectParameter("definition", definition) :
-                new ObjectParameter("definition", typeof(byte[]));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_creatediagram", diagramnameParameter, owner_idParameter, versionParameter, definitionParameter);
-        }
-    
-        public virtual int sp_dropdiagram(string diagramname, Nullable<int> owner_id)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_dropdiagram", diagramnameParameter, owner_idParameter);
-        }
-    
-        public virtual ObjectResult<sp_helpdiagramdefinition_Result> sp_helpdiagramdefinition(string diagramname, Nullable<int> owner_id)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<sp_helpdiagramdefinition_Result>("sp_helpdiagramdefinition", diagramnameParameter, owner_idParameter);
-        }
-    
-        public virtual ObjectResult<sp_helpdiagrams_Result> sp_helpdiagrams(string diagramname, Nullable<int> owner_id)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<sp_helpdiagrams_Result>("sp_helpdiagrams", diagramnameParameter, owner_idParameter);
-        }
-    
-        public virtual int sp_renamediagram(string diagramname, Nullable<int> owner_id, string new_diagramname)
-        {
-            var diagramnameParameter = diagramname != null ?
-                new ObjectParameter("diagramname", diagramname) :
-                new ObjectParameter("diagramname", typeof(string));
-    
-            var owner_idParameter = owner_id.HasValue ?
-                new ObjectParameter("owner_id", owner_id) :
-                new ObjectParameter("owner_id", typeof(int));
-    
-            var new_diagramnameParameter = new_diagramname != null ?
-                new ObjectParameter("new_diagramname", new_diagramname) :
-                new ObjectParameter("new_diagramname", typeof(string));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_renamediagram", diagramnameParameter, owner_idParameter, new_diagramnameParameter);
-        }
-    
-        public virtual int sp_upgraddiagrams()
-        {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("sp_upgraddiagrams");
-        }
-    
         public virtual int SPI_AlertaReservaExpedienteSancionatorio()
         {
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPI_AlertaReservaExpedienteSancionatorio");
@@ -898,6 +753,15 @@ namespace DataAccessObject
         public virtual int SPU_LiberarReservaExpedienteSancionatorio()
         {
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_LiberarReservaExpedienteSancionatorio");
+        }
+    
+        public virtual ObjectResult<SPI_AntecedenteDenuncia_Result> SPI_AntecedenteDenuncia(Nullable<int> denunciaPropuestaId)
+        {
+            var denunciaPropuestaIdParameter = denunciaPropuestaId.HasValue ?
+                new ObjectParameter("DenunciaPropuestaId", denunciaPropuestaId) :
+                new ObjectParameter("DenunciaPropuestaId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_AntecedenteDenuncia_Result>("SPI_AntecedenteDenuncia", denunciaPropuestaIdParameter);
         }
     }
 }

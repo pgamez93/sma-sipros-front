@@ -2595,59 +2595,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Function Name="f_A_SPS_BuscarProcesoFiscalizacion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" StoreFunctionName="(A)SPS_BuscarProcesoFiscalizacion">
-          <Parameter Name="nombre" Type="varchar" Mode="In" />
-          <Parameter Name="regiones" Type="varchar" Mode="In" />
-          <Parameter Name="comunas" Type="varchar" Mode="In" />
-          <Parameter Name="fechaInicio" Type="date" Mode="In" />
-          <Parameter Name="fechaTermino" Type="date" Mode="In" />
-          <Parameter Name="estado" Type="varchar" Mode="In" />
-          <Parameter Name="expediente" Type="varchar" Mode="In" />
-        </Function>
-        <Function Name="fn_diagramobjects" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="int" />
-        <Function Name="fnu_ExpedienteAño" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="varchar">
-          <Parameter Name="Str" Type="varchar(max)" Mode="In" />
-        </Function>
-        <Function Name="fnu_ExpedienteNumero" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="varchar">
-          <Parameter Name="Str" Type="varchar(max)" Mode="In" />
-        </Function>
-        <Function Name="fnu_ExpedienteTipo" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="varchar">
-          <Parameter Name="Str" Type="varchar(max)" Mode="In" />
-        </Function>
-        <Function Name="fnu_SeparaNro" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="varchar">
-          <Parameter Name="input" Type="float" Mode="In" />
-        </Function>
-        <Function Name="sp_alterdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-          <Parameter Name="version" Type="int" Mode="In" />
-          <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
-        </Function>
-        <Function Name="sp_creatediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-          <Parameter Name="version" Type="int" Mode="In" />
-          <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
-        </Function>
-        <Function Name="sp_dropdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-        </Function>
-        <Function Name="sp_helpdiagramdefinition" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-        </Function>
-        <Function Name="sp_helpdiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-        </Function>
-        <Function Name="sp_renamediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
-          <Parameter Name="owner_id" Type="int" Mode="In" />
-          <Parameter Name="new_diagramname" Type="nvarchar" Mode="In" />
-        </Function>
-        <Function Name="sp_upgraddiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPI_AlertaReservaExpedienteSancionatorio" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="SPI_AntecedenteDenuncia" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="DenunciaPropuestaId" Type="int" Mode="In" />
         </Function>
@@ -2678,7 +2625,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="ProcesosFiscalizacion" Type="varchar" Mode="In" />
           <Parameter Name="UsuarioId" Type="int" Mode="In" />
         </Function>
-        <Function Name="SPI_ProcesoFiscalizacionNoAsignado" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="SPI_SIF_HistorialDescargaDocumento" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="ModuloTipoDocumentoId" Type="tinyint" Mode="In" />
           <Parameter Name="DocumentoId" Type="int" Mode="In" />
@@ -2804,7 +2750,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_PreInstruccionLiviano" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="int" Mode="In" />
         </Function>
-        <Function Name="SPS_ProcesoFiscalizacionNoAsignado" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="varchar" Mode="In" />
         </Function>
@@ -2826,12 +2771,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_ProgramaCumplimientoByProcesoFiscalizacionId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="ProcesoFiscalizacionId" Type="int" Mode="In" />
         </Function>
-        <Function Name="SPU_CambioEstadoAReposicionPendiente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPU_CambioEstadoAResolucionSancionatoriaPendiente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPU_CambioEstadoDictamenEnProceso" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPU_CambioEstadoDictamenPendiente" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPU_CambioEstadoTerminoProbatorioConcluido" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
-        <Function Name="SPU_LiberarReservaExpedienteSancionatorio" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <EntityContainer Name="SiprosModelStoreContainer">
           <EntitySet Name="AntecedenteDenuncia" EntityType="Self.AntecedenteDenuncia" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="AntecedenteEstado" EntityType="Self.AntecedenteEstado" Schema="dbo" store:Type="Tables" />
@@ -4645,9 +4584,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="SPS_ProcesoFiscalizacionNoAsignado" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result)" />
-          <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
-          <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
-          </FunctionImport>
           <FunctionImport Name="SPI_PreInstruccionMasivo" ReturnType="Collection(SiprosModel.SPI_PreInstruccionMasivo_Result)">
             <Parameter Name="InstructorId" Mode="In" Type="Int32" />
             <Parameter Name="SuplenteId" Mode="In" Type="Int32" />
@@ -5086,45 +5022,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <Parameter Name="TipoPropuestaId" Mode="In" Type="Byte" />
             <Parameter Name="Pendiente" Mode="In" Type="Boolean" />
           </FunctionImport>
-          <FunctionImport Name="f_A_SPS_BuscarProcesoFiscalizacion" ReturnType="Collection(SiprosModel.f_A_SPS_BuscarProcesoFiscalizacion_Result)">
-            <Parameter Name="nombre" Mode="In" Type="String" />
-            <Parameter Name="regiones" Mode="In" Type="String" />
-            <Parameter Name="comunas" Mode="In" Type="String" />
-            <Parameter Name="fechaInicio" Mode="In" Type="DateTime" />
-            <Parameter Name="fechaTermino" Mode="In" Type="DateTime" />
-            <Parameter Name="estado" Mode="In" Type="String" />
-            <Parameter Name="expediente" Mode="In" Type="String" />
-          </FunctionImport>
-          <FunctionImport Name="sp_alterdiagram">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-            <Parameter Name="version" Mode="In" Type="Int32" />
-            <Parameter Name="definition" Mode="In" Type="Binary" />
-          </FunctionImport>
-          <FunctionImport Name="sp_creatediagram">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-            <Parameter Name="version" Mode="In" Type="Int32" />
-            <Parameter Name="definition" Mode="In" Type="Binary" />
-          </FunctionImport>
-          <FunctionImport Name="sp_dropdiagram">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-          </FunctionImport>
-          <FunctionImport Name="sp_helpdiagramdefinition" ReturnType="Collection(SiprosModel.sp_helpdiagramdefinition_Result)">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-          </FunctionImport>
-          <FunctionImport Name="sp_helpdiagrams" ReturnType="Collection(SiprosModel.sp_helpdiagrams_Result)">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-          </FunctionImport>
-          <FunctionImport Name="sp_renamediagram">
-            <Parameter Name="diagramname" Mode="In" Type="String" />
-            <Parameter Name="owner_id" Mode="In" Type="Int32" />
-            <Parameter Name="new_diagramname" Mode="In" Type="String" />
-          </FunctionImport>
-          <FunctionImport Name="sp_upgraddiagrams" />
           <FunctionImport Name="SPI_AlertaReservaExpedienteSancionatorio" />
           <FunctionImport Name="SPI_ClonarModeloSancion" ReturnType="Collection(SiprosModel.SPI_ClonarModeloSancion_Result)">
             <Parameter Name="ModeloSancionOrigenId" Mode="In" Type="Int32" />
@@ -5137,6 +5034,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPU_CambioEstadoDictamenPendiente" />
           <FunctionImport Name="SPU_CambioEstadoTerminoProbatorioConcluido" />
           <FunctionImport Name="SPU_LiberarReservaExpedienteSancionatorio" />
+          <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
+            <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
+          </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -5602,10 +5502,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="UnidadFiscalizableId" Nullable="false" />
           <Property Type="String" Name="Persona" Nullable="false" />
           <Property Type="String" Name="Tipo" Nullable="false" MaxLength="4" />
-        </ComplexType>
-        <ComplexType Name="SPI_AntecedenteDenuncia_Result">
-          <Property Type="Int32" Name="Estado" Nullable="false" />
-          <Property Type="String" Name="Mensaje" Nullable="true" MaxLength="200" />
         </ComplexType>
         <ComplexType Name="SPI_PreInstruccionMasivo_Result">
           <Property Type="Int32" Name="Estado" Nullable="false" />
@@ -7194,30 +7090,13 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="Resolutor" Nullable="true" MaxLength="30" />
           <Property Type="Boolean" Name="Resolucion" Nullable="true" />
         </ComplexType>
-        <ComplexType Name="f_A_SPS_BuscarProcesoFiscalizacion_Result">
-          <Property Type="Int32" Name="ProcesoFiscalizacionId" Nullable="false" />
-          <Property Type="DateTime" Name="FechaRegistro" Nullable="false" Precision="23" />
-          <Property Type="Boolean" Name="ProcesoPublico" Nullable="false" />
-          <Property Type="String" Name="Expediente" Nullable="true" MaxLength="50" />
-          <Property Type="String" Name="UnidadFiscalizable" Nullable="true" MaxLength="Max" />
-          <Property Type="String" Name="Personas" Nullable="true" MaxLength="Max" />
-          <Property Type="String" Name="EstadoSancion" Nullable="true" MaxLength="21" />
-          <Property Type="String" Name="EstadoFiscalizacion" Nullable="true" MaxLength="100" />
-        </ComplexType>
-        <ComplexType Name="sp_helpdiagramdefinition_Result">
-          <Property Type="Int32" Name="version" Nullable="true" />
-          <Property Type="Binary" Name="definition" Nullable="true" />
-        </ComplexType>
-        <ComplexType Name="sp_helpdiagrams_Result">
-          <Property Type="String" Name="Database" Nullable="true" MaxLength="128" />
-          <Property Type="String" Name="Name" Nullable="false" MaxLength="128" />
-          <Property Type="Int32" Name="ID" Nullable="false" />
-          <Property Type="String" Name="Owner" Nullable="true" MaxLength="128" />
-          <Property Type="Int32" Name="OwnerID" Nullable="false" />
-        </ComplexType>
         <ComplexType Name="SPI_ClonarModeloSancion_Result">
           <Property Type="Int32" Name="Estado" Nullable="false" />
           <Property Type="String" Name="Mensaje" Nullable="true" MaxLength="200" />
+        </ComplexType>
+        <ComplexType Name="SPI_AntecedenteDenuncia_Result">
+          <Property Type="Int32" Name="Estado" Nullable="false" />
+          <Property Type="String" Name="Mensaje" Nullable="false" MaxLength="1" />
         </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
@@ -8122,28 +8001,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPS_ProcesoFiscalizacionNoAsignado" FunctionName="SiprosModel.Store.SPS_ProcesoFiscalizacionNoAsignado">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result">
-                <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
-                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
-                <ScalarProperty Name="FechaIngreso" ColumnName="FechaIngreso" />
-                <ScalarProperty Name="Estado" ColumnName="Estado" />
-                <ScalarProperty Name="UnidadFiscalizable" ColumnName="UnidadFiscalizable" />
-                <ScalarProperty Name="UnidadFiscalizableId" ColumnName="UnidadFiscalizableId" />
-                <ScalarProperty Name="Persona" ColumnName="Persona" />
-                <ScalarProperty Name="Tipo" ColumnName="Tipo" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPI_AntecedenteDenuncia" FunctionName="SiprosModel.Store.SPI_AntecedenteDenuncia">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.SPI_AntecedenteDenuncia_Result">
-                <ScalarProperty Name="Estado" ColumnName="Estado" />
-                <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="SPI_PreInstruccionMasivo" FunctionName="SiprosModel.Store.SPI_PreInstruccionMasivo">
             <ResultMapping>
               <ComplexTypeMapping TypeName="SiprosModel.SPI_PreInstruccionMasivo_Result">
@@ -8892,45 +8749,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="f_A_SPS_BuscarProcesoFiscalizacion" FunctionName="SiprosModel.Store.f_A_SPS_BuscarProcesoFiscalizacion">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.f_A_SPS_BuscarProcesoFiscalizacion_Result">
-                <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
-                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
-                <ScalarProperty Name="ProcesoPublico" ColumnName="ProcesoPublico" />
-                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
-                <ScalarProperty Name="UnidadFiscalizable" ColumnName="UnidadFiscalizable" />
-                <ScalarProperty Name="Personas" ColumnName="Personas" />
-                <ScalarProperty Name="EstadoSancion" ColumnName="EstadoSancion" />
-                <ScalarProperty Name="EstadoFiscalizacion" ColumnName="EstadoFiscalizacion" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="sp_alterdiagram" FunctionName="SiprosModel.Store.sp_alterdiagram" />
-          <FunctionImportMapping FunctionImportName="sp_creatediagram" FunctionName="SiprosModel.Store.sp_creatediagram" />
-          <FunctionImportMapping FunctionImportName="sp_dropdiagram" FunctionName="SiprosModel.Store.sp_dropdiagram" />
-          <FunctionImportMapping FunctionImportName="sp_helpdiagramdefinition" FunctionName="SiprosModel.Store.sp_helpdiagramdefinition">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.sp_helpdiagramdefinition_Result">
-                <ScalarProperty Name="version" ColumnName="version" />
-                <ScalarProperty Name="definition" ColumnName="definition" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="sp_helpdiagrams" FunctionName="SiprosModel.Store.sp_helpdiagrams">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.sp_helpdiagrams_Result">
-                <ScalarProperty Name="Database" ColumnName="Database" />
-                <ScalarProperty Name="Name" ColumnName="Name" />
-                <ScalarProperty Name="ID" ColumnName="ID" />
-                <ScalarProperty Name="Owner" ColumnName="Owner" />
-                <ScalarProperty Name="OwnerID" ColumnName="OwnerID" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="sp_renamediagram" FunctionName="SiprosModel.Store.sp_renamediagram" />
-          <FunctionImportMapping FunctionImportName="sp_upgraddiagrams" FunctionName="SiprosModel.Store.sp_upgraddiagrams" />
-          <FunctionImportMapping FunctionImportName="SPI_AlertaReservaExpedienteSancionatorio" FunctionName="SiprosModel.Store.SPI_AlertaReservaExpedienteSancionatorio" />
           <FunctionImportMapping FunctionImportName="SPI_ClonarModeloSancion" FunctionName="SiprosModel.Store.SPI_ClonarModeloSancion">
             <ResultMapping>
               <ComplexTypeMapping TypeName="SiprosModel.SPI_ClonarModeloSancion_Result">
@@ -8939,13 +8757,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPI_ProcesoFiscalizacionNoAsignado" FunctionName="SiprosModel.Store.SPI_ProcesoFiscalizacionNoAsignado" />
-          <FunctionImportMapping FunctionImportName="SPU_CambioEstadoAReposicionPendiente" FunctionName="SiprosModel.Store.SPU_CambioEstadoAReposicionPendiente" />
-          <FunctionImportMapping FunctionImportName="SPU_CambioEstadoAResolucionSancionatoriaPendiente" FunctionName="SiprosModel.Store.SPU_CambioEstadoAResolucionSancionatoriaPendiente" />
-          <FunctionImportMapping FunctionImportName="SPU_CambioEstadoDictamenEnProceso" FunctionName="SiprosModel.Store.SPU_CambioEstadoDictamenEnProceso" />
-          <FunctionImportMapping FunctionImportName="SPU_CambioEstadoDictamenPendiente" FunctionName="SiprosModel.Store.SPU_CambioEstadoDictamenPendiente" />
-          <FunctionImportMapping FunctionImportName="SPU_CambioEstadoTerminoProbatorioConcluido" FunctionName="SiprosModel.Store.SPU_CambioEstadoTerminoProbatorioConcluido" />
-          <FunctionImportMapping FunctionImportName="SPU_LiberarReservaExpedienteSancionatorio" FunctionName="SiprosModel.Store.SPU_LiberarReservaExpedienteSancionatorio" />
+          <FunctionImportMapping FunctionImportName="SPI_AntecedenteDenuncia" FunctionName="SiprosModel.Store.SPI_AntecedenteDenuncia">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPI_AntecedenteDenuncia_Result">
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="77">
+      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="26">
         <EntityTypeShape EntityType="SiprosModel.AntecedenteDenuncia" Width="1.875" PointX="44.125" PointY="11" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteEstado" Width="2.375" PointX="41.625" PointY="12.625" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteMedidaProvisional" Width="2.375" PointX="44.125" PointY="14.375" IsExpanded="true" />
