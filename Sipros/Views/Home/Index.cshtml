@@ -411,7 +411,7 @@
                                                             <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
                                                             <td data-label="Titular">@procesoSancion.Titular</td>
                                                             <td data-label="Encargados">@procesoSancion.Encargados</td>
-                                                            <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaNotifFormulacionCargos</td>
+                                                            <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio</td>
                                                             <td data-label="Fecha Notificación Formulación de Cargos">@procesoSancion.FechaNotifFormulacionCargos</td>
                                                             <td data-label="Fecha Límite Dictamen">@procesoSancion.FechaLimiteDictamen</td>
                                                             <td data-label="Días restantes para Dictamen">@procesoSancion.DiasRestantesDictamen</td>
@@ -429,7 +429,6 @@
                                                                 <td data-label="Suspensión">NO</td>
                                                             }
                                                             
-
                                                             <td>
                                                                 <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
                                                             </td>
