@@ -29,7 +29,7 @@
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
-                                    <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-folder"></i> Control de Plazos (@listadoControlPlazosPdcEjecucion.Count())</a></li>
+                                    <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-clock-o"></i> Control de Plazos (@listadoControlPlazosPdcEjecucion.Count())</a></li>
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
@@ -151,6 +151,10 @@
                                                         <th>Estado</th>
                                                         <th>Días desde F. de Cargos</th>
                                                         <th>Días desde Último Estado</th>
+                                                        <th>Fecha Límite Dictamen</th>
+                                                        <th>Días restantes para Dictamen</th>
+                                                        <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                        <th>Días restantes para PDC</th>
                                                         <th>Publicado</th>
                                                         <th>Acciones</th>
                                                     </tr>
@@ -198,6 +202,10 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Fecha Límite Dictamen">@procesoSancion.FechaLimiteDictamen</td>
+                                                            <td data-label="Días restantes para Dictamen">@procesoSancion.DiasRestantesDictamen</td>
+                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@procesoSancion.FechaLimitePDC</td>
+                                                            <td data-label="Días restantes para PDC">@procesoSancion.DiasRestantesPDC</td>
                                                             <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
                                                                 <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
