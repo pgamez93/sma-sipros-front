@@ -209,6 +209,10 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                            <br />
+                                            <div class="alert alert-info" role="alert">
+                                                El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                            </div>
                                         }
                                         else
                                         {
@@ -231,7 +235,8 @@
                                                         <th>Estado</th>
                                                         <th>Días desde F. de Cargos</th>
                                                         <th>Días desde Aprobación</th>
-                                                        <th>Publicado</th>
+                                                        <th>IFA de PDC Recibido</th>
+                                                        <th>Días hábiles desde recepción Informe</th>
                                                         <th>Acciones</th>
                                                     </tr>
                                                 </thead>
@@ -278,9 +283,11 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Aprobación">@procesoSancion.DiasDesdeUltimoEstado</td>
-                                                            <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
-                                                                <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            <td data-label="IFA de PDC Recibido" class="@((procesoSancion.DiasHabilesFAPDC !=null) ? "publicado" : "no-publicado")">
+                                                                <i class="@((procesoSancion.DiasHabilesFAPDC != null) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
+                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@procesoSancion.DiasHabilesFAPDC</td>
+
                                                             <td>
                                                                 <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
                                                             </td>
@@ -289,6 +296,10 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                            <br />
+                                            <div class="alert alert-info" role="alert">
+                                                El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                            </div>
                                         }
                                         else
                                         {
@@ -437,6 +448,10 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                            <br />
+                                            <div class="alert alert-info" role="alert">
+                                                El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                            </div>
                                         }
                                         else
                                         {
