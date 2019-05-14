@@ -72,3 +72,12 @@ function validarEmailGenerico($input) {
         return true;
     }
 }
+function validarTamanoDocumento($input) {
+    var respuesta = true;
+    var size = $input[0].files[0].size;
+    if (size > 314572800) { //300 MB
+        mostrarVentanaInformacion("El archivo adjunto no debe superar los 300MB.");
+        respuesta = false;
+    }
+    return respuesta;
+}
