@@ -1566,13 +1566,12 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
                     return proceso;
                 }
-                // TODO : Dividir el content type por 1024 y convertirlo en entero.
-                //if (flDocumento.ContentLength > 102400) // Se valida el tamaño del archivo (100 mb).
-                //{
-                //    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                //    proceso.Mensaje = "El archivo que se está intentando subir al sistema es demasiado grande. Favor de intentar comprimiendolo o contacte a DGI para abordar otra solución para solucionar el problema.";
-                //    return proceso;
-                //}
+                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb). 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El archivo adjunto no debe superar los 300MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.

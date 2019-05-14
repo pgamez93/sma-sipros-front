@@ -2149,6 +2149,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir a la pre-instrucción.";
                     return proceso;
                 }
+                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb). 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El archivo adjunto no debe superar los 300MB.";
+                    return proceso;
+                }
+
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
