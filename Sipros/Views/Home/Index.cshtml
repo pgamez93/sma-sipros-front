@@ -205,10 +205,10 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
-                                                            <td data-label="Fecha Límite Dictamen">@procesoSancion.FechaLimiteDictamen</td>
-                                                            <td data-label="Días restantes para Dictamen">@procesoSancion.DiasRestantesDictamen</td>
-                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@procesoSancion.FechaLimitePDC</td>
-                                                            <td data-label="Días restantes para PDC">@procesoSancion.DiasRestantesPDC</td>
+                                                            <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para Dictamen">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para PDC">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
                                                             <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
                                                                 <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
@@ -221,7 +221,7 @@
                                                 </tbody>
                                             </table>
                                             <div class="alert alert-warning margin-top-10" role="alert">
-                                                El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
                                             </div>
                                         }
                                         else
@@ -293,10 +293,10 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Aprobación">@procesoSancion.DiasDesdeUltimoEstado</td>
-                                                            <td data-label="IFA de PDC Recibido" class="@((procesoSancion.DiasHabilesFAPDC !=null) ? "publicado" : "no-publicado")">
+                                                            <td data-label="IFA de PDC Recibido" class="@((procesoSancion.DiasHabilesFAPDC != null) ? "publicado" : "no-publicado")">
                                                                 <i class="@((procesoSancion.DiasHabilesFAPDC != null) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
-                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@procesoSancion.DiasHabilesFAPDC</td>
+                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
 
                                                             <td>
                                                                 <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
@@ -307,7 +307,7 @@
                                                 </tbody>
                                             </table>
                                             <div class="alert alert-warning margin-top-10" role="alert">
-                                                El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
                                             </div>
                                         }
                                         else
@@ -432,7 +432,7 @@
                                                                 <td data-label="Estado">@procesoSancion.Estado</td>
                                                                 <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
                                                                 <td data-label="Titular">@procesoSancion.Titular</td>
-                                                                <td data-label="Encargados">@procesoSancion.Encargados</td>
+                                                                <td data-label="Encargados">@(!string.IsNullOrEmpty(procesoSancion.Encargados) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados) : "")</td>
                                                                 <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
                                                                 <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
                                                                 <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
@@ -450,7 +450,7 @@
                                                     </tbody>
                                                 </table>
                                                 <div class="alert alert-warning margin-top-10" role="alert">
-                                                    El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
                                                 </div>
                                             }
                                             else
