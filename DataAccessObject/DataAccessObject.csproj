@@ -426,9 +426,6 @@
     <Compile Include="SPI_BifurcarProcesoSancion_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
-    <Compile Include="SPI_ClonarModeloSancion_Result.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
     <Compile Include="SPI_CrearPreInstruccion_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
