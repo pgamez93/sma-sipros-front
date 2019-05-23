@@ -464,7 +464,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 if (item.ComponenteAfectacion.CategoriaAfectacion != null)
                                                                                                 {
@@ -491,7 +491,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.PuntajeSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.PuntajeSeriedad).Replace(",", ".") : "0")" />
                                                                                             }
@@ -511,7 +511,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
                                                                                             }
@@ -533,7 +533,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 if (item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                                                 {
@@ -560,7 +560,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 @Html.TextArea("txtFundamentacion", item.ComponenteAfectacion.Fundamentacion, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
                                                                                             }
@@ -610,7 +610,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -630,7 +630,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -650,7 +650,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -672,7 +672,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -692,7 +692,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte) EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte) EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
                                                                                             }
@@ -712,7 +712,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -732,7 +732,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0 ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
@@ -782,7 +782,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -802,7 +802,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -824,7 +824,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -844,7 +844,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
@@ -864,7 +864,7 @@
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
                                                                                                 <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0 ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
@@ -950,7 +950,7 @@
                                                                 <td data-label="Configuración del BE">
                                                                     @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                     {
-                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                        if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                         {
                                                                             if (item.BeneficioEconomico != null)
                                                                             {
@@ -973,7 +973,7 @@
                                                                 </td>
                                                                 @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                 {
-                                                                    if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                    if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                     {
                                                                         if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                         {
@@ -1886,8 +1886,8 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
-                                                <button class="btn btn-default pull-right" style="margin-left: 10px;" type="submit" name="btnSubmit" value="finalizar">Guardar y Finalizar</button>
-                                                <button class="btn btn-default pull-right" type="submit" name="btnSubmit" value="guardar">Guardar</button>
+                                                <button class="btn btn-default pull-right" style="margin-left: 10px;" type="submit" name="btnSubmit" value="finalizar"><i class="fa fa-check-circle"></i> Guardar y Finalizar</button>
+                                                <button class="btn btn-default pull-right" type="submit" name="btnSubmit" value="guardar"><i class="fa fa-floppy-o"></i> Guardar</button>
                                                 <div class="top-buffer">&nbsp;</div>
                                             </div>
                                         </div>
@@ -2317,7 +2317,7 @@
             @:actualizarTamanoEconomico();
         }
         function sancionAplicable($ddlSancion) {
-            if ($ddlSancion.val() == "2") {
+            if ($ddlSancion.val() !== "6") {
                 return true;
             } else {
                 return false;
@@ -2337,7 +2337,10 @@
         function obtenerBeneficioEconomico(numHecho) {
             var beneficioEconomico = 0;
             if ($('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')').find('#ddlBeneficioEconomico option:selected').val() === "1") {
-				beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
+                beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
+                if (beneficioEconomico != "") {
+                    beneficioEconomico = 0;
+                }
             }
             return beneficioEconomico;
         }
@@ -2387,8 +2390,8 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2) + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2) + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + (sancionAplicable($ddlSancion) ? (calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
-                html += "<td data-label='Multa CLP'>" + (sancionAplicable($ddlSancion) ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico)).toFixed(0))) : "No Aplica") + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico)).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
             $('#tblResumenFinal tbody').append(html);
@@ -2753,7 +2756,7 @@
                 }
             });
             $hecho.find("#divCuerpoReceptor").show();
-        }
+        } 
         $(document).on('change', "select[name^='ddlClasificacion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             switch ($(this).val()) {
@@ -2793,7 +2796,12 @@
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             if ($(this).val() != "2") {
                 $hecho.find("#divDetalleSancion").show();
-                accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
+                if ($(this).val() == "6") {
+                    accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
+
+                } else {
+                    accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
+                }
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
@@ -3481,7 +3489,7 @@
         function validarValorSeriedadMasivo() {
             var resp = true;
             $('#accordion-vs .panel.panel-default').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() == "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     resp = validarCategoriaAfectacion($(row).find("select[name='ddlCategoriaAfectacion'] option:selected"));
                     if (!resp) {
                         $('a[href$="#valor-seriedad"]').trigger('click');
@@ -3854,7 +3862,7 @@
         function validarCategoriaBeneficioEconomico() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() == "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     resp = validarBeneficioEconomico($(row).find('select[name="ddlBeneficioEconomico"] option:selected'));
                     if (!resp)
                         return false;
@@ -3865,7 +3873,7 @@
         function validarRadioBeneficioEconomico() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         if (typeof $(row).find('input[name^="chbCostoEvitado_"]:checked').val() === "undefined" && typeof $(row).find('input[name^="chbCostoRetrasado_"]:checked').val() === "undefined" && typeof $(row).find('input[name^="chbGananciaIlicitaAnticipada_"]:checked').val() === "undefined" && typeof $(row).find('input[name^="chbGananciaIlicitaAdicional_"]:checked').val() === "undefined") {
                             mostrarVentanaInformacion('Debe seleccionar al menos una opción del hecho #' + (i + 1) + '.');
@@ -3905,7 +3913,7 @@
         function validarCostoEvitadoMasivo() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         if ($(row).find('input[name^="chbCostoEvitado_"]').is(":checked")) {
                             resp = validarInputMotivoBeneficioEconomico($('#ce-' + (i + 1)).find("textarea[name='txtMotivoCostoEvitado']"));
@@ -3935,7 +3943,7 @@
         function validarCostoRetrasadoMasivo() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         if ($(row).find('input[name^="chbCostoRetrasado_"]').is(":checked")) {
                             resp = validarInputMotivoBeneficioEconomico($('#cr-' + (i + 1)).find("textarea[name='txtMotivoCostoRetrasado']"));
@@ -3965,7 +3973,7 @@
         function validarGananciaAnticipadaMasivo() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         if ($(row).find('input[name^="chbGananciaIlicitaAnticipada_"]').is(":checked")) {
                             resp = validarInputMotivoBeneficioEconomico($('#ga-' + (i + 1)).find("textarea[name='txtMotivoGananciaAnticipada']"));
@@ -3995,7 +4003,7 @@
         function validarGananciaAdicionalMasivo() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         if ($(row).find('input[name^="chbGananciaIlicitaAdicional_"]').is(":checked")) {
                             resp = validarInputMotivoBeneficioEconomico($('#gia-' + (i + 1)).find("textarea[name='txtMotivoGananciaAdicional']"));
@@ -4025,7 +4033,7 @@
 		function validarTotalBeneficioEconomicoMasivo() {
             var resp = true;
             $('#tblBeneficioEconomico tbody tr').each(function (i, row) {
-                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                if ($('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() !== "6") {
                     if ($(row).find('select[name="ddlBeneficioEconomico"] option:selected').val() === "1") {
                         resp = validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
 						if (!resp) {

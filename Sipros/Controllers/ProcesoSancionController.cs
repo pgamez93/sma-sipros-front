@@ -5224,7 +5224,7 @@ namespace Sipros.Controllers
                 var txtOtroIncremento = (string[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a otro incremento.
                 for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
                 {
-                    if (listadoHecho[i].SancionId != (byte) EnumSancion.MultaEnUta) // La sanción es distinta a multa en UTA.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
                         continue;
                     var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[i], txtMedidaCorrectiva[i], txtAutodenuncia[i], txtIrrepConductaAnterior[i], txtGradoParticipacion[i], txtOtroDisminucion[i]); // Se calcula el total de factor de disminución.
                     var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[i], txtObstaculizacionProcedimiento[i], txtIntencionalidad[i], txtOtroIncremento[i]); // Se calcula el total de factor de incremento.
@@ -5563,7 +5563,7 @@ namespace Sipros.Controllers
                 var ddlBeneficioEconomico = (string[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(string[])); // Se genera un arreglo de string del identificador de la categoría del beneficio económico.
                 for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
                 {
-                    if (listadoHecho[i].SancionId != (byte) EnumSancion.MultaEnUta) // La sanción es distinta a multa en UTA.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
                     {
                         DesactivarBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId); // Se desactiva el beneficio económico (si tuviese).
                         continue;
