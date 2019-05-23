@@ -848,6 +848,16 @@ namespace Sipros
             }
         }
 
+        /// <summary>
+        /// Función que se encarga de convertir bytes a megabytes.
+        /// </summary>
+        /// <param name="bytes">Bytes a transformar.</param>
+        /// <returns></returns>
+        public static Int32 ConvertBytesToMegabytes(int bytes)
+        {
+            return ((bytes/1024)/1024);
+        }
+
         public static Proceso ValidarTamanoDocumento(HttpPostedFileBase flDocumento)
         {
             try
