@@ -302,15 +302,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionNoAsignado_Result>("SPS_ProcesoFiscalizacionNoAsignado");
         }
     
-        public virtual ObjectResult<SPI_AntecedenteDenuncia_Result> SPI_AntecedenteDenuncia(Nullable<int> denunciaPropuestaId)
-        {
-            var denunciaPropuestaIdParameter = denunciaPropuestaId.HasValue ?
-                new ObjectParameter("DenunciaPropuestaId", denunciaPropuestaId) :
-                new ObjectParameter("DenunciaPropuestaId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_AntecedenteDenuncia_Result>("SPI_AntecedenteDenuncia", denunciaPropuestaIdParameter);
-        }
-    
         public virtual ObjectResult<SPI_PreInstruccionMasivo_Result> SPI_PreInstruccionMasivo(Nullable<int> instructorId, Nullable<int> suplenteId, Nullable<int> tecnicoId, string procesosFiscalizacion, Nullable<int> usuarioId)
         {
             var instructorIdParameter = instructorId.HasValue ?
@@ -709,6 +700,55 @@ namespace DataAccessObject
                 new ObjectParameter("Pendiente", typeof(bool));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ListadoPropuestaPreInstruccion_Result>("SPS_ListadoPropuestaPreInstruccion", tipoPropuestaIdParameter, pendienteParameter);
+        }
+    
+        public virtual int SPI_AlertaReservaExpedienteSancionatorio()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPI_AlertaReservaExpedienteSancionatorio");
+        }
+    
+        public virtual int SPI_ProcesoFiscalizacionNoAsignado()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPI_ProcesoFiscalizacionNoAsignado");
+        }
+    
+        public virtual int SPU_CambioEstadoAReposicionPendiente()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_CambioEstadoAReposicionPendiente");
+        }
+    
+        public virtual int SPU_CambioEstadoAResolucionSancionatoriaPendiente()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_CambioEstadoAResolucionSancionatoriaPendiente");
+        }
+    
+        public virtual int SPU_CambioEstadoDictamenEnProceso()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_CambioEstadoDictamenEnProceso");
+        }
+    
+        public virtual int SPU_CambioEstadoDictamenPendiente()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_CambioEstadoDictamenPendiente");
+        }
+    
+        public virtual int SPU_CambioEstadoTerminoProbatorioConcluido()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_CambioEstadoTerminoProbatorioConcluido");
+        }
+    
+        public virtual int SPU_LiberarReservaExpedienteSancionatorio()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPU_LiberarReservaExpedienteSancionatorio");
+        }
+    
+        public virtual ObjectResult<SPI_AntecedenteDenuncia_Result> SPI_AntecedenteDenuncia(Nullable<int> denunciaPropuestaId)
+        {
+            var denunciaPropuestaIdParameter = denunciaPropuestaId.HasValue ?
+                new ObjectParameter("DenunciaPropuestaId", denunciaPropuestaId) :
+                new ObjectParameter("DenunciaPropuestaId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_AntecedenteDenuncia_Result>("SPI_AntecedenteDenuncia", denunciaPropuestaIdParameter);
         }
     }
 }

@@ -3,12 +3,14 @@
 
 @{
     ViewBag.Title = "Inicio";
-    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1;
+    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1, cont5 = 1;
     IList<SPS_NotificacionUsuario_ResultDto> listadoNotificacion = ViewBag.Notificacion;
     IList<SPS_PreInstruccionAsignado_ResultDto> listadoPreInstruccion = ViewBag.ListadoPreInstruccion;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorio = ViewBag.ListadoSancionatorio;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioTerminado = ViewBag.ListadoSancionatorioTerminado;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioPdcAprobado = ViewBag.ListadoSancionatorioPdcAprobado;
+    IList<SPS_PanelControlSancionatorio_ResultDto> listadoControlPlazos = ViewBag.ListadoControlPlazos;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
 @if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita })) == false)
@@ -27,6 +29,10 @@
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
+                                    @if (esJefatura)
+                                    {
+                                        <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-clock-o"></i> Control de Plazos (@listadoControlPlazos.Count())</a></li>
+                                    }
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
@@ -148,6 +154,10 @@
                                                         <th>Estado</th>
                                                         <th>Días desde F. de Cargos</th>
                                                         <th>Días desde Último Estado</th>
+                                                        <th>Fecha Límite Dictamen</th>
+                                                        <th>Días restantes para Dictamen</th>
+                                                        <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                        <th>Días restantes para PDC</th>
                                                         <th>Publicado</th>
                                                         <th>Acciones</th>
                                                     </tr>
@@ -195,6 +205,10 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
+                                                            <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para Dictamen">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para PDC">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
                                                             <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
                                                                 <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
@@ -206,6 +220,9 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                            <div class="alert alert-warning margin-top-10" role="alert">
+                                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                            </div>
                                         }
                                         else
                                         {
@@ -228,7 +245,8 @@
                                                         <th>Estado</th>
                                                         <th>Días desde F. de Cargos</th>
                                                         <th>Días desde Aprobación</th>
-                                                        <th>Publicado</th>
+                                                        <th>IFA de PDC Recibido</th>
+                                                        <th>Días hábiles desde recepción Informe</th>
                                                         <th>Acciones</th>
                                                     </tr>
                                                 </thead>
@@ -275,9 +293,11 @@
                                                             <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Aprobación">@procesoSancion.DiasDesdeUltimoEstado</td>
-                                                            <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
-                                                                <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            <td data-label="IFA de PDC Recibido" class="@((procesoSancion.DiasHabilesFAPDC != null) ? "publicado" : "no-publicado")">
+                                                                <i class="@((procesoSancion.DiasHabilesFAPDC != null) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
+                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
+
                                                             <td>
                                                                 <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
                                                             </td>
@@ -286,6 +306,9 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                            <div class="alert alert-warning margin-top-10" role="alert">
+                                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                            </div>
                                         }
                                         else
                                         {
@@ -374,6 +397,70 @@
                                             </div>
                                         }
                                     </div>
+                                    @if (esJefatura)
+                                    {
+                                        <div id="control-plazos" class="tab-pane fade in">
+                                            <div class="top-buffer"></div>
+                                            @if (listadoControlPlazos.Any())
+                                            {
+                                                <table id="tblProcesoSancionEjecucion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Estado</th>
+                                                            <th>Unidad Fiscalizable</th>
+                                                            <th>Titular</th>
+                                                            <th>Encargados</th>
+                                                            <th>Fecha Formulación de Cargo</th>
+                                                            <th>Fecha Notificación Formulación de Cargos</th>
+                                                            <th>Fecha Límite Dictamen</th>
+                                                            <th>Días restantes para Dictamen</th>
+                                                            <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                            <th>Días restantes para PDC</th>
+                                                            <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
+                                                            <th>Suspensión</th>
+                                                            <th>Detalles</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazos)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@cont5</td>
+                                                                <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                                <td data-label="Estado">@procesoSancion.Estado</td>
+                                                                <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
+                                                                <td data-label="Titular">@procesoSancion.Titular</td>
+                                                                <td data-label="Encargados">@(!string.IsNullOrEmpty(procesoSancion.Encargados) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados) : "")</td>
+                                                                <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
+                                                                <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Días restantes para Dictamen">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                                <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Días restantes para PDC">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
+                                                                <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
+                                                                <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
+                                                                <td>
+                                                                    <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                                </td>
+                                                            </tr>
+                                                            cont5++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                <div class="alert alert-warning margin-top-10" role="alert">
+                                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El sistema no considera los feriados regionales para el cálculo de los días restantes de cada columna.
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">
+                                                    No tiene control de plazos para visualizar.
+                                                </div>
+                                            }
+                                        </div>
+                                    }
                                     <div id="notificaciones" class="tab-pane fade in">
                                         <div class="top-buffer"></div>
                                         @if (listadoNotificacion.Any())

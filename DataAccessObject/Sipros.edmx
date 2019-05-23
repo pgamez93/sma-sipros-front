@@ -2746,7 +2746,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_PreInstruccionLiviano" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="int" Mode="In" />
         </Function>
-        <Function Name="SPS_ProcesoFiscalizacionNoAsignado" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="varchar" Mode="In" />
         </Function>
@@ -4581,9 +4580,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="SPS_ProcesoFiscalizacionNoAsignado" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result)" />
-          <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
-          <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
-          </FunctionImport>
           <FunctionImport Name="SPI_PreInstruccionMasivo" ReturnType="Collection(SiprosModel.SPI_PreInstruccionMasivo_Result)">
             <Parameter Name="InstructorId" Mode="In" Type="Int32" />
             <Parameter Name="SuplenteId" Mode="In" Type="Int32" />
@@ -5021,6 +5017,17 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPS_ListadoPropuestaPreInstruccion" ReturnType="Collection(SiprosModel.SPS_ListadoPropuestaPreInstruccion_Result)">
             <Parameter Name="TipoPropuestaId" Mode="In" Type="Byte" />
             <Parameter Name="Pendiente" Mode="In" Type="Boolean" />
+          </FunctionImport>
+          <FunctionImport Name="SPI_AlertaReservaExpedienteSancionatorio" />
+          <FunctionImport Name="SPI_ProcesoFiscalizacionNoAsignado" />
+          <FunctionImport Name="SPU_CambioEstadoAReposicionPendiente" />
+          <FunctionImport Name="SPU_CambioEstadoAResolucionSancionatoriaPendiente" />
+          <FunctionImport Name="SPU_CambioEstadoDictamenEnProceso" />
+          <FunctionImport Name="SPU_CambioEstadoDictamenPendiente" />
+          <FunctionImport Name="SPU_CambioEstadoTerminoProbatorioConcluido" />
+          <FunctionImport Name="SPU_LiberarReservaExpedienteSancionatorio" />
+          <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
+            <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
           </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -5487,10 +5494,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="UnidadFiscalizableId" Nullable="false" />
           <Property Type="String" Name="Persona" Nullable="false" />
           <Property Type="String" Name="Tipo" Nullable="false" MaxLength="4" />
-        </ComplexType>
-        <ComplexType Name="SPI_AntecedenteDenuncia_Result">
-          <Property Type="Int32" Name="Estado" Nullable="false" />
-          <Property Type="String" Name="Mensaje" Nullable="true" MaxLength="200" />
         </ComplexType>
         <ComplexType Name="SPI_PreInstruccionMasivo_Result">
           <Property Type="Int32" Name="Estado" Nullable="false" />
@@ -6048,6 +6051,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="DiasDesdeUltimoEstado" Nullable="true" />
           <Property Type="Int32" Name="DiasDesdePdCAprobacion" Nullable="true" />
           <Property Type="Boolean" Name="ProcesoPublico" Nullable="false" />
+          <Property Type="String" Name="Encargados" Nullable="false" MaxLength="1" />
+          <Property Type="DateTime" Name="FechaNotifFormulacionCargos" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="FechaLimiteDictamen" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="DiasRestantesDictamen" Nullable="true" />
+          <Property Type="DateTime" Name="FechaLimitePDC" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="DiasRestantesPDC" Nullable="true" />
+          <Property Type="Int32" Name="DiasHabilesFAPDC" Nullable="true" />
+          <Property Type="Boolean" Name="Suspencion" Nullable="true" />
         </ComplexType>
         <ComplexType Name="SPS_PreInstruccionAsignado_Result">
           <Property Type="Int32" Name="PreInstruccionId" Nullable="false" />
@@ -7071,6 +7082,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="Resolutor" Nullable="true" MaxLength="30" />
           <Property Type="Boolean" Name="Resolucion" Nullable="true" />
         </ComplexType>
+        <ComplexType Name="SPI_AntecedenteDenuncia_Result">
+          <Property Type="Int32" Name="Estado" Nullable="false" />
+          <Property Type="String" Name="Mensaje" Nullable="false" MaxLength="1" />
+        </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -7974,28 +7989,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPS_ProcesoFiscalizacionNoAsignado" FunctionName="SiprosModel.Store.SPS_ProcesoFiscalizacionNoAsignado">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result">
-                <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
-                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
-                <ScalarProperty Name="FechaIngreso" ColumnName="FechaIngreso" />
-                <ScalarProperty Name="Estado" ColumnName="Estado" />
-                <ScalarProperty Name="UnidadFiscalizable" ColumnName="UnidadFiscalizable" />
-                <ScalarProperty Name="UnidadFiscalizableId" ColumnName="UnidadFiscalizableId" />
-                <ScalarProperty Name="Persona" ColumnName="Persona" />
-                <ScalarProperty Name="Tipo" ColumnName="Tipo" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPI_AntecedenteDenuncia" FunctionName="SiprosModel.Store.SPI_AntecedenteDenuncia">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.SPI_AntecedenteDenuncia_Result">
-                <ScalarProperty Name="Estado" ColumnName="Estado" />
-                <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="SPI_PreInstruccionMasivo" FunctionName="SiprosModel.Store.SPI_PreInstruccionMasivo">
             <ResultMapping>
               <ComplexTypeMapping TypeName="SiprosModel.SPI_PreInstruccionMasivo_Result">
@@ -8305,6 +8298,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="DiasDesdeUltimoEstado" ColumnName="DiasDesdeUltimoEstado" />
                 <ScalarProperty Name="DiasDesdePdCAprobacion" ColumnName="DiasDesdePdCAprobacion" />
                 <ScalarProperty Name="ProcesoPublico" ColumnName="ProcesoPublico" />
+                <ScalarProperty Name="Encargados" ColumnName="Encargados" />
+                <ScalarProperty Name="FechaNotifFormulacionCargos" ColumnName="FechaNotifFormulacionCargos" />
+                <ScalarProperty Name="FechaLimiteDictamen" ColumnName="FechaLimiteDictamen" />
+                <ScalarProperty Name="DiasRestantesDictamen" ColumnName="DiasRestantesDictamen" />
+                <ScalarProperty Name="FechaLimitePDC" ColumnName="FechaLimitePDC" />
+                <ScalarProperty Name="DiasRestantesPDC" ColumnName="DiasRestantesPDC" />
+                <ScalarProperty Name="DiasHabilesFAPDC" ColumnName="DiasHabilesFAPDC" />
+                <ScalarProperty Name="Suspencion" ColumnName="Suspencion" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
@@ -8733,6 +8734,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="DetalleResolucion" ColumnName="DetalleResolucion" />
                 <ScalarProperty Name="Resolutor" ColumnName="Resolutor" />
                 <ScalarProperty Name="Resolucion" ColumnName="Resolucion" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SPI_AntecedenteDenuncia" FunctionName="SiprosModel.Store.SPI_AntecedenteDenuncia">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPI_AntecedenteDenuncia_Result">
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
