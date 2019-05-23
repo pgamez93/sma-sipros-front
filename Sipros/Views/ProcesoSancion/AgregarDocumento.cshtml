@@ -529,7 +529,8 @@
             if ($('#flDocumento').val().length == 0) {
                 mostrarVentanaInformacion('Favor de adjuntar un documento.');
                 return false;
-            } else
+            }
+            else
                 return true;
         }
         function validarBifurcacionSancionatorio() {
@@ -583,7 +584,7 @@
                 $('#divInfraccionBifurcarSancionatorio').hide('slow');
         });
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarTipoDocumento() && validarAccionTipoDocumento() && validarNombreDocumento() && validarFile())
+            if (validarTipoDocumento() && validarAccionTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();
@@ -593,7 +594,7 @@
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+            allowedFileTypes: ['image', 'text', 'object']
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombre").val() === "") {
                 $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());

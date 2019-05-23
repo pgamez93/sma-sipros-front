@@ -2149,6 +2149,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir a la pre-instrucción.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.

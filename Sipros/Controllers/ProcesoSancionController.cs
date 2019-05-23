@@ -1566,13 +1566,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
                     return proceso;
                 }
-                // TODO : Dividir el content type por 1024 y convertirlo en entero.
-                //if (flDocumento.ContentLength > 102400) // Se valida el tamaño del archivo (100 mb).
-                //{
-                //    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                //    proceso.Mensaje = "El archivo que se está intentando subir al sistema es demasiado grande. Favor de intentar comprimiendolo o contacte a DGI para abordar otra solución para solucionar el problema.";
-                //    return proceso;
-                //}
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -3115,6 +3115,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -4450,6 +4457,13 @@ namespace Sipros.Controllers
                 }
                 if (flDocumento != null) // Se valida la existencia del documento.
                 {
+                    var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                    if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                        return proceso;
+                    }
                     if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                     {
                         proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -6316,6 +6330,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento de ampliación de plazo.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumentoNotificacionFdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoNotificacionFdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -6399,6 +6420,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento de ampliación de plazo.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (rdoEntregaDocumentoPdC == 1 && flDocumentoAmpliacionPlazoPdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (rdoEntregaDocumentoPdC == 1 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoAmpliacionPlazoPdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -6427,6 +6455,12 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No se ha adjuntado el documento de Presentación de Programa de Cumplimiento.";
+                    return proceso;
+                }
+                if (rdoEntregaDocumentoPdC == 2 && flDocumentoEntregaPdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (rdoEntregaDocumentoPdC == 2 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoEntregaPdC.FileName).ToLower()))
@@ -6484,6 +6518,13 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
+                    return proceso;
+                }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))

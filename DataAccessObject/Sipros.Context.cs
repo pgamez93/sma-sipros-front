@@ -707,19 +707,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPI_AlertaReservaExpedienteSancionatorio");
         }
     
-        public virtual ObjectResult<SPI_ClonarModeloSancion_Result> SPI_ClonarModeloSancion(Nullable<int> modeloSancionOrigenId, Nullable<int> usuarioId)
-        {
-            var modeloSancionOrigenIdParameter = modeloSancionOrigenId.HasValue ?
-                new ObjectParameter("ModeloSancionOrigenId", modeloSancionOrigenId) :
-                new ObjectParameter("ModeloSancionOrigenId", typeof(int));
-    
-            var usuarioIdParameter = usuarioId.HasValue ?
-                new ObjectParameter("UsuarioId", usuarioId) :
-                new ObjectParameter("UsuarioId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_ClonarModeloSancion_Result>("SPI_ClonarModeloSancion", modeloSancionOrigenIdParameter, usuarioIdParameter);
-        }
-    
         public virtual int SPI_ProcesoFiscalizacionNoAsignado()
         {
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("SPI_ProcesoFiscalizacionNoAsignado");
