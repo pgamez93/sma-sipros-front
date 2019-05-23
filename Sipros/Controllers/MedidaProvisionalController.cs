@@ -162,13 +162,11 @@ namespace Sipros.Controllers
                     TempData["Error"] = "El usuario no está asignado como encargado del procedimiento sancionatorio asociado a la medida provisional, por lo que no es posible visualizar la página.";
                     return View("Error");
                 }
-
                 var proceso = ValidarFormularioAgregarDocumento(flDocumento); // Se validan las condiciones mínimas para realizar la acción(nombre archivo y tamaño archivo).
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
-
                 }
                 IngresarMedidaProvisionalDocumento(medidaProvisional, formCollection, flDocumento);// Se ingresa un nuevo registro en la tabla MedidaProvisionalDocumento.
                 return RedirectToAction("Ficha", new {id = medidaProvisionalId});// Redirecciona a la ficha de la medida provisional.
@@ -241,6 +239,12 @@ namespace Sipros.Controllers
                 {
                     TempData["Error"] = "El usuario no está asignado como encargado de la Medida Provisional, por lo que no es posible visualizar la página.";
                     return View("Error");
+                }
+                var proceso = ValidarFormularioAgregarDocumento(flDocumento); // Se validan las condiciones mínimas para realizar la acción(nombre archivo y tamaño archivo).
+                if (!proceso.Respuesta) // Existe algún error de validación.
+                {
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
+                    return View("Error"); // Redirecciona a la página de error.
                 }
                 var medidaProvisionalDocumento = medidaProvisionalDocumentoRepository.GetById(medidaProvisionalDocumentoId); // Se obtiene un registro de la tabla MedidaProvisionalDocumento.
                 medidaProvisionalDocumento.ProcesoPublico = false; // Se despublica el documento.
@@ -540,10 +544,11 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
                     return proceso;
                 }
-                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb). 
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El archivo adjunto no debe superar los 300MB.";
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
