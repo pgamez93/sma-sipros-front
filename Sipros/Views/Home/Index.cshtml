@@ -432,7 +432,7 @@
                                                                 <td data-label="Estado">@procesoSancion.Estado</td>
                                                                 <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
                                                                 <td data-label="Titular">@procesoSancion.Titular</td>
-                                                                <td data-label="Encargados">@(!string.IsNullOrEmpty(procesoSancion.Encargados) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados) : "")</td>
+                                                                <td data-label="Encargados">@(new HtmlString(LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados)))</td>
                                                                 <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
                                                                 <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
                                                                 <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
