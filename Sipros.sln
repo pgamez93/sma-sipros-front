@@ -66,7 +66,6 @@ Global
 	GlobalSection(TeamFoundationVersionControl) = preSolution
 		SccNumberOfProjects = 7
 		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
-		SccTeamFoundationServer = http://tfs:8080/tfs
 		SccLocalPath0 = .
 		SccProjectUniqueName1 = DataAccessLayer\\DataAccessLayer.csproj
 		SccProjectTopLevelParentUniqueName1 = Sipros.sln

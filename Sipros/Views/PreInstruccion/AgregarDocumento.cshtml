@@ -136,7 +136,7 @@
                 return true;
         }
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarTipoDocumento() && validarNombreDocumento() && validarFile())
+            if (validarTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();

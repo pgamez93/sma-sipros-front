@@ -14,7 +14,9 @@ using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Web;
 using AutenticacionSma.Models.ViewModel;
+using DataTransferObject.General;
 using LibreriaBaseSma.InstrumentoService;
 
 namespace Sipros
@@ -839,6 +841,57 @@ namespace Sipros
                 if (listadoInstructor.Any() == false) // No existen registros.
                     return new List<string>(); // Retorna listado vacío.
                 return listadoInstructor.Select(l => l.Sigla).ToList(); // Retorna el listado de siglas de los instructores.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de convertir bytes a megabytes.
+        /// </summary>
+        /// <param name="bytes">Bytes a transformar.</param>
+        /// <returns></returns>
+        public static Int32 ConvertBytesToMegabytes(int bytes)
+        {
+            return ((bytes/1024)/1024);
+        }
+
+        /// <summary>
+        /// Función que se encarga de convertir megabytes a bytes.
+        /// </summary>
+        /// <param name="megabytes">Megabytes a transformar</param>
+        /// <returns></returns>
+        public static Int32 ConvertMegabytesToBytes(int megabytes)
+        {
+            return ((megabytes * 1024) * 1024);
+        }
+
+        /// <summary>
+        /// Función que permite validar puntos mínimos en la carga de un documento.
+        /// </summary>
+        /// <param name="flDocumento">Archivo subido por el usuario.</param>
+        /// <returns></returns>
+        public static Proceso ValidarTamanoDocumento(HttpPostedFileBase flDocumento)
+        {
+            try
+            {
+                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+                if (flDocumento == null) // Se valida la existencia del documento.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
+                    return proceso;
+                }
+
+                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb). 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El archivo adjunto no debe superar los 300MB.";
+                    return proceso;
+                }
+                return proceso;
             }
             catch (Exception)
             {

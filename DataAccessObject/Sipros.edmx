@@ -2604,10 +2604,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="Hechos" Type="varchar" Mode="In" />
           <Parameter Name="UsuarioId" Type="int" Mode="In" />
         </Function>
-        <Function Name="SPI_ClonarModeloSancion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="ModeloSancionOrigenId" Type="int" Mode="In" />
-          <Parameter Name="UsuarioId" Type="int" Mode="In" />
-        </Function>
         <Function Name="SPI_CrearPreInstruccion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="InstructorId" Type="int" Mode="In" />
           <Parameter Name="SuplenteId" Type="int" Mode="In" />
@@ -5023,10 +5019,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <Parameter Name="Pendiente" Mode="In" Type="Boolean" />
           </FunctionImport>
           <FunctionImport Name="SPI_AlertaReservaExpedienteSancionatorio" />
-          <FunctionImport Name="SPI_ClonarModeloSancion" ReturnType="Collection(SiprosModel.SPI_ClonarModeloSancion_Result)">
-            <Parameter Name="ModeloSancionOrigenId" Mode="In" Type="Int32" />
-            <Parameter Name="UsuarioId" Mode="In" Type="Int32" />
-          </FunctionImport>
           <FunctionImport Name="SPI_ProcesoFiscalizacionNoAsignado" />
           <FunctionImport Name="SPU_CambioEstadoAReposicionPendiente" />
           <FunctionImport Name="SPU_CambioEstadoAResolucionSancionatoriaPendiente" />
@@ -7090,10 +7082,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="Resolutor" Nullable="true" MaxLength="30" />
           <Property Type="Boolean" Name="Resolucion" Nullable="true" />
         </ComplexType>
-        <ComplexType Name="SPI_ClonarModeloSancion_Result">
-          <Property Type="Int32" Name="Estado" Nullable="false" />
-          <Property Type="String" Name="Mensaje" Nullable="true" MaxLength="200" />
-        </ComplexType>
         <ComplexType Name="SPI_AntecedenteDenuncia_Result">
           <Property Type="Int32" Name="Estado" Nullable="false" />
           <Property Type="String" Name="Mensaje" Nullable="false" MaxLength="1" />
@@ -8746,14 +8734,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="DetalleResolucion" ColumnName="DetalleResolucion" />
                 <ScalarProperty Name="Resolutor" ColumnName="Resolutor" />
                 <ScalarProperty Name="Resolucion" ColumnName="Resolucion" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SPI_ClonarModeloSancion" FunctionName="SiprosModel.Store.SPI_ClonarModeloSancion">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="SiprosModel.SPI_ClonarModeloSancion_Result">
-                <ScalarProperty Name="Estado" ColumnName="Estado" />
-                <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
