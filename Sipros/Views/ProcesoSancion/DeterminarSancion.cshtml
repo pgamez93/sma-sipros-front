@@ -2317,7 +2317,7 @@
             @:actualizarTamanoEconomico();
         }
         function sancionAplicable($ddlSancion) {
-            if ($ddlSancion.val() == "2") {
+            if ($ddlSancion.val() != "6") {
                 return true;
             } else {
                 return false;
@@ -2337,7 +2337,10 @@
         function obtenerBeneficioEconomico(numHecho) {
             var beneficioEconomico = 0;
             if ($('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')').find('#ddlBeneficioEconomico option:selected').val() === "1") {
-				beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
+                beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
+                if (beneficioEconomico != "") {
+                    beneficioEconomico = 0;
+                }
             }
             return beneficioEconomico;
         }
@@ -2387,7 +2390,7 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2) + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2) + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + (sancionAplicable($ddlSancion) ? (calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + (sancionAplicable($ddlSancion) ? $(row).find('#txtDetalleSancion').val() :(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA"))  + "</td>";
                 html += "<td data-label='Multa CLP'>" + (sancionAplicable($ddlSancion) ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico)).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
@@ -2753,7 +2756,7 @@
                 }
             });
             $hecho.find("#divCuerpoReceptor").show();
-        }
+        } 
         $(document).on('change', "select[name^='ddlClasificacion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             switch ($(this).val()) {
@@ -2793,7 +2796,12 @@
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             if ($(this).val() != "2") {
                 $hecho.find("#divDetalleSancion").show();
-                accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
+                if ($(this).val() == "6") {
+                    accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
+
+                } else {
+                    accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
+                }
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
