@@ -858,6 +858,21 @@ namespace Sipros
             return ((bytes/1024)/1024);
         }
 
+        /// <summary>
+        /// Función que se encarga de convertir megabytes a bytes.
+        /// </summary>
+        /// <param name="megabytes">Megabytes a transformar</param>
+        /// <returns></returns>
+        public static Int32 ConvertMegabytesToBytes(int megabytes)
+        {
+            return ((megabytes * 1024) * 1024);
+        }
+
+        /// <summary>
+        /// Función que permite validar puntos mínimos en la carga de un documento.
+        /// </summary>
+        /// <param name="flDocumento">Archivo subido por el usuario.</param>
+        /// <returns></returns>
         public static Proceso ValidarTamanoDocumento(HttpPostedFileBase flDocumento)
         {
             try
