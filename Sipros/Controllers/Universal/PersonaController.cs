@@ -125,7 +125,7 @@ namespace Sipros.Controllers.Universal
                 if (txtEmail != null) // Existen correos electrónicos.
                 {
                     foreach (var email in txtEmail) // Se recorre el arreglo.
-                        Persona.IngresarPersonaEmail(personaId, email, Functions.ObtenerSistemaId(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PersonaEmail.
+                        Persona.IngresarPersonaEmail(personaId, email, Functions.ObtenerSistemaId(), SmaSeguridad.UserId, false); // Se ingresa un registro en la tabla PersonaEmail.
                 }
             }
             catch (Exception)
