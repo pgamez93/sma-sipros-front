@@ -1566,13 +1566,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
                     return proceso;
                 }
-                // TODO : Dividir el content type por 1024 y convertirlo en entero.
-                //if (flDocumento.ContentLength > 102400) // Se valida el tamaño del archivo (100 mb).
-                //{
-                //    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                //    proceso.Mensaje = "El archivo que se está intentando subir al sistema es demasiado grande. Favor de intentar comprimiendolo o contacte a DGI para abordar otra solución para solucionar el problema.";
-                //    return proceso;
-                //}
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -1791,6 +1791,7 @@ namespace Sipros.Controllers
                 switch (procesoSancionTipoDocumentoId) // Se valida el tipo de documento.
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
+                        DateTime fechaLimiteDictamen; // Se declara fecha a utilizar.
                         var fechaNotificacionFdC = fechaDocumento; // Se declara la fecha de notificación de la formulación de cargos.
                         var tipoNotificacionFdC = Convert.ToBoolean(formCollection["rdoTipoNotificacion"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
                         if (!tipoNotificacionFdC) // Notificación Carta Certificada.
@@ -1804,6 +1805,9 @@ namespace Sipros.Controllers
                         fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15); // Se genera la fecha límite de presentación de descargos.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la fecha límite de descargos.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen); // Se ingresa la fecha límite dictamen.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -1843,11 +1847,15 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
+                        DateTime fechaLimiteAprobacionRechazoPdc; // Se declara fecha a utilizar.
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcAnálisis; // Se cambia el estado del proceso sancionatorio.
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del programa de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Presentación de PdC", "Se presenta el programa de cumplimiento, en el cual el infractor propone una serie de medidas correctivas para que sean evaluadas por la SMA.", true); // Se genera una bitácora en el proceso sancionatorio.
                         IngresarProcesoSancionProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDocumentoRepository.Get(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC).ProcesoSancionDocumentoId, Convert.ToBoolean(formCollection["rdoAsistenciaTitular"])); // Se ingresa un registro en la tabla ProcesoSancionProgramaCumplimiento.
+                        fechaLimiteAprobacionRechazoPdc = Diccionario.SumarDiaHabil(fechaDocumento, 60); // Se genera la fecha límite para Aprobacion o Rechazo de  Pdc
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteAprobaciónRechazoPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteAprobacionRechazoPdc); // Se ingresa la fecha límite de Aprobación o Rechazo del PDC.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteAprobacionRechazoPdc, "Fecha Límite Aprobación o Rechazo PDC", " Fecha límite que tiene DSC para aprobar o rechazar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PdcRefundido:
                         procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
@@ -3105,6 +3113,13 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
+                    return proceso;
+                }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
@@ -4442,6 +4457,13 @@ namespace Sipros.Controllers
                 }
                 if (flDocumento != null) // Se valida la existencia del documento.
                 {
+                    var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                    if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                    {
+                        proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                        proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                        return proceso;
+                    }
                     if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                     {
                         proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -5202,7 +5224,7 @@ namespace Sipros.Controllers
                 var txtOtroIncremento = (string[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a otro incremento.
                 for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
                 {
-                    if (listadoHecho[i].SancionId != (byte) EnumSancion.MultaEnUta) // La sanción es distinta a multa en UTA.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
                         continue;
                     var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[i], txtMedidaCorrectiva[i], txtAutodenuncia[i], txtIrrepConductaAnterior[i], txtGradoParticipacion[i], txtOtroDisminucion[i]); // Se calcula el total de factor de disminución.
                     var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[i], txtObstaculizacionProcedimiento[i], txtIntencionalidad[i], txtOtroIncremento[i]); // Se calcula el total de factor de incremento.
@@ -5541,7 +5563,7 @@ namespace Sipros.Controllers
                 var ddlBeneficioEconomico = (string[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(string[])); // Se genera un arreglo de string del identificador de la categoría del beneficio económico.
                 for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
                 {
-                    if (listadoHecho[i].SancionId != (byte) EnumSancion.MultaEnUta) // La sanción es distinta a multa en UTA.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
                     {
                         DesactivarBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId); // Se desactiva el beneficio económico (si tuviese).
                         continue;
@@ -6308,6 +6330,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento de ampliación de plazo.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumentoNotificacionFdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoNotificacionFdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -6391,6 +6420,13 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No se ha adjuntado el documento de ampliación de plazo.";
                     return proceso;
                 }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (rdoEntregaDocumentoPdC == 1 && flDocumentoAmpliacionPlazoPdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
                 if (rdoEntregaDocumentoPdC == 1 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoAmpliacionPlazoPdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -6419,6 +6455,12 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No se ha adjuntado el documento de Presentación de Programa de Cumplimiento.";
+                    return proceso;
+                }
+                if (rdoEntregaDocumentoPdC == 2 && flDocumentoEntregaPdC.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (rdoEntregaDocumentoPdC == 2 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoEntregaPdC.FileName).ToLower()))
@@ -6476,6 +6518,13 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
+                    return proceso;
+                }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
                     return proceso;
                 }
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))

@@ -238,7 +238,7 @@
                 return true;
         }
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarTipoDocumento() && validarNombreDocumento() && validarDocumento())
+            if (validarTipoDocumento() && validarNombreDocumento() && validarDocumento() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();
@@ -249,11 +249,14 @@
             validateInitialCount: true,
             browseClass: "btn btn-default",
             allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+            
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombre").val() === "") {
                 $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento();
             }
+          
         }).on('filecleared', function (event) { });
+
     });
 </script>

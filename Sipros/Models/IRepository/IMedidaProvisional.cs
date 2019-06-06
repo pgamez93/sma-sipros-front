@@ -37,7 +37,8 @@ namespace Sipros.Models.IRepository
         /// <param name="listadoRegion">Listado de regiones filtradas.</param>
         /// <param name="listadoComuna">Listado de comunas filtradas.</param>
         /// <param name="expediente">Expediente de Fiscalización.</param>
+        /// <param name="expedienteProcesoSancion">Expediente Proceso Sancionatorio</param>
         /// <returns></returns>
-        IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, int[] listadoRegion, int[] listadoComuna, string expediente);
+        IList<DatoMedidaProvisional> BuscarMedidaProvisional(string nombre, int[] listadoRegion, int[] listadoComuna, string expediente, string expedienteProcesoSancion);
     }
 }

@@ -13,6 +13,7 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
+using DataTransferObject.General;
 
 namespace Sipros.Controllers
 {
@@ -64,6 +65,7 @@ namespace Sipros.Controllers
                 var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
                 var buscadorComuna = !string.IsNullOrEmpty(formCollection["ddlComuna"]) ? (int[])formCollection.GetValue("ddlComuna").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las comunas filtradas en el buscador.
                 var buscadorMedidaProvisional = !string.IsNullOrEmpty(formCollection["txtMedidaProvisional"]) ? formCollection["txtMedidaProvisional"].Trim() : null; // Se obtiene el expediente de la medida provisional descrita en el buscador.
+                var buscadorProcesoSancion = !string.IsNullOrEmpty(formCollection["txtProcesoSancion"]) ? formCollection["txtProcesoSancion"].Trim() : null; // Se obtiene el expediente del Procedimiento Sancionatorio descrita en el buscador.
                 var listadoRegion = Diccionario.FetchAllRegion(); // Se obtiene un listado de todas las regiones de Chile.
                 ViewBag.ListadoRegion = listadoRegion; // Se asocia el listado de regiones.
                 ViewBag.ListadoComuna = Diccionario.FetchAllComuna(); // Se obtiene un listado de todas las comunas de Chile.
@@ -72,7 +74,8 @@ namespace Sipros.Controllers
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtMedidaProvisional = buscadorMedidaProvisional; // Se asocia el expediente de la medida provisional.
-                return View(medidaProvisionalRepository.BuscarMedidaProvisional(buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorMedidaProvisional));
+                ViewBag.txtProcesoSancion = buscadorProcesoSancion; // Se asocia el expediente de la proceso sancion.
+                return View(medidaProvisionalRepository.BuscarMedidaProvisional(buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorMedidaProvisional, buscadorProcesoSancion));
             }
             catch (Exception ex)
             {
@@ -159,8 +162,14 @@ namespace Sipros.Controllers
                     TempData["Error"] = "El usuario no está asignado como encargado del procedimiento sancionatorio asociado a la medida provisional, por lo que no es posible visualizar la página.";
                     return View("Error");
                 }
-                IngresarMedidaProvisionalDocumento(medidaProvisional, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla MedidaProvisionalDocumento.
-                return RedirectToAction("Ficha", new { id = medidaProvisionalId }); // Redirecciona a la ficha de la medida provisional.
+                var proceso = ValidarFormularioAgregarDocumento(flDocumento); // Se validan las condiciones mínimas para realizar la acción(nombre archivo y tamaño archivo).
+                if (!proceso.Respuesta) // Existe algún error de validación.
+                {
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
+                    return View("Error"); // Redirecciona a la página de error.
+                }
+                IngresarMedidaProvisionalDocumento(medidaProvisional, formCollection, flDocumento);// Se ingresa un nuevo registro en la tabla MedidaProvisionalDocumento.
+                return RedirectToAction("Ficha", new {id = medidaProvisionalId});// Redirecciona a la ficha de la medida provisional.
             }
             catch (Exception ex)
             {
@@ -230,6 +239,12 @@ namespace Sipros.Controllers
                 {
                     TempData["Error"] = "El usuario no está asignado como encargado de la Medida Provisional, por lo que no es posible visualizar la página.";
                     return View("Error");
+                }
+                var proceso = ValidarFormularioAgregarDocumento(flDocumento); // Se validan las condiciones mínimas para realizar la acción(nombre archivo y tamaño archivo).
+                if (!proceso.Respuesta) // Existe algún error de validación.
+                {
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
+                    return View("Error"); // Redirecciona a la página de error.
                 }
                 var medidaProvisionalDocumento = medidaProvisionalDocumentoRepository.GetById(medidaProvisionalDocumentoId); // Se obtiene un registro de la tabla MedidaProvisionalDocumento.
                 medidaProvisionalDocumento.ProcesoPublico = false; // Se despublica el documento.
@@ -509,6 +524,40 @@ namespace Sipros.Controllers
                     throw new Exception(String.Format("Ha ocurrido un error al comprimir el archivo {0}.", flDocumento.FileName)); // Se genera una excepción con un mensaje personalizado del error.
                 }
                 medidaProvisionalDocumentoRepository.Add(medidaProvisionalDocumento); // Se ingresa un registro en la tabla MedidaProvisionalDocumento.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        private Proceso ValidarFormularioAgregarDocumento( HttpPostedFileBase flDocumento)
+        {
+            try
+            {
+                var listadoArchivoPermitido = new string[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".rar" };
+                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+
+                if (flDocumento == null) // Se valida la existencia del documento.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "No se ha adjuntado el documento a añadir al procedimiento sancionatorio.";
+                    return proceso;
+                }
+                var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
+                    return proceso;
+                }
+                if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    return proceso;
+                }
+                return proceso;
             }
             catch (Exception)
             {
