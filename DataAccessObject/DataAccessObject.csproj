@@ -444,6 +444,9 @@
     <Compile Include="SPS_AntecedenteProcesoFiscalizacion_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="SPS_AntecedenteReporteSeguimiento_Result.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="SPS_BuscarAntecedenteByUnidadFiscalizableId_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

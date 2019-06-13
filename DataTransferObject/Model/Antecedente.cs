@@ -13,5 +13,7 @@ namespace DataTransferObject.Model
         public string Estado { get; set; }
         public string Usuario { get; set; }
         public bool ProcesoPublico { get; set; }
+        public string Instrumento { get; set; }
+        public string UnidadFiscalizable { get; set; }
     }
 }

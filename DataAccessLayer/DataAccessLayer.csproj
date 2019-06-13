@@ -73,6 +73,7 @@
   <ItemGroup>
     <Compile Include="AntecedenteDal.cs" />
     <Compile Include="AntecedenteDenunciaDal.cs" />
+    <Compile Include="AntecedenteReporteSeguimientoDal.cs" />
     <Compile Include="AntecedenteMedidaProvisionalDal.cs" />
     <Compile Include="AntecedenteProcesoFiscalizacionDal.cs" />
     <Compile Include="BeneficioEconomicoCategoriaDal.cs" />
