@@ -6,7 +6,7 @@
 
 @{
     ViewBag.Title = "Pre-Instrucción";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<SPS_PreInstruccionHistorialEstado_ResultDto> historialEstados = ViewBag.HistorialEstados;
@@ -474,6 +474,41 @@
                                                 </table>
                                             </fieldset>
                                         }
+                                        if (Model.Antecedentes.Any(a => a.Tipo.Equals("SSA")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Reporte Seguimiento Ambiental (@Model.Antecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Tipo</th>
+                                                            <th>Nombre</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Reporte</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorMedida</td>
+                                                                <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
+                                                                <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
+                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Estado Reporte">@item.Estado</td>
+                                                                <td data-label="Detalle">
+                                                                    <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorReporte++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+
                                     }
                                     else
                                     {
@@ -481,6 +516,7 @@
                                             La pre-instrucción no cuenta con ningún antecedente por el momento.
                                         </div>
                                     }
+
                                 </div>
                                 <div id="infraccion" class="tab-pane fade in">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
