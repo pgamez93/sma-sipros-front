@@ -145,6 +145,12 @@
             setearBuscadorReporteSeguimiento();
         });
 
+        $(document).on('click', '.linkEliminarReporte', function () {
+            debugger;
+            $(this).closest('tr').remove();
+            return false;
+        });
+
         //Reportes de seguimiento seleccionados, da la opcion de eliminar un reporte de Seguimiento Ambiental
         $('#btnAceptarReporteSeguimiento').click(function () {
             if ($('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked')) {
@@ -180,6 +186,8 @@
                                             .append($('<a>')
                                                 .attr('class', 'verDetalleReporte cursor-pointer')
                                                 .attr('reporteId', fila.find('input[name=chbReporteSeguimiento]:checked').val())
+                                                .attr('href', '/Ficha/SeguimientoAmbiental/' + fila.find('input[name=chbReporteSeguimiento]:checked').val())
+                                                .attr("target","_blank")
                                                 .append($('<i>')
                                                     .attr('class', 'fa fa-plus-square'))
                                                 .append(' Ver detalle')))
