@@ -1930,6 +1930,10 @@ namespace Sipros.Controllers
                         procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del rechazo del progrma de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Rechazo de Programa de Cumplimiento", "Se rechaza el programa de cumplimiento presentado por el infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                                     
+
+                        RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento));
+
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
@@ -2018,6 +2022,71 @@ namespace Sipros.Controllers
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Procesa datos para recalcular la fecha B
+        /// </summary>
+        /// <param name="procesoSancionId">id de proceso sancion</param>
+        /// <param name="procesoSancionVersionId">version proceso sancion</param>
+        /// <param name="tipoFechaA">tipo de fecha A</param>
+        /// <param name="tipoFechaB">tipo de fecha B</param>
+        private DateTime RecalcularFechaLimiteDictamen(int procesoSancionId, int procesoSancionVersionId, byte tipoFechaA, byte tipoFechaB)
+        {
+            ProcesoSancionFechaDto fechaA;
+            ProcesoSancionFechaDto fechaB;
+            ProcesoSancionFechaDto fechaLimite;
+
+            int diasHabiles;
+            DateTime newDate;
+            try
+            {
+                fechaA = procesoSancionFechaRepository.Get(procesoSancionId, tipoFechaA, procesoSancionVersionId);
+                fechaB = procesoSancionFechaRepository.Get(procesoSancionId, tipoFechaB, procesoSancionVersionId);
+                diasHabiles = Diccionario.GetDiaHabil(fechaA.Fecha, fechaB.Fecha, 0);
+                
+                fechaLimite = procesoSancionFechaRepository.Get(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersionId);
+
+                newDate = Diccionario.SumarDiaHabil(fechaLimite.Fecha, diasHabiles);
+                fechaLimite.Fecha = newDate;
+                return procesoSancionFechaRepository.Update(fechaLimite).Fecha;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                fechaA = null;
+                fechaB = null;
+                fechaLimite = null;
+            }
+        }
+
+        /// <summary>
+        /// Actualiza la fecha de un proceso sancion bitacora, segun procesoSancionId y titulo
+        /// </summary>
+        /// <param name="procesoSancionId"></param>
+        /// <param name="titulo"></param>
+        /// <param name="fechaUpdate"></param>
+        private void RecalcularFechaLimiteBitacora(int procesoSancionId, string titulo, DateTime fechaUpdate)
+        {
+            IProcesoSancionBitacora procesoSancionBitacora = new RProcesoSancionBitacora();
+            ProcesoSancionBitacoraDto procesoSancionBitacoraDto;
+            try
+            {
+                procesoSancionBitacoraDto = procesoSancionBitacora.Get(procesoSancionId, titulo);
+                procesoSancionBitacoraDto.FechaRegistro = fechaUpdate;
+                procesoSancionBitacora.update(procesoSancionBitacoraDto);
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                procesoSancionBitacora = null;
             }
         }
 
