@@ -43,6 +43,31 @@ namespace Sipros.Models.Repository
                 throw;
             }
         }
+
+        public ProcesoSancionBitacoraDto Get(int procesoSancionId, string titulo)
+        {
+            try
+            {
+                return procesoSancionBitacoraDal.Get(procesoSancionId,titulo);
+            }catch(Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public void update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto)
+        {
+            try
+            {
+                procesoSancionBitacoraDal.update(procesoSancionBitacoraDto);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }
