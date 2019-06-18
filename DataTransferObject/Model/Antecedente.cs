@@ -6,6 +6,7 @@ namespace DataTransferObject.Model
     {
         public int AntecedenteId { get; set; }
         public string Tipo { get; set; }
+        public string Detalle { get; set; }
         public string Expediente { get; set; }
         public string Nombre { get; set; }
         public DateTime FechaRegistro { get; set; }

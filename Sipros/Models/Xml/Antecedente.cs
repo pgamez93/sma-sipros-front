@@ -11,6 +11,7 @@ namespace Sipros.Models.Xml
             fields.Clear();
             fields.Add("AntecedenteId", Constants.NullString);
             fields.Add("Tipo", Constants.NullString);
+            fields.Add("Detalle", Constants.NullString);
             fields.Add("Expediente", Constants.NullString);
             fields.Add("Nombre", Constants.NullString);
             fields.Add("FechaRegistro", Constants.NullString);
@@ -31,6 +32,12 @@ namespace Sipros.Models.Xml
         {
             get { return (String)fields["Tipo"]; }
             set { fields["Tipo"] = value; }
+        }
+
+        public String Detalle
+        {
+            get { return (String)fields["Detalle"]; }
+            set { fields["Detalle"] = value; }
         }
 
         public String Expediente
