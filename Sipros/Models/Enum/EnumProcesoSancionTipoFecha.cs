@@ -39,6 +39,7 @@ namespace Sipros.Models.Enum
         NotificaciónResoluciónFinalAutodenuncia = 48,
         NotificaciónResoluciónFinalPdC = 49,
         FechaLímiteDictamen = 50,
-        FechaLímiteAprobaciónRechazoPdC = 51
+        FechaLímiteAprobaciónRechazoPdC = 51,
+        ReabreProcedimientoSuspendido = 52
     }
 }
