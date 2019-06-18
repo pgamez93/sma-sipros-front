@@ -2003,9 +2003,11 @@ namespace Sipros.Controllers
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         ReiniciarHechoInstrumentoProcesoSancion(procesoSancionDto.ProcesoSancionId); // Se reinician los hechos asociados al proceso sancionatorio.
                         modeloSancionRepository.DesactivarModeloSancion(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReabreProcedimientoSuspendido, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reabre Procedimiento Sancionatorio Suspendido", "Se reabre el procedimiento sancionatorio suspendido.", true); // Se genera una bitácora en el proceso sancionatorio.
                         SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+
+                        RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.Suspensión, (byte)EnumProcesoSancionTipoFecha.ReabreProcedimientoSuspendido));// recalcula fechas limite dictamen (presentacion pdc y reinicia pdc)
                         break;
                     default:
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
