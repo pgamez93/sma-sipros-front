@@ -178,7 +178,7 @@
                                                             <th>Pre-Instrucción</th>
                                                             <th>#</th>
                                                             <th>Tipo</th>
-                                                            <th>Expediente</th>
+                                                            <th>Expediente xxxxxxxxxxxxxxxxx</th>
                                                             <th>Nombre</th>
                                                             <th>Fecha de Ingreso</th>
                                                             <th>Estado</th>
@@ -198,7 +198,7 @@
                                                                     <td data-label="#">@contador</td>
                                                                     <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
                                                                     <td data-label="Expediente">@antecedente.Expediente</td>
-                                                                    <td data-label="Expediente">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
+                                                                    <td data-label="Nombre">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
                                                                     <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
                                                                     <td data-label="Estado">@antecedente.Estado</td>
                                                                     @if (antecedente == antecedenteXml.First(a => a.PreInstruccionId == item))
@@ -284,13 +284,13 @@
                                                 <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
-                                                            <th>#</th>
-                                                            <th>Tipo</th>
-                                                            <th>Expediente</th>
-                                                            <th>Nombre</th>
-                                                            <th>Fecha de Ingreso</th>
-                                                            <th>Estado</th>
-                                                            <th>Acción</th>
+                                                            <th style="width: 1%">#</th>
+                                                            <th style="width: 15%">Tipo</th>
+                                                            <th style="width: 15%">Expediente/Detalle</th>
+                                                            <th style="width: 30%">Nombre</th>
+                                                            <th style="width: 9%">Fecha de Ingreso</th>
+                                                            <th style="width: 10%">Estado</th>
+                                                            <th style="width: 10%">Acción</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -301,8 +301,16 @@
                                                                 <tr>
                                                                     <td data-label="#">@contador</td>
                                                                     <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
-                                                                    <td data-label="Expediente">@antecedente.Expediente</td>
-                                                                    <td data-label="Expediente">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
+                                                                    @if (antecedente.Tipo != "SSA")
+                                                                    {
+                                                                        <td data-label="Expediente">@antecedente.Expediente</td>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <td data-label="Detalle">@(!string.IsNullOrEmpty(antecedente.Detalle) ? antecedente.Detalle : "Sin Información")</td>
+                                                                    }
+
+                                                                    <td data-label="Nombre">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
                                                                     <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
                                                                     <td data-label="Estado">@antecedente.Estado</td>
                                                                     <td data-label="Acción">
@@ -316,6 +324,9 @@
                                                                                 break;
                                                                             case "MP":
                                                                                 <a href="@Url.Action("Ficha", "MedidaProvisional" , new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                                break;
+                                                                            case "SSA":
+                                                                                <a href="@Url.Action("SeguimientoAmbiental", "Ficha" , new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                                 break;
                                                                         }
                                                                     </td>

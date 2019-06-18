@@ -703,12 +703,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
                     return proceso;
                 }
-                if (preInstruccionPropuesta.ResponsableUsuarioId == SmaSeguridad.UserId) // La propuesta la está aprobando el mismo usuario que la realizó.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "La propuesta no puede ser aprobada o rechazada por el mismo usuario que la generó.";
-                    return proceso;
-                }
+              
                 if (string.IsNullOrEmpty(txtDetalle)) // Se valida el detalle del requerimiento de información.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
