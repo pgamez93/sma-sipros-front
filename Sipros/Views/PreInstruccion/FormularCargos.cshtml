@@ -949,6 +949,9 @@
 }
 
 <script type="text/javascript">
+
+    
+
     var totalUnidadFiscalizable = parseInt('@Model.UnidadesFiscalizables.Count()');
     function actualizarResumenTitular() {
         var html = "";
@@ -995,7 +998,17 @@
         });
         $('#tblResumenHecho tbody').append(html);
     }
+
+    $("#modalBuscarPersona").keypress(function (e) {
+        var keyCode = e.keyCode || e.which;
+        if (keyCode === 13) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
     $(document).ready(function () {
+
         var procesoSancionTipoId = @procesoSancionTipoId;
         var reservaExpediente = @((ViewBag.ReservaRol != null) ? "true" : "false");
         var fechaActual = '@DateTime.Now.ToShortDateString()';
