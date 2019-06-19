@@ -5,7 +5,7 @@
 
 @{
     ViewBag.Title = "Procedimiento Sancionatorio";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
@@ -568,6 +568,44 @@
                                                             </td>
                                                         </tr>
                                                         contadorMedida++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (Model.Antecedentes.Any(a => a.Tipo.Equals("SSA")))
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@Model.Antecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-xs-1">#</th>
+                                                        <th class="col-xs-2">Tipo</th>
+                                                        <th class="col-xs-3">Nombre</th>
+                                                        <th class="col-xs-2">Fecha Ingreso</th>
+                                                        <th class="col-xs-2">Estado Reporte</th>
+                                                        <th class="col-xs-1">Publicado</th>
+                                                        <th class="col-xs-1">Detalle</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorReporte</td>
+                                                            <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
+                                                            <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
+                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Estado Reporte">@item.Estado</td>
+                                                            <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                @*<i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>*@No Aplica
+                                                            </td>
+                                                            <td data-label="Link">
+                                                                <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorReporte++;
                                                     }
                                                 </tbody>
                                             </table>

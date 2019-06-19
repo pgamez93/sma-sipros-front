@@ -2650,6 +2650,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="UnidadFiscalizableId" Type="int" Mode="In" />
         </Function>
+        <Function Name="SPS_AntecedenteReporteSeguimiento" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="buscador" Type="varchar" Mode="In" />
+        </Function>
         <Function Name="SPS_BuscarAntecedenteByUnidadFiscalizableId" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="UnidadFiscalizableId" Type="int" Mode="In" />
         </Function>
@@ -5027,7 +5030,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPU_CambioEstadoTerminoProbatorioConcluido" />
           <FunctionImport Name="SPU_LiberarReservaExpedienteSancionatorio" />
           <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
-            <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
+          <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="SPS_AntecedenteReporteSeguimiento" ReturnType="Collection(SiprosModel.SPS_AntecedenteReporteSeguimiento_Result)">
+            <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -7086,6 +7092,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="Estado" Nullable="false" />
           <Property Type="String" Name="Mensaje" Nullable="false" MaxLength="1" />
         </ComplexType>
+        <ComplexType Name="SPS_AntecedenteReporteSeguimiento_Result">
+          <Property Type="Int32" Name="ReporteSeguimientoId" Nullable="false" />
+          <Property Type="String" Name="NombreInforme" Nullable="true" MaxLength="8000" />
+          <Property Type="DateTime" Name="FechaInforme" Nullable="true" />
+          <Property Type="String" Name="TipoReporte" Nullable="true" MaxLength="50" />
+          <Property Type="String" Name="Estado" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="IdSea" Nullable="true" />
+          <Property Type="String" Name="InstrumentoCortoHtml" Nullable="true" />
+          <Property Type="String" Name="UnidadFiscalizableHtml" Nullable="true" />
+          <Property Type="String" Name="ComunaNombre" Nullable="true" MaxLength="30" />
+          <Property Type="String" Name="RegionNombre" Nullable="true" MaxLength="60" />
+        </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8742,6 +8760,22 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               <ComplexTypeMapping TypeName="SiprosModel.SPI_AntecedenteDenuncia_Result">
                 <ScalarProperty Name="Estado" ColumnName="Estado" />
                 <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SPS_AntecedenteReporteSeguimiento" FunctionName="SiprosModel.Store.SPS_AntecedenteReporteSeguimiento">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_AntecedenteReporteSeguimiento_Result">
+                <ScalarProperty Name="ReporteSeguimientoId" ColumnName="ReporteSeguimientoId" />
+                <ScalarProperty Name="NombreInforme" ColumnName="NombreInforme" />
+                <ScalarProperty Name="FechaInforme" ColumnName="FechaInforme" />
+                <ScalarProperty Name="TipoReporte" ColumnName="TipoReporte" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="IdSea" ColumnName="IdSea" />
+                <ScalarProperty Name="InstrumentoCortoHtml" ColumnName="InstrumentoCortoHtml" />
+                <ScalarProperty Name="UnidadFiscalizableHtml" ColumnName="UnidadFiscalizableHtml" />
+                <ScalarProperty Name="ComunaNombre" ColumnName="ComunaNombre" />
+                <ScalarProperty Name="RegionNombre" ColumnName="RegionNombre" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>

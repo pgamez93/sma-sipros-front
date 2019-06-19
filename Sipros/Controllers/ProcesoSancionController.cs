@@ -1236,10 +1236,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -2890,10 +2890,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -3109,10 +3109,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -4276,10 +4276,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -4356,10 +4356,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }

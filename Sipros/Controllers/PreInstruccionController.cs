@@ -1336,14 +1336,15 @@ namespace Sipros.Controllers
         /// <param name="hdnDenuncia">Listado que contiene las denuncias a asociar.</param>
         /// <param name="hdnProcesoFiscalizacion">Listado que contiene los procesos de fiscalización a asociar.</param>
         /// <param name="hdnMedidaProvisional">Listado que contiene las medidas provisionales a asociar.</param>
+        /// <param name="hdnReporteSeguimiento">Listado que contiene los Reportes de Seguimiento a asociar.</param>
         /// <param name="txtDetalle">String que contiene el detalle de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult AgregarAntecedente(int hdnPreInstruccion, IList<int> hdnDenuncia, IList<int> hdnProcesoFiscalizacion, IList<int> hdnMedidaProvisional, string txtDetalle)
+        public ActionResult AgregarAntecedente(int hdnPreInstruccion, IList<int> hdnDenuncia, IList<int> hdnProcesoFiscalizacion, IList<int> hdnMedidaProvisional, IList<int> hdnReporteSeguimiento,string txtDetalle)
         {
             try
             {
-                var proceso = ValidarFormularioAgregarAntecedente(hdnPreInstruccion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
+                var proceso = ValidarFormularioAgregarAntecedente(hdnPreInstruccion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, hdnReporteSeguimiento, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
@@ -1359,6 +1360,11 @@ namespace Sipros.Controllers
                 if (hdnMedidaProvisional != null && hdnMedidaProvisional.Count > 0) // Existen medidas provisionales que se agregaron.
                     foreach (var medidaProvisionalId in hdnMedidaProvisional) // Se recorre el listado
                         GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetMedidaProvisionalById(medidaProvisionalId)); // Se ingresa el antecedente a la colección.
+
+                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0) // Existen ReporteSeguimientoque se agregaron.
+                    foreach (var reporteSeguimientoId in hdnReporteSeguimiento) // Se recorre el listado
+                        GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetReporteSeguimientoById(reporteSeguimientoId)); // Se ingresa el antecedente a la colección.
+
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaAntecedente(preInstruccionPropuesta.PreInstruccionPropuestaId, antecedenteCollection, true); // Se ingresa un registro en la tabla PreInstruccionPropuestaAntecedente.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente); // Se genera la notificación a jefatura de la propuesta.
@@ -1997,10 +2003,10 @@ namespace Sipros.Controllers
                                 sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                             sb.Append("</ul></li>");
                         }
-                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                         {
                             sb.Append("<li>Reportes de Seguimiento<ul>");
-                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                                 sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                             sb.Append("</ul></li>");
                         }
@@ -2562,10 +2568,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -3053,10 +3059,10 @@ namespace Sipros.Controllers
                                 sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                             sb.Append("</ul></li>");
                         }
-                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                         {
                             sb.Append("<li>Reportes de Seguimiento<ul>");
-                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                                 sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                             sb.Append("</ul></li>");
                         }
@@ -3455,7 +3461,7 @@ namespace Sipros.Controllers
                         case "MP": // Medida Provisional.
                             IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.MedidaProvisional, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
                             break;
-                        case "RSA": // Reporte de Seguimiento.
+                        case "SSA": // Reporte de Seguimiento.
                             IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ReporteSeguimiento, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
                             break;
                     }
@@ -5420,7 +5426,7 @@ namespace Sipros.Controllers
         /// <param name="medidaProvisionalId">Listado que contiene las medidas provisionales a asociar.</param>
         /// <param name="detallePropuesta">Detalle de la propuesta.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioAgregarAntecedente(int preInstruccionId, IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId, string detallePropuesta)
+        private Proceso ValidarFormularioAgregarAntecedente(int preInstruccionId, IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId, IList<int> reporteSeguimientoId, string detallePropuesta)
         {
             try
             {
@@ -5437,7 +5443,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (denunciaId == null && fiscalizacionId == null && medidaProvisionalId == null) // No viene ningún antecedente para vincular a la pre-instrucción.
+                if (denunciaId == null && fiscalizacionId == null && medidaProvisionalId == null && reporteSeguimientoId == null) // No viene ningún antecedente para vincular a la pre-instrucción.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "Debe añadir al menos un nuevo antecedente para asociarlo a la pre-instrucción,";
@@ -5472,10 +5478,11 @@ namespace Sipros.Controllers
         {
             try
             {
-                var antecedenteXml = new Antecedente // Se crea una instancia del objeto Antecedente.
+                Antecedente antecedenteXml = new Antecedente // Se crea una instancia del objeto Antecedente.
                 {
                     AntecedenteId = Convert.ToString(antecedente.AntecedenteId), // Se asocia el identificador del antecedente.
                     Tipo = antecedente.Tipo, // Se asocia el tipo de antecedente.
+                    Detalle = antecedente.Detalle, // se asocia el detalle del Reporte si es de SSA se especififa el tipo de reporte de Seguimiento Ambiental
                     Expediente = antecedente.Expediente, // Se asocia el expediente del antecedente.
                     Nombre = Functions.GetValorString(antecedente.Nombre), // Se asocia el nombre del antecedente.
                     FechaRegistro = antecedente.FechaRegistro.ToShortDateString(), // Se asocia la fecha de registro del antecedente.
@@ -6196,10 +6203,10 @@ namespace Sipros.Controllers
                                 sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                             sb.Append("</ul></li>");
                         }
-                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                        if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                         {
                             sb.Append("<li>Reportes de Seguimiento<ul>");
-                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                            foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                                 sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                             sb.Append("</ul></li>");
                         }
