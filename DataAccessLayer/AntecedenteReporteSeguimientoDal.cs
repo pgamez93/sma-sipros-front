@@ -19,7 +19,7 @@ namespace DataAccessLayer
         /// <summary>
         /// Función que valida si existe un registro activo en la tabla Antecedente ReporteSeguimiento.
         /// </summary>
-        /// <param name="id">Identificador de la medida provisional.</param>
+        /// <param name="id">Identificador del reporte de seguimiento.</param>
         /// <returns></returns>
         public Boolean Exists(int id)
         {
@@ -40,7 +40,7 @@ namespace DataAccessLayer
         /// <summary>
         /// Función que retorna un registro de la tabla AntecedenteReporteSeguimiento.
         /// </summary>
-        /// <param name="id">Identificador de la medida provisional.</param>
+        /// <param name="id">Identificador del reporte de seguimiento.</param>
         /// <returns></returns>
         public AntecedenteReporteSeguimientoDto GetByReporteSeguimientoId(int id)
         {
@@ -82,17 +82,17 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Método que desactiva un registro asociada a una medida provisional determinada.
+        /// Método que desactiva un registro asociado a un reporte de seguimiento determinado.
         /// </summary>
-        /// <param name="ReporteSeguimientoId">Identificador de la medida provisional.</param>
+        /// <param name="reporteSeguimientoId">Identificador del reporte de seguimiento.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
-        public void Delete(int ReporteSeguimientoId, int usuarioId)
+        public void Delete(int reporteSeguimientoId, int usuarioId)
         {
             try
             {
-                if (Exists(ReporteSeguimientoId)) // Si existe el registro.
+                if (Exists(reporteSeguimientoId)) // Si existe el registro.
                 {
-                    var antecedenteReporteSeguimiento = GetByReporteSeguimientoId(ReporteSeguimientoId); // Se obtiene un registro de la tabla AntecedenteReporteSeguimiento.
+                    var antecedenteReporteSeguimiento = GetByReporteSeguimientoId(reporteSeguimientoId); // Se obtiene un registro de la tabla AntecedenteReporteSeguimiento.
                     antecedenteReporteSeguimiento.EstadoRegistroId = false; // Se inhabilita el registro.
                     antecedenteReporteSeguimiento.FechaRegistro = DateTime.Now; // Se registra la fecha y hora actual del sistema.
                     antecedenteReporteSeguimiento.UsuarioId = usuarioId; // Se actualiza el identificador del usuario que realizó la acción.
@@ -107,7 +107,7 @@ namespace DataAccessLayer
         }
 
         /// <summary>
-        /// Función que se encarga de retorna una o más  reporte de seguimiento coincidentes a los parámetros de búsqueda del formulario.
+        /// Función que se encarga de retorna una o más reporte de seguimiento coincidentes a los parámetros de búsqueda del formulario.
         /// </summary>
         /// <param name="textoBuscador">Texto del buscador.</param>
         /// <returns></returns>
@@ -126,27 +126,6 @@ namespace DataAccessLayer
                 throw;
             }
         }
-
-        ///// <summary>
-        ///// Función que se encarga de retorna una o más  reporte de seguimiento asociadas a una unidad fiscalizable determinada.
-        ///// </summary>
-        ///// <param name="id">Identificador de una unidad fiscalizable.</param>
-        ///// <returns></returns>
-        //public IList<SPS_AntecedenteReporteSeguimientoByUnidadFiscalizableId_ResultDto> ListarReporteSeguimientoByUnidadFiscalizableId(int id)
-        //{
-        //    try
-        //    {
-        //        using (var ctx = new SiprosEntities())
-        //        {
-        //            return ctx.SPS_AntecedenteReporteSeguimientoByUnidadFiscalizableId(id).ToList().ToDTOs();
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-        //        throw;
-        //    }
-        //}
         #endregion
     }
 }

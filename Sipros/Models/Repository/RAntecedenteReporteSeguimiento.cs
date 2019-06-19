@@ -18,19 +18,6 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public void Delete(int ReporteSeguimientoId, int usuarioId)
-        {
-            try
-            {
-                antecedenteReporteSeguimientoDal.Delete(ReporteSeguimientoId, usuarioId);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-
         public IList<SPS_AntecedenteReporteSeguimiento_ResultDto> ListarReporteSeguimientoDisponible(string textoBuscador)
         {
             try
@@ -43,19 +30,6 @@ namespace Sipros.Models.Repository
                 throw;
             }
         }
-
-        //public IList<SPS_AntecedenteReporteSeguimientoByUnidadFiscalizableId_ResultDto> ListarReporteSeguimientoByUnidadFiscalizableId(int id)
-        //{
-        //    try
-        //    {
-        //        return antecedenteReporteSeguimientoDal.ListarReporteSeguimientoByUnidadFiscalizableId(id);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-        //        throw;
-        //    }
-        //}
         #endregion
     }
 }
