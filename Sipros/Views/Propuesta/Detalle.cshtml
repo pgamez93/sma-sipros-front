@@ -294,7 +294,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId))
+                                                        @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
                                                         {
                                                             foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
                                                             {
