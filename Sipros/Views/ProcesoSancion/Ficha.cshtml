@@ -581,8 +581,8 @@
                                                 <thead>
                                                     <tr>
                                                         <th class="col-xs-1">#</th>
-                                                        <th class="col-xs-3">Tipo</th>
-                                                        <th class="col-xs-2">Nombre</th>
+                                                        <th class="col-xs-2">Tipo</th>
+                                                        <th class="col-xs-3">Nombre</th>
                                                         <th class="col-xs-2">Fecha Ingreso</th>
                                                         <th class="col-xs-2">Estado Reporte</th>
                                                         <th class="col-xs-1">Publicado</th>
@@ -599,7 +599,7 @@
                                                             <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Estado Reporte">@item.Estado</td>
                                                             <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
-                                                                -@*<i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>*@
+                                                                @*<i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>*@No Aplica
                                                             </td>
                                                             <td data-label="Link">
                                                                 <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
