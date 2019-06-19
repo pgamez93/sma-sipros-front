@@ -238,7 +238,7 @@
                                                         <th nowrap>Estado</th>
                                                         <th nowrap>Instrumento </th>
                                                         <th>Unidad Fiscalizable </th>
-                                                        <th>Acción</th>
+                                                        <th class="col-sm-1">Acción</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -250,8 +250,8 @@
                                                             <td data-label="Fecha ">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Tipo">@item.Tipo</td>
                                                             <td data-label="Estado">@item.Estado</td>
-                                                            <td data-label="Instrumento">@item.Instrumento</td>
-                                                            <td data-label="Unidad Fiscalizable">@item.UnidadFiscalizable</td>
+                                                            <td data-label="Instrumento">@(new HtmlString(item.Instrumento))</td>
+                                                            <td data-label="Unidad Fiscalizable">@(new HtmlString(item.UnidadFiscalizable))</td>
                                                             <td data-label="Acción">
                                                                 <ul class="fa-ul">
                                                                     <li>
