@@ -477,7 +477,7 @@
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("SSA")))
                                         {
                                             <fieldset class="panel-accion-ficha">
-                                                <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Reporte Seguimiento Ambiental (@Model.Antecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
+                                                <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@Model.Antecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
@@ -493,7 +493,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorMedida</td>
+                                                                <td data-label="#">@contadorReporte</td>
                                                                 <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
                                                                 <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>

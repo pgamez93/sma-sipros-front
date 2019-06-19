@@ -247,7 +247,7 @@
                                                         <tr id="@item.AntecedenteId">
                                                             <td data-label="#">@contadorReporteSeguimiento</td>
                                                             <td data-label="Nombre Informe">@item.Nombre</td>
-                                                            <td data-label="Fecha ">@item.FechaRegistro</td>
+                                                            <td data-label="Fecha ">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Tipo">@item.Tipo</td>
                                                             <td data-label="Estado">@item.Estado</td>
                                                             <td data-label="Instrumento">@item.Instrumento</td>
@@ -353,9 +353,8 @@
                 $(this).find('td:eq(0)').text(contador);
                 contador++;
             });
-            $('.nav-tabs .active a').html("<i class='fa fa-hourglass-end'></i> Reporte Seguimiento Ambiental (" + $('#tblReporteSeguimiento tbody tr').length + ")");
+            $('.nav-tabs .active a').html("<i class='fa fa-area-chart'></i> Reporte Seguimiento Ambiental (" + $('#tblReporteSeguimiento tbody tr').length + ")");
         });
-
         function validarDenuncia() {
             return ($('input[name=hdnDenuncia]').length > 0);
         }
