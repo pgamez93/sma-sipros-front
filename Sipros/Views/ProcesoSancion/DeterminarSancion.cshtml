@@ -2337,12 +2337,12 @@
         function obtenerBeneficioEconomico(numHecho) {
             var beneficioEconomico = 0;
             if ($('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')').find('#ddlBeneficioEconomico option:selected').val() === "1") {
-                beneficioEconomico = parseFloat($('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val());
-                if (beneficioEconomico != "") {
+                beneficioEconomico = $('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val();
+                if (beneficioEconomico === "" || beneficioEconomico === null || beneficioEconomico === undefined) {
                     beneficioEconomico = 0;
                 }
             }
-            return beneficioEconomico;
+            return parseFloat(beneficioEconomico);
         }
         function redondearMultaHaciaAbajo(montoUta) {
             var montoFinal = 0;
@@ -2383,6 +2383,7 @@
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
                 var ddlClasificacion = $(row).find('#ddlClasificacion option:selected').closest('optgroup').prop('label');
                 var componenteAfectacion = obtenerComponenteAfectacion((i + 1));
+                debugger;
                 var beneficioEconomico = obtenerBeneficioEconomico((i + 1));
                 html += "<tr>";
                 html += "<td data-label='Hecho #'>" + (i + 1) + "</td>";

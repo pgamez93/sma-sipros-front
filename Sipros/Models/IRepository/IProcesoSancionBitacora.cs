@@ -21,5 +21,9 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
         IList<ProcesoSancionBitacoraDto> FetchAllByHito(int id);
+
+        ProcesoSancionBitacoraDto Get(int procesoSancionId, string titulo);
+
+        void update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto);
     }
 }

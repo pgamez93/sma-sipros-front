@@ -64,5 +64,11 @@ namespace Sipros.Models.IRepository
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
         /// <returns></returns>
         DateTime ObtenerFechaFormulacionCargos(int procesoSancionId);
+
+        /// <summary>
+        /// Actualiza un registro proceso sancion fecha
+        /// </summary>
+        /// <param name="procesoSancionFechaDto">objeto de tipo </param>
+        ProcesoSancionFechaDto Update(ProcesoSancionFechaDto procesoSancionFechaDto);
     }
 }
