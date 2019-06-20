@@ -4119,7 +4119,17 @@
         /***** Fin Beneficio Económico *****/
 
         /**** Inicio Incumplimiento PDC ****/
+        // FORMULAS SANCION
+        //sancion = multa_original + multa_original x (1 - % cumplimiento_pdc)
+        //sancion_final = multa_original x (1 - % cumplimiento_pdc)
 
+        function sancion(multaOriginal,cumplimientoPdc) {
+            return multaOriginal + multaOriginal * (1 - cumplimientoPdc);
+        }
+
+        function sancionFinal(multaOriginal,cumplimientoPdc) {
+            return multaOriginal * (1 - cumplimientoPdc);
+        }
 
 
         /***** Fin Incumplimiento PDC *****/
