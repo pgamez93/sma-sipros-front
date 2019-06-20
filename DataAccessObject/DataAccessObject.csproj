@@ -173,6 +173,12 @@
     <Compile Include="ModeloSancionProgramaCumplimiento.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="ModeloSancionProgramaCumplimientoAccionMeta.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ModeloSancionTipoIncumplimientoPdc.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="ModuloTipoDocumento.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
@@ -487,9 +493,6 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="SPS_ProgramaCumplimientoByProcesoFiscalizacionId_Result.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="TipoIncumplimientoPdc.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="VWS_ListadoAntecedenteDenuncia.cs">
