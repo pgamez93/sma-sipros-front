@@ -224,6 +224,8 @@
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" />
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" Width="1.5" PointX="0.75" PointY="0.75" />
+        <EntityTypeShape EntityType="SiprosModel.TipoIncumplimientoPdc" Width="1.5" PointX="2.75" PointY="0.75" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

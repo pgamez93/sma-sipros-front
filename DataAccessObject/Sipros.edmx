@@ -358,6 +358,22 @@
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
         </EntityType>
+        <EntityType Name="ModeloSancionProgramaCumplimiento">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ModeloSancionHechoId" Type="int" Nullable="false" />
+          <Property Name="AccionMetaId" Type="int" Nullable="false" />
+          <Property Name="TipoIncumplimientoPdcId" Type="int" Nullable="false" />
+          <Property Name="PctCumplimientoAccion" Type="numeric" Precision="17" Scale="3" />
+          <Property Name="PesoRelativo" Type="numeric" Precision="17" Scale="3" />
+          <Property Name="PctNivelCumplimiento" Type="numeric" Precision="17" Scale="3" />
+          <Property Name="MontoUta" Type="float" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistroId" Type="int" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="ModuloTipoDocumento">
           <Key>
             <PropertyRef Name="ModuloTipoDocumentoId" />
@@ -1192,8 +1208,16 @@
           <Property Name="GlosaSancion" Type="varchar" MaxLength="100" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_Denuncia' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="TipoIncumplimientoPdc">
+          <Key>
+            <PropertyRef Name="TipoIncumplimientoPdcId" />
+          </Key>
+          <Property Name="TipoIncumplimientoPdcId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaTipoIncumplimientoPdc" Type="varchar" MaxLength="50" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_Denuncia' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_Denuncia">
           <Key>
             <PropertyRef Name="DenunciaId" />
@@ -1208,8 +1232,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_Denuncia' no tiene defin
           <Property Name="FechaIngreso" Type="datetime" Nullable="false" />
           <Property Name="Estado" Type="varchar" MaxLength="50" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_MedidaProvisional' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_MedidaProvisional' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_MedidaProvisional">
           <Key>
             <PropertyRef Name="MedidaProvisionalId" />
@@ -1221,8 +1245,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_MedidaProvisional' no ti
           <Property Name="FechaIngreso" Type="datetime" />
           <Property Name="Estado" Type="varchar" MaxLength="100" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_ProcesoFiscalizacion">
           <Key>
             <PropertyRef Name="ProcesoFiscalizacionId" />
@@ -1236,8 +1260,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' no
           <Property Name="EstadoId" Type="int" Nullable="false" />
           <Property Name="Estado" Type="varchar" MaxLength="100" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoAntecedenteDenuncia">
           <Key>
             <PropertyRef Name="DenunciaId" />
@@ -1254,8 +1278,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' n
           <Property Name="Estado" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="UnidadFiscalizable" Type="varchar(max)" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoPropuesta' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoPropuesta' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoPropuesta">
           <Key>
             <PropertyRef Name="PreInstruccionPropuestaId" />
@@ -1278,8 +1302,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoPropuesta' no tiene de
           <Property Name="Resolutor" Type="varchar" MaxLength="30" />
           <Property Name="Resolucion" Type="bit" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoReservaExpediente">
           <Key>
             <PropertyRef Name="PreInstruccionReservaExpedienteId" />
@@ -2799,6 +2823,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="ModeloSancionHechoMateriaReceptor" EntityType="Self.ModeloSancionHechoMateriaReceptor" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModeloSancionPersona" EntityType="Self.ModeloSancionPersona" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModeloSancionPersonaActividadEconomica" EntityType="Self.ModeloSancionPersonaActividadEconomica" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ModeloSancionProgramaCumplimiento" EntityType="Self.ModeloSancionProgramaCumplimiento" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModuloTipoDocumento" EntityType="Self.ModuloTipoDocumento" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Notificacion" EntityType="Self.Notificacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="NotificacionPersona" EntityType="Self.NotificacionPersona" Schema="dbo" store:Type="Tables" />
@@ -2872,6 +2897,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="RequerimientoInformacionDestinatario" EntityType="Self.RequerimientoInformacionDestinatario" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RequerimientoInformacionTipo" EntityType="Self.RequerimientoInformacionTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Sancion" EntityType="Self.Sancion" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TipoIncumplimientoPdc" EntityType="Self.TipoIncumplimientoPdc" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Eliminar_Denuncia" EntityType="Self.Eliminar_Denuncia" store:Type="Views" store:Schema="dbo">
             <DefiningQuery>SELECT 
     [Eliminar_Denuncia].[DenunciaId] AS [DenunciaId], 
@@ -5027,8 +5053,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPU_CambioEstadoTerminoProbatorioConcluido" />
           <FunctionImport Name="SPU_LiberarReservaExpedienteSancionatorio" />
           <FunctionImport Name="SPI_AntecedenteDenuncia" ReturnType="Collection(SiprosModel.SPI_AntecedenteDenuncia_Result)">
-            <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
+          <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
           </FunctionImport>
+          <EntitySet Name="ModeloSancionProgramaCumplimiento" EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" />
+          <EntitySet Name="TipoIncumplimientoPdc" EntityType="SiprosModel.TipoIncumplimientoPdc" />
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -7086,6 +7114,30 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="Estado" Nullable="false" />
           <Property Type="String" Name="Mensaje" Nullable="false" MaxLength="1" />
         </ComplexType>
+        <EntityType Name="ModeloSancionProgramaCumplimiento">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ModeloSancionHechoId" Type="Int32" Nullable="false" />
+          <Property Name="AccionMetaId" Type="Int32" Nullable="false" />
+          <Property Name="TipoIncumplimientoPdcId" Type="Int32" Nullable="false" />
+          <Property Name="PctCumplimientoAccion" Type="Decimal" Precision="17" Scale="3" />
+          <Property Name="PesoRelativo" Type="Decimal" Precision="17" Scale="3" />
+          <Property Name="PctNivelCumplimiento" Type="Decimal" Precision="17" Scale="3" />
+          <Property Name="MontoUta" Type="Double" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistroId" Type="Int32" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="TipoIncumplimientoPdc">
+          <Key>
+            <PropertyRef Name="TipoIncumplimientoPdcId" />
+          </Key>
+          <Property Name="TipoIncumplimientoPdcId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaTipoIncumplimientoPdc" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+        </EntityType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8745,6 +8797,32 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+          <EntitySetMapping Name="ModeloSancionProgramaCumplimiento">
+            <EntityTypeMapping TypeName="SiprosModel.ModeloSancionProgramaCumplimiento">
+              <MappingFragment StoreEntitySet="ModeloSancionProgramaCumplimiento">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="MontoUta" ColumnName="MontoUta" />
+                <ScalarProperty Name="PctNivelCumplimiento" ColumnName="PctNivelCumplimiento" />
+                <ScalarProperty Name="PesoRelativo" ColumnName="PesoRelativo" />
+                <ScalarProperty Name="PctCumplimientoAccion" ColumnName="PctCumplimientoAccion" />
+                <ScalarProperty Name="TipoIncumplimientoPdcId" ColumnName="TipoIncumplimientoPdcId" />
+                <ScalarProperty Name="AccionMetaId" ColumnName="AccionMetaId" />
+                <ScalarProperty Name="ModeloSancionHechoId" ColumnName="ModeloSancionHechoId" />
+                <ScalarProperty Name="ModeloSancionProgramaCumplimientoId" ColumnName="ModeloSancionProgramaCumplimientoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TipoIncumplimientoPdc">
+            <EntityTypeMapping TypeName="SiprosModel.TipoIncumplimientoPdc">
+              <MappingFragment StoreEntitySet="TipoIncumplimientoPdc">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="GlosaTipoIncumplimientoPdc" ColumnName="GlosaTipoIncumplimientoPdc" />
+                <ScalarProperty Name="TipoIncumplimientoPdcId" ColumnName="TipoIncumplimientoPdcId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
