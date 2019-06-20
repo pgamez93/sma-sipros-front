@@ -250,3 +250,12 @@ button.btn-ocultar-busqueda:hover, button.btn-ocultar-resumen:hover{
 textarea {
     resize: none
 }
+
+.columna-dentro-plazo {
+    font-weight: bold;
+    color: #228b22;
+}
+.columna-fuera-plazo {
+    font-weight: bold;
+    color: #ff0000;
+}

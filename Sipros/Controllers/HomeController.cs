@@ -4,14 +4,14 @@ using System.Net;
 using System.Linq;
 using System.Web.Mvc;
 using DataAccessLayer;
-using System.Net.Http;
 using AutenticacionSma;
 using System.Diagnostics;
+using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
-using System.Net.Http.Headers;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
+using System.Collections.Generic;
 
 namespace Sipros.Controllers
 {
@@ -36,12 +36,13 @@ namespace Sipros.Controllers
         {
             try
             {
-                ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1); // Se obtiene un listado de sancionatorios asociados al usuario.
-                ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2); // Se obtiene un listado de sancionatorios terminados asociados al usuario.
-                ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3); // Se obtiene un listado de sancionatorios en PdC en ejecución asociados al usuario.
-                ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4); // Se obtiene un listado de control de plazos para los pdC en ejecucion.
-                ViewBag.ListadoPreInstruccion = preInstruccionRepository.ListadoPreInstruccionAsignado(SmaSeguridad.UserId); // Se obtiene un listado de las pre-instrucciones asociadas al usuario.
-                ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId); // Se obtiene un listado de las notificaciones pendientes del usuario.
+                ViewBag.ListadoPreInstruccion = preInstruccionRepository.ListadoPreInstruccionAsignado(SmaSeguridad.UserId);
+                ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1);
+                ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2);
+                ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3);
+                ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId);
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })))
+                    ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
                 return View();
             }
             catch (Exception ex)
