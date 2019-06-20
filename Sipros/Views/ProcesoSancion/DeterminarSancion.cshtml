@@ -206,6 +206,7 @@
                                         <li class="disabled"><a href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones</a></li>
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
+                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-line-chart"></i> Incumplimiento PDC</a></li>
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
@@ -1578,7 +1579,59 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-sm-12">
-                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#incumplimiento-pdc"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                </div>
+                                            </div>
+                                            <div class="top-buffer"></div>
+                                        </div>
+                                        <div id="incumplimiento-pdc" class="tab-pane fade">
+                                            <div class="top-buffer"></div>
+                                            <table id="tblIncumplimiento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th># Hecho</th>
+                                                        <th>Detalle Hecho</th>
+                                                        <th>Autodenuncia</th>
+                                                        <th>% Cumplimiento por Acción</th>
+                                                        <th>Peso relativo</th>
+                                                        <th>Nivel de Cumplimiento del Programa</th>
+                                                        <th>Sanción Original UTA</th>
+                                                        <th>Sanción Incumplimiento UTA</th>
+                                                        <th>Sanción Final UTA</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td data-label="ID Hecho">1</td>
+                                                        <td data-label="Hecho Infraccional">Presencia de basura</td>
+                                                        <td data-label="Acciones">
+                                                            <table class="table table-striped table-hover vertical-align-inherit">
+                                                                <tr>
+                                                                    <td>Limpieza permanente de las áreas de trabajo consistente...</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>Limpieza permanente de canales internos...</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>Construcción de mampostería...</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>Instalar señalización...</td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td data-label="% Cumplimiento por acción">0%</td>ç
+                                                        <td data-label="Peso Relativo">0,10</td>
+                                                        <td data-label="Nivel de Cumplimiento del Programa">0%</td>
+                                                        <td data-label="Sanción Infracción original">12</td>
+                                                        <td data-label="Sanción Infracción original">12</td>
+                                                        <td data-label="Sanción Final">24</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-clipboard"></i> Siguiente</button>
                                                 </div>
                                             </div>
                                             <div class="top-buffer"></div>
@@ -4063,6 +4116,13 @@
                 mostrarVentanaError("No se encuentra registrada correctamente la información del beneficio económico.");
         });
         /***** Fin Beneficio Económico *****/
+
+        /**** Inicio Incumplimiento PDC ****/
+
+
+
+        /***** Fin Incumplimiento PDC *****/
+
 
         /***** Inicio Resumen *****/
         $('#myTab a').click(function () {
