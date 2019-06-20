@@ -104,6 +104,9 @@
     <Compile Include="ModeloSancionHechoMateriaReceptorDal.cs" />
     <Compile Include="ModeloSancionPersonaActividadEconomicaDal.cs" />
     <Compile Include="ModeloSancionPersonaDal.cs" />
+    <Compile Include="ModeloSancionProgramaCumplimientoAccionMetaDal.cs" />
+    <Compile Include="ModeloSancionProgramaCumplimientoDal.cs" />
+    <Compile Include="ModeloSancionTipoIncumplimientoPdcDal.cs" />
     <Compile Include="NotificacionDal.cs" />
     <Compile Include="NotificacionPersonaDal.cs" />
     <Compile Include="NotificacionTipoDal.cs" />
