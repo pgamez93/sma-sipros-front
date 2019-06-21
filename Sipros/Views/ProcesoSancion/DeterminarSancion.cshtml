@@ -278,6 +278,7 @@
                                                                     <h4>Detalle</h4>
                                                                     <div style="display: none;">
                                                                         @Html.Hidden("hdnHechoId", item.HechoId)
+                                                                        @Html.Hidden("hdnProcesoSancionHechoId", item.ProcesoSancionHechoId)
                                                                         @Html.Hidden("hdnNumero", item.Numero)
                                                                         @Html.Hidden("ddlHechoPersonaId", Model.Personas.Persona.FirstOrDefault().PersonaId)
                                                                     </div>
