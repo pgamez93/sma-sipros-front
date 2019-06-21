@@ -826,24 +826,25 @@ namespace Sipros.Controllers
         {
             try
             {
-                var proceso = ValidarFormularioDeterminarSancion(hdnProcesoSancion, formCollection); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
+                var proceso = ValidarFormularioDeterminarSancion(hdnProcesoSancion, formCollection);
+                if (!proceso.Respuesta)
                 {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
+                    TempData["Error"] = proceso.Mensaje;
+                    return View("Error");
                 }
-                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(hdnProcesoSancion); // Se obtiene un registro de la tabla ProcesoSancionVersion.
-                var existeModeloSancion = modeloSancionRepository.Exists(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene booleano que valida si existe un modelo sancionatorio asociado al proceso sancionatorio.
-                var modeloSancionDto = ObtenerModeloSancionatorio(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
-                ActualizarTitularModeloSancionatorio(modeloSancionDto.ModeloSancionId, formCollection); // Se actualiza un registro de la tabla ModeloSancionPersona.
-                ActualizarHechoModeloSancionatorio(modeloSancionDto.ModeloSancionId, formCollection); // Se ingresan/modifican los hechos del modelo sancionatorio.
-                ActualizarComponenteAfectacion(modeloSancionDto.ModeloSancionId, formCollection); // Se ingresa/modifica el componente de afectación del modelo sancionatorio.
-                ActualizarBeneficioEconomico(modeloSancionDto.ModeloSancionId, formCollection); // Se ingresa/modifica el beneficio económico del modelo sancionatorio.
-                ActualizarEstadoModeloSancionatorio(modeloSancionDto, hdnProceso, existeModeloSancion); // Se actualiza el estado del modelo sancionatorio.
-                if (hdnProceso) // Se finaliza el modelo sancionatorio.
-                    return RedirectToAction("Ficha", new { id = modeloSancionDto.ProcesoSancionId }); // Se obtiene un resumen del proceso sancionatorio.
-                else // Caso contrario.
-                    return RedirectToAction("DeterminarSancion", new { id = hdnProcesoSancion }); // Se obtiene un resumen del proceso sancionatorio.
+                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(hdnProcesoSancion);
+                var existeModeloSancion = modeloSancionRepository.Exists(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId);
+                var modeloSancionDto = ObtenerModeloSancionatorio(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId);
+                ActualizarTitularModeloSancionatorio(modeloSancionDto.ModeloSancionId, formCollection);
+                ActualizarHechoModeloSancionatorio(modeloSancionDto.ModeloSancionId, formCollection);
+                ActualizarComponenteAfectacion(modeloSancionDto.ModeloSancionId, formCollection);
+                ActualizarBeneficioEconomico(modeloSancionDto.ModeloSancionId, formCollection);
+                ActualizarIncumplimientoProgramaCumplimiento(modeloSancionDto.ModeloSancionId, formCollection);
+                ActualizarEstadoModeloSancionatorio(modeloSancionDto, hdnProceso, existeModeloSancion);
+                if (hdnProceso)
+                    return RedirectToAction("Ficha", new { id = modeloSancionDto.ProcesoSancionId });
+                else
+                    return RedirectToAction("DeterminarSancion", new { id = hdnProcesoSancion });
             }
             catch (Exception ex)
             {
@@ -5809,6 +5810,195 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Método que se encarga de ingresar/actualizar el incumplimiento de programa de cumplimiento de un modelo sancionatorio determinado.
+        /// </summary>
+        /// <param name="modeloSancionId">Identificador del modelo sancionatorio.</param>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        private void ActualizarIncumplimientoProgramaCumplimiento(int modeloSancionId, FormCollection formCollection)
+        {
+            try
+            {
+                var posListadoIncumplimiento = 0;
+                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
+                var hdnAccionMetaId = (string[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(string[]));
+                var txtPctCumplimientoAccion = (decimal[])formCollection.GetValue("txtPctCumplimientoAccion").ConvertTo(typeof(decimal[]));
+                var txtPesoRelativo = (decimal[])formCollection.GetValue("txtPesoRelativo").ConvertTo(typeof(decimal[]));
+                var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
+                for (var i = 0; i < listadoHecho.Count; i++)
+                {
+                    if (listadoHecho[i].SancionId == (byte)EnumSancion.Absolución)
+                    {
+                        DesactivarIncumplimientoPdc(listadoHecho[i].ModeloSancionHechoId);
+                        continue;
+                    }
+                    posListadoIncumplimiento = RegistrarIncumplimientoProgramaCumplimiento(listadoHecho[i].ModeloSancionHechoId, ddlIncumplimientoPdc[i], txtPctCumplimientoPdc[i], hdnAccionMetaId[i].Split(',').Select(x => int.Parse(x)).ToList(), txtPctCumplimientoAccion.ToList(), txtPesoRelativo.ToList(), posListadoIncumplimiento);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que desactiva el incumplimiento de programa de cumplimiento asociado a un hecho determinado.
+        /// </summary>
+        /// <param name="modeloSancionHechoId">Identificador de la tabla ModeloSancionHecho.</param>
+        private void DesactivarIncumplimientoPdc(int modeloSancionHechoId)
+        {
+            try
+            {
+                IModeloSancionProgramaCumplimiento modeloSancionProgramaCumplimientoRepository = new RModeloSancionProgramaCumplimiento();
+                modeloSancionProgramaCumplimientoRepository.Delete(modeloSancionHechoId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de registrar el incumplimiento de un programa de cumplimiento asociado a una infracción determinada.
+        /// </summary>
+        /// <param name="modeloSancionHechoId">Identificador de la tabla ModeloSancionHecho.</param>
+        /// <param name="modeloSancionTipoCumplimientoPdcId">Identificador del tipo de incumplimiento de programa de cumplimiento.</param>
+        /// <param name="porcentajeNivelCumplimiento">Porcentaje de cumplimiento del programa de cumplimiento.</param>
+        /// <param name="listadoAccionMetaId">Listado de identificadores de las acciones de un programa de cumplimiento.</param>
+        /// <param name="listadoPctCumplimientoAccion">Listado que contiene el porcentaje de cumplimiento de la acción.</param>
+        /// <param name="listadoPesoRelativo">Listado que contiene el peso relativo.</param>
+        /// <param name="posListadoIncumplimiento">Posición del arreglo de los listados de incumplimiento.</param>
+        private Int32 RegistrarIncumplimientoProgramaCumplimiento(int modeloSancionHechoId, byte modeloSancionTipoCumplimientoPdcId, decimal porcentajeNivelCumplimiento, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
+        {
+            try
+            {
+                var modeloSancionProgramaCumplimientoId = RegistrarModeloSancionProgramaCumplimiento(modeloSancionHechoId, modeloSancionTipoCumplimientoPdcId, porcentajeNivelCumplimiento);
+                return RegistrarModeloSancionProgramaCumplimientoAccionMeta(modeloSancionProgramaCumplimientoId, listadoAccionMetaId, listadoPctCumplimientoAccion, listadoPesoRelativo, posListadoIncumplimiento);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de ingresar o modificar un registro de la tabla ModeloSancionProgramaCumplimiento.
+        /// </summary>
+        /// <param name="modeloSancionHechoId">Identificador de la tabla ModeloSancionHecho.</param>
+        /// <param name="modeloSancionTipoCumplimientoPdcId">Identificador del tipo de incumplimiento de programa de cumplimiento.</param>
+        /// <param name="porcentajeNivelCumplimiento">Porcentaje de cumplimiento del programa de cumplimiento.</param>
+        /// <returns>El identificador de la tabla ModeloSancionProgramaCumplimiento.</returns>
+        private Int32 RegistrarModeloSancionProgramaCumplimiento(int modeloSancionHechoId, byte modeloSancionTipoCumplimientoPdcId, decimal porcentajeNivelCumplimiento)
+        {
+            try
+            {
+                IModeloSancionProgramaCumplimiento modeloSancionProgramaCumplimientoRepository = new RModeloSancionProgramaCumplimiento();
+                var modeloSancionProgramaCumplimiento = new ModeloSancionProgramaCumplimientoDto();
+                if (modeloSancionProgramaCumplimientoRepository.ExistsByModeloSancionHechoId(modeloSancionHechoId))
+                    modeloSancionProgramaCumplimiento = modeloSancionProgramaCumplimientoRepository.GetByModeloSancionHechoId(modeloSancionHechoId);
+                else
+                    modeloSancionProgramaCumplimiento = new ModeloSancionProgramaCumplimientoDto
+                    {
+                        ModeloSancionHechoId = modeloSancionHechoId
+                    };
+                modeloSancionProgramaCumplimiento.ModeloSancionTipoIncumplimientoPdcId = modeloSancionTipoCumplimientoPdcId;
+                modeloSancionProgramaCumplimiento.PctNivelCumplimiento = (porcentajeNivelCumplimiento / 100);
+                //modeloSancionProgramaCumplimiento.MontoUta = ; // TODO: revisar que valor se guarda acá (excel)
+                modeloSancionProgramaCumplimiento.FechaRegistro = DateTime.Now;
+                modeloSancionProgramaCumplimiento.EstadoRegistro = true;
+                modeloSancionProgramaCumplimiento.UsuarioId = SmaSeguridad.UserId;
+                if (modeloSancionProgramaCumplimiento.ModeloSancionProgramaCumplimientoId > 0)
+                    modeloSancionProgramaCumplimientoRepository.Update(modeloSancionProgramaCumplimiento);
+                else
+                    modeloSancionProgramaCumplimiento = modeloSancionProgramaCumplimientoRepository.Add(modeloSancionProgramaCumplimiento);
+                return modeloSancionProgramaCumplimiento.ModeloSancionProgramaCumplimientoId;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar o modificar un registro en la tabla ModeloSancionProgramaCumplimientoAccionMeta.
+        /// </summary>
+        /// <param name="modeloSancionProgramaCumplimientoId">Identificador de la tabla ModeloSancionProgramaCumplimiento.</param>
+        /// <param name="listadoAccionMetaId">Listado de identificadores de las acciones de un programa de cumplimiento.</param>
+        /// <param name="listadoPctCumplimientoAccion">Listado que contiene el porcentaje de cumplimiento de la acción.</param>
+        /// <param name="listadoPesoRelativo">Listado que contiene el peso relativo.</param>
+        /// <param name="posListadoIncumplimiento">Posición del arreglo de los listados de incumplimiento.</param>
+        private Int32 RegistrarModeloSancionProgramaCumplimientoAccionMeta(int modeloSancionProgramaCumplimientoId, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
+        {
+            try
+            {
+                IModeloSancionProgramaCumplimientoAccionMeta modeloSancionProgramaCumplimientoAccionMetaRepository = new RModeloSancionProgramaCumplimientoAccionMeta();
+                for (var i = 0; i < listadoAccionMetaId.Count; i++)
+                {
+                    var modeloSancionProgramaCumplimientoAccionMeta = new ModeloSancionProgramaCumplimientoAccionMetaDto();
+                    if (modeloSancionProgramaCumplimientoAccionMetaRepository.Exists(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[i]))
+                        modeloSancionProgramaCumplimientoAccionMeta = modeloSancionProgramaCumplimientoAccionMetaRepository.Get(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[i]);
+                    else
+                        modeloSancionProgramaCumplimientoAccionMeta = new ModeloSancionProgramaCumplimientoAccionMetaDto
+                        {
+                            ModeloSancionProgramaCumplimientoId = modeloSancionProgramaCumplimientoId,
+                            AccionMetaId = listadoAccionMetaId[i]
+                        };
+                    modeloSancionProgramaCumplimientoAccionMeta.PctCumplimientoAccion = (listadoPctCumplimientoAccion[i] / 100);
+                    modeloSancionProgramaCumplimientoAccionMeta.PesoRelativo = (listadoPesoRelativo[i] / 100);
+                    modeloSancionProgramaCumplimientoAccionMeta.FechaRegistro = DateTime.Now;
+                    modeloSancionProgramaCumplimientoAccionMeta.EstadoRegistro = true;
+                    modeloSancionProgramaCumplimientoAccionMeta.UsuarioId = SmaSeguridad.UserId;
+                    if (modeloSancionProgramaCumplimientoAccionMeta.ModeloSancionProgramaCumplimientoAccionMetaId > 0)
+                        modeloSancionProgramaCumplimientoAccionMetaRepository.Update(modeloSancionProgramaCumplimientoAccionMeta);
+                    else
+                        modeloSancionProgramaCumplimientoAccionMetaRepository.Add(modeloSancionProgramaCumplimientoAccionMeta);
+                    posListadoIncumplimiento++;
+                }
+                return posListadoIncumplimiento;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de calcular el incumplimiento de programa de cumplimiento en el modelo sancionatorio.
+        /// </summary>
+        /// <param name="modeloSancionTipoIncumplimientoPdc">Identificador del tipo de incumplimiento de PDC.</param>
+        /// <param name="multaOriginal">Multa original de la infracción.</param>
+        /// <param name="porcentajeCumplimientoPdc">Porcentaje de cumplimiento del PDC.</param>
+        /// <returns></returns>
+        private Double CalcularMultaFinalIncumplimientoPdc(byte modeloSancionTipoIncumplimientoPdc, double multaOriginal, decimal porcentajeCumplimientoPdc)
+        {
+            try
+            {
+                double multaFinal = 0;
+                switch (modeloSancionTipoIncumplimientoPdc)
+                {
+                    case (byte)EnumModeloSancionTipoIncumplimientoPdc.SinAutodenuncia:
+                        multaFinal = multaOriginal + (multaOriginal * (1 - Convert.ToDouble(porcentajeCumplimientoPdc / 100)));
+                        break;
+                    case (byte)EnumModeloSancionTipoIncumplimientoPdc.ConAutodenunciaPrimera:
+                        multaFinal = multaOriginal * (1 - Convert.ToDouble(porcentajeCumplimientoPdc / 100));
+                        break;
+                    case (byte)EnumModeloSancionTipoIncumplimientoPdc.ConAutodenunciaSegunda:
+
+                        break;
+                    case (byte)EnumModeloSancionTipoIncumplimientoPdc.ConAutodenunciaTercera:
+
+                        break;
+                }
+                return multaFinal;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Método que se encarga de actualizar el estado de un modelo sancionatorio determinado.
         /// </summary>
         /// <param name="modeloSancionDto">Objeto ModeloSancionDto.</param>
@@ -6247,9 +6437,15 @@ namespace Sipros.Controllers
         {
             try
             {
-                var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la clasificación.
-                var totalMulta = (CalcularComponenteAfectacionHecho(modeloSancionId, posicionHecho, formCollection) + CalcularBeneficioEconomicoHecho(posicionHecho, formCollection)); // Se calcula la multa total asociada la hecho.
-                return AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta)); // Retorna el valor de la multa.
+                var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[])); 
+                var totalMulta = (CalcularComponenteAfectacionHecho(modeloSancionId, posicionHecho, formCollection) + CalcularBeneficioEconomicoHecho(posicionHecho, formCollection));
+                if (false) // TODO: Detectar si existe incumplimiento de PDC - ¿Cómo?.
+                {
+                    var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
+                    var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
+                    totalMulta = CalcularMultaFinalIncumplimientoPdc(ddlIncumplimientoPdc[posicionHecho], totalMulta, txtPctCumplimientoPdc[posicionHecho]);
+                }
+                return AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta));
             }
             catch (Exception)
             {
