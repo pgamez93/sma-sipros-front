@@ -15,6 +15,30 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
+        public Boolean Exists(int modeloSancionProgramaCumplimientoId, int accionMetaId)
+        {
+            try
+            {
+                return modeloSancionProgramaCumplimientoAccionMetaDal.Exists(modeloSancionProgramaCumplimientoId, accionMetaId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public ModeloSancionProgramaCumplimientoAccionMetaDto Get(int modeloSancionProgramaCumplimientoId, int accionMetaId)
+        {
+            try
+            {
+                return modeloSancionProgramaCumplimientoAccionMetaDal.Get(modeloSancionProgramaCumplimientoId, accionMetaId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        
         public ModeloSancionProgramaCumplimientoAccionMetaDto Add(ModeloSancionProgramaCumplimientoAccionMetaDto modeloSancionProgramaCumplimientoAccionMetaDto)
         {
             try
