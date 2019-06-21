@@ -7,6 +7,8 @@ namespace DataTransferObject.Model
     {
         [XmlElement("HechoId")]
         public int HechoId { get; set; }
+        [XmlElement("ProcesoSancionHechoId")]
+        public int ProcesoSancionHechoId { get; set; }
         [XmlElement("TipoHechoId")]
         public byte? TipoHechoId { get; set; }
         [XmlElement("Numero")]
