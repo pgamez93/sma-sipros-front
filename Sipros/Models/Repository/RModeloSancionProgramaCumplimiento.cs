@@ -1,5 +1,8 @@
 ﻿using System;
 using DataAccessLayer;
+using AutenticacionSma;
+using System.Diagnostics;
+using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 
@@ -59,6 +62,26 @@ namespace Sipros.Models.Repository
             }
             catch (Exception)
             {
+                throw;
+            }
+        }
+
+        public void Delete(int modeloSancionHechoId)
+        {
+            try
+            {
+                if (ExistsByModeloSancionHechoId(modeloSancionHechoId))
+                {
+                    var modeloSancionBeneficioEconomico = GetByModeloSancionHechoId(modeloSancionHechoId);
+                    modeloSancionBeneficioEconomico.FechaRegistro = DateTime.Now;
+                    modeloSancionBeneficioEconomico.EstadoRegistro = false;
+                    modeloSancionBeneficioEconomico.UsuarioId = SmaSeguridad.UserId;
+                    Update(modeloSancionBeneficioEconomico);
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }

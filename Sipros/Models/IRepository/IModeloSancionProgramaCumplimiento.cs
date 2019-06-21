@@ -35,5 +35,11 @@ namespace Sipros.Models.IRepository
         /// <param name="modeloSancionProgramaCumplimientoDto">Objeto ModeloSancionProgramaCumplimientoDto.</param>
         /// <returns></returns>
         ModeloSancionProgramaCumplimientoDto Update(ModeloSancionProgramaCumplimientoDto modeloSancionProgramaCumplimientoDto);
+
+        /// <summary>
+        /// Método que permite eliminar un registro de la tabla ModeloSancionProgramaCumplimiento.
+        /// </summary>
+        /// <param name="modeloSancionHechoId">Identificador de la tabla ModeloSancionHecho.</param>
+        void Delete(int modeloSancionHechoId);
     }
 }
