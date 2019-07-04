@@ -1807,7 +1807,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
                         fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen); // Se ingresa la fecha límite dictamen.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
