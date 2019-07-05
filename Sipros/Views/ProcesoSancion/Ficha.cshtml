@@ -278,7 +278,7 @@
                                     }
                                 </div>
                             }
-                            @if (esJefatura && PermitirEdicion(Model.Estado.EstadoId))
+                            @if (esJefatura && (PermitirEdicion(Model.Estado.EstadoId) || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.Suspendido))
                             {
                                 <div class="col-md-@mdTamaño">
                                     <i class="fa fa-address-card"></i> @Html.ActionLink("Re-Asignar Encargados", "AsignarEncargado", new { id = Model.ProcesoSancion.ProcesoSancionId })
