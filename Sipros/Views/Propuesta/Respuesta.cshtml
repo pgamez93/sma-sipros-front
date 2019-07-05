@@ -160,7 +160,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId))
+                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
                                                     {
                                                         foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
                                                         {
@@ -184,7 +184,7 @@
                                                                 <td data-label="Estado">@antecedente.Estado</td>
                                                                 @if (antecedente == antecedenteXml.First(a => a.PreInstruccionId == item))
                                                                 {
-                                                                    <td>
+                                                                    <td rowspan="@antecedenteXml.Count(a => a.PreInstruccionId == item)">
                                                                         <a href="@Url.Action("Ficha", "PreInstruccion", new {id = antecedente.PreInstruccionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
                                                                     </td>
                                                                 }
