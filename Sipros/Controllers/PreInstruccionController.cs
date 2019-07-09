@@ -1572,6 +1572,35 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+        [AnonimoSma, HttpPost]
+        public ActionResult EliminarPreInstruccion(int preInstruccionId, string observacion)
+        {
+            try
+            {
+                PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
+                preInstruccion.EstadoRegistroId = false;
+                preInstruccion = preInstruccionRepository.Update(preInstruccion);
+
+                PreInstruccionBitacoraDto preInstruccionBitacora = new PreInstruccionBitacoraDto();
+                preInstruccionBitacora.PreInstruccionId = preInstruccionId;
+                preInstruccionBitacora.FechaRegistro = DateTime.Now;
+                preInstruccionBitacora.Detalle = observacion;
+                preInstruccionBitacora.EstadoRegistroId = true;
+                preInstruccionBitacora.UsuarioId = SmaSeguridad.UserId;
+                preInstruccionBitacoraRepository.Add(preInstruccionBitacora);
+                return View("Success");
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+            finally
+            {
+                // send email notifications
+            }
+        }
         #endregion
 
         #region JsonResult
