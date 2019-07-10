@@ -1573,15 +1573,30 @@ namespace Sipros.Controllers
             }
         }
 
+        /// <summary>
+        /// Metodo que elimina una pre-Instruccion
+        /// </summary>
+        /// <param name="preInstruccionId"></param>
+        /// <param name="observacion"></param>
+        /// <returns></returns>
         [AnonimoSma, HttpPost]
         public ActionResult EliminarPreInstruccion(int preInstruccionId, string observacion)
         {
+            DataTransferObject.Model.DatoPreInstruccion datoPreInstruccion = null;
+            IList<SmaUsuario> listaUsuarios = null;
             try
             {
+                // Se obtienen los datos necesarios para la notificación del correo antes de cambiar el estado del código.
+                datoPreInstruccion  = preInstruccionRepository.Resumen(preInstruccionId); // rescatamos el resumen antes de cambiar el estado del registro
+                var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
+                listaUsuarios = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
+               
+                // se cambia estado de la pre-instruccion
                 PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                 preInstruccion.EstadoRegistroId = false;
                 preInstruccion = preInstruccionRepository.Update(preInstruccion);
 
+                // una vez se realiza el cambio de estado de la pre-instruccion, se agrega el motivo de la eliminacion a pre-instruccion-bitacora 
                 PreInstruccionBitacoraDto preInstruccionBitacora = new PreInstruccionBitacoraDto();
                 preInstruccionBitacora.PreInstruccionId = preInstruccionId;
                 preInstruccionBitacora.FechaRegistro = DateTime.Now;
@@ -1589,6 +1604,7 @@ namespace Sipros.Controllers
                 preInstruccionBitacora.EstadoRegistroId = true;
                 preInstruccionBitacora.UsuarioId = SmaSeguridad.UserId;
                 preInstruccionBitacoraRepository.Add(preInstruccionBitacora);
+                 
                 return View("Success");
             }
             catch (Exception ex)
@@ -1598,7 +1614,18 @@ namespace Sipros.Controllers
             }
             finally
             {
-                // send email notifications
+                // una vez realizado la eliminacion logica del registro, se envia un correo de notifacion a los encargados de esa pre-instruccion y a jefatura.
+                try
+                {
+                    var emailList = listaUsuarios.Where(u => u.Email != null).Select(u => u.Email).Distinct(); // Se genera una lista de correos destinatarios.
+                    string to = string.Join(",", emailList);
+                    this.EnviarEmailEliminacionPreInstruccion(datoPreInstruccion, to, observacion);
+                }
+                catch(Exception e)
+                {
+                    ControlExcepcion.Save(e, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                }
+                
             }
         }
         #endregion
@@ -6253,6 +6280,86 @@ namespace Sipros.Controllers
                 sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
                 var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
                 var cc = Functions.ObtenerInformacionUsuario().Email; // Se asocian los destinatarios que se copian en el correo.
+                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
+                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+        private void EnviarEmailEliminacionPreInstruccion(DataTransferObject.Model.DatoPreInstruccion preInstruccion, string to, string observacion)
+        {
+            const string subject = "Eliminacion de Pre-Instrucción - SIPROS";
+            var sb = new StringBuilder();
+            try
+            {
+                IPreInstruccionTipoPropuesta preInstruccionTipoPropuestaRepository = new RPreInstruccionTipoPropuesta(); // Se crea una instancia al repositorio de la tabla PreInstruccionTipoPropuesta.
+                IPreInstruccionSubTipoPropuesta preInstruccionSubTipoPropuestaRepository = new RPreInstruccionSubTipoPropuesta(); // Se crea una instancia al repositorio de la tabla PreInstruccionSubTipoPropuesta.
+                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+                sb.Append("<p>Desde SIPROS se ha eliminado la siguiente pre-instrucción:</p>");
+                sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+                if (preInstruccion.Personas.Any()) // Existen personas asociadas.
+                {
+                    sb.Append("<li>Titular(es)<ul>");
+                    foreach (var persona in preInstruccion.Personas) // Se recorre el listado de titulares.
+                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
+                {
+                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                    foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
+                {
+                    sb.Append("<li>Antecedente(s)<ul>");
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                    {
+                        sb.Append("<li>Informes de Fiscalización<ul>");
+                        foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                    {
+                        sb.Append("<li>Denuncias<ul>");
+                        foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                    {
+                        sb.Append("<li>Medidas Provisionales<ul>");
+                        foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                    {
+                        sb.Append("<li>Reportes de Seguimiento<ul>");
+                        foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul>");
+                sb.Append("<p>Información de la acción:</p>");
+                sb.Append("<p>Eliminado por: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>.</p>");
+                sb.Append("<p>Fecha Eliminación: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
+                sb.Append("<p>Motivo: <b>" + observacion.Trim() + "</b>.</p>");
+                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+
+                var cc = SmaHelper.ObtenerCorreoJefatura();
                 var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
                 Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
             }
