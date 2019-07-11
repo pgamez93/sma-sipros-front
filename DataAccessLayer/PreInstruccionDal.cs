@@ -31,7 +31,7 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.PreInstruccion.Any(f => f.PreInstruccionId == id);
+                    return ctx.PreInstruccion.Any(f => f.PreInstruccionId == id && f.EstadoRegistroId);
                 }
             }
             catch (Exception ex)
