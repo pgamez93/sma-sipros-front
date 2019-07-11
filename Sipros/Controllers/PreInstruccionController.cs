@@ -1361,7 +1361,7 @@ namespace Sipros.Controllers
                     foreach (var medidaProvisionalId in hdnMedidaProvisional) // Se recorre el listado
                         GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetMedidaProvisionalById(medidaProvisionalId)); // Se ingresa el antecedente a la colección.
 
-                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0) // Existen ReporteSeguimientoque se agregaron.
+                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0) // Existen ReporteSeguimiento que se agregaron.
                     foreach (var reporteSeguimientoId in hdnReporteSeguimiento) // Se recorre el listado
                         GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetReporteSeguimientoById(reporteSeguimientoId)); // Se ingresa el antecedente a la colección.
 
