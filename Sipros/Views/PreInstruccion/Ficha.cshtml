@@ -490,10 +490,10 @@
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
-                                                            <th>Tipo</th>
                                                             <th>Nombre</th>
-                                                            <th>Fecha Ingreso</th>
-                                                            <th>Estado Reporte</th>
+                                                            <th>Fecha</th>
+                                                            <th>Tipo</th>
+                                                            <th>Estado</th>
                                                             <th>Detalle</th>
                                                         </tr>
                                                     </thead>
@@ -502,12 +502,12 @@
                                                         {
                                                             <tr>
                                                                 <td data-label="#">@contadorReporte</td>
-                                                                <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
                                                                 <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
-                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                                <td data-label="Estado Reporte">@item.Estado</td>
+                                                                <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
+                                                                <td data-label="Estado">@item.Estado</td>
                                                                 <td data-label="Detalle">
-                                                                    <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                     <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
                                                             contadorReporte++;
