@@ -63,33 +63,7 @@ Global
 		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
 		{B8E41F0D-5E3C-4242-912A-8D219817B835} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
 	EndGlobalSection
-	GlobalSection(TeamFoundationVersionControl) = preSolution
-		SccNumberOfProjects = 7
-		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
-		SccLocalPath0 = .
-		SccProjectUniqueName1 = DataAccessLayer\\DataAccessLayer.csproj
-		SccProjectTopLevelParentUniqueName1 = Sipros.sln
-		SccProjectName1 = DataAccessLayer
-		SccLocalPath1 = DataAccessLayer
-		SccProjectUniqueName2 = DataAccessObject\\DataAccessObject.csproj
-		SccProjectTopLevelParentUniqueName2 = Sipros.sln
-		SccProjectName2 = DataAccessObject
-		SccLocalPath2 = DataAccessObject
-		SccProjectUniqueName3 = DataTransferObject\\DataTransferObject.csproj
-		SccProjectTopLevelParentUniqueName3 = Sipros.sln
-		SccProjectName3 = DataTransferObject
-		SccLocalPath3 = DataTransferObject
-		SccProjectUniqueName4 = Logica\\Logica.csproj
-		SccProjectTopLevelParentUniqueName4 = Sipros.sln
-		SccProjectName4 = Logica
-		SccLocalPath4 = Logica
-		SccProjectUniqueName5 = Servicio\\Servicio.csproj
-		SccProjectTopLevelParentUniqueName5 = Sipros.sln
-		SccProjectName5 = Servicio
-		SccLocalPath5 = Servicio
-		SccProjectUniqueName6 = Sipros\\Sipros.csproj
-		SccProjectTopLevelParentUniqueName6 = Sipros.sln
-		SccProjectName6 = Sipros
-		SccLocalPath6 = Sipros
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C656C65D-D990-45EE-9893-C51DC23E527F}
 	EndGlobalSection
 EndGlobal

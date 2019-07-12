@@ -216,6 +216,14 @@
     <Compile Include="Controllers\Universal\UnidadFiscalizableController.cs" />
     <Compile Include="Controllers\Universal\BusquedaController.cs" />
     <Compile Include="Controllers\Universal\SAFAController.cs" />
+    <Compile Include="Controllers\Utils\Content\FileContent.cs" />
+    <Compile Include="Controllers\Utils\Content\JsonContent .cs" />
+    <Compile Include="Controllers\Utils\Content\PatchContent.cs" />
+    <Compile Include="Controllers\Utils\HttpRequestBuilder.cs" />
+    <Compile Include="Controllers\Utils\HttpRequestFactory.cs" />
+    <Compile Include="Controllers\Utils\HttpResponseMessage.cs" />
+    <Compile Include="Controllers\Utils\Model\ActionMeta.cs" />
+    <Compile Include="Controllers\Utils\Model\Token.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>

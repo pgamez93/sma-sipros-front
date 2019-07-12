@@ -4,14 +4,19 @@ using System.Net;
 using System.Linq;
 using System.Web.Mvc;
 using DataAccessLayer;
-using System.Net.Http;
 using AutenticacionSma;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
-using System.Net.Http.Headers;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
+using System.Threading.Tasks;
+using Sipros.Controllers.Utils;
+using System.Collections.Generic;
+using Sipros.Controllers.Utils.Model;
+using System.Text;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace Sipros.Controllers
 {
@@ -27,15 +32,18 @@ namespace Sipros.Controllers
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         #endregion
 
+
         #region ActionResult
         /// <summary>
         /// Acción que retorna el panel de control del usuario con todos los casos en que se encuentra asignado.
         /// </summary>
         /// <returns></returns>
+        [AnonimoSma]
         public ActionResult Index()
         {
             try
             {
+                GetToken();
                 ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1); // Se obtiene un listado de sancionatorios asociados al usuario.
                 ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2); // Se obtiene un listado de sancionatorios terminados asociados al usuario.
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3); // Se obtiene un listado de sancionatorios en PdC en ejecución asociados al usuario.
@@ -231,5 +239,62 @@ namespace Sipros.Controllers
             }
         }
         #endregion
+
+
+        /**       public async Task GetToken()
+                {
+                    var requestUri = "http://tacora.sma.gob.cl:8090/api/v1/Token";
+                    HttpRequestFactory request = new HttpRequestFactory();
+                    var response = await request.Get(requestUri,null);
+                    //Console.WriteLine($"Status: {response.StatusCode}");
+                    var jsonString = response.Content.ReadAsStringAsync();
+                    //Console.WriteLine(jsonString);
+                    var token = response.ContentAsType<Token>();
+                    //Console.WriteLine("{0} - {1}", token.ToString());
+                    await GetActionMetas(token);
+                }
+            **/
+        public void  GetToken()
+        {
+            var myUri = new Uri("http://tacora.sma.gob.cl:8090/api/v1/Token");
+            var myWebRequest = WebRequest.Create(myUri);
+            var myHttpWebRequest = (HttpWebRequest)myWebRequest;
+            myHttpWebRequest.PreAuthenticate = true;
+            myHttpWebRequest.Accept = "application/json";
+            var myWebResponse = myWebRequest.GetResponse();
+            var responseStream = myWebResponse.GetResponseStream();
+            var myStreamReader = new StreamReader(responseStream, Encoding.Default);
+            var str = myStreamReader.ReadToEnd();
+            Token token = JsonConvert.DeserializeObject<Token>(str);
+            responseStream.Close();
+            myWebResponse.Close();
+            GetActionMetas(token);
+        }
+
+
+        public void GetActionMetas(Token token)
+        {
+            var myUri = new Uri("http://tacora.sma.gob.cl:8090/api/v1/AccionMetas/");
+            var myWebRequest = WebRequest.Create(myUri);
+            var myHttpWebRequest = (HttpWebRequest)myWebRequest;
+            myHttpWebRequest.PreAuthenticate = true;
+            if (!string.IsNullOrEmpty(token.token))
+            {
+                myHttpWebRequest.Headers.Add("Authorization", "Bearer " + token.token);
+            }
+            myHttpWebRequest.Accept = "application/json";
+            var myWebResponse = myWebRequest.GetResponse();
+            var responseStream = myWebResponse.GetResponseStream();
+            var myStreamReader = new StreamReader(responseStream, Encoding.Default);
+            var json = myStreamReader.ReadToEnd();
+            List <ActionMeta> ams = JsonConvert.DeserializeObject<List<ActionMeta>>(json);
+            responseStream.Close();
+            myWebResponse.Close();
+
+        }
+
+
+
+
     }
 }
