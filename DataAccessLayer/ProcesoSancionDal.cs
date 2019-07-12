@@ -859,8 +859,10 @@ namespace DataAccessLayer
                             Expediente = Xml.GetValorElemento(i, "Expediente"), // Se obtiene el expediente del antecedente.
                             Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del antecedente.
                             Estado = Xml.GetValorElemento(i, "Estado"), // Se obtiene el estado del antecedente.
+                            Instrumento = Xml.GetValorElemento(i, "Instrumento"),
+                            UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable"),
                             FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")), // Se obtiene la fecha de registro del antecedente.
-                            ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(i, "ProcesoPublico")), // Se obtiene el flag que indica si el antecedente está publicado.
+                            ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(i, "ProcesoPublico")) // Se obtiene el flag que indica si el antecedente está publicado.
                         }
                        ).ToList();
             }
