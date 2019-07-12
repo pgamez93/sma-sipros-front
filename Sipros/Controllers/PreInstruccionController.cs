@@ -1579,7 +1579,7 @@ namespace Sipros.Controllers
         /// <param name="preInstruccionId"></param>
         /// <param name="observacion"></param>
         /// <returns></returns>
-        [AnonimoSma, HttpPost]
+        [HttpPost]
         public ActionResult EliminarPreInstruccion(int preInstruccionId, string observacion)
         {
             DataTransferObject.Model.DatoPreInstruccion datoPreInstruccion = null;
