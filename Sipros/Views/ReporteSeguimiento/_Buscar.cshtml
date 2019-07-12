@@ -146,13 +146,13 @@
         });
 
         $(document).on('click', '.linkEliminarReporte', function () {
-            debugger;
             $(this).closest('tr').remove();
             return false;
         });
 
         //Reportes de seguimiento seleccionados, da la opcion de eliminar un reporte de Seguimiento Ambiental
         $('#btnAceptarReporteSeguimiento').click(function () {
+            debugger;
             if ($('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked')) {
                 if (validarReporteSeguimientoIngresada()) {
                     $('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]:checked').each(function () {
@@ -162,15 +162,15 @@
                                 .attr('id', fila.find('input[name=chbReporteSeguimiento]:checked').val())
                                 .append($("<td data-label='#'>")
                                     .append(($('#tblReporteSeguimiento tbody tr').length + 1)))
-                                .append($("<td data-label='Nombre Informe'>")
+                                .append($("<td nowrap data-label='Nombre Informe'>")
                                     .append(fila.find('td:eq(1)').text()))
-                                .append($("<td data-label='Fecha'>")
+                                .append($("<td nowrap data-label='Fecha'>")
                                     .append(fila.find('td:eq(2)').text()))
-                                .append($("<td data-label='Tipo'>")
+                                .append($("<td nowrap data-label='Tipo'>")
                                     .append(fila.find('td:eq(3)').text()))
-                                .append($("<td data-label='Estado'>")
+                                .append($("<td nowrap data-label='Estado'>")
                                     .append(fila.find('td:eq(4)').text()))
-                                .append($("<td data-label='Instrumento'>")
+                                .append($("<td nowrap data-label='Instrumento'>")
                                     .append(fila.find('td:eq(5)').html()))
                                 .append($("<td data-label='Unidad Fiscalizable'>")
                                     .append(fila.find('td:eq(6)').html()))
@@ -179,7 +179,7 @@
                                         .attr('type', 'hidden')
                                         .attr('name', 'hdnReporteSeguimiento')
                                         .attr('value', fila.find('input[name=chbReporteSeguimiento]:checked').val())))
-                                .append($("<td data-label='Acción'>")
+                                .append($("<td nowrap data-label='Acción'>")
                                       .append($("<ul>")
                                         .attr('class', 'fa-ul')
                                         .append($('<li>')
