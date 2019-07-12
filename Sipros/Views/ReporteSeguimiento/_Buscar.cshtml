@@ -152,7 +152,6 @@
 
         //Reportes de seguimiento seleccionados, da la opcion de eliminar un reporte de Seguimiento Ambiental
         $('#btnAceptarReporteSeguimiento').click(function () {
-            debugger;
             if ($('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked')) {
                 if (validarReporteSeguimientoIngresada()) {
                     $('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]:checked').each(function () {

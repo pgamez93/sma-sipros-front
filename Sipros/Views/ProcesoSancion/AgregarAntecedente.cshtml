@@ -341,7 +341,7 @@
                                                             <td data-label="#">@contadorReporteSeguimiento</td>
                                                             <td data-label="Nombre Informe">@item.Nombre</td>
                                                             <td nowrap data-label="Fecha ">@item.FechaRegistro.ToShortDateString()</td>
-                                                            <td nowrap data-label="Tipo">@item.Tipo</td>
+                                                            <td nowrap data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información") </td>
                                                             <td nowrap data-label="Estado">@item.Estado</td>
                                                             <td nowrap data-label="Instrumento">@(new HtmlString(item.Instrumento))</td>
                                                             <td data-label="Unidad Fiscalizable">@(new HtmlString(item.UnidadFiscalizable))</td>
@@ -376,7 +376,7 @@
                                                 <tbody></tbody>
                                             </table>
                                             <div class="alert alert-info" role="alert">
-                                                La pre-instrucción no cuenta con ningún antecedente por el momento.
+                                                La Procedimiento Sancionatorio no cuenta con ningún antecedente por el momento.
                                             </div>
                                         }
                                     </div>
