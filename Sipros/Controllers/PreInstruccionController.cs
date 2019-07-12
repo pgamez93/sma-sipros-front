@@ -1590,20 +1590,32 @@ namespace Sipros.Controllers
                 datoPreInstruccion  = preInstruccionRepository.Resumen(preInstruccionId); // rescatamos el resumen antes de cambiar el estado del registro
                 var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
                 listaUsuarios = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
-               
+
                 // se cambia estado de la pre-instruccion
-                PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
-                preInstruccion.EstadoRegistroId = false;
-                preInstruccion = preInstruccionRepository.Update(preInstruccion);
+
+                if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
+                {
+                    var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
+                    var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId); // Se obtiene un listado de pre-instrucciones agrupadas.
+                    foreach (var item in listadoPreInstruccion)
+                    {
+                        // se cambia estado de la pre-instruccion
+                        PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
+                        preInstruccion.EstadoRegistroId = false;
+                        preInstruccion = preInstruccionRepository.Update(preInstruccion);
+                    }
+                }
+                else
+                {
+                    // eliminar pre-instrucción
+                    PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
+                    preInstruccion.EstadoRegistroId = false;
+                    preInstruccion = preInstruccionRepository.Update(preInstruccion);
+
+                }
 
                 // una vez se realiza el cambio de estado de la pre-instruccion, se agrega el motivo de la eliminacion a pre-instruccion-bitacora 
-                PreInstruccionBitacoraDto preInstruccionBitacora = new PreInstruccionBitacoraDto();
-                preInstruccionBitacora.PreInstruccionId = preInstruccionId;
-                preInstruccionBitacora.FechaRegistro = DateTime.Now;
-                preInstruccionBitacora.Detalle = observacion;
-                preInstruccionBitacora.EstadoRegistroId = true;
-                preInstruccionBitacora.UsuarioId = SmaSeguridad.UserId;
-                preInstruccionBitacoraRepository.Add(preInstruccionBitacora);
+                this.IngresarPreInstruccionBitacora(preInstruccionId, observacion);
                  
                 return View("Success");
             }
@@ -6344,7 +6356,7 @@ namespace Sipros.Controllers
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
                         foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Nombre));
                         sb.Append("</ul></li>");
                     }
                     sb.Append("</ul></li>");
