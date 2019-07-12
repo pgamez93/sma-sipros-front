@@ -404,7 +404,7 @@
                                     if (validarReporteSeguimiento(antecedente.AntecedenteId)) {
                                         htmlReporteSeguimiento += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
                                         htmlReporteSeguimiento += "<td></td>";
-                                        htmlReporteSeguimiento += "<td nowrap>" + antecedente.Nombre + "</td>";
+                                        htmlReporteSeguimiento += "<td>" + antecedente.Nombre + "</td>";
                                         htmlReporteSeguimiento += "<td>" + antecedente.Fecha + "</td>";
                                         htmlReporteSeguimiento += "<td>" + (antecedente.Detalle!=null || antecedente.Detalle != undefined  ? antecedente.Detalle : 'Sin Información') + "</td>";
                                         htmlReporteSeguimiento += "<td>" + antecedente.Estado + "</td>";
