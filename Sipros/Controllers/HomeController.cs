@@ -1,21 +1,15 @@
 ﻿using System;
-using System.IO;
-using System.Net;
 using System.Linq;
-using System.Text;
 using System.Web.Mvc;
-using Newtonsoft.Json;
 using DataAccessLayer;
 using AutenticacionSma;
 using System.Diagnostics;
 using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
-using DataTransferObject.Model;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
-using DataTransferObject.General;
 
 namespace Sipros.Controllers
 {
@@ -183,74 +177,5 @@ namespace Sipros.Controllers
             }
         }
         #endregion
-
-        [AnonimoSma]
-        public ActionResult DescargarArchivoInterno()
-        {
-            ViewBag.txtUrl = string.Empty;
-            return View();
-        }
-
-        [AnonimoSma]
-        [HttpPost]
-        public ActionResult DescargarArchivoInterno(string txtUrl)//FileStreamResult
-        {
-            try
-            {
-                var contentType = string.Empty;
-                var fileName = string.Empty;
-                var stream = new MemoryStream(); // processing the stream.
-
-                WebClient webClient = new WebClient();
-                try
-                {
-                    var result = webClient.DownloadData(txtUrl);
-                    contentType = webClient.ResponseHeaders["Content-Type"];
-                    if (!String.IsNullOrEmpty(webClient.ResponseHeaders["Content-Disposition"]))
-                    {
-                        fileName = webClient.ResponseHeaders["Content-Disposition"].Replace("filename*=UTF-8''{0}", "filename=");
-                    }
-                    stream = new MemoryStream(result); // processing the stream.
-                }
-                finally
-                {
-                    webClient.Dispose();
-                }
-
-                byte[] bytesInStream = stream.ToArray(); // simpler way of converting to array
-
-                Response.Clear();
-                Response.Buffer = true;
-                Response.ContentType = contentType;
-                Response.AddHeader("Content-Disposition", fileName);
-                Response.Charset = "UTF-8";
-                Response.BinaryWrite(bytesInStream);
-                Response.End();
-                //return new HttpStatusCodeResult(200);
-
-                ViewBag.txtUrl = txtUrl;
-                return View();
-            }
-            catch (Exception ex)
-            {
-                return View("Error");
-            }
-        }
-
-        [AnonimoSma]
-        public ActionResult TestServicioSpdc()
-        {
-            try
-            {
-                ISpdc servicioSpdc = new RSpdc();
-                var listado = servicioSpdc.GetAccionMetaByProcesoSancionId(36);
-                return Content("OK!");
-            }
-            catch (Exception)
-            {
-                return View("Error");
-
-            }
-        }
     }
 }
