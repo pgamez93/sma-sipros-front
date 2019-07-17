@@ -72,7 +72,7 @@ namespace Sipros.Models.Repository
         {
             try
             {
-                return ConsumirServicioSpdc($"{_urlServicio}/api/v1/AccionMetas/", new Dictionary<string, string>() { { "ProcesoSancionIdV1", Convert.ToString(id) } });
+                return ConsumirServicioSpdc($"{_urlServicio}/api/v1/AccionMetas/ProcesoSancionIdV1={id}");
             }
             catch (Exception)
             {
