@@ -216,14 +216,6 @@
     <Compile Include="Controllers\Universal\UnidadFiscalizableController.cs" />
     <Compile Include="Controllers\Universal\BusquedaController.cs" />
     <Compile Include="Controllers\Universal\SAFAController.cs" />
-    <Compile Include="Controllers\Utils\Content\FileContent.cs" />
-    <Compile Include="Controllers\Utils\Content\JsonContent .cs" />
-    <Compile Include="Controllers\Utils\Content\PatchContent.cs" />
-    <Compile Include="Controllers\Utils\HttpRequestBuilder.cs" />
-    <Compile Include="Controllers\Utils\HttpRequestFactory.cs" />
-    <Compile Include="Controllers\Utils\HttpResponseMessage.cs" />
-    <Compile Include="Controllers\Utils\Model\ActionMeta.cs" />
-    <Compile Include="Controllers\Utils\Model\Token.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -357,6 +349,7 @@
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\IRepository\IRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\IRepository\ISisfa.cs" />
+    <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
     <Compile Include="Models\Repository\RAntecedenteDenuncia.cs" />
@@ -450,6 +443,7 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RSisfa.cs" />
+    <Compile Include="Models\Repository\RSpdc.cs" />
     <Compile Include="Models\Repository\RUniversal.cs" />
     <Compile Include="Models\Xml\Antecedente.cs" />
     <Compile Include="Models\Xml\Memorandum.cs" />
