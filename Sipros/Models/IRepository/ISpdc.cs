@@ -13,6 +13,6 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador del procedimiento sancionatorio.</param>
         /// <returns></returns>
-        List<ActionMeta> GetAccionMetaByProcesoSancionId(int id);
+        List<AccionMeta> GetAccionMetaByProcesoSancionId(int id);
     }
 }

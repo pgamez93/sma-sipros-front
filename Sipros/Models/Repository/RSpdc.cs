@@ -37,7 +37,7 @@ namespace Sipros.Models.Repository
             return token;
         }
 
-        private List<ActionMeta> ConsumirServicioSpdc(string url, Dictionary<string, string> keyValue = null)
+        private List<AccionMeta> ConsumirServicioSpdc(string url, Dictionary<string, string> keyValue = null)
         {
             try
             {
@@ -56,7 +56,7 @@ namespace Sipros.Models.Repository
                 var responseStream = myWebResponse.GetResponseStream();
                 var myStreamReader = new StreamReader(responseStream, Encoding.UTF8);
                 var json = myStreamReader.ReadToEnd();
-                var ams = JsonConvert.DeserializeObject<List<ActionMeta>>(json);
+                var ams = JsonConvert.DeserializeObject<List<AccionMeta>>(json);
                 responseStream.Close();
                 myWebResponse.Close();
                 return ams;
@@ -68,7 +68,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public List<ActionMeta> GetAccionMetaByProcesoSancionId(int id)
+        public List<AccionMeta> GetAccionMetaByProcesoSancionId(int id)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public List<ActionMeta> GetAccionMetas()
+        public List<AccionMeta> GetAccionMetas()
         {
             try
             {

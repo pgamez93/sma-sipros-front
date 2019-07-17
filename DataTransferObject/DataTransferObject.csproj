@@ -321,7 +321,7 @@
     <Compile Include="General\Region.cs" />
     <Compile Include="General\RespuestaDerivacion.cs" />
     <Compile Include="General\Token.cs" />
-    <Compile Include="Model\ActionMeta.cs" />
+    <Compile Include="Model\AccionMeta.cs" />
     <Compile Include="Model\ActividadEconomicaSubCategoria.cs" />
     <Compile Include="Model\Antecedente.cs" />
     <Compile Include="Model\Bitacora.cs" />
