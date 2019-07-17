@@ -31,7 +31,7 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.PreInstruccion.Any(f => f.PreInstruccionId == id);
+                    return ctx.PreInstruccion.Any(f => f.PreInstruccionId == id && f.EstadoRegistroId);
                 }
             }
             catch (Exception ex)
@@ -741,12 +741,14 @@ namespace DataAccessLayer
                 return (from i in xElement.Elements("Item")
                         select new Antecedente
                         {
-                            AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")), // Se obtiene el identificador del antecedente.
-                            Tipo = Xml.GetValorElemento(i, "Tipo"), // Se obtiene el tipo del antecedente.
-                            Expediente = Xml.GetValorElemento(i, "Expediente"), // Se obtiene el expediente del antecedente.
-                            Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del antecedente.
-                            Estado = Xml.GetValorElemento(i, "Estado"), // Se obtiene el estado del antecedente.
-                            FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")), // Se obtiene la fecha de registro del antecedente.
+                            AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")),
+                            Tipo = Xml.GetValorElemento(i, "Tipo"),
+                            Expediente = Xml.GetValorElemento(i, "Expediente"),
+                            Nombre = Xml.GetValorElemento(i, "Nombre"),
+                            Estado = Xml.GetValorElemento(i, "Estado"),
+                            FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")),
+                            Instrumento = Xml.GetValorElemento(i, "Instrumento"),
+                            UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable")
                         }
                        ).ToList();
             }

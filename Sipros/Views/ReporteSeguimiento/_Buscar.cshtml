@@ -1,0 +1,217 @@
+﻿<div class="modal fade" id="modalBuscarReporteSeguimiento" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 70%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Buscador de Reportes Seguimiento Ambiental</h4>
+            </div>
+            <div class="modal-body">
+                <form action="#" class="form-horizontal" id="frmBuscarReporteSeguimiento" method="post" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-left-right-25">
+                                    <div class="row">
+                                        <i class="fa fa-search"></i> <b>Buscador:</b> Componente Ambiental,Instrumento,Proyecto, Región o Nombre Unidad Fiscalizable
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="input-group">
+                                                    @Html.TextBox("txtBuscadorReporteSeguimiento", null, new { @class = "form-control" })
+                                                    <span class="input-group-btn">
+                                                        <button type="button" id="btnLimpiarReporteSeguimiento" class="btn btn-default"><i class="fa fa-paint-brush"></i> Limpiar</button>
+                                                        <button type="button" id="btnBuscarReporteSeguimiento" class="btn btn-default"><i class="fa fa-search"></i> Buscar</button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <table id="tblResultadoReporteSeguimiento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Nombre Informe</th>
+                                                    <th>Fecha </th>
+                                                    <th>Tipo</th>
+                                                    <th>Estado</th>
+                                                    <th>Instrumento </th>
+                                                    <th>Unidad Fiscalizable</th>
+                                                    <th>Detalle</th>
+                                                    <th>Acción</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarReporteSeguimiento" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnAceptarReporteSeguimiento" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlBuscarReporteSeguimiento = '@Url.Action("BuscarReporteSeguimiento", "ReporteSeguimiento")';
+        $('#btnLimpiarReporteSeguimiento').click(function () {
+            $('#txtBuscadorReporteSeguimiento').val('');
+            $('#tblResultadoReporteSeguimiento tbody').empty();
+        });
+        $('#btnBuscarReporteSeguimiento').click(function () {
+            if ($('#txtBuscadorReporteSeguimiento').val().length > 2) {
+                var html = "", cont = 1;
+                $('#tblResultadoReporteSeguimiento tbody').empty();
+                $.ajax({
+                    url: urlBuscarReporteSeguimiento,
+                    type: 'POST',
+                    data: { txtBuscador: $('#txtBuscadorReporteSeguimiento').val() },
+                    success: function (data) {
+                        if (data.Success == "True") {
+                            if (data.listadoReporteSeguimiento != null && data.listadoReporteSeguimiento.length > 0) {
+                                $.each(data.listadoReporteSeguimiento, function (i, reporteSeguimiento) {
+                                    var date = new Date(parseInt(reporteSeguimiento.FechaInforme.substr(6)));
+
+                                    html += "<tr>";
+                                    html += "<td>" + cont + "</td>";
+                                    html += "<td>" + reporteSeguimiento.NombreInforme + "</td>";
+                                    html += "<td nowrap>" + date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear() + "</td>";
+                                    html += "<td nowrap>" + ((reporteSeguimiento.TipoReporte != null) ? reporteSeguimiento.TipoReporte : 'Sin Información') + "</td>";
+                                    html += "<td nowrap>" + ((reporteSeguimiento.Estado != null) ? reporteSeguimiento.Estado : 'Sin Información') + "</td>";
+                                    html += "<td nowrap>" + ((reporteSeguimiento.InstrumentoCortoHtml != null) ? reporteSeguimiento.InstrumentoCortoHtml : 'Sin Información') + "</td>";
+                                    html += "<td>" + ((reporteSeguimiento.UnidadFiscalizableHtml != null) ? reporteSeguimiento.UnidadFiscalizableHtml : 'Sin Información') + "</td>";
+                                    html += "<td nowrap><a href = '/Ficha/SeguimientoAmbiental/"+reporteSeguimiento.ReporteSeguimientoId +"' target ='_blank' class='verDetalleReporte cursor-pointer' reporteSeguimientoId='" + reporteSeguimiento.ReporteSeguimientoId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><div class='checkbox'><label><input type='checkbox' name='chbReporteSeguimiento' value='" + reporteSeguimiento.ReporteSeguimientoId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                    html += "</tr>";
+                                    cont++;
+                                });
+                            } else {
+                                html += "<tr>";
+                                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                                html += "</tr>";
+                            }
+                            $('#tblResultadoReporteSeguimiento tbody').append(html);
+                        } else
+                            mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al buscar el Reporte de Seguimiento Ambiental. Favor de intentarlo nuevamente.");
+                    }
+                });
+            } else {
+                mostrarVentanaInformacion("Mínimo 3 caracteres para realizar la búsqueda.");
+            }
+        });
+        function setearBuscadorReporteSeguimiento() {
+            $('#txtBuscadorReporteSeguimiento').val('');
+            $('#tblResultadoReporteSeguimiento tbody').empty();
+            $('#modalBuscarReporteSeguimiento').modal('hide');
+        }
+        function obtenerReporteSeguimientoId() {
+            var reporteSeguimientoId = [];
+            if ($('#tblReporteSeguimiento tbody').find('tr').length) {
+                $('#tblReporteSeguimiento tbody tr').each(function (i, row) {
+                    reporteSeguimientoId.push($(row).attr('id'));
+                });
+            } else {
+                reporteSeguimientoId.push("0");
+            }
+            return reporteSeguimientoId;
+        }
+        function validarReporteSeguimientoIngresada() {
+            var resp = true, arregloReporteSeguimientoActual = obtenerReporteSeguimientoId();
+            $('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]:checked').each(function () {
+                var resultadoReporteSeguimientoId = $(this).val();
+                var found = arregloReporteSeguimientoActual.some(function (id) {
+                    return id === resultadoReporteSeguimientoId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+        
+        $('#btnCancelarReporteSeguimiento').click(function () {
+            setearBuscadorReporteSeguimiento();
+        });
+
+        $(document).on('click', '.linkEliminarReporte', function () {
+            $(this).closest('tr').remove();
+            return false;
+        });
+
+        //Reportes de seguimiento seleccionados, da la opcion de eliminar un reporte de Seguimiento Ambiental
+        $('#btnAceptarReporteSeguimiento').click(function () {
+            if ($('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked')) {
+                if (validarReporteSeguimientoIngresada()) {
+                    $('#tblResultadoReporteSeguimiento tbody input[name=chbReporteSeguimiento]:checked').each(function () {
+                        var fila = $(this).closest("tr");
+                        $('#tblReporteSeguimiento tbody')
+                            .append($("<tr>")
+                                .attr('id', fila.find('input[name=chbReporteSeguimiento]:checked').val())
+                                .append($("<td data-label='#'>")
+                                    .append(($('#tblReporteSeguimiento tbody tr').length + 1)))
+                                .append($("<td nowrap data-label='Nombre Informe'>")
+                                    .append(fila.find('td:eq(1)').text()))
+                                .append($("<td nowrap data-label='Fecha'>")
+                                    .append(fila.find('td:eq(2)').text()))
+                                .append($("<td nowrap data-label='Tipo'>")
+                                    .append(fila.find('td:eq(3)').text()))
+                                .append($("<td nowrap data-label='Estado'>")
+                                    .append(fila.find('td:eq(4)').text()))
+                                .append($("<td nowrap data-label='Instrumento'>")
+                                    .append(fila.find('td:eq(5)').html()))
+                                .append($("<td data-label='Unidad Fiscalizable'>")
+                                    .append(fila.find('td:eq(6)').html()))
+                                .append($("<td style='display: none;'>")
+                                    .append($('<input>')
+                                        .attr('type', 'hidden')
+                                        .attr('name', 'hdnReporteSeguimiento')
+                                        .attr('value', fila.find('input[name=chbReporteSeguimiento]:checked').val())))
+                                .append($("<td nowrap data-label='Acción'>")
+                                      .append($("<ul>")
+                                        .attr('class', 'fa-ul')
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'verDetalleReporte cursor-pointer')
+                                                .attr('reporteId', fila.find('input[name=chbReporteSeguimiento]:checked').val())
+                                                .attr('href', '/Ficha/SeguimientoAmbiental/' + fila.find('input[name=chbReporteSeguimiento]:checked').val())
+                                                .attr("target","_blank")
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-plus-square'))
+                                                .append(' Ver detalle')))
+                                        .append($('<li>')
+                                            .append($('<a>')
+                                                .attr('class', 'linkEliminarReporte cursor-pointer')
+                                                .append($('<i>')
+                                                    .attr('class', 'fa fa-ban'))
+                                                .append(' Eliminar'))))));
+                    });
+                    $('.nav-tabs .active a').html("<i class='fa fa-area-chart'></i> Reporte Seguimiento (" + $('#tblReporteSeguimiento tbody tr').length + ")");
+                    if ($('#tblReporteSeguimiento').is(':visible') === false) {
+                        $('#tblReporteSeguimiento').show();
+                        $('#reporte .alert-info').remove();
+                    }
+                    setearBuscadorReporteSeguimiento();
+                } else
+                    mostrarVentanaError("Uno de los Reportes de Seguimiento Ambiental que se quiere añadir ya se encuentra incorporada en el listado.");
+            } else
+                mostrarVentanaInformacion("Debe escoger al menos un reporte de seguimiento ambiental para añadirla al formulario.");
+        });
+        $('#frmBuscarReporteSeguimiento').keypress(function (e) {
+            if (e.which == 13) {
+                $('#frmBuscarReporteSeguimiento button#btnBuscarReporteSeguimiento').trigger('click');
+            }
+        });
+    });
+</script>

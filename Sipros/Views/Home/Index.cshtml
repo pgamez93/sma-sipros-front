@@ -206,9 +206,9 @@
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Último Estado">@procesoSancion.DiasDesdeUltimoEstado</td>
                                                             <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
-                                                            <td data-label="Días restantes para Dictamen">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                            <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
                                                             <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
-                                                            <td data-label="Días restantes para PDC">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
+                                                            <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
                                                             <td data-label="Publicado" class="@((procesoSancion.ProcesoPublico) ? "publicado" : "no-publicado")">
                                                                 <i class="@((procesoSancion.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
                                                             </td>
@@ -242,7 +242,6 @@
                                                         <th>Expediente</th>
                                                         <th>Titular</th>
                                                         <th>Unidad Fiscalizable</th>
-                                                        <th>Estado</th>
                                                         <th>Días desde F. de Cargos</th>
                                                         <th>Días desde Aprobación</th>
                                                         <th>IFA de PDC Recibido</th>
@@ -290,7 +289,6 @@
                                                                     <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
                                                                 }
                                                             </td>
-                                                            <td data-label="Estado">@procesoSancion.Estado</td>
                                                             <td data-label="Días desde F. de Cargos">@procesoSancion.DiasDesdeFdC</td>
                                                             <td data-label="Días desde Aprobación">@procesoSancion.DiasDesdeUltimoEstado</td>
                                                             <td data-label="IFA de PDC Recibido" class="@((procesoSancion.DiasHabilesFAPDC != null) ? "publicado" : "no-publicado")">
@@ -403,7 +401,7 @@
                                             <div class="top-buffer"></div>
                                             @if (listadoControlPlazos.Any())
                                             {
-                                                <table id="tblProcesoSancionEjecucion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <table id="tblControlPlazo" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -436,9 +434,9 @@
                                                                 <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
                                                                 <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
                                                                 <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
-                                                                <td data-label="Días restantes para Dictamen">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                                <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
                                                                 <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
-                                                                <td data-label="Días restantes para PDC">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
+                                                                <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
                                                                 <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
                                                                 <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
                                                                 <td>

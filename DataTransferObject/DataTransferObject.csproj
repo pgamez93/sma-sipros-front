@@ -165,6 +165,7 @@
     <Compile Include="Assembler\SPS_AntecedenteMedidaProvisional_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_AntecedenteProcesoFiscalizacion_ResultAssembler.cs" />
+    <Compile Include="Assembler\SPS_AntecedenteReporteSeguimiento_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_InformacionInstructorByPreInstruccionId_ResultAssembler.cs" />
     <Compile Include="Assembler\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultAssembler.cs" />
@@ -300,6 +301,7 @@
     <Compile Include="Dto\SPS_AntecedenteMedidaProvisional_ResultDto.cs" />
     <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacionByUnidadFiscalizableId_ResultDto.cs" />
     <Compile Include="Dto\SPS_AntecedenteProcesoFiscalizacion_ResultDto.cs" />
+    <Compile Include="Dto\SPS_AntecedenteReporteSeguimiento_ResultDto.cs" />
     <Compile Include="Dto\SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto.cs" />
     <Compile Include="Dto\SPS_InformacionInstructorByPreInstruccionId_ResultDto.cs" />
     <Compile Include="Dto\SPS_ListadoPropuestaAgrupacionPreInstruccion_ResultDto.cs" />

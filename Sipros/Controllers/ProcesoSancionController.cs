@@ -529,11 +529,11 @@ namespace Sipros.Controllers
         /// <param name="hdnMedidaProvisional">Listado que contiene las medidas provisionales a asociar.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult AgregarAntecedente(int hdnProcesoSancion, IList<int> hdnDenuncia, IList<int> hdnProcesoFiscalizacion, IList<int> hdnMedidaProvisional)
+        public ActionResult AgregarAntecedente(int hdnProcesoSancion, IList<int> hdnDenuncia, IList<int> hdnProcesoFiscalizacion, IList<int> hdnMedidaProvisional, IList<int> hdnReporteSeguimiento)
         {
             try
             {
-                var proceso = ValidarFormularioAgregarAntecedente(hdnProcesoSancion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional); // Se validan las condiciones mínimas para realizar la acción.
+                var proceso = ValidarFormularioAgregarAntecedente(hdnProcesoSancion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, hdnReporteSeguimiento); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
@@ -548,7 +548,9 @@ namespace Sipros.Controllers
                 }
                 if (hdnMedidaProvisional != null && hdnMedidaProvisional.Count > 0) // Existen medidas provisionales que se agregaron.
                     IngresarProcesoSancionAntecedente(hdnProcesoSancion, (byte)EnumPreInstruccionAntecedenteTipo.MedidaProvisional, hdnMedidaProvisional); // Se asocia el antecedente al proceso sancionatorio.
-                IngresarBitacoraProcesoSancion(hdnProcesoSancion, DateTime.Now, "Agregan Nuevos Antecedentes", GenerarGlosaBitacoraAntecedente(hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional), true); // Se genera una bitácora en el proceso sancionatorio.
+                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0) // Existen reportes de seguimiento que se agregaron.
+                    IngresarProcesoSancionAntecedente(hdnProcesoSancion, (byte)EnumPreInstruccionAntecedenteTipo.ReporteSeguimiento, hdnReporteSeguimiento); // Se asocia el antecedente al proceso sancionatorio.
+                IngresarBitacoraProcesoSancion(hdnProcesoSancion, DateTime.Now, "Agregan Nuevos Antecedentes", GenerarGlosaBitacoraAntecedente(hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, hdnReporteSeguimiento), true); // Se genera una bitácora en el proceso sancionatorio.
                 return RedirectToAction("Ficha", new { id = hdnProcesoSancion }); // Redirecciona a la ficha del proceso sancionatorio.
             }
             catch (Exception ex)
@@ -1237,10 +1239,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -2891,10 +2893,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -3110,10 +3112,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -3309,7 +3311,7 @@ namespace Sipros.Controllers
         /// <param name="fiscalizacionId">Listado que contiene los procesos de fiscalización a asociar.</param>
         /// <param name="medidaProvisionalId">Listado que contiene las medidas provisionales a asociar.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioAgregarAntecedente(int procesoSancionId, IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId)
+        private Proceso ValidarFormularioAgregarAntecedente(int procesoSancionId, IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId, IList<int> reporteSeguimientoId)
         {
             try
             {
@@ -3326,7 +3328,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado del Proceso Sancionatorio, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (denunciaId == null && fiscalizacionId == null && medidaProvisionalId == null) // No viene ningún antecedente para vincular al proceso sancionatorio.
+                if (denunciaId == null && fiscalizacionId == null && medidaProvisionalId == null && reporteSeguimientoId == null) // No viene ningún antecedente para vincular al proceso sancionatorio.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "Debe añadir al menos un nuevo antecedente para asociarlo al procedimiento sancionatorio.";
@@ -3400,7 +3402,7 @@ namespace Sipros.Controllers
         /// <param name="fiscalizacionId">Listado que contiene los procesos de fiscalización a asociar.</param>
         /// <param name="medidaProvisionalId">Listado que contiene las medidas provisionales a asociar.</param>
         /// <returns></returns>
-        private String GenerarGlosaBitacoraAntecedente(IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId)
+        private String GenerarGlosaBitacoraAntecedente(IList<int> denunciaId, IList<int> fiscalizacionId, IList<int> medidaProvisionalId, IList<int> reporteSeguimientoId)
         {
             var sb = new StringBuilder();
             try
@@ -3436,6 +3438,16 @@ namespace Sipros.Controllers
                         stringMedidaProvisional += String.Format("{0},", medidaProvisional.Expediente);
                     }
                     sb.Append(String.Format("<p>- Medidas Provisionales: {0}.</p>", stringMedidaProvisional.Substring(0, stringMedidaProvisional.Length - 1))); // Se añade el listado de las medidas provisionales.
+                }
+                if (reporteSeguimientoId != null && reporteSeguimientoId.Count > 0) // Existen medidas provisionales que se agregaron.
+                {
+                    var stringReporteSeguimiento = string.Empty; // Se declara variable de los Reporte Seguimiento.
+                    foreach (var item in reporteSeguimientoId) // Se recorre el listado.
+                    {
+                        var reporteSeguimiento = eliminarRepository.GetReporteSeguimientoById(item); // Se obtiene la información de la medida provisional.
+                        stringReporteSeguimiento += String.Format("{0},", reporteSeguimiento.Nombre);
+                    }
+                    sb.Append(String.Format("<p>- Reporte seguimiento: {0}.</p>", stringReporteSeguimiento.Substring(0, stringReporteSeguimiento.Length - 1))); // Se añade el listado de los reportes de seguimiento.
                 }
                 return sb.ToString();
             }
@@ -4277,10 +4289,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -4357,10 +4369,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }

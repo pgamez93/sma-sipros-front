@@ -753,5 +753,14 @@ namespace DataAccessObject
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_AntecedenteDenuncia_Result>("SPI_AntecedenteDenuncia", denunciaPropuestaIdParameter);
         }
+    
+        public virtual ObjectResult<SPS_AntecedenteReporteSeguimiento_Result> SPS_AntecedenteReporteSeguimiento(string buscador)
+        {
+            var buscadorParameter = buscador != null ?
+                new ObjectParameter("buscador", buscador) :
+                new ObjectParameter("buscador", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_AntecedenteReporteSeguimiento_Result>("SPS_AntecedenteReporteSeguimiento", buscadorParameter);
+        }
     }
 }
