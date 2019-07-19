@@ -628,6 +628,7 @@ namespace DataAccessLayer
                         select new Hecho
                         {
                             HechoId = Convert.ToInt32(Xml.GetValorElemento(i, "HechoId")), // Se obtiene el identificador del hecho.
+                            ProcesoSancionHechoId = Convert.ToInt32(Xml.GetValorElemento(i, "HechoId")), // Se obtiene el identificador del hecho.
                             TipoHechoId = Functions.GetValorByte(Xml.GetValorElemento(i, "TipoHechoId")), // Se obtiene el identificador del tipo de hecho.
                             Infraccion = new DataTransferObject.Model.Infraccion
                             {
