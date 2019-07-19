@@ -1600,7 +1600,6 @@
                                                         <th>Peso relativo</th>
                                                         <th>Nivel de Cumplimiento del Programa</th>
                                                         <th>Sanción Original</th>
-                                                        <th>Sanción Incumplimiento</th>
                                                         <th>Sanción Final</th>
                                                     </tr>
                                                 </thead>
@@ -1610,10 +1609,10 @@
                                                         foreach (Hecho item in Model.Infracciones.Hecho)
                                                         {
                                                             int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
-                                                            <tr>
+                                                            <tr id="row_@item.Numero">
                                                                 <td rowspan="@accionMetaCount" data-label="#">
                                                                     @item.Numero
-                                                                    <input type="hidden" name="hdnAccionMetaCantidad" value="@accionMetaCount" />
+                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount" />
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Hecho Infraccional">@item.Detalle</td>
                                                                 <td rowspan="@accionMetaCount" data-label="Autodenuncia">
@@ -1635,9 +1634,8 @@
                                                                 <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
                                                                     <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                 </td>
-                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original UTA">8</td>
-                                                                <td rowspan="@accionMetaCount" data-label="Sanción Infracción original">8</td>
-                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">16</td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original UTA"></td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">-</td>
                                                             </tr>
                                                             if (accionMetaCount > 1)
                                                             {
@@ -1864,14 +1862,14 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Costo Evitado (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Costo Evitado (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1887,14 +1885,14 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Costo Retrasado (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Costo Retrasado (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1910,14 +1908,14 @@
                                                                     <tr>
                                                                         <th>Hecho #</th>
                                                                         <th>Motivo</th>
-                                                                        <th>Beneficio Económico (UTA)</th>
+                                                                        <th>Ganancia Ilicita Anticipada (UTA)</th>
                                                                     </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                     <tr>
                                                                         <td data-label="Hecho #"></td>
                                                                         <td data-label="Motivo"></td>
-                                                                        <td data-label="Beneficio Económico (UTA)"></td>
+                                                                        <td data-label="Ganancia Ilicita Anticipada (UTA)"></td>
                                                                     </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1933,20 +1931,51 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Ganancia Ilicita Adicional (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Ganancia Ilicita Adicional (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </fieldset>
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento de PDC</legend>
+                                                    <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Hecho #</th>
+                                                                <th>Autodenuncia</th>
+                                                                <th>ID Acción</th>
+                                                                <th class="col-md-3">Acciones</th>
+                                                                <th>% Cumplimiento por Acción</th>
+                                                                <th>Peso Relativo</th>
+                                                                <th>Nivel Cumplimiento del Programa</th>
+                                                                <th>Sanción Original</th>
+                                                                <th>Sanción Final</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td data-label="Hecho #"></td>
+                                                                <td data-label="Autodenuncia"></td>
+                                                                <td data-label="ID Acción"></td>
+                                                                <td data-label="Acciones"></td>
+                                                                <td data-label="% Cumplimiento por Acción"></td>
+                                                                <td data-label="Peso Relativo"></td>
+                                                                <td data-label="Nivel Cumplimiento del Programa"></td>
+                                                                <td data-label="Sanción Original"></td>
+                                                                <td data-label="Sanción Final"></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
                                                 </fieldset>
                                                 <fieldset class="panel-accion-ficha">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-calculator"></i> Resumen Final</legend>
@@ -2412,6 +2441,27 @@
                 return false;
             }
         }
+        function validarInputPorcentaje($input) {
+            if ($input.val().length == 0) {
+                $input.val(0);
+                mensajeErrorTooltipInput($input, '', false);
+                return true;
+            } else {
+                if (isNaN(parseFloat($input.val()))) {
+                    mensajeErrorTooltipInput($input, 'Solo se aceptan números', true);
+                    return false;
+                } else {
+                    var inputValue = parseFloat($input.val().replace(',', '.'));
+                    if (inputValue >= 0 && inputValue <= 100) {
+                        mensajeErrorTooltipInput($input, '', false);
+                        return true;
+                    } else {
+                        mensajeErrorTooltipInput($input, 'Porcentaje incorrecto', true);
+                        return false;
+                    }
+                }
+            }
+        }
         function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
             var componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
             return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
@@ -2447,6 +2497,27 @@
                 montoFinal = 1;
             return montoFinal;
         }
+        function calcularMulta(numHecho) {
+            return parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
+        }
+        function calcularMultaIncumplimientoPdc(tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
+            var multaFinal = 0;
+            switch (tipoIncumplimientoPdcId) {
+                case "1": // Sin Autodenuncia:
+                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case "2": // Con Autodenuncia 1ra vez
+                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case "3": // Con Autodenuncia 2da vez
+                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case "4": // Con Autodenuncia 3ra vez:
+                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+            }
+            return multaFinal;
+        }
         function calcularMultaFinal(clasificacionInfraccion, componenteAfectacion, beneficioEconomico) {
             var totalMulta = parseFloat(componenteAfectacion + beneficioEconomico);
             switch (clasificacionInfraccion) {
@@ -2464,6 +2535,39 @@
         }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);
+        }
+        function actualizarResumenIncumplimientoPdc() {
+            var html = "";
+            $('#tblResumenIncumplimientoPdc tbody').empty();
+            $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+                if ($(row).attr('id') !== undefined) {
+                    var accionMetaCantidad = $(row).find("input[name='hdnAccionMetaCantidad']").val();
+                    html += "<tr>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Hecho #'>" + (i + 1) + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Autodenuncia'>" + $(row).find('#ddlIncumplimientoPdc option:selected').text() + "</td>";
+                    html += "<td data-label='ID Acción'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html += "<td data-label='Acciones'>" + $(row).find('td:eq(4)').text() + "</td>";
+                    html += "<td data-label='% Cumplimiento por Acción'>" + $(row).find('#txtPctCumplimientoAccion').val() + "</td>";
+                    html += "<td data-label='Peso Relativo'>" + $(row).find('#txtPesoRelativo').val() + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Nivel de Cumplimiento del Programa'>" + $(row).find('#txtPctCumplimientoPdc').val() + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + calcularMulta((i + 1)) + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Final'>" + $(row).find('td:eq(9)').text() + "</td>";
+                    html += "</tr>";
+                    if (parseInt(accionMetaCantidad) > 1) {
+                        var $fila = $(row).next('tr');
+                        for (var j = 1; j < accionMetaCantidad; j++) {
+                            html += "<tr>";
+                            html += "<td data-label='ID Acción'>" + $fila.find('td:eq(0)').text() + "</td>";
+                            html += "<td data-label='Acciones'>" + $fila.find('td:eq(1)').text() + "</td>";
+                            html += "<td data-label='% Cumplimiento por Acción'>" + $fila.find('#txtPctCumplimientoAccion').val() + "</td>";
+                            html += "<td data-label='Peso Relativo'>" + $fila.find('#txtPesoRelativo').val() + "</td>";
+                            html += "</tr>";
+                            $fila = $fila.next('tr');
+                        }
+                    }
+                }
+            });
+            $('#tblResumenIncumplimientoPdc tbody').append(html);
         }
         function actualizarResumenFinal() {
             var html = "";
@@ -2845,7 +2949,7 @@
                 }
             });
             $hecho.find("#divCuerpoReceptor").show();
-        } 
+        }
         $(document).on('change', "select[name^='ddlClasificacion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             switch ($(this).val()) {
@@ -3554,7 +3658,7 @@
                     mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {                        
+                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {
 						if (validarRangoTamanoEconomico($('#tblTitular tbody tr#' + $txtFactorTamanoEconomico.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), parseFloat($txtFactorTamanoEconomico.val()))) {
 							mensajeErrorTooltipInput($txtFactorTamanoEconomico, '', false);
 							return true;
@@ -3870,7 +3974,7 @@
         function accionCostoEvitado($chbCostoEvitado, numeroHecho) {
             if ($chbCostoEvitado.is(":checked")) {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', false);
-                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);				
+                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);
 				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', true);
@@ -4127,7 +4231,6 @@
                         resp = validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
 						if (!resp) {
 							$('a[href$="#total-beneficio-economico"]').trigger('click');
-							
 							validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
 							return false;
 						}
@@ -4145,8 +4248,16 @@
         }
         $('#btnTabBeneficio').click(function () {
             if ($('#accordion .panel.panel-default').length > 0) {
-                if (validarInputBeneficioEconomicoMasivo())
+                if (validarInputBeneficioEconomicoMasivo()) {
+                    if ($('#tblIncumplimientoPdc tbody tr').length) {
+                        $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+                            if ($(row).attr('id') !== undefined) {
+                                $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')).toFixed(2));
+                            }
+                        });
+                    }
                     activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+                }
             }
             else
                 mostrarVentanaError("No se encuentra registrada correctamente la información del beneficio económico.");
@@ -4154,47 +4265,15 @@
         /***** Fin Beneficio Económico *****/
 
         /**** Inicio Incumplimiento PDC ****/
-        function calcularMultaFinalIncumplimientoPdc(tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
-            var multaFinal = 0;
-            switch (tipoIncumplimientoPdcId)
-            {
-                case 1: // Sin Autodenuncia:
-                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
-                    break;
-                case 2: // Con Autodenuncia 1ra vez
-                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-                case 3: // Con Autodenuncia 2da vez
-                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-                case 4: // Con Autodenuncia 3ra vez:
-                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-            }
-            return multaFinal;
-        }
-		function validarInputPorcentaje($input) {
-            if ($input.val().length == 0) {
-                $input.val(0);
-                mensajeErrorTooltipInput($input, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($input.val()))) {
-                    mensajeErrorTooltipInput($input, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    var inputValue = parseFloat($input.val().replace(',', '.'));
-                    if (inputValue >= 0 && inputValue <= 100) {
-                        mensajeErrorTooltipInput($input, '', false);
-						return true;
-                    } else {
-                        mensajeErrorTooltipInput($input, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
+        function calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, pctCumplimientoPdc) {
+            var numHecho = $row.attr('id').replace('row_', '');
+            if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                var multa = calcularMultaIncumplimientoPdc(tipoIncumplimientoPdcId, calcularMulta(numHecho), pctCumplimientoPdc);
+                $row.find('td:eq(9)').text(multa.toFixed(2));
             }
         }
 
+        // -> Averiguar si el % de cumplimiento y el peso relativo tienen implicancia en el nivel de cumplimiento.
 
         function validarTipoIncumplimientoPdc($ddlIncumplimientoPdc) {
             if (isNaN(parseInt($ddlIncumplimientoPdc.val()))) {
@@ -4205,6 +4284,11 @@
                 return true;
             }
         }
+        $(document).on('change', "select[name^='ddlIncumplimientoPdc']", function () {
+            var tipoIncumplimientoPdcId = $(this).val();
+            var $row = $(this).closest('tr');
+            calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, $row.find('#txtPctCumplimientoPdc').val());
+        });
         function validarPesoRelativo($txtPesoRelativo) {
             if ($txtPesoRelativo.val().length == 0) {
                 $txtPesoRelativo.val(0);
@@ -4245,35 +4329,23 @@
 		    }
             return resp;
         }
-
-        // FORMULAS SANCION
-        //sancion = multa_original + multa_original x (1 - % cumplimiento_pdc)
-        //sancion_final = multa_original x (1 - % cumplimiento_pdc)
-
-        function sancion(multaOriginal,cumplimientoPdc) {
-            return multaOriginal + multaOriginal * (1 - cumplimientoPdc);
-        }
-
-        function sancionFinal(multaOriginal,cumplimientoPdc) {
-            return multaOriginal * (1 - cumplimientoPdc);
-        }
-
-
-
+        $(document).on('change', 'input[name^="txtPctCumplimientoPdc"]', function () {
+            var pctCumplimientoPdc = $(this).val();
+            var $row = $(this).closest('tr');
+            calcularIncumplimientoPdc($row, $row.find('#ddlIncumplimientoPdc option:selected').val(), pctCumplimientoPdc);
+        });
         function validarInputIncumplimientoPdcMasivo() {
             var resp = true;
             if ($('#tblIncumplimientoPdc tbody tr').length) {
                 $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
 					if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
 						resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
-						//console.log("validarTipoIncumplimientoPdc: " + resp);
 						if (!resp) {
 							$('a[href$="#incumplimiento-pdc"]').trigger('click');
 							setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
 							return false;
 						}
 					}
-					
 					if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
 					    resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
 					    if (!resp) {
@@ -4282,10 +4354,8 @@
 					        return false;
 					    }
 					}
-					
-					if ($(row).find('#txtPctCumplimientoPdc').length){				
+					if ($(row).find('#txtPctCumplimientoPdc').length){
 						resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'));
-						//console.log("validarNivelCumplimientoPdc: " + resp);
 						if (!resp) {
 							$('a[href$="#incumplimiento-pdc"]').trigger('click');
 							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc')); }, 200);
@@ -4306,12 +4376,12 @@
         });
         /***** Fin Incumplimiento PDC *****/
 
-
         /***** Inicio Resumen *****/
         $('#myTab a').click(function () {
             if ($(this).attr('href') == "#resumen") {
                 actualizarResumenComponenteAfectacion();
                 actualizarResumenBeneficioEconomico();
+                actualizarResumenIncumplimientoPdc();
                 actualizarResumenFinal();
             }
         });
