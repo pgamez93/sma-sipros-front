@@ -593,10 +593,15 @@ function vnrodecimal(e) {
 function vnrodecimalchile(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    var patron = /[,\d]/;
-    //var patron = /^[0-9]+([,][0-9]+)?$/;
+    /*var patron = /[,\d]/;
+    //var patron = /^[0-9]+([,]{1,1}[0-9]{1,1})?$/;
     var te = String.fromCharCode(tecla);
     return patron.test(te);
+    ^[0-9]+([,]{0,1})([0-9]+)?$
+    */
+
+    var regex = new RegExp("^[0-9]+([,]{0,1})([0-9]+)?$", "g");
+    return regex.test($('#txtPctCumplimientoAccion').val()+String.fromCharCode(tecla));
 }
 function vnrodecimalnegativo(e) {
     tecla = (document.all) ? e.keyCode : e.which;
