@@ -590,6 +590,14 @@ function vnrodecimal(e) {
     te = String.fromCharCode(tecla);
     return patron.test(te);
 }
+function vnrodecimalchile(e) {
+    var tecla = (document.all) ? e.keyCode : e.which;
+    if (tecla == 0 || tecla == 8) return true;
+    var patron = /[,\d]/;
+    //var patron = /^[0-9]+([,][0-9]+)?$/;
+    var te = String.fromCharCode(tecla);
+    return patron.test(te);
+}
 function vnrodecimalnegativo(e) {
     tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8 || tecla == 45) return true;
