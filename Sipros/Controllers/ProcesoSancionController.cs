@@ -5840,6 +5840,7 @@ namespace Sipros.Controllers
                 var posListadoIncumplimiento = 0;
                 IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
                 var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                var hdnAccionMetaCantidad = (int[])formCollection.GetValue("hdnAccionMetaCantidad").ConvertTo(typeof(int[]));
                 var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
                 var hdnAccionMetaId = (string[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(string[]));
                 var txtPctCumplimientoAccion = (decimal[])formCollection.GetValue("txtPctCumplimientoAccion").ConvertTo(typeof(decimal[]));
@@ -5847,7 +5848,7 @@ namespace Sipros.Controllers
                 var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
                 for (var i = 0; i < listadoHecho.Count; i++)
                 {
-                    if (listadoHecho[i].SancionId == (byte)EnumSancion.Absolución)
+                    if (listadoHecho[i].SancionId != (byte)EnumSancion.MultaEnUta)
                     {
                         DesactivarIncumplimientoPdc(listadoHecho[i].ModeloSancionHechoId);
                         continue;
@@ -5923,7 +5924,7 @@ namespace Sipros.Controllers
                     };
                 modeloSancionProgramaCumplimiento.ModeloSancionTipoIncumplimientoPdcId = modeloSancionTipoCumplimientoPdcId;
                 modeloSancionProgramaCumplimiento.PctNivelCumplimiento = (porcentajeNivelCumplimiento / 100);
-                //modeloSancionProgramaCumplimiento.MontoUta = ; // TODO: revisar que valor se guarda acá (excel)
+                modeloSancionProgramaCumplimiento.MontoUta = 0; // TODO: revisar que valor se guarda acá (excel)
                 modeloSancionProgramaCumplimiento.FechaRegistro = DateTime.Now;
                 modeloSancionProgramaCumplimiento.EstadoRegistro = true;
                 modeloSancionProgramaCumplimiento.UsuarioId = SmaSeguridad.UserId;
@@ -6456,13 +6457,14 @@ namespace Sipros.Controllers
         {
             try
             {
-                var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[])); 
+                var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[]));
+                var hdnAccionMetaId = (!string.IsNullOrEmpty(formCollection["hdnAccionMetaId"])) ? (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[])) : null;
                 var totalMulta = (CalcularComponenteAfectacionHecho(modeloSancionId, posicionHecho, formCollection) + CalcularBeneficioEconomicoHecho(posicionHecho, formCollection));
-                if (false) // TODO: Detectar si existe incumplimiento de PDC - ¿Cómo?.
+                if (hdnAccionMetaId != null)
                 {
                     var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
                     var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
-                    totalMulta = CalcularMultaFinalIncumplimientoPdc(ddlIncumplimientoPdc[posicionHecho], totalMulta, txtPctCumplimientoPdc[posicionHecho]);
+                    totalMulta = CalcularMultaFinalIncumplimientoPdc(ddlIncumplimientoPdc[posicionHecho], AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta)), txtPctCumplimientoPdc[posicionHecho]);
                 }
                 return AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta));
             }
