@@ -8,6 +8,7 @@
     IList<GroupedSelectListItem> listadoActividadEconomica = ViewBag.ListadoActividadEconomica;
     var listadoClasificacionMateria = new List<int>(new int[] { 1, 8, 2, 9, /*16*/ });
     int contadorTitular = 1, contadorInstrumento = 1;
+    List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
 }
 
 <style type="text/css">
@@ -206,7 +207,7 @@
                                         <li class="disabled"><a href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones</a></li>
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
-                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-line-chart"></i> Incumplimiento PDC</a></li>
+                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> Incumplimiento PDC</a></li>
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
@@ -1580,59 +1581,93 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-sm-12">
-                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#incumplimiento-pdc"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#incumplimiento-pdc"><i class="fa fa-fire"></i> Siguiente</button>
                                                 </div>
                                             </div>
                                             <div class="top-buffer"></div>
                                         </div>
                                         <div id="incumplimiento-pdc" class="tab-pane fade">
                                             <div class="top-buffer"></div>
-                                            <table id="tblIncumplimiento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <table id="tblIncumplimientoPdc" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                 <thead>
                                                     <tr>
-                                                        <th># Hecho</th>
-                                                        <th>Detalle Hecho</th>
+                                                        <th>#</th>
+                                                        <th style="width: 20%">Hecho Infraccional</th>
                                                         <th>Autodenuncia</th>
+                                                        <th>ID Acción</th>
+                                                        <th style="width: 20%">Acciones</th>
                                                         <th>% Cumplimiento por Acción</th>
                                                         <th>Peso relativo</th>
                                                         <th>Nivel de Cumplimiento del Programa</th>
-                                                        <th>Sanción Original UTA</th>
-                                                        <th>Sanción Incumplimiento UTA</th>
-                                                        <th>Sanción Final UTA</th>
+                                                        <th>Sanción Original</th>
+                                                        <th>Sanción Incumplimiento</th>
+                                                        <th>Sanción Final</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td data-label="ID Hecho">1</td>
-                                                        <td data-label="Hecho Infraccional">Presencia de basura</td>
-                                                        <td data-label="Acciones">
-                                                            <table class="table table-striped table-hover vertical-align-inherit">
-                                                                <tr>
-                                                                    <td>Limpieza permanente de las áreas de trabajo consistente...</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>Limpieza permanente de canales internos...</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>Construcción de mampostería...</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td>Instalar señalización...</td>
-                                                                </tr>
-                                                            </table>
-                                                        </td>
-                                                        <td data-label="% Cumplimiento por acción">0%</td>ç
-                                                        <td data-label="Peso Relativo">0,10</td>
-                                                        <td data-label="Nivel de Cumplimiento del Programa">0%</td>
-                                                        <td data-label="Sanción Infracción original">12</td>
-                                                        <td data-label="Sanción Infracción original">12</td>
-                                                        <td data-label="Sanción Final">24</td>
-                                                    </tr>
+                                                    @if (listadoAccionMeta.Any())
+                                                    {
+                                                        foreach (Hecho item in Model.Infracciones.Hecho)
+                                                        {
+                                                            int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
+                                                            <tr>
+                                                                <td rowspan="@accionMetaCount" data-label="#">
+                                                                    @item.Numero
+                                                                    <input type="hidden" name="hdnAccionMetaCantidad" value="@accionMetaCount" />
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Hecho Infraccional">@item.Detalle</td>
+                                                                <td rowspan="@accionMetaCount" data-label="Autodenuncia">
+                                                                    @Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new { @class = "form-control" })
+                                                                </td>
+                                                                <td data-label="ID Acción">
+                                                                    @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                    <input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()"/>
+                                                                </td>
+                                                                <td data-label="Acciones">
+                                                                    @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                </td>
+                                                                <td data-label="% Cumplimiento por acción">
+                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                </td>
+                                                                <td data-label="Peso Relativo">
+                                                                    <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
+                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original UTA">8</td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Infracción original">8</td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">16</td>
+                                                            </tr>
+                                                            if (accionMetaCount > 1)
+                                                            {
+                                                                var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
+                                                                for (var i = 1; i < accionMetaCount; i++)
+                                                                {
+                                                                    <tr>
+                                                                        <td data-label="ID Acción">
+                                                                            @lam[i].numeroIdentificador
+                                                                            <input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId" />
+                                                                        </td>
+                                                                        <td data-label="Acciones">
+                                                                            @lam[i].accionYmeta
+                                                                        </td>
+                                                                        <td data-label="% Cumplimiento por acción">
+                                                                            <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                        </td>
+                                                                        <td data-label="Peso Relativo">
+                                                                            <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
                                                 </tbody>
                                             </table>
                                             <div class="row">
                                                 <div class="col-sm-12">
-                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-clipboard"></i> Siguiente</button>
+                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
                                                 </div>
                                             </div>
                                             <div class="top-buffer"></div>
@@ -2437,7 +2472,6 @@
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
                 var ddlClasificacion = $(row).find('#ddlClasificacion option:selected').closest('optgroup').prop('label');
                 var componenteAfectacion = obtenerComponenteAfectacion((i + 1));
-                debugger;
                 var beneficioEconomico = obtenerBeneficioEconomico((i + 1));
                 html += "<tr>";
                 html += "<td data-label='Hecho #'>" + (i + 1) + "</td>";
@@ -4120,6 +4154,98 @@
         /***** Fin Beneficio Económico *****/
 
         /**** Inicio Incumplimiento PDC ****/
+        function calcularMultaFinalIncumplimientoPdc(tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
+            var multaFinal = 0;
+            switch (tipoIncumplimientoPdcId)
+            {
+                case 1: // Sin Autodenuncia:
+                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case 2: // Con Autodenuncia 1ra vez
+                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case 3: // Con Autodenuncia 2da vez
+                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case 4: // Con Autodenuncia 3ra vez:
+                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+            }
+            return multaFinal;
+        }
+		function validarInputPorcentaje($input) {
+            if ($input.val().length == 0) {
+                $input.val(0);
+                mensajeErrorTooltipInput($input, '', false);
+                return true;
+            } else {
+                if (isNaN(parseFloat($input.val()))) {
+                    mensajeErrorTooltipInput($input, 'Solo se aceptan números', true);
+                    return false;
+                } else {
+                    var inputValue = parseFloat($input.val().replace(',', '.'));
+                    if (inputValue >= 0 && inputValue <= 100) {
+                        mensajeErrorTooltipInput($input, '', false);
+						return true;
+                    } else {
+                        mensajeErrorTooltipInput($input, 'Porcentaje incorrecto', true);
+                        return false;
+                    }
+                }
+            }
+        }
+
+
+        function validarTipoIncumplimientoPdc($ddlIncumplimientoPdc) {
+            if (isNaN(parseInt($ddlIncumplimientoPdc.val()))) {
+                mensajeErrorTooltipInput($ddlIncumplimientoPdc, 'Seleccione el tipo de autodenuncia.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput($ddlIncumplimientoPdc, '', false);
+                return true;
+            }
+        }
+        function validarPesoRelativo($txtPesoRelativo) {
+            if ($txtPesoRelativo.val().length == 0) {
+                $txtPesoRelativo.val(0);
+                mensajeErrorTooltipInput($txtPesoRelativo, '', false);
+                return true;
+            } else {
+                if (isNaN(parseFloat($txtPesoRelativo.val()))) {
+                    mensajeErrorTooltipInput($txtPesoRelativo, 'Solo se aceptan números', true);
+                    return false;
+                } else {
+                    var inputValue = parseFloat($txtPesoRelativo.val().replace(',', '.'));
+                    if (inputValue >= 0 && inputValue <= 1) {
+                        mensajeErrorTooltipInput($txtPesoRelativo, '', false);
+                        return true;
+                    } else {
+                        mensajeErrorTooltipInput($txtPesoRelativo, 'Valor incorrecto', true);
+                        return false;
+                    }
+                }
+            }
+        }
+        function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
+            var resp = true;
+		    for (var i = 0; i < filaTotal; i++) {
+		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'));
+		        if (!resp) {
+		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
+		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion')); }, 200);
+		            break;
+		        }
+		        resp = validarPesoRelativo($fila.find('#txtPesoRelativo'));
+		        if (!resp) {
+		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
+		            setTimeout(function () { validarPesoRelativo($fila.find('#txtPesoRelativo')); }, 200);
+		            break;
+		        }
+		        $fila = $fila.next('tr');
+		    }
+            return resp;
+        }
+
         // FORMULAS SANCION
         //sancion = multa_original + multa_original x (1 - % cumplimiento_pdc)
         //sancion_final = multa_original x (1 - % cumplimiento_pdc)
@@ -4133,6 +4259,51 @@
         }
 
 
+
+        function validarInputIncumplimientoPdcMasivo() {
+            var resp = true;
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+					if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
+						resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
+						//console.log("validarTipoIncumplimientoPdc: " + resp);
+						if (!resp) {
+							$('a[href$="#incumplimiento-pdc"]').trigger('click');
+							setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
+							return false;
+						}
+					}
+					
+					if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
+					    resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
+					    if (!resp) {
+					        $('a[href$="#incumplimiento-pdc"]').trigger('click');
+					        setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
+					        return false;
+					    }
+					}
+					
+					if ($(row).find('#txtPctCumplimientoPdc').length){				
+						resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'));
+						//console.log("validarNivelCumplimientoPdc: " + resp);
+						if (!resp) {
+							$('a[href$="#incumplimiento-pdc"]').trigger('click');
+							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc')); }, 200);
+							return false;
+						}
+					}
+                });
+            }
+            return resp;
+        }
+        $('#btnTabIncumplimiento').click(function () {
+            if ($('#accordion .panel.panel-default').length > 0) {
+                if (validarInputIncumplimientoPdcMasivo())
+                    activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+            }
+            else
+                mostrarVentanaError("No se encuentra registrada correctamente la información del incumplimiento del programa de cumplimiento.");
+        });
         /***** Fin Incumplimiento PDC *****/
 
 
