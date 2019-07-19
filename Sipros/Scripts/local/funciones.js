@@ -590,7 +590,7 @@ function vnrodecimal(e) {
     te = String.fromCharCode(tecla);
     return patron.test(te);
 }
-function vnrodecimalchile(cadena, e) {
+function vnrodecimalchile(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     var valueInput = e.srcElement.value;
     if (tecla == 0 || tecla == 8) return true;
