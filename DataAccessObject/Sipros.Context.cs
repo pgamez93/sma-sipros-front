@@ -132,11 +132,11 @@ namespace DataAccessObject
         public virtual DbSet<VWS_ListadoPropuesta> VWS_ListadoPropuesta { get; set; }
         public virtual DbSet<Eliminar_ProcesoFiscalizacion> Eliminar_ProcesoFiscalizacion { get; set; }
         public virtual DbSet<ModeloSancionComponenteAfectacion> ModeloSancionComponenteAfectacion { get; set; }
+        public virtual DbSet<ModeloSancionHecho> ModeloSancionHecho { get; set; }
         public virtual DbSet<ModeloSancionFactorDisminucion> ModeloSancionFactorDisminucion { get; set; }
         public virtual DbSet<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
         public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         public virtual DbSet<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
-        public virtual DbSet<ModeloSancionHecho> ModeloSancionHecho { get; set; }
         public virtual DbSet<ModeloSancionProgramaCumplimiento> ModeloSancionProgramaCumplimiento { get; set; }
         public virtual DbSet<ModeloSancionProgramaCumplimientoAccionMeta> ModeloSancionProgramaCumplimientoAccionMeta { get; set; }
         public virtual DbSet<ModeloSancionTipoIncumplimientoPdc> ModeloSancionTipoIncumplimientoPdc { get; set; }

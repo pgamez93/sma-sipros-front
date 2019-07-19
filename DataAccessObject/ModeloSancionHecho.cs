@@ -26,7 +26,6 @@ namespace DataAccessObject
     
         public int ModeloSancionHechoId { get; set; }
         public int ModeloSancionId { get; set; }
-        public Nullable<int> ProcesoSancionHechoId { get; set; }
         public Nullable<byte> TipoHechoId { get; set; }
         public byte SancionId { get; set; }
         public byte InfraccionId { get; set; }
@@ -38,6 +37,7 @@ namespace DataAccessObject
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistroId { get; set; }
         public int UsuarioId { get; set; }
+        public Nullable<int> ProcesoSancionHechoId { get; set; }
     
         public virtual ClasificacionInfraccion ClasificacionInfraccion { get; set; }
         public virtual Infraccion Infraccion { get; set; }
@@ -50,8 +50,8 @@ namespace DataAccessObject
         public virtual ICollection<ModeloSancionHechoMateriaReceptor> ModeloSancionHechoMateriaReceptor { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ModeloSancionHechoInstrumento> ModeloSancionHechoInstrumento { get; set; }
+        public virtual Sancion Sancion { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ModeloSancionProgramaCumplimiento> ModeloSancionProgramaCumplimiento { get; set; }
-        public virtual Sancion Sancion { get; set; }
     }
 }

@@ -230,6 +230,9 @@
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_SANCION" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" />
+        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
