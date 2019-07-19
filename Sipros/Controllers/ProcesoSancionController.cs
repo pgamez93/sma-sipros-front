@@ -29,6 +29,7 @@ namespace Sipros.Controllers
     public class ProcesoSancionController : Controller
     {
         #region Propiedades
+        private ISpdc servicioSpdc = new RSpdc();
         private ISancion sancionRepostory = new RSancion();
         private INotificacion notificacionRepository = new RNotificacion();
         private IModeloSancion modeloSancionRepository = new RModeloSancion();
@@ -790,6 +791,8 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
+                IModeloSancionTipoIncumplimientoPdc modeloSancionTipoIncumplimientoPdcRepository = new RModeloSancionTipoIncumplimientoPdc();
+                ViewBag.ListadoTipoIncumplimientoPdc = new SelectList(modeloSancionTipoIncumplimientoPdcRepository.FetchAll(), "ModeloSancionTipoIncumplimientoPdcId", "GlosaTipoIncumplimientoPdc");
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(id); // Se obtiene la ultima versión del proceso sancionatorio.
                 ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
                 ViewBag.ListadoInfraccion = SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
@@ -803,6 +806,7 @@ namespace Sipros.Controllers
                 ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica(); // Se genera un dropdownlist de la actividad económica.
                 ViewBag.ListadoTipoPersonaTamano = LibreriaBaseSma.Servicios.Persona.FetchAllTipoPersonaTamano(); // Se genera un dropdownlist del tamaño de persona.
                 ViewBag.ListadoCircunstanciaValorSeriedad = circunstanciaValorSeriedadRepository.FetchAll(); // Se obtiene un listado de las circunstancias que configuran el valor de seriedad.
+                ViewBag.ListadoAccionMeta = servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 if (modeloSancionRepository.Exists(id, procesoSancionVersion.ProcesoSancionVersionId)) // Existe modelo sancionatorio.
                     return View(modeloSancionRepository.ResumenCompleto(id, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene un resumen del modelo sancionatorio.
                 else
