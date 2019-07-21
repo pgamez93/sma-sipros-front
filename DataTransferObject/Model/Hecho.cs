@@ -31,6 +31,8 @@ namespace DataTransferObject.Model
         public ComponenteAfectacion ComponenteAfectacion { get; set; }
         [XmlElement("BeneficioEconomico")]
         public BeneficioEconomico BeneficioEconomico { get; set; }
+        [XmlElement("ProgramaCumplimiento")]
+        public ProgramaCumplimiento ProgramaCumplimiento { get; set; }
     }
 
     public class HechosInfraccionales
