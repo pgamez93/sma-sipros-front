@@ -5966,7 +5966,7 @@ namespace Sipros.Controllers
                             AccionMetaId = listadoAccionMetaId[posListadoIncumplimiento]
                         };
                     modeloSancionProgramaCumplimientoAccionMeta.PctCumplimientoAccion = (listadoPctCumplimientoAccion[posListadoIncumplimiento] / 100);
-                    modeloSancionProgramaCumplimientoAccionMeta.PesoRelativo = (listadoPesoRelativo[posListadoIncumplimiento] / 100);
+                    modeloSancionProgramaCumplimientoAccionMeta.PesoRelativo = listadoPesoRelativo[posListadoIncumplimiento];
                     modeloSancionProgramaCumplimientoAccionMeta.FechaRegistro = DateTime.Now;
                     modeloSancionProgramaCumplimientoAccionMeta.EstadoRegistro = true;
                     modeloSancionProgramaCumplimientoAccionMeta.UsuarioId = SmaSeguridad.UserId;
