@@ -6146,14 +6146,14 @@ namespace Sipros.Controllers
             try
             {
                 double multaTotal = 0;
-                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho(); // Se crea una instancia al repositorio de la tabla ModeloSancionHecho.
-                var listadoHechoModeloSancion = modeloSancionHechoRepository.FetchAll(modeloSancionId); // Se obtienen los hechos asociados al modelo sancionatorio.
+                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                var listadoHechoModeloSancion = modeloSancionHechoRepository.FetchAll(modeloSancionId);
                 if (listadoHechoModeloSancion.Any(m => m.SancionId == (byte) EnumSancion.MultaEnUta))
                 {
-                    foreach (var modeloSancionHecho in listadoHechoModeloSancion) // Se recorre el listado.
+                    foreach (var modeloSancionHecho in listadoHechoModeloSancion)
                     {
-                        if (modeloSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta) // Se valida que la sanción no sea una multa.
-                            multaTotal += AproximarValorMultaUta(Convert.ToByte(modeloSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se aproxima el valor de la multa.
+                        if (modeloSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta)
+                            multaTotal += AproximarValorMultaUta(Convert.ToByte(modeloSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta), false);
                     }
                 }
                 return (multaTotal > 0) ? multaTotal : (double?)null;
@@ -6307,16 +6307,16 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho(); // Se crea una instancia al repositorio de la tabla ModeloSancionHecho.
-                procesoSancionHechoRepository.Delete(procesoSancionId, SmaSeguridad.UserId); // Se desactivan todos los registros activos de infracciones del proceso sancionatorio.
-                var listadoHechoModeloSancion = modeloSancionHechoRepository.FetchAll(modeloSancionId); // Se obtienen los hechos asociados al modelo sancionatorio.
-                foreach (var modeloSancionHecho in listadoHechoModeloSancion) // Se recorre el listado.
+                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                procesoSancionHechoRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
+                var listadoHechoModeloSancion = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                foreach (var modeloSancionHecho in listadoHechoModeloSancion)
                 {
-                    var procesoSancionHecho = RegistrarProcesoSancionHecho(procesoSancionId, modeloSancionHecho); // Se ingresa un nuevo registro en la tabla ProcesoSancionHecho.
-                    if (procesoSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta) // Se valida que la sanción no sea una multa.
-                        RegistrarProcesoSancionHechoMulta(procesoSancionHecho.ProcesoSancionHechoId, Convert.ToByte(procesoSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta)); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMulta.
-                    RegistrarProcesoSancionHechoInstrumento(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoInstrumento.
-                    RegistrarProcesoSancionHechoMateriaReceptor(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMateriaReceptor.
+                    var procesoSancionHecho = RegistrarProcesoSancionHecho(procesoSancionId, modeloSancionHecho);
+                    if (procesoSancionHecho.SancionId == (byte)EnumSancion.MultaEnUta)
+                        RegistrarProcesoSancionHechoMulta(procesoSancionHecho.ProcesoSancionHechoId, Convert.ToDouble(modeloSancionHecho.MontoUta));
+                    RegistrarProcesoSancionHechoInstrumento(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId);
+                    RegistrarProcesoSancionHechoMateriaReceptor(modeloSancionHecho.ModeloSancionHechoId, procesoSancionHecho.ProcesoSancionHechoId);
                 }
             }
             catch (Exception)
@@ -6363,22 +6363,21 @@ namespace Sipros.Controllers
         /// Función que se encarga de ingresar una multa a un hecho determinado.
         /// </summary>
         /// <param name="procesoSancionHechoId">Identificador de la tabla ProcesoSancionHecho.</param>
-        /// <param name="clasificacionInfraccionId">Identificador de la clasificación de la infracción.</param>
         /// <param name="multaUta">Multa asociada al hecho.</param>
-        private void RegistrarProcesoSancionHechoMulta(int procesoSancionHechoId, byte clasificacionInfraccionId, decimal multaUta)
+        private void RegistrarProcesoSancionHechoMulta(int procesoSancionHechoId, double multaUta)
         {
             try
             {
-                IProcesoSancionHechoMulta procesoSancionHechoMultaRepository = new RProcesoSancionHechoMulta(); // Se crea una instancia al repositorio de la tabla ProcesoSancionHechoMulta.
-                var procesoSancionHechoMulta = new ProcesoSancionHechoMultaDto // Se crea una instancia del objeto ProcesoSancionHechoMultaDto.
+                IProcesoSancionHechoMulta procesoSancionHechoMultaRepository = new RProcesoSancionHechoMulta();
+                var procesoSancionHechoMulta = new ProcesoSancionHechoMultaDto
                 {
-                    ProcesoSancionHechoId = procesoSancionHechoId, // Se asocia el identificador del hecho asociado al proceso sancionatorio.
-                    MultaUta = AproximarValorMultaUta(clasificacionInfraccionId, multaUta), // Se asocia el monto en UTA asociada al hecho.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario que realizó la acción.
+                    ProcesoSancionHechoId = procesoSancionHechoId,
+                    MultaUta = multaUta,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistroId = true,
+                    UsuarioId = SmaSeguridad.UserId
                 };
-                procesoSancionHechoMultaRepository.Add(procesoSancionHechoMulta); // Se ingresa un nuevo registro en la tabla ProcesoSancionHechoMulta.
+                procesoSancionHechoMultaRepository.Add(procesoSancionHechoMulta);
             }
             catch (Exception)
             {
