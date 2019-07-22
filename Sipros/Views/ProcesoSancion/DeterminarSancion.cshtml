@@ -1588,8 +1588,10 @@
                                         </div>
                                         <div id="incumplimiento-pdc" class="tab-pane fade">
                                             <div class="top-buffer"></div>
-                                            <table id="tblIncumplimientoPdc" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
+                                            @if (listadoAccionMeta.Any())
+                                            {
+                                                <table id="tblIncumplimientoPdc" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
                                                     <tr>
                                                         <th>#</th>
                                                         <th style="width: 20%">Hecho Infraccional</th>
@@ -1602,67 +1604,137 @@
                                                         <th>Sanción Original</th>
                                                         <th>Sanción Final</th>
                                                     </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @if (listadoAccionMeta.Any())
-                                                    {
-                                                        foreach (Hecho item in Model.Infracciones.Hecho)
+                                                    </thead>
+                                                    <tbody>
+														@foreach (Hecho item in Model.Infracciones.Hecho)
                                                         {
                                                             int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
                                                             <tr id="row_@item.Numero">
                                                                 <td rowspan="@accionMetaCount" data-label="#">
                                                                     @item.Numero
-                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount" />
+                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount"/>
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Hecho Infraccional">@item.Detalle</td>
                                                                 <td rowspan="@accionMetaCount" data-label="Autodenuncia">
-                                                                    @Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new { @class = "form-control" })
+                                                                    @if (item.ProgramaCumplimiento != null)
+																	{
+																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text", item.ProgramaCumplimiento.TipoIncumplimientoPdc.TipoIncumplimientoPdcId), "-", new {@class = "form-control"})
+																	}
+																	else
+																	{
+																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new {@class = "form-control"})
+																	}
                                                                 </td>
                                                                 <td data-label="ID Acción">
-                                                                    @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
-                                                                    <input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()"/>
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		var accionMetaId = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault();
+																		@listadoAccionMeta.Where(l => l.accionMetaId == accionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																		<input type="hidden" name="hdnAccionMetaId" value="@accionMetaId"/>
+																	}
+																	else
+																	{
+																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																		<input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()"/>
+																	}
                                                                 </td>
                                                                 <td data-label="Acciones">
-                                                                    @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
+																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		@listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault()
+																	}
+																	else
+																	{
+																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
+																	}
                                                                 </td>
                                                                 <td data-label="% Cumplimiento por acción">
-                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")"/>
+																	}
+																	else
+																	{
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																	}
                                                                 </td>
                                                                 <td data-label="Peso Relativo">
-                                                                    <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0" />
+																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")"/>
+																	}
+																	else
+																	{
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																	}
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
-                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="@(item.ProgramaCumplimiento != null ? item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") : "0")"/>
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Original UTA"></td>
                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">-</td>
                                                             </tr>
                                                             if (accionMetaCount > 1)
                                                             {
-                                                                var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
-                                                                for (var i = 1; i < accionMetaCount; i++)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="ID Acción">
-                                                                            @lam[i].numeroIdentificador
-                                                                            <input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId" />
-                                                                        </td>
-                                                                        <td data-label="Acciones">
-                                                                            @lam[i].accionYmeta
-                                                                        </td>
-                                                                        <td data-label="% Cumplimiento por acción">
-                                                                            <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0" />
-                                                                        </td>
-                                                                        <td data-label="Peso Relativo">
-                                                                            <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0" />
-                                                                        </td>
-                                                                    </tr>
-                                                                }
+																if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																{
+																	var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+																	for (var i = 1; i < accionMetaCount; i++)
+																	{
+																		<tr>
+																			<td data-label="ID Acción">
+																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].AccionMetaId"/>
+																			</td>
+																			<td data-label="Acciones">
+																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+																			</td>
+																			<td data-label="% Cumplimiento por acción">
+                                                                                <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PctCumplimientoAccion.ToString("0.#####")" />
+																			</td>
+																			<td data-label="Peso Relativo">
+                                                                                <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PesoRelativo.ToString("0.#####")" />
+																			</td>
+																		</tr>
+																	}
+																}
+																else
+																{
+																	var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
+																	for (var i = 1; i < accionMetaCount; i++)
+																	{
+																		<tr>
+																			<td data-label="ID Acción">
+																				@lam[i].numeroIdentificador
+																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId"/>
+																			</td>
+																			<td data-label="Acciones">
+																				@lam[i].accionYmeta
+																			</td>
+																			<td data-label="% Cumplimiento por acción">
+																				<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																			</td>
+																			<td data-label="Peso Relativo">
+																				<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																			</td>
+																		</tr>
+																	}
+																}
                                                             }
                                                         }
-                                                    }
-                                                </tbody>
-                                            </table>
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="row">
+													<div class="col-sm-12">
+														<div class="alert alert-info">
+															No se detectan acciones y metas asociados a los hechos infringidos en el sistema de PDC.
+														</div>
+													</div>
+												</div>
+                                            }
                                             <div class="row">
                                                 <div class="col-sm-12">
                                                     <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
