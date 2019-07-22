@@ -216,8 +216,7 @@
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionHecho" Width="2" PointX="63.125" PointY="52.25" />
-        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" Width="1.5" PointX="68.625" PointY="52.375" />
-        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" Width="1.5" PointX="70.875" PointY="52.625" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" Width="3.875" PointX="73.875" PointY="52.625" />
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionTipoIncumplimientoPdc" Width="1.5" PointX="66.375" PointY="51" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_CLASIFIC" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_INFRACCI" />
@@ -226,10 +225,8 @@
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_2" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA1" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_15" />
-        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_SANCION" />
-        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" />
-        <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" Width="3.5" PointX="69.125" PointY="52.375" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" />

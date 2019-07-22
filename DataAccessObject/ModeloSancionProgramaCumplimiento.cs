@@ -24,7 +24,6 @@ namespace DataAccessObject
         public int ModeloSancionHechoId { get; set; }
         public byte ModeloSancionTipoIncumplimientoPdcId { get; set; }
         public decimal PctNivelCumplimiento { get; set; }
-        public double MontoUta { get; set; }
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistro { get; set; }
         public int UsuarioId { get; set; }
