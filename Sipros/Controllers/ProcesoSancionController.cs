@@ -120,7 +120,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                if (!procesoSancionRepository.Exists(id)) // No existe el registro.
+                if (!procesoSancionRepository.Exists(id))
                 {
                     TempData["Error"] = "No existen registros del Proceso Sancionatorio en el sistema.";
                     return View("Error");
@@ -139,6 +139,7 @@ namespace Sipros.Controllers
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 var modeloSancion = modeloSancionRepository.Get(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
                 ViewBag.ModeloSancionEstadoId = (modeloSancion != null) ? modeloSancion.ModeloSancionEstadoId : (byte?)null; // Se asocia el estado del modelo sancionatorio.
+                ViewBag.ListadoAccionMeta = servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 var fechaNotificacionFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha de notificación de formulación de cargos.
                 ViewBag.FechaNotificacionFdC = fechaNotificacionFdC; // Se asocia la fecha de notificación de formulación de cargos.
                 if (SmaHelper.ValidarAccesoProcesoSancion(id) && procesoSancion.ProcesoSancionEstadoId == (byte) EnumProcesoSancionEstado.FormulaciónDeCargos) // Se valida que el usuario pueda interactuar en el sancionatorio en estado formulación de cargos.
