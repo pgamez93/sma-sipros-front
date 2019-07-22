@@ -2441,7 +2441,7 @@
                 return false;
             }
         }
-        function validarInputPorcentaje($input) {
+        function validarInputPorcentaje($input, valMin, valMax) {
             if ($input.val().length == 0) {
                 $input.val(0);
                 mensajeErrorTooltipInput($input, '', false);
@@ -2452,7 +2452,7 @@
                     return false;
                 } else {
                     var inputValue = parseFloat($input.val().replace(',', '.'));
-                    if (inputValue >= 0 && inputValue <= 100) {
+                    if (inputValue >= valMin && inputValue <= valMax) {
                         mensajeErrorTooltipInput($input, '', false);
                         return true;
                     } else {
@@ -2497,29 +2497,7 @@
                 montoFinal = 1;
             return montoFinal;
         }
-        function calcularMulta(numHecho) {
-            return parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
-        }
-        function calcularMultaIncumplimientoPdc(tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
-            var multaFinal = 0;
-            switch (tipoIncumplimientoPdcId) {
-                case "1": // Sin Autodenuncia:
-                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
-                    break;
-                case "2": // Con Autodenuncia 1ra vez
-                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-                case "3": // Con Autodenuncia 2da vez
-                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-                case "4": // Con Autodenuncia 3ra vez:
-                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (parseFloat(porcentajeCumplimientoPdc) / 100));
-                    break;
-            }
-            return multaFinal;
-        }
-        function calcularMultaFinal(clasificacionInfraccion, componenteAfectacion, beneficioEconomico) {
-            var totalMulta = parseFloat(componenteAfectacion + beneficioEconomico);
+        function validarClasificacionRangoMulta(clasificacionInfraccion, totalMulta) {
             switch (clasificacionInfraccion) {
                 case "Gravísimas":
                     totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
@@ -2531,7 +2509,40 @@
                     totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
                     break;
             }
-            return ((totalMulta >= 10) ? totalMulta.toFixed(0) : redondearMultaHaciaAbajo(totalMulta));
+            return totalMulta;
+        }
+        function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
+            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : multaUta));
+        }
+        function calcularMulta(numHecho) {
+            var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, true);
+        }
+        function calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
+            var multaFinal = 0;
+            switch (tipoIncumplimientoPdcId) {
+                case "1": // Sin Autodenuncia:
+                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case "2": // Con Autodenuncia 1ra vez
+                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case "3": // Con Autodenuncia 2da vez
+                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case "4": // Con Autodenuncia 3ra vez:
+                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+            }
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaFinal, false);
+        }
+        function calcularMultaFinal(numHecho) {
+            var multaFinal = calcularMulta(numHecho);
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                var $fila = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+                multaFinal = calcularMultaIncumplimientoPdc(numHecho, $fila.find('#ddlIncumplimientoPdc option:selected').val(), parseFloat(multaFinal), $fila.find('#txtPctCumplimientoPdc').val().replace(',', '.'));
+            }
+            return multaFinal;
         }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);
@@ -2550,7 +2561,7 @@
                     html += "<td data-label='% Cumplimiento por Acción'>" + $(row).find('#txtPctCumplimientoAccion').val() + "</td>";
                     html += "<td data-label='Peso Relativo'>" + $(row).find('#txtPesoRelativo').val() + "</td>";
                     html += "<td rowspan='" + accionMetaCantidad + "' data-label='Nivel de Cumplimiento del Programa'>" + $(row).find('#txtPctCumplimientoPdc').val() + "</td>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + calcularMulta((i + 1)) + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + $(row).find('td:eq(8)').text() + "</td>";
                     html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Final'>" + $(row).find('td:eq(9)').text() + "</td>";
                     html += "</tr>";
                     if (parseInt(accionMetaCantidad) > 1) {
@@ -2583,8 +2594,8 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2) + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2) + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
-                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico)).toFixed(0))) : "No Aplica") + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (calcularMultaFinal((i + 1)) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
             $('#tblResumenFinal tbody').append(html);
@@ -4252,7 +4263,7 @@
                     if ($('#tblIncumplimientoPdc tbody tr').length) {
                         $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
                             if ($(row).attr('id') !== undefined) {
-                                $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')).toFixed(2));
+                                $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')));
                             }
                         });
                     }
@@ -4268,8 +4279,8 @@
         function calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, pctCumplimientoPdc) {
             var numHecho = $row.attr('id').replace('row_', '');
             if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
-                var multa = calcularMultaIncumplimientoPdc(tipoIncumplimientoPdcId, calcularMulta(numHecho), pctCumplimientoPdc);
-                $row.find('td:eq(9)').text(multa.toFixed(2));
+                var multa = calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.'));
+                $row.find('td:eq(9)').text(multa);
             }
         }
 
@@ -4289,40 +4300,19 @@
             var $row = $(this).closest('tr');
             calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, $row.find('#txtPctCumplimientoPdc').val());
         });
-        function validarPesoRelativo($txtPesoRelativo) {
-            if ($txtPesoRelativo.val().length == 0) {
-                $txtPesoRelativo.val(0);
-                mensajeErrorTooltipInput($txtPesoRelativo, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtPesoRelativo.val()))) {
-                    mensajeErrorTooltipInput($txtPesoRelativo, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    var inputValue = parseFloat($txtPesoRelativo.val().replace(',', '.'));
-                    if (inputValue >= 0 && inputValue <= 1) {
-                        mensajeErrorTooltipInput($txtPesoRelativo, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtPesoRelativo, 'Valor incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
             var resp = true;
 		    for (var i = 0; i < filaTotal; i++) {
-		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'));
+		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
 		        if (!resp) {
 		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion')); }, 200);
+		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
 		            break;
 		        }
-		        resp = validarPesoRelativo($fila.find('#txtPesoRelativo'));
+		        resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
 		        if (!resp) {
 		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarPesoRelativo($fila.find('#txtPesoRelativo')); }, 200);
+		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
 		            break;
 		        }
 		        $fila = $fila.next('tr');
@@ -4355,10 +4345,10 @@
 					    }
 					}
 					if ($(row).find('#txtPctCumplimientoPdc').length){
-						resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'));
+					    resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
 						if (!resp) {
 							$('a[href$="#incumplimiento-pdc"]').trigger('click');
-							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc')); }, 200);
+							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
 							return false;
 						}
 					}
