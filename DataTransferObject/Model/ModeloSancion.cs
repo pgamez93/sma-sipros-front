@@ -246,7 +246,7 @@ namespace DataTransferObject.Model
         [XmlElement("MontoUta")]
         public double MontoUta { get; set; }
 
-        [XmlElement("AccionesMeta")]
+        [XmlElement("AccionMetaPdc")]
         public AccionesMetas AccionesMetas { get; set; }
     }
 
