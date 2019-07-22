@@ -216,7 +216,6 @@
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionHecho" Width="2" PointX="63.125" PointY="52.25" />
-        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" Width="3.875" PointX="73.875" PointY="52.625" />
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionTipoIncumplimientoPdc" Width="1.5" PointX="66.375" PointY="51" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_CLASIFIC" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_INFRACCI" />
@@ -229,6 +228,7 @@
         <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" Width="3.5" PointX="69.125" PointY="52.375" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" />
+        <EntityTypeShape EntityType="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" Width="3.875" PointX="73.375" PointY="52.5" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" />
         </Diagram>
     </edmx:Diagrams>
