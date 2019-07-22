@@ -243,9 +243,6 @@ namespace DataTransferObject.Model
         [XmlElement("PctNivelCumplimiento")]
         public decimal PctNivelCumplimiento { get; set; }
 
-        [XmlElement("MontoUta")]
-        public double MontoUta { get; set; }
-
         [XmlElement("AccionMetaPdc")]
         public AccionesMetas AccionesMetas { get; set; }
     }
