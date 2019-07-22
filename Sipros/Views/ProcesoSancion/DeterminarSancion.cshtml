@@ -2666,7 +2666,7 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2) + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2) + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (calcularMultaFinal((i + 1)) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (parseFloat(calcularMultaFinal((i + 1))).toFixed(2) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
                 html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
@@ -4352,7 +4352,7 @@
             var numHecho = $row.attr('id').replace('row_', '');
             if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
                 var multa = calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.'));
-                $row.find('td:eq(9)').text(multa);
+                $row.find('td:eq(9)').text(parseFloat(multa).toFixed(2));
             }
         }
 
