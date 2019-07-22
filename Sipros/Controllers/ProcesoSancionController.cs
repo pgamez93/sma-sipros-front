@@ -5510,7 +5510,7 @@ namespace Sipros.Controllers
             catch (Exception)
             {
                 throw;
-            }  
+            }
         }
 
         /// <summary>
@@ -5525,7 +5525,7 @@ namespace Sipros.Controllers
             {
                 IModeloSancionComponenteAfectacionCircunstancia modeloSancionComponenteAfectacionCircunstanciaRepository = new RModeloSancionComponenteAfectacionCircunstancia(); // Se crea una instancia al repositorio de la tabla ModeloSancionComponenteAfectacionCircunstancia.
                 var nombreDropDownList = String.Format("ddlCircunstanciaValorSeriedad_{0}", numeroHecho); // Se obtiene el nombre del input donde se registraron las circunstancias del valor de seriedad del hecho.
-                var ddlCircunstanciaValorSeriedad = !string.IsNullOrEmpty(nombreDropDownList) ? (byte[])formCollection.GetValue(nombreDropDownList).ConvertTo(typeof(byte[])) : null; // Se genera un arreglo de byte del identificador de las circunstancias del valor de seriedad.
+                var ddlCircunstanciaValorSeriedad = (!string.IsNullOrEmpty(formCollection[nombreDropDownList])) ? (byte[])formCollection.GetValue(nombreDropDownList).ConvertTo(typeof(byte[])) : null; // Se genera un arreglo de byte del identificador de las circunstancias del valor de seriedad.
                 if (ddlCircunstanciaValorSeriedad != null && ddlCircunstanciaValorSeriedad.Any()) // Existe el registro.
                 {
                     modeloSancionComponenteAfectacionCircunstanciaRepository.Delete(modeloSancionComponenteAfectacionId, ddlCircunstanciaValorSeriedad, SmaSeguridad.UserId); // Se eliminan las circunstancias del valor de seriedad que no vienen en el formulario.
@@ -5842,7 +5842,7 @@ namespace Sipros.Controllers
                 var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
                 var hdnAccionMetaCantidad = (int[])formCollection.GetValue("hdnAccionMetaCantidad").ConvertTo(typeof(int[]));
                 var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
-                var hdnAccionMetaId = (string[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(string[]));
+                var hdnAccionMetaId = (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[]));
                 var txtPctCumplimientoAccion = (decimal[])formCollection.GetValue("txtPctCumplimientoAccion").ConvertTo(typeof(decimal[]));
                 var txtPesoRelativo = (decimal[])formCollection.GetValue("txtPesoRelativo").ConvertTo(typeof(decimal[]));
                 var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
@@ -5853,7 +5853,7 @@ namespace Sipros.Controllers
                         DesactivarIncumplimientoPdc(listadoHecho[i].ModeloSancionHechoId);
                         continue;
                     }
-                    posListadoIncumplimiento = RegistrarIncumplimientoProgramaCumplimiento(listadoHecho[i].ModeloSancionHechoId, ddlIncumplimientoPdc[i], txtPctCumplimientoPdc[i], hdnAccionMetaId[i].Split(',').Select(x => int.Parse(x)).ToList(), txtPctCumplimientoAccion.ToList(), txtPesoRelativo.ToList(), posListadoIncumplimiento);
+                    posListadoIncumplimiento = RegistrarIncumplimientoProgramaCumplimiento(listadoHecho[i].ModeloSancionHechoId, ddlIncumplimientoPdc[i], txtPctCumplimientoPdc[i], hdnAccionMetaCantidad[i], hdnAccionMetaId.ToList(), txtPctCumplimientoAccion.ToList(), txtPesoRelativo.ToList(), posListadoIncumplimiento);
                 }
             }
             catch (Exception)
@@ -5885,16 +5885,17 @@ namespace Sipros.Controllers
         /// <param name="modeloSancionHechoId">Identificador de la tabla ModeloSancionHecho.</param>
         /// <param name="modeloSancionTipoCumplimientoPdcId">Identificador del tipo de incumplimiento de programa de cumplimiento.</param>
         /// <param name="porcentajeNivelCumplimiento">Porcentaje de cumplimiento del programa de cumplimiento.</param>
+        /// <param name="cantidadAccionMeta">Cantidad de acciones y metas asociados al hecho.</param>
         /// <param name="listadoAccionMetaId">Listado de identificadores de las acciones de un programa de cumplimiento.</param>
         /// <param name="listadoPctCumplimientoAccion">Listado que contiene el porcentaje de cumplimiento de la acción.</param>
         /// <param name="listadoPesoRelativo">Listado que contiene el peso relativo.</param>
         /// <param name="posListadoIncumplimiento">Posición del arreglo de los listados de incumplimiento.</param>
-        private Int32 RegistrarIncumplimientoProgramaCumplimiento(int modeloSancionHechoId, byte modeloSancionTipoCumplimientoPdcId, decimal porcentajeNivelCumplimiento, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
+        private Int32 RegistrarIncumplimientoProgramaCumplimiento(int modeloSancionHechoId, byte modeloSancionTipoCumplimientoPdcId, decimal porcentajeNivelCumplimiento, int cantidadAccionMeta, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
         {
             try
             {
                 var modeloSancionProgramaCumplimientoId = RegistrarModeloSancionProgramaCumplimiento(modeloSancionHechoId, modeloSancionTipoCumplimientoPdcId, porcentajeNivelCumplimiento);
-                return RegistrarModeloSancionProgramaCumplimientoAccionMeta(modeloSancionProgramaCumplimientoId, listadoAccionMetaId, listadoPctCumplimientoAccion, listadoPesoRelativo, posListadoIncumplimiento);
+                return RegistrarModeloSancionProgramaCumplimientoAccionMeta(modeloSancionProgramaCumplimientoId, cantidadAccionMeta, listadoAccionMetaId, listadoPctCumplimientoAccion, listadoPesoRelativo, posListadoIncumplimiento);
             }
             catch (Exception)
             {
@@ -5924,7 +5925,6 @@ namespace Sipros.Controllers
                     };
                 modeloSancionProgramaCumplimiento.ModeloSancionTipoIncumplimientoPdcId = modeloSancionTipoCumplimientoPdcId;
                 modeloSancionProgramaCumplimiento.PctNivelCumplimiento = (porcentajeNivelCumplimiento / 100);
-                modeloSancionProgramaCumplimiento.MontoUta = 0; // TODO: revisar que valor se guarda acá (excel)
                 modeloSancionProgramaCumplimiento.FechaRegistro = DateTime.Now;
                 modeloSancionProgramaCumplimiento.EstadoRegistro = true;
                 modeloSancionProgramaCumplimiento.UsuarioId = SmaSeguridad.UserId;
@@ -5944,28 +5944,29 @@ namespace Sipros.Controllers
         /// Método que se encarga de ingresar o modificar un registro en la tabla ModeloSancionProgramaCumplimientoAccionMeta.
         /// </summary>
         /// <param name="modeloSancionProgramaCumplimientoId">Identificador de la tabla ModeloSancionProgramaCumplimiento.</param>
+        /// <param name="cantidadAccionMeta">Cantidad de acciones y metas asociados al hecho.</param>
         /// <param name="listadoAccionMetaId">Listado de identificadores de las acciones de un programa de cumplimiento.</param>
         /// <param name="listadoPctCumplimientoAccion">Listado que contiene el porcentaje de cumplimiento de la acción.</param>
         /// <param name="listadoPesoRelativo">Listado que contiene el peso relativo.</param>
         /// <param name="posListadoIncumplimiento">Posición del arreglo de los listados de incumplimiento.</param>
-        private Int32 RegistrarModeloSancionProgramaCumplimientoAccionMeta(int modeloSancionProgramaCumplimientoId, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
+        private Int32 RegistrarModeloSancionProgramaCumplimientoAccionMeta(int modeloSancionProgramaCumplimientoId, int cantidadAccionMeta, List<int> listadoAccionMetaId, List<decimal> listadoPctCumplimientoAccion, List<decimal> listadoPesoRelativo, int posListadoIncumplimiento)
         {
             try
             {
                 IModeloSancionProgramaCumplimientoAccionMeta modeloSancionProgramaCumplimientoAccionMetaRepository = new RModeloSancionProgramaCumplimientoAccionMeta();
-                for (var i = 0; i < listadoAccionMetaId.Count; i++)
+                for (var i = 0; i < cantidadAccionMeta; i++)
                 {
                     var modeloSancionProgramaCumplimientoAccionMeta = new ModeloSancionProgramaCumplimientoAccionMetaDto();
-                    if (modeloSancionProgramaCumplimientoAccionMetaRepository.Exists(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[i]))
-                        modeloSancionProgramaCumplimientoAccionMeta = modeloSancionProgramaCumplimientoAccionMetaRepository.Get(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[i]);
+                    if (modeloSancionProgramaCumplimientoAccionMetaRepository.Exists(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[posListadoIncumplimiento]))
+                        modeloSancionProgramaCumplimientoAccionMeta = modeloSancionProgramaCumplimientoAccionMetaRepository.Get(modeloSancionProgramaCumplimientoId, listadoAccionMetaId[posListadoIncumplimiento]);
                     else
                         modeloSancionProgramaCumplimientoAccionMeta = new ModeloSancionProgramaCumplimientoAccionMetaDto
                         {
                             ModeloSancionProgramaCumplimientoId = modeloSancionProgramaCumplimientoId,
-                            AccionMetaId = listadoAccionMetaId[i]
+                            AccionMetaId = listadoAccionMetaId[posListadoIncumplimiento]
                         };
-                    modeloSancionProgramaCumplimientoAccionMeta.PctCumplimientoAccion = (listadoPctCumplimientoAccion[i] / 100);
-                    modeloSancionProgramaCumplimientoAccionMeta.PesoRelativo = (listadoPesoRelativo[i] / 100);
+                    modeloSancionProgramaCumplimientoAccionMeta.PctCumplimientoAccion = (listadoPctCumplimientoAccion[posListadoIncumplimiento] / 100);
+                    modeloSancionProgramaCumplimientoAccionMeta.PesoRelativo = (listadoPesoRelativo[posListadoIncumplimiento] / 100);
                     modeloSancionProgramaCumplimientoAccionMeta.FechaRegistro = DateTime.Now;
                     modeloSancionProgramaCumplimientoAccionMeta.EstadoRegistro = true;
                     modeloSancionProgramaCumplimientoAccionMeta.UsuarioId = SmaSeguridad.UserId;
@@ -6004,10 +6005,10 @@ namespace Sipros.Controllers
                         multaFinal = multaOriginal * (1 - Convert.ToDouble(porcentajeCumplimientoPdc / 100));
                         break;
                     case (byte)EnumModeloSancionTipoIncumplimientoPdc.ConAutodenunciaSegunda:
-                        multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * Convert.ToDouble(porcentajeCumplimientoPdc / 100));
+                        multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (1 - Convert.ToDouble(porcentajeCumplimientoPdc / 100)));
                         break;
                     case (byte)EnumModeloSancionTipoIncumplimientoPdc.ConAutodenunciaTercera:
-                        multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * Convert.ToDouble(porcentajeCumplimientoPdc / 100));
+                        multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (1 - Convert.ToDouble(porcentajeCumplimientoPdc / 100)));
                         break;
                 }
                 return multaFinal;
@@ -6168,12 +6169,13 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="clasificacionInfraccionId">Identificador de la clasificación de la infracción.</param>
         /// <param name="multaUta">Valor de la multa.</param>
+        /// <param name="redondearMultaHaciaAbajo">Indica si la multa se tiene que redondear hacia abajo para multas menoras a 10 UTA.</param>
         /// <returns></returns>
-        private Double AproximarValorMultaUta(byte clasificacionInfraccionId, decimal multaUta)
+        private Double AproximarValorMultaUta(byte clasificacionInfraccionId, decimal multaUta, bool redondearMultaHaciaAbajo = true)
         {
             try
             {
-                return Convert.ToDouble((multaUta >= 10) ? ValidarClasificacionRangoMulta(clasificacionInfraccionId, Math.Round(multaUta)) : RedondearMultaHaciaAbajo(multaUta));
+                return Convert.ToDouble((multaUta >= 10) ? ValidarClasificacionRangoMulta(clasificacionInfraccionId, Math.Round(multaUta)) : (redondearMultaHaciaAbajo ? RedondearMultaHaciaAbajo(multaUta) : multaUta));
             }
             catch (Exception)
             {
@@ -6213,7 +6215,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que se encarga de redondear la multa hacia abajo, entendiendo que el número más cercano y divisible por 0,5.
+        /// Función que se encarga de redondear la multa hacia abajo al número más cercano divisible por 0,5.
         /// Ejemplo N°1: Multa de 2,8 UTA se redondea a 2,5.
         /// Ejemplo N°2: Multa de 3.3 UTA se redondea a 3.0.
         /// </summary>
@@ -6452,21 +6454,27 @@ namespace Sipros.Controllers
         /// <param name="modeloSancionId">Identificador del modelo sancionatorio.</param>
         /// <param name="posicionHecho">Posición del arreglo del hecho en cuestión.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <param name="calcularMultaOriginal">Booleano que indica si se calcula solo la multa original.</param>
         /// <returns></returns>
-        private Double CalcularMultaUtaHecho(int modeloSancionId, int posicionHecho, FormCollection formCollection)
+        private Double CalcularMultaUtaHecho(int modeloSancionId, int posicionHecho, FormCollection formCollection, bool calcularMultaOriginal = false)
         {
             try
             {
                 var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[]));
                 var hdnAccionMetaId = (!string.IsNullOrEmpty(formCollection["hdnAccionMetaId"])) ? (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[])) : null;
                 var totalMulta = (CalcularComponenteAfectacionHecho(modeloSancionId, posicionHecho, formCollection) + CalcularBeneficioEconomicoHecho(posicionHecho, formCollection));
-                if (hdnAccionMetaId != null)
+                totalMulta = AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta));
+                if (!calcularMultaOriginal)
                 {
-                    var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
-                    var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
-                    totalMulta = CalcularMultaFinalIncumplimientoPdc(ddlIncumplimientoPdc[posicionHecho], AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta)), txtPctCumplimientoPdc[posicionHecho]);
+                    if (hdnAccionMetaId != null)
+                    {
+                        var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
+                        var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
+                        totalMulta = CalcularMultaFinalIncumplimientoPdc(ddlIncumplimientoPdc[posicionHecho], totalMulta, txtPctCumplimientoPdc[posicionHecho]);
+                        totalMulta = AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta), false);
+                    }
                 }
-                return AproximarValorMultaUta(ddlClasificacion[posicionHecho], Convert.ToDecimal(totalMulta));
+                return totalMulta;
             }
             catch (Exception)
             {
