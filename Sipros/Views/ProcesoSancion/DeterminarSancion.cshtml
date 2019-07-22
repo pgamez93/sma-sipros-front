@@ -2581,10 +2581,10 @@
                     totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
                     break;
             }
-            return totalMulta;
+            return parseFloat(totalMulta).toFixed(0);
         }
         function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
-            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : multaUta));
+            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : parseFloat(multaUta).toFixed(2)));
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
@@ -4329,16 +4329,20 @@
             }
             return resp;
         }
+        function actualizarMultaPestanaIncumplimiento() {
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+                    if ($(row).attr('id') !== undefined) {
+                        $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')));
+                        $(row).find('td:eq(9)').text(calcularIncumplimientoPdc($(row), $(row).find('#ddlIncumplimientoPdc option:selected').val(), $(row).find('#txtPctCumplimientoPdc').val()));
+                    }
+                });
+            }
+        }
         $('#btnTabBeneficio').click(function () {
             if ($('#accordion .panel.panel-default').length > 0) {
                 if (validarInputBeneficioEconomicoMasivo()) {
-                    if ($('#tblIncumplimientoPdc tbody tr').length) {
-                        $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
-                            if ($(row).attr('id') !== undefined) {
-                                $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')));
-                            }
-                        });
-                    }
+                    actualizarMultaPestanaIncumplimiento();
                     activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
                 }
             }
@@ -4351,8 +4355,7 @@
         function calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, pctCumplimientoPdc) {
             var numHecho = $row.attr('id').replace('row_', '');
             if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
-                var multa = calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.'));
-                $row.find('td:eq(9)').text(parseFloat(multa).toFixed(2));
+                $row.find('td:eq(9)').text(calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.')));
             }
         }
 
@@ -4440,6 +4443,9 @@
 
         /***** Inicio Resumen *****/
         $('#myTab a').click(function () {
+            if ($(this).attr('href') == "#incumplimiento-pdc") {
+                actualizarMultaPestanaIncumplimiento();
+            }
             if ($(this).attr('href') == "#resumen") {
                 actualizarResumenComponenteAfectacion();
                 actualizarResumenBeneficioEconomico();

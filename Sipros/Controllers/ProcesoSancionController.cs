@@ -5837,23 +5837,27 @@ namespace Sipros.Controllers
         {
             try
             {
-                var posListadoIncumplimiento = 0;
-                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
-                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
-                var hdnAccionMetaCantidad = (int[])formCollection.GetValue("hdnAccionMetaCantidad").ConvertTo(typeof(int[]));
-                var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
-                var hdnAccionMetaId = (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[]));
-                var txtPctCumplimientoAccion = (decimal[])formCollection.GetValue("txtPctCumplimientoAccion").ConvertTo(typeof(decimal[]));
-                var txtPesoRelativo = (decimal[])formCollection.GetValue("txtPesoRelativo").ConvertTo(typeof(decimal[]));
-                var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
-                for (var i = 0; i < listadoHecho.Count; i++)
+                var existeAccionMeta = (!string.IsNullOrEmpty(formCollection["hdnAccionMetaId"])) ? (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[])) : null;
+                if (existeAccionMeta != null)
                 {
-                    if (listadoHecho[i].SancionId != (byte)EnumSancion.MultaEnUta)
+                    var posListadoIncumplimiento = 0;
+                    IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                    var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                    var hdnAccionMetaCantidad = (int[])formCollection.GetValue("hdnAccionMetaCantidad").ConvertTo(typeof(int[]));
+                    var ddlIncumplimientoPdc = (byte[])formCollection.GetValue("ddlIncumplimientoPdc").ConvertTo(typeof(byte[]));
+                    var hdnAccionMetaId = (int[])formCollection.GetValue("hdnAccionMetaId").ConvertTo(typeof(int[]));
+                    var txtPctCumplimientoAccion = (decimal[])formCollection.GetValue("txtPctCumplimientoAccion").ConvertTo(typeof(decimal[]));
+                    var txtPesoRelativo = (decimal[])formCollection.GetValue("txtPesoRelativo").ConvertTo(typeof(decimal[]));
+                    var txtPctCumplimientoPdc = (decimal[])formCollection.GetValue("txtPctCumplimientoPdc").ConvertTo(typeof(decimal[]));
+                    for (var i = 0; i < listadoHecho.Count; i++)
                     {
-                        DesactivarIncumplimientoPdc(listadoHecho[i].ModeloSancionHechoId);
-                        continue;
+                        if (listadoHecho[i].SancionId != (byte)EnumSancion.MultaEnUta)
+                        {
+                            DesactivarIncumplimientoPdc(listadoHecho[i].ModeloSancionHechoId);
+                            continue;
+                        }
+                        posListadoIncumplimiento = RegistrarIncumplimientoProgramaCumplimiento(listadoHecho[i].ModeloSancionHechoId, ddlIncumplimientoPdc[i], txtPctCumplimientoPdc[i], hdnAccionMetaCantidad[i], hdnAccionMetaId.ToList(), txtPctCumplimientoAccion.ToList(), txtPesoRelativo.ToList(), posListadoIncumplimiento);
                     }
-                    posListadoIncumplimiento = RegistrarIncumplimientoProgramaCumplimiento(listadoHecho[i].ModeloSancionHechoId, ddlIncumplimientoPdc[i], txtPctCumplimientoPdc[i], hdnAccionMetaCantidad[i], hdnAccionMetaId.ToList(), txtPctCumplimientoAccion.ToList(), txtPesoRelativo.ToList(), posListadoIncumplimiento);
                 }
             }
             catch (Exception)
