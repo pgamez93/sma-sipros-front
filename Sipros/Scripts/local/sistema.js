@@ -62,6 +62,7 @@ function mensajeErrorTooltipInput($input, mensaje, error) {
             $input.tooltip('show');
 
         } else {
+
             $input.parent().parent().addClass("has-error");
             $("label[for='" + $input.parent().attr('id') + "']").addClass("has-error");
             $input.parent().find('span').removeClass('requisites');
@@ -78,11 +79,29 @@ function mensajeErrorTooltipInput($input, mensaje, error) {
             $input.removeAttr('data-original-title');
             $input.tooltip('destroy');
         } else {
-            $input.parent().parent().removeClass("has-error");
+
+            if ($input.parent().is("optgroup")) {
+                $input.parent().parent().parent().removeClass("has-error");
+                $("label[for='" + $input.parent().parent().attr('id') + "']").removeClass("has-error");
+                $input.parent().parent().find('span').addClass('requisites');
+                $input.parent().parent().removeAttr('data-original-title');
+                $input.parent().parent().tooltip('destroy');
+
+            } else {
+                $input.parent().parent().removeClass("has-error");
+                $("label[for='" + $input.parent().attr('id') + "']").removeClass("has-error");
+                $input.parent().find('span').addClass('requisites');
+                $input.parent().removeAttr('data-original-title');
+                $input.parent().tooltip('destroy');
+            }
+
+          
+
+            /*$input.parent().parent().removeClass("has-error");
             $("label[for='" + $input.parent().attr('id') + "']").removeClass("has-error");
             $input.parent().find('span').addClass('requisites');
             $input.parent().removeAttr('data-original-title');
-            $input.parent().tooltip('destroy');
+            $input.parent().tooltip('destroy'); */
        }
            
     }
