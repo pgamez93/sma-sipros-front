@@ -1225,7 +1225,7 @@ namespace Sipros.Controllers
                     ActualizarPreInstruccion(hdnPreInstruccion, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
                     IngresarPreInstruccionBitacora(hdnPreInstruccion, "Se realiza una devolución definitiva de informe a DFZ.");  // Se genera una bitácora automática de la acción en la pre-instrucción.
                 }
-                PreInstruccionDerivacionTotal(hdnPreInstruccion, formCollection["txtDetalle"].Trim(), tipoDevolucionMotivo); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
+                PreInstruccionDerivacionTotal(hdnPreInstruccion, formCollection["txtDetalle"].Trim(), tipoDevolucionMotivo, formCollection, flDocumento); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
                 GenerarNotificacionDevolucionDefinitiva(hdnPreInstruccion); // Se genera la notificación de la devolución definitiva de informe.
                 return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
             }
@@ -5212,12 +5212,42 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Función que permite generar el objeto Documento que contiene la información del archivo de devolución.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
+        /// <returns></returns>
+        private LibreriaBaseSma.SisfaService.Documento GenerarDocumentoSisfaService(FormCollection formCollection, HttpPostedFileBase flDocumento)
+        {
+            try
+            {
+                return new LibreriaBaseSma.SisfaService.Documento()
+                {
+                    FechaDocumento = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()),
+                    Nombre = Path.GetFileNameWithoutExtension(flDocumento.FileName),
+                    Numero = !string.IsNullOrEmpty(formCollection["txtNumero"]) ? formCollection["txtNumero"].Trim() : null,
+                    Año = !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (int?)null,
+                    InternalFileName = Guid.NewGuid().ToString(),
+                    ContentType = flDocumento.ContentType,
+                    ContentLength = flDocumento.ContentLength,
+                    Extension = Path.GetExtension(flDocumento.FileName).ToLower()
+                };
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Método que se encarga de realizar la derivación parcial de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="descripcion">Motivo de la devolución.</param>
         /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
-        private void PreInstruccionDerivacionTotal(int preInstruccionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
+        private void PreInstruccionDerivacionTotal(int preInstruccionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
             {
@@ -5225,7 +5255,7 @@ namespace Sipros.Controllers
                 var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
                 var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
                 IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-                SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
+                SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo, GenerarDocumentoSisfaService(formCollection, flDocumento), SmaHelper.ConvertirArchivoEnBytes(flDocumento)); // Se derivan los procesos de fiscalización.
                 DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
             }
             catch (Exception)
