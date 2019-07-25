@@ -3074,13 +3074,24 @@
                 $hecho.find("#divDetalleSancion").show();
                 if ($(this).val() == "6") {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
-
                 } else {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
+                }
+                if ($('#tblIncumplimientoPdc tbody tr').length) {
+                    $('#tblIncumplimientoPdc tbody').find('input').attr('readonly', true);
+                    $('#tblIncumplimientoPdc tbody').find('select').attr('readonly', true);
+                    $('#tblIncumplimientoPdc tbody').find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
+                    // -> eliminar sancion final
                 }
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
+                if ($('#tblIncumplimientoPdc tbody tr').length) {
+                    $('#tblIncumplimientoPdc tbody').find('input').attr('readonly', false);
+                    $('#tblIncumplimientoPdc tbody').find('select').attr('readonly', false);
+                    $('#tblIncumplimientoPdc tbody').find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
+                    // -> calcular sancion final
+                }
             }
         });
         $(document).on("click", ".btnAgregarInstrumento", function () {
@@ -3099,7 +3110,6 @@
             $('#infraccion table').each(function () {
                 $("#" + $(this).parents('.panel-collapse').attr('id')).find("input[name^='hdnCantidadInstrumento']").val($(this).find('tbody tr').length);
             });
-            //actualizarResumenInfraccion();
         });
         $(document).on('blur', 'textarea[name="txtDetalle"]', function () {
             var detalleHecho = $(this).val();
