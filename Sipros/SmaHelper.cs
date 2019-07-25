@@ -928,6 +928,23 @@ namespace Sipros
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que convierte un archivo en un arreglo de byte.
+        /// </summary>
+        /// <param name="pathFile">Ruta del archivo.</param>
+        /// <returns></returns>
+        public static byte[] ConvertirArchivoEnBytes(string pathFile)
+        {
+            try
+            {
+                return File.ReadAllBytes(pathFile);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         #endregion
     }
 }
