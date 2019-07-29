@@ -40,6 +40,18 @@ namespace Sipros.Models.Repository
             }
         }
 
+        public PreInstruccionDocumentoDto Get(int preInstruccionId, byte preInstruccionTipoDocumentoId)
+        {
+            try
+            {
+                return preInstruccionDocumentoDal.Get(preInstruccionId, preInstruccionTipoDocumentoId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         public PreInstruccionDocumentoDto Add(PreInstruccionDocumentoDto preInstruccionDocumentoDto)
         {
             try
