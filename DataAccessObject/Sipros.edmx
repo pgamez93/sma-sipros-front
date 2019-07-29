@@ -298,6 +298,7 @@
           </Key>
           <Property Name="ModeloSancionHechoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="ModeloSancionId" Type="int" Nullable="false" />
+          <Property Name="ProcesoSancionHechoId" Type="int" />
           <Property Name="TipoHechoId" Type="tinyint" />
           <Property Name="SancionId" Type="tinyint" Nullable="false" />
           <Property Name="InfraccionId" Type="tinyint" Nullable="false" />
@@ -357,6 +358,39 @@
           <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ModeloSancionProgramaCumplimiento">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ModeloSancionHechoId" Type="int" Nullable="false" />
+          <Property Name="ModeloSancionTipoIncumplimientoPdcId" Type="tinyint" Nullable="false" />
+          <Property Name="PctNivelCumplimiento" Type="numeric" Precision="17" Scale="3" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ModeloSancionProgramaCumplimientoAccionMeta">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoAccionMetaId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoAccionMetaId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="int" Nullable="false" />
+          <Property Name="AccionMetaId" Type="int" Nullable="false" />
+          <Property Name="PctCumplimientoAccion" Type="numeric" Precision="17" Scale="5" Nullable="false" />
+          <Property Name="PesoRelativo" Type="numeric" Precision="17" Scale="3" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ModeloSancionTipoIncumplimientoPdc">
+          <Key>
+            <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+          </Key>
+          <Property Name="ModeloSancionTipoIncumplimientoPdcId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaTipoIncumplimientoPdc" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="ModuloTipoDocumento">
           <Key>
@@ -1599,6 +1633,42 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_21">
+          <End Role="ModeloSancionHecho" Type="Self.ModeloSancionHecho" Multiplicity="1" />
+          <End Role="ModeloSancionProgramaCumplimiento" Type="Self.ModeloSancionProgramaCumplimiento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionHecho">
+              <PropertyRef Name="ModeloSancionHechoId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionHechoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_22">
+          <End Role="ModeloSancionTipoIncumplimientoPdc" Type="Self.ModeloSancionTipoIncumplimientoPdc" Multiplicity="1" />
+          <End Role="ModeloSancionProgramaCumplimiento" Type="Self.ModeloSancionProgramaCumplimiento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionTipoIncumplimientoPdc">
+              <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_23">
+          <End Role="ModeloSancionProgramaCumplimiento" Type="Self.ModeloSancionProgramaCumplimiento" Multiplicity="1" />
+          <End Role="ModeloSancionProgramaCumplimientoAccionMeta" Type="Self.ModeloSancionProgramaCumplimientoAccionMeta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimientoAccionMeta">
+              <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_33">
           <End Role="ModeloSancion" Type="Self.ModeloSancion" Multiplicity="1" />
           <End Role="ModeloSancionPersona" Type="Self.ModeloSancionPersona" Multiplicity="*" />
@@ -2802,6 +2872,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="ModeloSancionHechoMateriaReceptor" EntityType="Self.ModeloSancionHechoMateriaReceptor" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModeloSancionPersona" EntityType="Self.ModeloSancionPersona" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModeloSancionPersonaActividadEconomica" EntityType="Self.ModeloSancionPersonaActividadEconomica" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ModeloSancionProgramaCumplimiento" EntityType="Self.ModeloSancionProgramaCumplimiento" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ModeloSancionProgramaCumplimientoAccionMeta" EntityType="Self.ModeloSancionProgramaCumplimientoAccionMeta" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ModeloSancionTipoIncumplimientoPdc" EntityType="Self.ModeloSancionTipoIncumplimientoPdc" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ModuloTipoDocumento" EntityType="Self.ModuloTipoDocumento" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Notificacion" EntityType="Self.Notificacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="NotificacionPersona" EntityType="Self.NotificacionPersona" Schema="dbo" store:Type="Tables" />
@@ -3039,6 +3112,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_2" Association="Self.FK_MODELOSA_REFERENCE_MODELOSA_2">
             <End Role="ModeloSancionHecho" EntitySet="ModeloSancionHecho" />
             <End Role="ModeloSancionComponenteAfectacion" EntitySet="ModeloSancionComponenteAfectacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_21" Association="Self.FK_MODELOSA_REFERENCE_MODELOSA_21">
+            <End Role="ModeloSancionHecho" EntitySet="ModeloSancionHecho" />
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_22" Association="Self.FK_MODELOSA_REFERENCE_MODELOSA_22">
+            <End Role="ModeloSancionTipoIncumplimientoPdc" EntitySet="ModeloSancionTipoIncumplimientoPdc" />
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_23" Association="Self.FK_MODELOSA_REFERENCE_MODELOSA_23">
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+            <End Role="ModeloSancionProgramaCumplimientoAccionMeta" EntitySet="ModeloSancionProgramaCumplimientoAccionMeta" />
           </AssociationSet>
           <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_33" Association="Self.FK_MODELOSA_REFERENCE_MODELOSA_33">
             <End Role="ModeloSancion" EntitySet="ModeloSancion" />
@@ -5033,8 +5118,23 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="DenunciaPropuestaId" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="SPS_AntecedenteReporteSeguimiento" ReturnType="Collection(SiprosModel.SPS_AntecedenteReporteSeguimiento_Result)">
-            <Parameter Name="buscador" Mode="In" Type="String" />
+          <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
+          <EntitySet Name="ModeloSancionTipoIncumplimientoPdc" EntityType="SiprosModel.ModeloSancionTipoIncumplimientoPdc" />
+          <EntitySet Name="ModeloSancionProgramaCumplimiento" EntityType="SiprosModel.ModeloSancionProgramaCumplimiento" />
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_21" Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21">
+            <End Role="ModeloSancionHecho" EntitySet="ModeloSancionHecho" />
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_22" Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22">
+            <End Role="ModeloSancionTipoIncumplimientoPdc" EntitySet="ModeloSancionTipoIncumplimientoPdc" />
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+          </AssociationSet>
+          <EntitySet Name="ModeloSancionProgramaCumplimientoAccionMeta" EntityType="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" />
+          <AssociationSet Name="FK_MODELOSA_REFERENCE_MODELOSA_23" Association="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23">
+            <End Role="ModeloSancionProgramaCumplimiento" EntitySet="ModeloSancionProgramaCumplimiento" />
+            <End Role="ModeloSancionProgramaCumplimientoAccionMeta" EntitySet="ModeloSancionProgramaCumplimientoAccionMeta" />
+          </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -6732,6 +6832,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="ModeloSancionHechoMateriaReceptor" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA1" FromRole="ModeloSancionHecho" ToRole="ModeloSancionHechoMateriaReceptor" />
           <NavigationProperty Name="ModeloSancionHechoInstrumento" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_15" FromRole="ModeloSancionHecho" ToRole="ModeloSancionHechoInstrumento" />
           <NavigationProperty Name="Sancion" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_SANCION" FromRole="ModeloSancionHecho" ToRole="Sancion" />
+          <Property Name="ProcesoSancionHechoId" Type="Int32" />
+          <NavigationProperty Name="ModeloSancionProgramaCumplimiento" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" FromRole="ModeloSancionHecho" ToRole="ModeloSancionProgramaCumplimiento" />
         </EntityType>
         <Association Name="FK_MODELOSA_REFERENCE_CATEGORI">
           <End Type="SiprosModel.CategoriaAfectacion" Role="CategoriaAfectacion" Multiplicity="1" />
@@ -7105,6 +7207,80 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="ComunaNombre" Nullable="true" MaxLength="30" />
           <Property Type="String" Name="RegionNombre" Nullable="true" MaxLength="60" />
         </ComplexType>
+        <EntityType Name="ModeloSancionTipoIncumplimientoPdc">
+          <Key>
+            <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+          </Key>
+          <Property Name="ModeloSancionTipoIncumplimientoPdcId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaTipoIncumplimientoPdc" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="ModeloSancionProgramaCumplimiento" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" FromRole="ModeloSancionTipoIncumplimientoPdc" ToRole="ModeloSancionProgramaCumplimiento" />
+        </EntityType>
+        <EntityType Name="ModeloSancionProgramaCumplimiento">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ModeloSancionHechoId" Type="Int32" Nullable="false" />
+          <Property Name="ModeloSancionTipoIncumplimientoPdcId" Type="Byte" Nullable="false" />
+          <Property Name="PctNivelCumplimiento" Type="Decimal" Nullable="false" Precision="17" Scale="3" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="ModeloSancionHecho" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_21" FromRole="ModeloSancionProgramaCumplimiento" ToRole="ModeloSancionHecho" />
+          <NavigationProperty Name="ModeloSancionTipoIncumplimientoPdc" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_22" FromRole="ModeloSancionProgramaCumplimiento" ToRole="ModeloSancionTipoIncumplimientoPdc" />
+          <NavigationProperty Name="ModeloSancionProgramaCumplimientoAccionMeta" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" FromRole="ModeloSancionProgramaCumplimiento" ToRole="ModeloSancionProgramaCumplimientoAccionMeta" />
+        </EntityType>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_21">
+          <End Type="SiprosModel.ModeloSancionHecho" Role="ModeloSancionHecho" Multiplicity="1" />
+          <End Type="SiprosModel.ModeloSancionProgramaCumplimiento" Role="ModeloSancionProgramaCumplimiento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionHecho">
+              <PropertyRef Name="ModeloSancionHechoId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionHechoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_22">
+          <End Type="SiprosModel.ModeloSancionTipoIncumplimientoPdc" Role="ModeloSancionTipoIncumplimientoPdc" Multiplicity="1" />
+          <End Type="SiprosModel.ModeloSancionProgramaCumplimiento" Role="ModeloSancionProgramaCumplimiento" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionTipoIncumplimientoPdc">
+              <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionTipoIncumplimientoPdcId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ModeloSancionProgramaCumplimientoAccionMeta">
+          <Key>
+            <PropertyRef Name="ModeloSancionProgramaCumplimientoAccionMetaId" />
+          </Key>
+          <Property Name="ModeloSancionProgramaCumplimientoAccionMetaId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ModeloSancionProgramaCumplimientoId" Type="Int32" Nullable="false" />
+          <Property Name="AccionMetaId" Type="Int32" Nullable="false" />
+          <Property Name="PctCumplimientoAccion" Type="Decimal" Nullable="false" Precision="17" Scale="5" />
+          <Property Name="PesoRelativo" Type="Decimal" Nullable="false" Precision="17" Scale="3" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="ModeloSancionProgramaCumplimiento" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_23" FromRole="ModeloSancionProgramaCumplimientoAccionMeta" ToRole="ModeloSancionProgramaCumplimiento" />
+        </EntityType>
+        <Association Name="FK_MODELOSA_REFERENCE_MODELOSA_23">
+          <End Type="SiprosModel.ModeloSancionProgramaCumplimiento" Role="ModeloSancionProgramaCumplimiento" Multiplicity="1" />
+          <End Type="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta" Role="ModeloSancionProgramaCumplimientoAccionMeta" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ModeloSancionProgramaCumplimiento">
+              <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+            </Principal>
+            <Dependent Role="ModeloSancionProgramaCumplimientoAccionMeta">
+              <PropertyRef Name="ModeloSancionProgramaCumplimientoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8600,6 +8776,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySetMapping Name="ModeloSancionHecho">
             <EntityTypeMapping TypeName="SiprosModel.ModeloSancionHecho">
               <MappingFragment StoreEntitySet="ModeloSancionHecho">
+                <ScalarProperty Name="ProcesoSancionHechoId" ColumnName="ProcesoSancionHechoId" />
                 <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
                 <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
                 <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
@@ -8781,6 +8958,42 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+          <EntitySetMapping Name="ModeloSancionTipoIncumplimientoPdc">
+            <EntityTypeMapping TypeName="SiprosModel.ModeloSancionTipoIncumplimientoPdc">
+              <MappingFragment StoreEntitySet="ModeloSancionTipoIncumplimientoPdc">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="GlosaTipoIncumplimientoPdc" ColumnName="GlosaTipoIncumplimientoPdc" />
+                <ScalarProperty Name="ModeloSancionTipoIncumplimientoPdcId" ColumnName="ModeloSancionTipoIncumplimientoPdcId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ModeloSancionProgramaCumplimiento">
+            <EntityTypeMapping TypeName="SiprosModel.ModeloSancionProgramaCumplimiento">
+              <MappingFragment StoreEntitySet="ModeloSancionProgramaCumplimiento">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="PctNivelCumplimiento" ColumnName="PctNivelCumplimiento" />
+                <ScalarProperty Name="ModeloSancionTipoIncumplimientoPdcId" ColumnName="ModeloSancionTipoIncumplimientoPdcId" />
+                <ScalarProperty Name="ModeloSancionHechoId" ColumnName="ModeloSancionHechoId" />
+                <ScalarProperty Name="ModeloSancionProgramaCumplimientoId" ColumnName="ModeloSancionProgramaCumplimientoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ModeloSancionProgramaCumplimientoAccionMeta">
+            <EntityTypeMapping TypeName="SiprosModel.ModeloSancionProgramaCumplimientoAccionMeta">
+              <MappingFragment StoreEntitySet="ModeloSancionProgramaCumplimientoAccionMeta">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="PesoRelativo" ColumnName="PesoRelativo" />
+                <ScalarProperty Name="PctCumplimientoAccion" ColumnName="PctCumplimientoAccion" />
+                <ScalarProperty Name="AccionMetaId" ColumnName="AccionMetaId" />
+                <ScalarProperty Name="ModeloSancionProgramaCumplimientoId" ColumnName="ModeloSancionProgramaCumplimientoId" />
+                <ScalarProperty Name="ModeloSancionProgramaCumplimientoAccionMetaId" ColumnName="ModeloSancionProgramaCumplimientoAccionMetaId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

@@ -21,6 +21,7 @@ namespace DataAccessObject
             this.ModeloSancionComponenteAfectacion = new HashSet<ModeloSancionComponenteAfectacion>();
             this.ModeloSancionHechoMateriaReceptor = new HashSet<ModeloSancionHechoMateriaReceptor>();
             this.ModeloSancionHechoInstrumento = new HashSet<ModeloSancionHechoInstrumento>();
+            this.ModeloSancionProgramaCumplimiento = new HashSet<ModeloSancionProgramaCumplimiento>();
         }
     
         public int ModeloSancionHechoId { get; set; }
@@ -36,6 +37,7 @@ namespace DataAccessObject
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistroId { get; set; }
         public int UsuarioId { get; set; }
+        public Nullable<int> ProcesoSancionHechoId { get; set; }
     
         public virtual ClasificacionInfraccion ClasificacionInfraccion { get; set; }
         public virtual Infraccion Infraccion { get; set; }
@@ -49,5 +51,7 @@ namespace DataAccessObject
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ModeloSancionHechoInstrumento> ModeloSancionHechoInstrumento { get; set; }
         public virtual Sancion Sancion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ModeloSancionProgramaCumplimiento> ModeloSancionProgramaCumplimiento { get; set; }
     }
 }

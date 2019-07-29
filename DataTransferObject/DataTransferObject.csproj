@@ -85,6 +85,9 @@
     <Compile Include="Assembler\ModeloSancionHechoMateriaReceptorAssembler.cs" />
     <Compile Include="Assembler\ModeloSancionPersonaActividadEconomicaAssembler.cs" />
     <Compile Include="Assembler\ModeloSancionPersonaAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionProgramaCumplimientoAccionMetaAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionProgramaCumplimientoAssembler.cs" />
+    <Compile Include="Assembler\ModeloSancionTipoIncumplimientoPdcAssembler.cs" />
     <Compile Include="Assembler\ModuloTipoDocumentoAssembler.cs" />
     <Compile Include="Assembler\NotificacionAssembler.cs" />
     <Compile Include="Assembler\NotificacionPersonaAssembler.cs" />
@@ -218,6 +221,9 @@
     <Compile Include="Dto\ModeloSancionHechoMateriaReceptorDto.cs" />
     <Compile Include="Dto\ModeloSancionPersonaActividadEconomicaDto.cs" />
     <Compile Include="Dto\ModeloSancionPersonaDto.cs" />
+    <Compile Include="Dto\ModeloSancionProgramaCumplimientoAccionMetaDto.cs" />
+    <Compile Include="Dto\ModeloSancionProgramaCumplimientoDto.cs" />
+    <Compile Include="Dto\ModeloSancionTipoIncumplimientoPdcDto.cs" />
     <Compile Include="Dto\ModuloTipoDocumentoDto.cs" />
     <Compile Include="Dto\NotificacionDto.cs" />
     <Compile Include="Dto\NotificacionPersonaDto.cs" />
@@ -316,6 +322,8 @@
     <Compile Include="General\Comuna.cs" />
     <Compile Include="General\Region.cs" />
     <Compile Include="General\RespuestaDerivacion.cs" />
+    <Compile Include="General\Token.cs" />
+    <Compile Include="Model\AccionMeta.cs" />
     <Compile Include="Model\ActividadEconomicaSubCategoria.cs" />
     <Compile Include="Model\Antecedente.cs" />
     <Compile Include="Model\Bitacora.cs" />
