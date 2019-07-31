@@ -1651,25 +1651,25 @@
                                                                 <td data-label="% Cumplimiento por acción">
                                                                     @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
 																	{
-																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")"/>
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")"/>
 																	}
 																	else
 																	{
-																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
 																	}
                                                                 </td>
                                                                 <td data-label="Peso Relativo">
 																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
 																	{
-																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")"/>
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")"/>
 																	}
 																	else
 																	{
-																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
 																	}
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
-                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="@(item.ProgramaCumplimiento != null ? item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") : "0")"/>
+                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="@(item.ProgramaCumplimiento != null ? item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") : "0")" readonly="readonly" />
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Original UTA"></td>
                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">-</td>
@@ -1690,10 +1690,10 @@
 																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
 																			</td>
 																			<td data-label="% Cumplimiento por acción">
-                                                                                <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PctCumplimientoAccion.ToString("0.#####")" />
+                                                                                <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PctCumplimientoAccion.ToString("0.#####")" />
 																			</td>
 																			<td data-label="Peso Relativo">
-                                                                                <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PesoRelativo.ToString("0.#####")" />
+                                                                                <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PesoRelativo.ToString("0.#####")" />
 																			</td>
 																		</tr>
 																	}
@@ -1712,10 +1712,10 @@
 																				@lam[i].accionYmeta
 																			</td>
 																			<td data-label="% Cumplimiento por acción">
-																				<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																				<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
 																			</td>
 																			<td data-label="Peso Relativo">
-																				<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																				<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
 																			</td>
 																		</tr>
 																	}
@@ -3073,49 +3073,43 @@
             $('#tblBeneficioEconomico tbody tr:eq(' + (numeroHecho - 1) + ')').find('radio').attr('readonly', accion);
             deshabilitarBeneficioEconomico(numeroHecho, true);
         }
+        function bloquearElementoTablaIncumplimiento(accion, numHecho) {
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+				var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+				var accionMetaCantidad = parseInt($filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val());
+				$filaTblIncumplimiento.find('input').attr('readonly', accion);
+				$filaTblIncumplimiento.find('select').attr('readonly', accion);
+				$filaTblIncumplimiento.find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
+				if (accion) {
+				    $filaTblIncumplimiento.find('td:eq(8)').text('N/A');
+				    $filaTblIncumplimiento.find('td:eq(9)').text('N/A');
+				} else {
+					$filaTblIncumplimiento.find('td:eq(8)').text(calcularMulta(numHecho));
+				    $filaTblIncumplimiento.find('td:eq(9)').text(calcularIncumplimientoPdc($filaTblIncumplimiento, $filaTblIncumplimiento.find('#ddlIncumplimientoPdc option:selected').val(), $filaTblIncumplimiento.find('#txtPctCumplimientoPdc').val()));
+				}
+				if (accionMetaCantidad > 1) {
+					var $filaSiguiente = $filaTblIncumplimiento.next('tr');
+					for (var j = 1; j < accionMetaCantidad; j++) {
+						$filaSiguiente.find('input').attr('readonly', accion);
+						$filaSiguiente = $filaSiguiente.next('tr');
+					}
+				}
+            }
+        }
         $(document).on('change', "select[name^='ddlSancion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
-            if ($(this).val() != "2") {
+            if ($(this).val() !== "2") {
                 $hecho.find("#divDetalleSancion").show();
-                if ($(this).val() == "6") {
+                if ($(this).val() === "6") {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
                 } else {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
                 }
-                if ($('#tblIncumplimientoPdc tbody tr').length) {
-                    var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + $hecho.find("input[name='hdnNumero']").val());
-                    var accionMetaCantidad = $filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val();
-                    $filaTblIncumplimiento.find('input').attr('readonly', true);
-                    $filaTblIncumplimiento.find('select').attr('readonly', true);
-                    $filaTblIncumplimiento.find('td:eq(8)').text('N/A');
-                    $filaTblIncumplimiento.find('td:eq(9)').text('N/A');
-                    if (parseInt(accionMetaCantidad) > 1) {
-                        var $filaSiguiente = $filaTblIncumplimiento.next('tr');
-                        for (var j = 1; j < accionMetaCantidad; j++) {
-                            $filaSiguiente.find('input').attr('readonly', true);
-                            $filaSiguiente = $filaSiguiente.next('tr');
-                        }
-                    }
-                }
+                bloquearElementoTablaIncumplimiento(true, $hecho.find("input[name='hdnNumero']").val());
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
-                if ($('#tblIncumplimientoPdc tbody tr').length) {
-                    var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + $hecho.find("input[name='hdnNumero']").val());
-                    var accionMetaCantidad = $filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val();
-                    $filaTblIncumplimiento.find('input').attr('readonly', false);
-                    $filaTblIncumplimiento.find('select').attr('readonly', false);
-                    //$filaTblIncumplimiento.find("input[name='txtPctCumplimientoPdc']").attr('readonly', true); // TODO Eliminar este comentario cuando se calcule solo el % de cumplimiento
-                    $filaTblIncumplimiento.find('td:eq(8)').text(calcularMulta($hecho.find("input[name='hdnNumero']").val()));
-                    $filaTblIncumplimiento.find('td:eq(9)').text(calcularIncumplimientoPdc($filaTblIncumplimiento, $filaTblIncumplimiento.find('#ddlIncumplimientoPdc option:selected').val(), $filaTblIncumplimiento.find('#txtPctCumplimientoPdc').val()));
-                    if (parseInt(accionMetaCantidad) > 1) {
-                        var $filaSiguiente = $filaTblIncumplimiento.next('tr');
-                        for (var j = 1; j < accionMetaCantidad; j++) {
-                            $filaSiguiente.find('input').attr('readonly', false);
-                            $filaSiguiente = $filaSiguiente.next('tr');
-                        }
-                    }
-                }
+                bloquearElementoTablaIncumplimiento(false, $hecho.find("input[name='hdnNumero']").val());
             }
         });
         $(document).on("click", ".btnAgregarInstrumento", function () {
@@ -4398,9 +4392,35 @@
                 $row.find('td:eq(9)').text(calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.')));
             }
         }
-
-        // -> Crear función para determinar el % de cumplimiento.
-
+        function calcularNivelCumplimiento($row) {
+            var nivelCumplimiento = 0, sumaPesoRelativo = 0;
+            var $filaInicial = $row;
+            var $txtPctCumplimientoPdc = $row.find("input[name='txtPctCumplimientoPdc']");
+            var accionMetaCantidad = parseInt($row.find("input[name='hdnAccionMetaCantidad']").val());
+            for (var j = 0; j < accionMetaCantidad; j++) {
+                sumaPesoRelativo += parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.'));
+                nivelCumplimiento += ((parseFloat($row.find('#txtPctCumplimientoAccion').val().replace(',', '.')) / 100) * parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.')));
+                $row = $row.next('tr');
+            }
+            if (sumaPesoRelativo <= 1) {
+                $txtPctCumplimientoPdc.val(parseFloat(nivelCumplimiento * 100).toFixed(2).replace('.', ','));
+                calcularIncumplimientoPdc($filaInicial, $filaInicial.find('#ddlIncumplimientoPdc option:selected').val(), $txtPctCumplimientoPdc.val());
+            } else {
+                mostrarVentanaError("Hecho #" + $filaInicial.attr('id').replace('row_', '') + " :  La suma de los pesos relativos no es igual a 1.");
+            }
+        }
+        $(document).on('change', 'input[name^="txtPctCumplimientoAccion"]', function () {
+            var $input = $(this);
+            if (validarInputPorcentaje($input, 0, 100)) {
+                calcularNivelCumplimiento($('#tblIncumplimientoPdc tbody tr#row_' + $input.attr('numHecho')));
+            }
+        });
+        $(document).on('change', 'input[name^="txtPesoRelativo"]', function () {
+            var $input = $(this);
+            if (validarInputPorcentaje($input, 0, 1)) {
+                calcularNivelCumplimiento($('#tblIncumplimientoPdc tbody tr#row_' + $input.attr('numHecho')));
+            }
+        });
         function validarTipoIncumplimientoPdc($ddlIncumplimientoPdc) {
             if (isNaN(parseInt($ddlIncumplimientoPdc.val()))) {
                 mensajeErrorTooltipInput($ddlIncumplimientoPdc, 'Seleccione el tipo de autodenuncia.', true);
@@ -4417,6 +4437,7 @@
         });
         function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
             var resp = true;
+            var numHecho = $fila.attr('id').replace('row_', ''), sumaPesoRelativo = 0;
 		    for (var i = 0; i < filaTotal; i++) {
 		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
 		        if (!resp) {
@@ -4430,7 +4451,12 @@
 		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
 		            break;
 		        }
+		        sumaPesoRelativo += parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
 		        $fila = $fila.next('tr');
+		    }
+		    if (resp && sumaPesoRelativo !== 1) {
+		        mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
+		        resp = false;
 		    }
             return resp;
         }
@@ -4485,6 +4511,15 @@
         $('#myTab a').click(function () {
             if ($(this).attr('href') == "#incumplimiento-pdc") {
                 actualizarMultaPestanaIncumplimiento();
+				if ($('#tblIncumplimientoPdc tbody tr').length) {
+					$('#accordion .panel.panel-default').each(function (i, row) {
+						if ($(row).find('#ddlSancion option:selected').val() === "2") {
+							bloquearElementoTablaIncumplimiento(false, (i + 1));
+						} else {
+							bloquearElementoTablaIncumplimiento(true, (i + 1));
+						}
+					});
+				}
             }
             if ($(this).attr('href') == "#resumen") {
                 actualizarResumenComponenteAfectacion();
@@ -4494,7 +4529,7 @@
             }
         });
         $('button[type="submit"]').click(function (e) {
-            if (validarInputTitularMasivo() && validarInputInfraccionMasivo() && validarInputComponenteAfectacionMasivo() && validarInputBeneficioEconomicoMasivo()) {
+            if (validarInputTitularMasivo() && validarInputInfraccionMasivo() && validarInputComponenteAfectacionMasivo() && validarInputBeneficioEconomicoMasivo() && validarInputIncumplimientoPdcMasivo()) {
                 switch ($(this).val()) {
                     case "guardar":
                         $('#hdnProceso').val('false');
@@ -4514,6 +4549,7 @@
         });
         $('#frmDeterminarSancion').submit(function (e) {
             $('.js-loading-bar').modal('show');
+            $('button[type="submit"]').attr('disabled', true);
         });
         /***** Fin Resumen *****/
     });
