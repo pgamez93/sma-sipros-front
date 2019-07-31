@@ -2623,7 +2623,7 @@
             var html = "";
             $('#tblResumenIncumplimientoPdc tbody').empty();
             $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
-                if ($(row).attr('id') !== undefined) {
+                if ($(row).attr('id') !== undefined && $('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
                     var accionMetaCantidad = $(row).find("input[name='hdnAccionMetaCantidad']").val();
                     html += "<tr>";
                     html += "<td rowspan='" + accionMetaCantidad + "' data-label='Hecho #'>" + (i + 1) + "</td>";
@@ -2650,6 +2650,11 @@
                     }
                 }
             });
+            if (html.length === 0) {
+                html += "<tr>";
+                html += "<td colspan='9' class='text-center'>No Aplica</td>";
+                html += "</tr>";
+            }
             $('#tblResumenIncumplimientoPdc tbody').append(html);
         }
         function actualizarResumenFinal() {
@@ -3078,19 +3083,38 @@
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
                 }
                 if ($('#tblIncumplimientoPdc tbody tr').length) {
-                    $('#tblIncumplimientoPdc tbody').find('input').attr('readonly', true);
-                    $('#tblIncumplimientoPdc tbody').find('select').attr('readonly', true);
-                    $('#tblIncumplimientoPdc tbody').find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
-                    // -> eliminar sancion final
+                    var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + $hecho.find("input[name='hdnNumero']").val());
+                    var accionMetaCantidad = $filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val();
+                    $filaTblIncumplimiento.find('input').attr('readonly', true);
+                    $filaTblIncumplimiento.find('select').attr('readonly', true);
+                    $filaTblIncumplimiento.find('td:eq(8)').text('N/A');
+                    $filaTblIncumplimiento.find('td:eq(9)').text('N/A');
+                    if (parseInt(accionMetaCantidad) > 1) {
+                        var $filaSiguiente = $filaTblIncumplimiento.next('tr');
+                        for (var j = 1; j < accionMetaCantidad; j++) {
+                            $filaSiguiente.find('input').attr('readonly', true);
+                            $filaSiguiente = $filaSiguiente.next('tr');
+                        }
+                    }
                 }
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
                 if ($('#tblIncumplimientoPdc tbody tr').length) {
-                    $('#tblIncumplimientoPdc tbody').find('input').attr('readonly', false);
-                    $('#tblIncumplimientoPdc tbody').find('select').attr('readonly', false);
-                    $('#tblIncumplimientoPdc tbody').find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
-                    // -> calcular sancion final
+                    var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + $hecho.find("input[name='hdnNumero']").val());
+                    var accionMetaCantidad = $filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val();
+                    $filaTblIncumplimiento.find('input').attr('readonly', false);
+                    $filaTblIncumplimiento.find('select').attr('readonly', false);
+                    //$filaTblIncumplimiento.find("input[name='txtPctCumplimientoPdc']").attr('readonly', true); // TODO Eliminar este comentario cuando se calcule solo el % de cumplimiento
+                    $filaTblIncumplimiento.find('td:eq(8)').text(calcularMulta($hecho.find("input[name='hdnNumero']").val()));
+                    $filaTblIncumplimiento.find('td:eq(9)').text(calcularIncumplimientoPdc($filaTblIncumplimiento, $filaTblIncumplimiento.find('#ddlIncumplimientoPdc option:selected').val(), $filaTblIncumplimiento.find('#txtPctCumplimientoPdc').val()));
+                    if (parseInt(accionMetaCantidad) > 1) {
+                        var $filaSiguiente = $filaTblIncumplimiento.next('tr');
+                        for (var j = 1; j < accionMetaCantidad; j++) {
+                            $filaSiguiente.find('input').attr('readonly', false);
+                            $filaSiguiente = $filaSiguiente.next('tr');
+                        }
+                    }
                 }
             }
         });
@@ -4343,8 +4367,14 @@
             if ($('#tblIncumplimientoPdc tbody tr').length) {
                 $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
                     if ($(row).attr('id') !== undefined) {
-                        $(row).find('td:eq(8)').text(calcularMulta($(row).attr('id').replace('row_', '')));
-                        $(row).find('td:eq(9)').text(calcularIncumplimientoPdc($(row), $(row).find('#ddlIncumplimientoPdc option:selected').val(), $(row).find('#txtPctCumplimientoPdc').val()));
+                        var numHecho = $(row).attr('id').replace('row_', '');
+                        if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                            $(row).find('td:eq(8)').text(calcularMulta(numHecho));
+                            $(row).find('td:eq(9)').text(calcularIncumplimientoPdc($(row), $(row).find('#ddlIncumplimientoPdc option:selected').val(), $(row).find('#txtPctCumplimientoPdc').val()));
+                        } else {
+                            $(row).find('td:eq(8)').text('N/A');
+                            $(row).find('td:eq(9)').text('N/A');
+                        }
                     }
                 });
             }
@@ -4369,7 +4399,7 @@
             }
         }
 
-        // -> Averiguar si el % de cumplimiento y el peso relativo tienen implicancia en el nivel de cumplimiento.
+        // -> Crear función para determinar el % de cumplimiento.
 
         function validarTipoIncumplimientoPdc($ddlIncumplimientoPdc) {
             if (isNaN(parseInt($ddlIncumplimientoPdc.val()))) {
