@@ -89,6 +89,7 @@
                                                     <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (0)</a></li>
                                                     <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (0)</a></li>
                                                     <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (0)</a></li>
+                                                    <li><a data-toggle="tab" href="#enCurso"><i class="fa fa-beer"></i> Antecedentes en Curso (0)</a></li>
                                                 </ul>
                                                 <div class="tab-content responsive">
                                                     <div id="denuncia" class="tab-pane fade in active">
@@ -152,6 +153,21 @@
                                                                     <th>Estado</th>
                                                                     <th>Detalle</th>
                                                                     <th>Seleccionar</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="enCurso" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        <table id="tblEnCurso" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Tipo de Antecedente</th>
+                                                                    <th>Expediente</th>
+                                                                    <th>Estado</th>
+                                                                    <th>Detalle</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody></tbody>
@@ -339,6 +355,15 @@
             }
         }
 
+        function numeracionReporteEnCurso() {
+            var contador = 0;
+            if ($('#tblEnCurso tbody').find('tr').length) {
+                $('#tblEnCurso tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+
         /// Reporte seguimiento.
 
         function agregarAntecedente(unidadFiscalizableId) {
@@ -350,7 +375,7 @@
                 success: function (data) {
                     console.log(data);
                     if (data.Success === "True") {
-                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional, htmlReporteSeguimiento;
+                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional, htmlReporteSeguimiento, htmlEnCurso;
                         if (data.listadoAntecedente != null && data.listadoAntecedente.length > 0) {
                             $.each(data.listadoAntecedente, function (j, antecedente) {
                                 if (antecedente.Tipo === "DEN") {
@@ -417,12 +442,27 @@
                                         htmlReporteSeguimiento = "";
                                     }
                                 }
+                                //if (antecedente.enCurso) {
+                                    
+                                    htmlEnCurso += "<tr>";
+                                    htmlEnCurso += "<td></td>";
+                                    htmlEnCurso += "<td>" + nombreTipoReporte(antecedente.Tipo) + "</td>";
+                                    htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente != "" ? antecedente.Expediente : 'No aplica') + "</td>";
+                                    htmlEnCurso += "<td>" + antecedente.Estado + "</td>";
+                                    htmlEnCurso += "<td><a href = '/Ficha/SeguimientoAmbiental/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    htmlEnCurso += "</tr>";
+                                    $('#tblEnCurso tbody').append(htmlEnCurso);
+                                    numeracionReporteEnCurso();
+                                    htmlEnCurso = "";
+                                //}
+                                
 
                             });
                             $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
                             $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
                             $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-hourglass-end'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
+                            $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
+                            $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-beer'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
                         }
                     } else
                         mostrarVentanaError(data.Mensaje);
@@ -623,6 +663,34 @@
         $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
-        $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-hourglass-end'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
+        $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
+        $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-beer'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
     }
+
+
+    function nombreTipoReporte(name) {
+        var response = '----';
+        switch (name) {
+
+            case 'DEN':
+                response = 'Denuncia';
+                break;
+            case 'DFZ':
+                response = 'Proceso Fiscalización';
+                break;
+            case 'MP':
+                response = 'Medida provisional';
+                break;
+            case 'SSA':
+                response = 'Reporte de Seguimiento';
+                break;
+            default:
+                break;
+        }
+
+        return response;
+
+    }
+
+
 </script>
