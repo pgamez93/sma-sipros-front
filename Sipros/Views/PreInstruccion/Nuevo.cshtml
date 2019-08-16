@@ -367,6 +367,7 @@
         /// Reporte seguimiento.
 
         function agregarAntecedente(unidadFiscalizableId) {
+            debugger;
             $.ajax({
                 url: urlAntecedente,
                 type: 'POST',
@@ -543,9 +544,18 @@
                 });
             }
 
+            if ($('#tblEnCurso tbody').find('tr').length) {
+                $('#tblEnCurso tbody tr').each(function (i, row) {
+                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
+                        $(this).remove();
+                    }
+                });
+            }
+
             numeracionDenuncia();
             numeracionProcesoFiscalizacion();
             numeracionMedidaProvisional();
+            numeracionReporteEnCurso();
             $fila.remove();
             numeracionUnidadFiscalizable();
             RedimensionarColumnas();

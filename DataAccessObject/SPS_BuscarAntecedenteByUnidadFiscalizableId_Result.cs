@@ -22,5 +22,7 @@ namespace DataAccessObject
         public string DenunciaId { get; set; }
         public string ProcesoFiscalizacionId { get; set; }
         public string Detalle { get; set; }
+        public Nullable<int> preInstruccionId { get; set; }
+        public Nullable<int> procesoSancionId { get; set; }
     }
 }
