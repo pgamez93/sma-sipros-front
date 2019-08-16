@@ -96,15 +96,15 @@
                                                         <div class="top-buffer"></div>
                                                         <table id="tblDenuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                             <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Expediente</th>
-                                                                <th>Nombre</th>
-                                                                <th>Fecha Derivación</th>
-                                                                <th>Estado</th>
-                                                                <th>Detalle</th>
-                                                                <th>Seleccionar</th>
-                                                            </tr>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Expediente</th>
+                                                                    <th>Nombre</th>
+                                                                    <th>Fecha Derivación</th>
+                                                                    <th>Estado</th>
+                                                                    <th>Detalle</th>
+                                                                    <th>Seleccionar</th>
+                                                                </tr>
                                                             </thead>
                                                             <tbody></tbody>
                                                         </table>
@@ -113,14 +113,14 @@
                                                         <div class="top-buffer"></div>
                                                         <table id="tblProcesoFiscalizacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                             <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Expediente</th>
-                                                                <th>Fecha Derivación</th>
-                                                                <th>Estado</th>
-                                                                <th>Detalle</th>
-                                                                <th>Seleccionar</th>
-                                                            </tr>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Expediente</th>
+                                                                    <th>Fecha Derivación</th>
+                                                                    <th>Estado</th>
+                                                                    <th>Detalle</th>
+                                                                    <th>Seleccionar</th>
+                                                                </tr>
                                                             </thead>
                                                             <tbody></tbody>
                                                         </table>
@@ -129,14 +129,14 @@
                                                         <div class="top-buffer"></div>
                                                         <table id="tblMedidaProvisional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                             <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Expediente</th>
-                                                                <th>Fecha Derivación</th>
-                                                                <th>Estado</th>
-                                                                <th>Detalle</th>
-                                                                <th>Seleccionar</th>
-                                                            </tr>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Expediente</th>
+                                                                    <th>Fecha Derivación</th>
+                                                                    <th>Estado</th>
+                                                                    <th>Detalle</th>
+                                                                    <th>Seleccionar</th>
+                                                                </tr>
                                                             </thead>
                                                             <tbody></tbody>
                                                         </table>
@@ -443,8 +443,8 @@
                                     }
                                 }
                                 //if (antecedente.enCurso) {
-                                    
-                                    htmlEnCurso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
+
+                                    htmlEnCurso += "<tr>";
                                     htmlEnCurso += "<td></td>";
                                     htmlEnCurso += "<td>" + nombreTipoReporte(antecedente.Tipo) + "</td>";
                                     htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente != "" ? antecedente.Expediente : 'No aplica') + "</td>";
@@ -455,7 +455,7 @@
                                     numeracionReporteEnCurso();
                                     htmlEnCurso = "";
                                 //}
-                                
+
 
                             });
                             $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
@@ -543,18 +543,9 @@
                 });
             }
 
-            if ($('#tblEnCurso tbody').find('tr').length) {
-                $('#tblEnCurso tbody tr').each(function (i, row) {
-                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
-                        $(this).remove();
-                    }
-                });
-            }
-
             numeracionDenuncia();
             numeracionProcesoFiscalizacion();
             numeracionMedidaProvisional();
-            numeracionReporteEnCurso();
             $fila.remove();
             numeracionUnidadFiscalizable();
             RedimensionarColumnas();
