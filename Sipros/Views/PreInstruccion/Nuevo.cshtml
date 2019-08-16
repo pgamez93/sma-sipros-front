@@ -443,19 +443,32 @@
                                         htmlReporteSeguimiento = "";
                                     }
                                 }
-                                //if (antecedente.enCurso) {
+                                if ((antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) || (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null)) {
 
-                                    htmlEnCurso += "<tr>";
+                                    htmlEnCurso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";;
                                     htmlEnCurso += "<td></td>";
                                     htmlEnCurso += "<td>" + nombreTipoReporte(antecedente.Tipo) + "</td>";
                                     htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente != "" ? antecedente.Expediente : 'No aplica') + "</td>";
                                     htmlEnCurso += "<td>" + antecedente.Estado + "</td>";
-                                    htmlEnCurso += "<td><a href = '/Ficha/SeguimientoAmbiental/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    // Validar si es preInstruccion o procesoSancion
+
+                                    if (antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) {
+                                        htmlEnCurso += "<td><a href = '/PreInstruccion/Ficha/" + antecedente.preInstruccionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+
+                                    } else if (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null) {
+                                        htmlEnCurso += "<td><a href = '/ProcesoSancion/Ficha/" + antecedente.procesoSancionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+
+                                    } else {
+                                        // cuando esta en preinstruccion y proceso sancion
+                                    }
+
+                                    
+
                                     htmlEnCurso += "</tr>";
                                     $('#tblEnCurso tbody').append(htmlEnCurso);
                                     numeracionReporteEnCurso();
                                     htmlEnCurso = "";
-                                //}
+                                }
 
 
                             });
