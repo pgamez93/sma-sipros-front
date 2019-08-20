@@ -264,7 +264,7 @@
                     <fieldset id="accion-sancionatorio" class="panel-accion-ficha">
                         <legend class="panel-accion-ficha">Acciones Procedimiento Sancionatorio</legend>
                         <div class="row">
-                            @if (esJefatura || EsEncargadoSancionatorio())
+                            @if (ViewBag.FechaNotificacionFdC != null && (esJefatura || EsEncargadoSancionatorio()))
                             {
                                 <div class="col-md-@mdTamaño">
                                     @if (Model.ProcesoSancion.ProcesoPublico)
