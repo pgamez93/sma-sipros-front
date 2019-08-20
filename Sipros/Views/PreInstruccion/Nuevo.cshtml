@@ -448,7 +448,15 @@
                                     htmlEnCurso += "<td></td>";
                                     htmlEnCurso += "<td>" + nombreTipoReporte(antecedente.Tipo) + "</td>";
                                     htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente != "" ? antecedente.Expediente : 'No aplica') + "</td>";
-                                    htmlEnCurso += "<td>" + antecedente.Estado + "</td>";
+                                    if (antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) {
+                                        htmlEnCurso += "<td>Pre-Instrucción</td>";
+                                    } else if (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null) {
+                                        htmlEnCurso += "<td>Procedimiento Sancionatorio</td>";
+                                    } else  {
+                                        htmlEnCurso += "<td>No</td>";
+                                    }
+
+                                    
                                     // Validar si es preInstruccion o procesoSancion
 
                                     if (antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) {
@@ -458,10 +466,8 @@
                                         htmlEnCurso += "<td><a href = '/ProcesoSancion/Ficha/" + antecedente.procesoSancionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
 
                                     } else {
-                                        // cuando esta en preinstruccion y proceso sancion
+                                        htmlEnCurso += "<td>No</td>";
                                     }
-
-                                    
 
                                     htmlEnCurso += "</tr>";
                                     $('#tblEnCurso tbody').append(htmlEnCurso);
