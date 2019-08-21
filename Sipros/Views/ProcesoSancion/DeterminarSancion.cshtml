@@ -496,16 +496,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.PuntajeSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.PuntajeSeriedad).Replace(",", ".") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.PuntajeSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.PuntajeSeriedad).Replace(",", ".") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -516,16 +516,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -615,16 +615,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -635,16 +635,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -655,16 +655,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -677,16 +677,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -697,16 +697,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte) EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly"/>
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="0"/>
+                                                                                            <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0"/>
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -717,16 +717,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -737,16 +737,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -787,16 +787,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -807,16 +807,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -829,16 +829,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -849,16 +849,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="0" />
+                                                                                            <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -869,16 +869,16 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="0" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -910,7 +910,7 @@
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@(item.TipoPersonaTamano != null ? item.TipoPersonaTamano.Nombre : string.Empty)</td>
                                                                             <td data-label="Factor de Tamaño Económico (%)">
-                                                                                <input type="text" class="form-control numerico" id="txtFactorTamanoEconomico" name="txtFactorTamanoEconomico" onkeypress="return vnrodecimal(event)" value="@(item.TamañoEconomico != null ? item.TamañoEconomico.Value.ToString("##.###").Replace(",", ".") : "0")" />
+                                                                                <input type="text" class="form-control numerico" id="txtFactorTamanoEconomico" name="txtFactorTamanoEconomico" onkeypress="return vnrodecimalchile(event)" value="@(item.TamañoEconomico != null ? item.TamañoEconomico.Value.ToString("##.###").Replace(",", ".") : "0")" />
                                                                             </td>
                                                                         </tr>
                                                                         contadorTitular++;
@@ -1218,21 +1218,21 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                                 }
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -1304,21 +1304,21 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                                 }
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -1390,21 +1390,21 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                                 }
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -1476,21 +1476,21 @@
                                                                                             {
                                                                                                 if (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional))
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Where(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional).Select(d => d.MontoUta).FirstOrDefault().Value.ToString("##.###").Replace(",", ".")" />
                                                                                                 }
                                                                                                 else
                                                                                                 {
-                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                    <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                                 }
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -1524,21 +1524,21 @@
 																					{
 																						if (item.BeneficioEconomico.MontoUta != null)
 																						{
-																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" value="@item.BeneficioEconomico.MontoUta.Value.ToString("##.###").Replace(",", ".")" />
+																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.MontoUta.Value.ToString("##.###").Replace(",", ".")" />
 																						}
 																						else
 																						{
-																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
 																						}
 																					}
 																					else
 																					{
-																						<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																						<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
 																					}
 																				}
 																				else
 																				{
-																					<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimal(event)" readonly="readonly" />
+																					<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
 																				}
                                                                             </td>
                                                                         </tr>
@@ -1568,7 +1568,7 @@
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@(item.TipoPersonaTamano != null ? item.TipoPersonaTamano.Nombre : string.Empty)</td>
                                                                             <td data-label="Tasa de Descuento Utilizada (%)">
-                                                                                <input type="text" class="form-control numerico" id="txtTasaDescuento" name="txtTasaDescuento" onkeypress="return vnrodecimal(event)" value="@(item.TasaDescuento == null || item.TasaDescuento.Value == 0 ? "0" : item.TasaDescuento.Value.ToString("##.###").Replace(",", "."))" />
+                                                                                <input type="text" class="form-control numerico" id="txtTasaDescuento" name="txtTasaDescuento" onkeypress="return vnrodecimalchile(event)" value="@(item.TasaDescuento == null || item.TasaDescuento.Value == 0 ? "0" : item.TasaDescuento.Value.ToString("##.###").Replace(",", "."))" />
                                                                             </td>
                                                                         </tr>
                                                                         contadorTitular++;
@@ -2194,7 +2194,7 @@
                 <div class="form-group">
                     @Html.Label("txtPuntajeSeriedad", "Puntaje de Seriedad", new {@class = "col-sm-4 control-label"})
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)"/>
+                        <input type="text" class="form-control numerico" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)"/>
                     </div>
                 </div>
                 <div class="form-group">
@@ -2235,19 +2235,19 @@
                 <div class="form-group">
                     @Html.Label("txtCooperacionEficaz", "Cooperación Eficaz", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtAutodenuncia", "Autodenuncia", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtGradoParticipacion", "Grado de Participación", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
             </div>
@@ -2255,19 +2255,19 @@
                 <div class="form-group">
                     @Html.Label("txtMedidaCorrectiva", "Medidas Correctivas", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtIrrepConductaAnterior", "Irrep. Conducta Anterior", new {@class = "col-sm-4 control-label"})
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="0"/>
+                        <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0"/>
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtOtroDisminucion", "Otros Disminución", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
@@ -2294,13 +2294,13 @@
                 <div class="form-group">
                     @Html.Label("txtConductaAnteriorNegativa", "Conducta Anterior Negativa", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtIntencionalidad", "Intencionalidad", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
             </div>
@@ -2308,13 +2308,13 @@
                 <div class="form-group">
                     @Html.Label("txtObstaculizacionProcedimiento", "Falta de Cooperación", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
                     @Html.Label("txtOtroIncremento", "Otros Incrementos", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="0" />
+                        <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
@@ -2378,7 +2378,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaCostoEvitado", "Beneficio Económico (UTA)", new {@class = "col-sm-4 control-label"})
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimal(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
                     </div>
                 </div>
             </div>
@@ -2405,7 +2405,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaCostoRetrasado", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimal(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
                     </div>
                 </div>
             </div>
@@ -2432,7 +2432,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaGananciaAnticipada", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimal(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
                     </div>
                 </div>
             </div>
@@ -2459,7 +2459,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaGananciaAdicional", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimal(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
                     </div>
                 </div>
             </div>
@@ -2542,18 +2542,18 @@
             var valorSeriedad = parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val());
             var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val()) / 100);
             var totalFactorDisminucion = (parseFloat($('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val()) / 100);
-            var tamanoEconomico = (parseFloat($('#tamano-economico').find('input[name="txtFactorTamanoEconomico"]').val()) / 100); // ver escenario 2 titulares.
+            var tamanoEconomico = (parseFloat($('#tamano-economico').find('input[name="txtFactorTamanoEconomico"]').val().replace(',', '.')) / 100); // ver escenario 2 titulares.
             return calcularComponenteAfectacion(valorSeriedad, totalFactorIncremento, totalFactorDisminucion, tamanoEconomico);
         }
         function obtenerBeneficioEconomico(numHecho) {
-            var beneficioEconomico = 0;
+            var beneficioEconomico = "0";
             if ($('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')').find('#ddlBeneficioEconomico option:selected').val() === "1") {
                 beneficioEconomico = $('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val();
                 if (beneficioEconomico === "" || beneficioEconomico === null || beneficioEconomico === undefined) {
-                    beneficioEconomico = 0;
+                    beneficioEconomico = "0";
                 }
             }
-            return parseFloat(beneficioEconomico);
+            return parseFloat(beneficioEconomico.replace(',', '.'));
         }
         function redondearMultaHaciaAbajo(montoUta) {
             var montoFinal = 0;
@@ -2786,7 +2786,9 @@
         function actualizarTamanoEconomico() {
             $('#tblTitular tbody tr').each(function (i, row) {
                 $('#tblTamanoEconomico tbody tr#' + $(this).attr('id')).find('td:eq(3)').text($(row).find('#ddlTipoPersonaTamano option:selected').text());
-                $('#tblTamanoEconomico tbody tr#' + $(this).attr('id')).find('#txtFactorTamanoEconomico').val(calcularTamanoEconomico($(row).find('#ddlTipoPersonaTamano option:selected').val())).trigger('change');
+                $txtFactorTamanoEconomico = $('#tblTamanoEconomico tbody tr#' + $(this).attr('id')).find('#txtFactorTamanoEconomico');
+                $txtFactorTamanoEconomico.val(calcularTamanoEconomico($(row).find('#ddlTipoPersonaTamano option:selected').val())).trigger('change');
+                $txtFactorTamanoEconomico.val($txtFactorTamanoEconomico.val().replace('.', ','));
             });
         }
         $(document).on('change', 'select[name^="ddlTipoPersonaTamano"]', function () {
@@ -2958,7 +2960,7 @@
 			html += "<td data-label='Hecho #'>" + numeroHecho + "</td>";
 			html += "<td data-label='Descripción'></td>";
 			html += "<td data-label='Beneficio Económico (UTA)'>";
-			html += "<input type='text' class='form-control numerico' id='txtMultaBeneficioEconomico' name='txtMultaBeneficioEconomico' onkeypress='return vnrodecimal(event)' readonly='readonly' />";
+			html += "<input type='text' class='form-control numerico' id='txtMultaBeneficioEconomico' name='txtMultaBeneficioEconomico' onkeypress='return vnrodecimalchile(event)' readonly='readonly' />";
 			html += "</td></tr>";
 			$('#tblTotalBeneficioEconomico tbody').append(html);
         }
@@ -3262,8 +3264,8 @@
                 if (sancionAplicable($ddlSancion)) {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría'>" + $('#tab-vs-' + numHecho).find('#ddlCategoriaAfectacion option:selected').text() + "</td>";
-                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val()).toFixed(2) + "</td>";
-                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val()).toFixed(2) + "</td>";
+                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val()).toFixed(2).replace('.', ',') + "</td>";
+                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val()).toFixed(2).replace('.', ',') + "</td>";
                     htmlValorSeriedad += "<td data-label='Circunstancia(s) del Valor de Seriedad'>" + mostrarTextoMultiSelectSeleccionado($('#tab-vs-' + numHecho).find("select[name^='ddlCircunstanciaValorSeriedad_']")) + "</td>";
                     htmlValorSeriedad += "<td data-label='Fundamentación'>" + $('#tab-vs-' + numHecho).find('textarea[name="txtFundamentacion"]').val() + "</td></tr>";
                     htmlFactorDisminucion += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
@@ -3273,13 +3275,13 @@
                     htmlFactorDisminucion += "<td data-label='Irrep. Conducta Anterior'>" + $('#tab-fd-' + numHecho).find('input[name="txtIrrepConductaAnterior"]').val() + " %</td>";
                     htmlFactorDisminucion += "<td data-label='Grado de Participación'>" + $('#tab-fd-' + numHecho).find('input[name="txtGradoParticipacion"]').val() + " %</td>";
                     htmlFactorDisminucion += "<td data-label='Otros Disminución'>" + $('#tab-fd-' + numHecho).find('input[name="txtOtroDisminucion"]').val() + " %</td>";
-                    htmlFactorDisminucion += "<td data-label='Total'>" + $('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val() + " %</td></tr>";
+                    htmlFactorDisminucion += "<td data-label='Total'>" + $('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val().replace('.', ',') + " %</td></tr>";
                     htmlFactorIncremento += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlFactorIncremento += "<td data-label='Conducta Anterior Negativa'>" + $('#tab-fi-' + numHecho).find('input[name="txtConductaAnteriorNegativa"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Falta de Cooperación'>" + $('#tab-fi-' + numHecho).find('input[name="txtObstaculizacionProcedimiento"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Intencionalidad'>" + $('#tab-fi-' + numHecho).find('input[name="txtIntencionalidad"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Otros Incrementos'>" + $('#tab-fi-' + numHecho).find('input[name="txtOtroIncremento"]').val() + " %</td>";
-                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val() + " %</td></tr>";
+                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace('.', ',') + " %</td></tr>";
                 } else {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría de Afectación'>-</td>";
@@ -3370,7 +3372,7 @@
                     mensajeErrorTooltipInput($txtPuntajeSeriedad, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    var puntajeSeriedad = parseFloat($txtPuntajeSeriedad.val());
+                    var puntajeSeriedad = parseFloat($txtPuntajeSeriedad.val().replace(',', '.'));
                     if (puntajeSeriedad >= 0 && puntajeSeriedad <= 100) {
                         switch ($txtPuntajeSeriedad.closest("div.panel-collapse.collapse").find('select[name="ddlCategoriaAfectacion"] option:selected').val()) {
                             case "1":
@@ -3420,7 +3422,7 @@
                 var $txtPuntajeSeriedad = $ddlCategoriaAfectacion.closest("div.panel-collapse.collapse.in").find('input[name="txtPuntajeSeriedad"]');
                 if ($txtPuntajeSeriedad.val().length > 0) {
                     if (validarPuntajeSeriedad($txtPuntajeSeriedad)) {
-                        var valorSeriedad = determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val()));
+                        var valorSeriedad = determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val().replace(',', '.')));
                         $txtPuntajeSeriedad.closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]').val(valorSeriedad);
                     }
                 }
@@ -3432,7 +3434,7 @@
         $(document).on('blur', 'input[name="txtPuntajeSeriedad"]', function () {
             if (validarPuntajeSeriedad($(this))) {
                 var categoriaId = parseInt($(this).closest("div.panel-collapse.collapse.in").find('select[name="ddlCategoriaAfectacion"] option:selected').val());
-                $(this).closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]').val(determinarValorSeriedad(categoriaId, parseFloat($(this).val())));
+                $(this).closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]').val(determinarValorSeriedad(categoriaId, parseFloat($(this).val().replace(',', '.'))));
                 actualizarResumenComponenteAfectacion();
             }
         });
@@ -3441,271 +3443,71 @@
         });
         function validarFactorDisminucion($div) {
             var totalFactorDisminucion = 0;
-            totalFactorDisminucion += (($div.find('input[name="txtCooperacionEficaz"]').val().length > 0) ? parseFloat($div.find('input[name="txtCooperacionEficaz"]').val()) : 0);
-            totalFactorDisminucion += (($div.find('input[name="txtMedidaCorrectiva"]').val().length > 0) ? parseFloat($div.find('input[name="txtMedidaCorrectiva"]').val()) : 0);
-            totalFactorDisminucion += (($div.find('input[name="txtAutodenuncia"]').val().length > 0) ? parseFloat($div.find('input[name="txtAutodenuncia"]').val()) : 0);
-            totalFactorDisminucion += (($div.find('input[name="txtIrrepConductaAnterior"]').val().length > 0) ? parseFloat($div.find('input[name="txtIrrepConductaAnterior"]').val()) : 0);
-            totalFactorDisminucion += (($div.find('input[name="txtGradoParticipacion"]').val().length > 0) ? parseFloat($div.find('input[name="txtGradoParticipacion"]').val()) : 0);
-            totalFactorDisminucion += (($div.find('input[name="txtOtroDisminucion"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroDisminucion"]').val()) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtCooperacionEficaz"]').val().length > 0) ? parseFloat($div.find('input[name="txtCooperacionEficaz"]').val().replace(',', '.')) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtMedidaCorrectiva"]').val().length > 0) ? parseFloat($div.find('input[name="txtMedidaCorrectiva"]').val().replace(',', '.')) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtAutodenuncia"]').val().length > 0) ? parseFloat($div.find('input[name="txtAutodenuncia"]').val().replace(',', '.')) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtIrrepConductaAnterior"]').val().length > 0) ? parseFloat($div.find('input[name="txtIrrepConductaAnterior"]').val().replace(',', '.')) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtGradoParticipacion"]').val().length > 0) ? parseFloat($div.find('input[name="txtGradoParticipacion"]').val().replace(',', '.')) : 0);
+            totalFactorDisminucion += (($div.find('input[name="txtOtroDisminucion"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroDisminucion"]').val().replace(',', '.')) : 0);
             totalFactorDisminucion = (totalFactorDisminucion <= 50) ? totalFactorDisminucion : 50; // Se valida el valor máximo del factor de disminución.
             $div.find('input[name="txtTotalFactorDisminucion"]').val(totalFactorDisminucion);
         }
-        function validarCooperacionEficaz($txtCooperacionEficaz) {
-            if (($txtCooperacionEficaz.val().length == 0) || (parseFloat($txtCooperacionEficaz.val()) < 0)) {
-                $txtCooperacionEficaz.val(0);
-                mensajeErrorTooltipInput($txtCooperacionEficaz, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtCooperacionEficaz.val()))) {
-                    mensajeErrorTooltipInput($txtCooperacionEficaz, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtCooperacionEficaz.val()) >= 0 && parseFloat($txtCooperacionEficaz.val()) <= 30) {
-                        mensajeErrorTooltipInput($txtCooperacionEficaz, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtCooperacionEficaz, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtCooperacionEficaz"]', function () {
-            validarCooperacionEficaz($(this));
+            validarInputPorcentaje($(this), 0, 30);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarMedidaCorrectiva($txtMedidaCorrectiva) {
-            if (($txtMedidaCorrectiva.val().length == 0) || (parseFloat($txtMedidaCorrectiva.val()) < 0)) {
-                $txtMedidaCorrectiva.val(0);
-                mensajeErrorTooltipInput($txtMedidaCorrectiva, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtMedidaCorrectiva.val()))) {
-                    mensajeErrorTooltipInput($txtMedidaCorrectiva, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtMedidaCorrectiva.val()) >= 0 && parseFloat($txtMedidaCorrectiva.val()) <= 30) {
-                        mensajeErrorTooltipInput($txtMedidaCorrectiva, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtMedidaCorrectiva, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtMedidaCorrectiva"]', function () {
-            validarMedidaCorrectiva($(this));
+            validarInputPorcentaje($(this), 0, 30);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarAutodenuncia($txtAutodenuncia) {
-            if (($txtAutodenuncia.val().length == 0) || (parseFloat($txtAutodenuncia.val()) < 0)) {
-                $txtAutodenuncia.val(0);
-                mensajeErrorTooltipInput($txtAutodenuncia, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtAutodenuncia.val()))) {
-                    mensajeErrorTooltipInput($txtAutodenuncia, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtAutodenuncia.val()) >= 0 && parseFloat($txtAutodenuncia.val()) <= 20) {
-                        mensajeErrorTooltipInput($txtAutodenuncia, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtAutodenuncia, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtAutodenuncia"]', function () {
-            validarAutodenuncia($(this));
+            validarInputPorcentaje($(this), 0, 20);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarIrrepConductaAnterior($txtIrrepConductaAnterior) {
-            if (($txtIrrepConductaAnterior.val().length == 0) || (parseFloat($txtIrrepConductaAnterior.val()) < 0)) {
-                $txtIrrepConductaAnterior.val(0);
-                mensajeErrorTooltipInput($txtIrrepConductaAnterior, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtIrrepConductaAnterior.val()))) {
-                    mensajeErrorTooltipInput($txtIrrepConductaAnterior, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtIrrepConductaAnterior.val()) >= 0 && parseFloat($txtIrrepConductaAnterior.val()) <= 5) {
-                        mensajeErrorTooltipInput($txtIrrepConductaAnterior, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtIrrepConductaAnterior, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtIrrepConductaAnterior"]', function () {
-            validarIrrepConductaAnterior($(this));
+            validarInputPorcentaje($(this), 0, 5);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarGradoParticipacion($txtGradoParticipacion) {
-            if (($txtGradoParticipacion.val().length == 0) || (parseFloat($txtGradoParticipacion.val()) < 0)) {
-                $txtGradoParticipacion.val(0);
-                mensajeErrorTooltipInput($txtGradoParticipacion, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtGradoParticipacion.val()))) {
-                    mensajeErrorTooltipInput($txtGradoParticipacion, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtGradoParticipacion.val()) >= 0 && parseFloat($txtGradoParticipacion.val()) <= 30) {
-                        mensajeErrorTooltipInput($txtGradoParticipacion, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtGradoParticipacion, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtGradoParticipacion"]', function () {
-            validarGradoParticipacion($(this));
+            validarInputPorcentaje($(this), 0, 30);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarOtroDisminucion($txtOtroDisminucion) {
-            if (($txtOtroDisminucion.val().length == 0) || (parseFloat($txtOtroDisminucion.val()) < 0)) {
-                $txtOtroDisminucion.val(0);
-                mensajeErrorTooltipInput($txtOtroDisminucion, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtOtroDisminucion.val()))) {
-                    mensajeErrorTooltipInput($txtOtroDisminucion, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtOtroDisminucion.val()) >= 0 && parseFloat($txtOtroDisminucion.val()) <= 20) {
-                        mensajeErrorTooltipInput($txtOtroDisminucion, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtOtroDisminucion, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtOtroDisminucion"]', function () {
-            validarOtroDisminucion($(this));
+            validarInputPorcentaje($(this), 0, 20);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
         function validarFactorIncremento($div) {
             var totalFactorIncremento = 0;
-            totalFactorIncremento += (($div.find('input[name="txtConductaAnteriorNegativa"]').val().length > 0) ? parseFloat($div.find('input[name="txtConductaAnteriorNegativa"]').val()) : 0);
-            totalFactorIncremento += (($div.find('input[name="txtObstaculizacionProcedimiento"]').val().length > 0) ? parseFloat($div.find('input[name="txtObstaculizacionProcedimiento"]').val()) : 0);
-            totalFactorIncremento += (($div.find('input[name="txtIntencionalidad"]').val().length > 0) ? parseFloat($div.find('input[name="txtIntencionalidad"]').val()) : 0);
-            totalFactorIncremento += (($div.find('input[name="txtOtroIncremento"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroIncremento"]').val()) : 0);
+            totalFactorIncremento += (($div.find('input[name="txtConductaAnteriorNegativa"]').val().length > 0) ? parseFloat($div.find('input[name="txtConductaAnteriorNegativa"]').val().replace(',', '.')) : 0);
+            totalFactorIncremento += (($div.find('input[name="txtObstaculizacionProcedimiento"]').val().length > 0) ? parseFloat($div.find('input[name="txtObstaculizacionProcedimiento"]').val().replace(',', '.')) : 0);
+            totalFactorIncremento += (($div.find('input[name="txtIntencionalidad"]').val().length > 0) ? parseFloat($div.find('input[name="txtIntencionalidad"]').val().replace(',', '.')) : 0);
+            totalFactorIncremento += (($div.find('input[name="txtOtroIncremento"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroIncremento"]').val().replace(',', '.')) : 0);
             totalFactorIncremento = (totalFactorIncremento <= 100) ? totalFactorIncremento : 100; // Se valida el valor máximo del factor de incremento.
             $div.find('input[name="txtTotalFactorIncremento"]').val(totalFactorIncremento);
         }
-        function validarConductaAnteriorNegativa($txtConductaAnteriorNegativa) {
-            if (($txtConductaAnteriorNegativa.val().length == 0) || (parseFloat($txtConductaAnteriorNegativa.val()) < 0)) {
-                $txtConductaAnteriorNegativa.val(0);
-                mensajeErrorTooltipInput($txtConductaAnteriorNegativa, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtConductaAnteriorNegativa.val()))) {
-                    mensajeErrorTooltipInput($txtConductaAnteriorNegativa, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtConductaAnteriorNegativa.val()) >= 0 && parseFloat($txtConductaAnteriorNegativa.val()) <= 50) {
-                        mensajeErrorTooltipInput($txtConductaAnteriorNegativa, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtConductaAnteriorNegativa, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtConductaAnteriorNegativa"]', function () {
-            validarConductaAnteriorNegativa($(this));
+            validarInputPorcentaje($(this), 0, 50);
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarObstaculizacionProcedimiento($txtObstaculizacionProcedimiento) {
-            if (($txtObstaculizacionProcedimiento.val().length == 0) || (parseFloat($txtObstaculizacionProcedimiento.val()) < 0)) {
-                $txtObstaculizacionProcedimiento.val(0);
-                mensajeErrorTooltipInput($txtObstaculizacionProcedimiento, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtObstaculizacionProcedimiento.val()))) {
-                    mensajeErrorTooltipInput($txtObstaculizacionProcedimiento, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtObstaculizacionProcedimiento.val()) >= 0 && parseFloat($txtObstaculizacionProcedimiento.val()) <= 50) {
-                        mensajeErrorTooltipInput($txtObstaculizacionProcedimiento, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtObstaculizacionProcedimiento, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtObstaculizacionProcedimiento"]', function () {
-            validarObstaculizacionProcedimiento($(this));
+            validarInputPorcentaje($(this), 0, 50);
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarIntencionalidad($txtIntencionalidad) {
-            if (($txtIntencionalidad.val().length == 0) || (parseFloat($txtIntencionalidad.val()) < 0)) {
-                $txtIntencionalidad.val(0);
-                mensajeErrorTooltipInput($txtIntencionalidad, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtIntencionalidad.val()))) {
-                    mensajeErrorTooltipInput($txtIntencionalidad, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtIntencionalidad.val()) >= 0 && parseFloat($txtIntencionalidad.val()) <= 50) {
-                        mensajeErrorTooltipInput($txtIntencionalidad, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtIntencionalidad, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtIntencionalidad"]', function () {
-            validarIntencionalidad($(this));
+            validarInputPorcentaje($(this), 0, 50);
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
-        function validarOtroIncremento($txtOtroIncremento) {
-            if (($txtOtroIncremento.val().length == 0) || (parseFloat($txtOtroIncremento.val()) < 0)) {
-                $txtOtroIncremento.val(0);
-                mensajeErrorTooltipInput($txtOtroIncremento, '', false);
-                return true;
-            } else {
-                if (isNaN(parseFloat($txtOtroIncremento.val()))) {
-                    mensajeErrorTooltipInput($txtOtroIncremento, 'Solo se aceptan números', true);
-                    return false;
-                } else {
-                    if (parseFloat($txtOtroIncremento.val()) >= 0 && parseFloat($txtOtroIncremento.val()) <= 20) {
-                        mensajeErrorTooltipInput($txtOtroIncremento, '', false);
-                        return true;
-                    } else {
-                        mensajeErrorTooltipInput($txtOtroIncremento, 'Porcentaje incorrecto', true);
-                        return false;
-                    }
-                }
-            }
-        }
         $(document).on('blur', 'input[name="txtOtroIncremento"]', function () {
-            validarOtroIncremento($(this));
+            validarInputPorcentaje($(this), 0, 20);
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
@@ -3769,8 +3571,9 @@
                     mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {
-						if (validarRangoTamanoEconomico($('#tblTitular tbody tr#' + $txtFactorTamanoEconomico.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), parseFloat($txtFactorTamanoEconomico.val()))) {
+                    var inputValue = parseFloat($txtFactorTamanoEconomico.val().replace(',', '.'));
+                    if (inputValue >= 0 && inputValue <= 100) {
+						if (validarRangoTamanoEconomico($('#tblTitular tbody tr#' + $txtFactorTamanoEconomico.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), inputValue)) {
 							mensajeErrorTooltipInput($txtFactorTamanoEconomico, '', false);
 							return true;
 						} else {
@@ -3819,60 +3622,59 @@
         function validarFactorDisminucionMasivo() {
             var resp = true;
             $('#accordion-fd .panel.panel-default').each(function (i, row) {
-                resp = validarCooperacionEficaz($(row).find('input[name="txtCooperacionEficaz"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtCooperacionEficaz"]'), 0, 30);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarCooperacionEficaz($(row).find('input[name="txtCooperacionEficaz"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtCooperacionEficaz"]'), 0, 30);
                     return false;
                 }
-                resp = validarMedidaCorrectiva($(row).find('input[name="txtMedidaCorrectiva"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtMedidaCorrectiva"]'), 0, 30);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarMedidaCorrectiva($(row).find('input[name="txtMedidaCorrectiva"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtMedidaCorrectiva"]'), 0, 30);
                     return false;
                 }
-                resp = validarAutodenuncia($(row).find('input[name="txtAutodenuncia"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtAutodenuncia"]'), 0, 20);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarAutodenuncia($(row).find('input[name="txtAutodenuncia"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtAutodenuncia"]'), 0, 20);
                     return false;
                 }
-                resp = validarIrrepConductaAnterior($(row).find('input[name="txtIrrepConductaAnterior"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtIrrepConductaAnterior"]'), 0, 5);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarIrrepConductaAnterior($(row).find('input[name="txtIrrepConductaAnterior"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtIrrepConductaAnterior"]'), 0, 5);
                     return false;
                 }
-                resp = validarGradoParticipacion($(row).find('input[name="txtGradoParticipacion"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtGradoParticipacion"]'), 0, 30);
                 if (!resp) {
                     $('a[href$="#componente-afectacion"]').trigger('click');
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    //setTimeout(function () { validarGradoParticipacion($(row).find('input[name="txtGradoParticipacion"]')); }, 200);
-                    validarGradoParticipacion($(row).find('input[name="txtGradoParticipacion"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtGradoParticipacion"]'), 0, 30);
                     return false;
                 }
-                resp = validarOtroDisminucion($(row).find('input[name="txtOtroDisminucion"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 20);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarOtroDisminucion($(row).find('input[name="txtOtroDisminucion"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 20);
                     return false;
                 }
             });
@@ -3881,40 +3683,40 @@
         function validarFactorIncrementoMasivo() {
             var resp = true;
             $('#accordion-fi .panel.panel-default').each(function (i, row) {
-                resp = validarConductaAnteriorNegativa($(row).find('input[name="txtConductaAnteriorNegativa"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtConductaAnteriorNegativa"]'), 0, 50);
                 if (!resp) {
                     $('a[href$="#factor-incremento"]').trigger('click');
                     if (!$('#factor-incremento #tab-fi-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fi-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarConductaAnteriorNegativa($(row).find('input[name="txtConductaAnteriorNegativa"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtConductaAnteriorNegativa"]'), 0, 50);
                     return false;
                 }
-                resp = validarObstaculizacionProcedimiento($(row).find('input[name="txtObstaculizacionProcedimiento"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtObstaculizacionProcedimiento"]'), 0, 50);
                 if (!resp) {
                     $('a[href$="#factor-incremento"]').trigger('click');
                     if (!$('#factor-incremento #tab-fi-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fi-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarObstaculizacionProcedimiento($(row).find('input[name="txtObstaculizacionProcedimiento"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtObstaculizacionProcedimiento"]'), 0, 50);
                     return false;
                 }
-                resp = validarIntencionalidad($(row).find('input[name="txtIntencionalidad"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtIntencionalidad"]'), 0, 50);
                 if (!resp) {
                     $('a[href$="#factor-incremento"]').trigger('click');
                     if (!$('#factor-incremento #tab-fi-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fi-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarIntencionalidad($(row).find('input[name="txtIntencionalidad"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtIntencionalidad"]'), 0, 50);
                     return false;
                 }
-                resp = validarOtroIncremento($(row).find('input[name="txtOtroIncremento"]'));
+                resp = validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 20);
                 if (!resp) {
                     $('a[href$="#factor-incremento"]').trigger('click');
                     if (!$('#factor-incremento #tab-fi-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fi-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarOtroIncremento($(row).find('input[name="txtOtroIncremento"]'));
+                    validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 20);
                     return false;
                 }
             });
