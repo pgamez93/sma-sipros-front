@@ -70,6 +70,18 @@ namespace Sipros.Models.Repository
                 throw;
             }
         }
+        public Boolean Delete(int procesoSancionId, int usuarioId)
+        {
+            try
+            {
+                return procesoSancionPersonaDal.Delete(procesoSancionId, usuarioId);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }

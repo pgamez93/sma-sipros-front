@@ -36,5 +36,7 @@ namespace Sipros.Models.IRepository
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
         /// <returns></returns>
         IList<ProcesoSancionPersonaDto> FetchAll(int procesoSancionId);
+
+        bool Delete(int procesoSancionId, int usuarioId);
     }
 }

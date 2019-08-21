@@ -3815,19 +3815,43 @@ namespace Sipros.Controllers
                 var hdnPersona = (int[])formCollection.GetValue("hdnPersona").ConvertTo(typeof(int[])); // Se genera un arreglo de entero del identificador de la persona.
                 var ddlTipoPersonaTamano = (byte[])formCollection.GetValue("ddlTipoPersonaTamano").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador tipo de tamaño.
                 var ddlSectorPersona = (byte[])formCollection.GetValue("ddlSectorPersona").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador del sector de la persona.
-                for (int i = 0; i < hdnPersona.Length; i++) // Se recorre el arreglo del identificador de persona.
+
+
+                if (procesoSancionPersonaRepository.Delete(procesoSancionId, SmaSeguridad.UserId))
                 {
-                    var procesoSancionPersona = procesoSancionPersonaRepository.Get(procesoSancionId, hdnPersona[i]); // Se obtiene un registro de la tabla ProcesoSancionPersona.
-                    if ((procesoSancionPersona.SectorPersonaId != ddlSectorPersona[i]) || (procesoSancionPersona.TipoPersonaTamanoId != ddlTipoPersonaTamano[i])) // Se ha modificado algún registro del formulario de la persona.
+                    for (int i = 0; i < hdnPersona.Length; i++) // Se recorre el arreglo del identificador de persona.
                     {
+                        //var procesoSancionPersona = procesoSancionPersonaRepository.Get(procesoSancionId, hdnPersona[i]); // Se obtiene un registro de la tabla ProcesoSancionPersona.
+
+                       /* var procesoSancionPersona = new ProcesoSancionPersonaDto();
                         procesoSancionPersona.SectorPersonaId = ddlSectorPersona[i]; // Se asocia el identificador del sector de la persona.
                         procesoSancionPersona.TipoPersonaTamanoId = ddlTipoPersonaTamano[i]; // Se asocia el tamaño de la persona.
                         procesoSancionPersona.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                         procesoSancionPersona.UsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario que realizó la acción.
+                        procesoSancionPersona.EstadoRegistroId = true; // estado activo
                         procesoSancionPersonaRepository.Update(procesoSancionPersona); // Se actualiza un registro de la tabla ProcesoSancionPersona.
+                        ActualizarProcesoSancionPersonaActividadEconomica(procesoSancionPersona.ProcesoSancionPersonaId, (i + 1), formCollection); // Se actualiza un registro de la tabla ProcesoSancionPersonaActividadEconomica.
+                        */
+
+                        var persona = LibreriaBaseSma.Servicios.Persona.GetPersonaById(hdnPersona[i]); // Se obtiene la información de la persona.
+                        var procesoSancionPersona = new ProcesoSancionPersonaDto // Se crea una instancia del objeto ProcesoSancionPersonaDto.
+                        {
+                            ProcesoSancionId = procesoSancionId, // Se asocia el identificador del procedimiento sancionatorio.
+                            SectorPersonaId = ddlSectorPersona[i], // Se asocia el identificador del sector de la persona.
+                            PersonaId = persona.PersonaId, // Se asocia el identificador de la persona.
+                            TipoPersonaTamanoId = ddlTipoPersonaTamano[i], // Se asocia el tamaño de la persona.
+                            RutTitular = persona.RutCompleto, // Se asocia el rut del titular.
+                            NombreTitular = persona.NombreRazonSocial, // Se asocia el nombre del titular.
+                            FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                            EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                            UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                        };
+
+                        procesoSancionPersona = procesoSancionPersonaRepository.Add(procesoSancionPersona); // Se actualiza un registro de la tabla ProcesoSancionPersona.
                         ActualizarProcesoSancionPersonaActividadEconomica(procesoSancionPersona.ProcesoSancionPersonaId, (i + 1), formCollection); // Se actualiza un registro de la tabla ProcesoSancionPersonaActividadEconomica.
                     }
                 }
+                
             }
             catch (Exception)
             {
