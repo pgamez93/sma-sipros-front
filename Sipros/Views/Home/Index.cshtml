@@ -530,11 +530,12 @@
                 });
             });
 
-            function setearFechas(fechas) {
+            function setearFechas(data) {
+                var fechas = data.sancionFechas;
                 var dataSource = [];
                 for (var i = 0, len = fechas.length; i < len; i++) {
                     var date;
-                    if (fechas[i].FechaRegistro != null) {
+                    if (fechas[i] != null && fechas[i].FechaRegistro != null) {
                         date = new Date(parseInt(fechas[i].FechaRegistro.substr(6)));
                         dataSource.push({
                             id: i,
@@ -545,8 +546,9 @@
                         });
                     }
                 }
-                //var maxFecha = new Date(parseInt(fechas[fechas.length-1].FechaRegistro.substr(6)));
+                var maxFecha = new Date(parseInt(data.dateNow.substr(6)));
                 //$('#calendar').data("calendar").setMaxDate(new Date(maxFecha.getFullYear(), (maxFecha.getMonth()), maxFecha.getDate() + 1));
+                $('#calendar').data("calendar").setMinDate(maxFecha);
                 $("#calendar").data("calendar").setDataSource(dataSource);
             }
             function getFechasCalendario() {
@@ -556,8 +558,7 @@
                     traditional: true,
                     data: { },
                     success: function (data) {
-                        console.log(data);
-                        setearFechas(data.sancionFechas);
+                        setearFechas(data);
                     }
                 });
             };
@@ -565,7 +566,7 @@
                 $('#calendar').calendar({
                     enableContextMenu: true,
                     enableRangeSelection: false,
-                    minDate: new Date(1980,01,01),
+                    //minDate: new Date(1980,01,01),
                     language: 'es',
                     mouseOnDay: function (e) {
                         if (e.events.length > 0) {

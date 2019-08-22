@@ -243,32 +243,38 @@ namespace Sipros.Controllers
                         var values = new object();
                         if (obj.FechaLimitePDC != null)
                         {
-                            values = new
+                            if (obj.FechaLimitePDC > DateTime.Now)
                             {
-                                FechaRegistro = obj.FechaLimitePDC,
-                                id = obj.ProcesoSancionId,
-                                Titulo = "Fecha Límite PDC (Aprobación o Rechazo)",
-                                Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
-                            };
-
+                                values = new
+                                {
+                                    FechaRegistro = obj.FechaLimitePDC,
+                                    id = obj.ProcesoSancionId,
+                                    Titulo = "Fecha Límite PDC (Aprobación o Rechazo)",
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                };
+                                data[count] = values;
+                                count++;
+                            }
                         }
                         else if (obj.FechaLimiteDictamen != null)
                         {
-                            values = new
+                            if (obj.FechaLimiteDictamen > DateTime.Now)
                             {
-                                FechaRegistro = obj.FechaLimiteDictamen,
-                                id = obj.ProcesoSancionId,
-                                Titulo = "Fecha Límite Dictamen",
-                                Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
-                            };
+                                values = new
+                                {
+                                    FechaRegistro = obj.FechaLimiteDictamen,
+                                    id = obj.ProcesoSancionId,
+                                    Titulo = "Fecha Límite Dictamen",
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                };
+                                data[count] = values;
+                                count++;
+                            }
                         }
-                        data[count] = values;
-                        count++;
                     }
-
                 }
 
-                var result = new { Success = "True", sancionFechas = data };
+                var result = new { Success = "True", sancionFechas = data, dateNow = DateTime.Now.AddDays(-1) };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
