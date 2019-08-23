@@ -82,6 +82,7 @@ namespace DataAccessLayer
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                Debug.WriteLine(ex);
                 throw;
             }
         }
@@ -99,6 +100,35 @@ namespace DataAccessLayer
                 {
                     return ctx.ProcesoSancionPersona.Where(p => p.ProcesoSancionId == procesoSancionId && p.EstadoRegistroId).ToList().ToDTOs();
                 }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public Boolean Delete(int procesoSancionId, int usuarioId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    var listado = ctx.ProcesoSancionPersona.Where(r => r.ProcesoSancionId == procesoSancionId && r.EstadoRegistroId).ToList();
+                    if (listado.Count > 0) // Existen registros.
+                    {
+                        foreach (var item in listado) // Se recorre el listado.
+                        {
+                            item.FechaRegistro = DateTime.Now;
+                            item.EstadoRegistroId = false;
+                            item.UsuarioId = usuarioId;
+                            ctx.Entry(item).State = EntityState.Modified;
+                            ctx.SaveChanges();
+                        }
+                    }
+                }
+
+                return true;
             }
             catch (Exception ex)
             {
