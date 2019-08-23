@@ -10,6 +10,7 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
+using DataTransferObject.Dto;
 
 namespace Sipros.Controllers
 {
@@ -40,7 +41,12 @@ namespace Sipros.Controllers
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3);
                 ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId);
                 if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })))
-                    ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
+                {
+
+                    IList<SPS_PanelControlSancionatorio_ResultDto> listControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
+                    ViewBag.ListadoControlPlazos = listControlPlazos;
+                    //calendario(listControlPlazos);
+                }
                 return View();
             }
             catch (Exception ex)
@@ -49,6 +55,47 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+      /*  private void calendario(IList<SPS_PanelControlSancionatorio_ResultDto> listControlPlazos)
+        {
+
+            Debug.WriteLine("COUNT : " + listControlPlazos.Count);
+            if (listControlPlazos.Any()){
+                var data = new object[listControlPlazos.Count];
+                var count = 0;
+                foreach (SPS_PanelControlSancionatorio_ResultDto obj in listControlPlazos)
+                {
+                    Debug.WriteLine("COUNT ITERA: " + count);
+                    var values = new object();
+                    if (obj.FechaLimitePDC != null)
+                    {
+                        values = new
+                        {
+                            fecha = obj.FechaLimitePDC,
+                            id = obj.ProcesoSancionId,
+                            titulo = "Formulacion de Cargos"
+                            detalle = "";
+                        };
+
+                    }else if(obj.FechaLimiteDictamen != null)
+                    {
+                        values = new
+                        {
+                            fecha = obj.FechaLimitePDC,
+                            id = obj.ProcesoSancionId,
+                            titulo = "Formulacion de Cargos"
+                        };
+                    }
+                    Debug.WriteLine("OBJETO: " + values.ToString());
+                    data[count] = values;
+                    count++;
+                }
+
+                Debug.WriteLine("TEST PRINT OBJECT");
+                Debug.WriteLine(data.ToString());
+                   
+            }
+        } */
 
         /// <summary>
         /// Acción que retorna el glosario del sistema.
@@ -176,6 +223,69 @@ namespace Sipros.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
+
+        /// <summary>
+        /// Función que retorna una bitácora de hitos asociados a un proceso sancionatorio determinado.
+        /// </summary>
+        /// <returns></returns>
+        [AnonimoSma, HttpPost]
+        public JsonResult ObtenerFechaCalendario()
+        {
+            try
+            {
+                IList<SPS_PanelControlSancionatorio_ResultDto> listControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
+                var data = new object[listControlPlazos.Count];
+                if (listControlPlazos.Any())
+                {
+                    var count = 0;
+                    foreach (SPS_PanelControlSancionatorio_ResultDto obj in listControlPlazos)
+                    {
+                        var values = new object();
+                        if (obj.FechaLimitePDC != null)
+                        {
+                            if (obj.FechaLimitePDC > DateTime.Now)
+                            {
+                                values = new
+                                {
+                                    FechaRegistro = obj.FechaLimitePDC,
+                                    id = obj.ProcesoSancionId,
+                                    Titulo = "Fecha Límite PDC (Aprobación o Rechazo)",
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                };
+                                data[count] = values;
+                                count++;
+                            }
+                        }
+                        else if (obj.FechaLimiteDictamen != null)
+                        {
+                            if (obj.FechaLimiteDictamen > DateTime.Now)
+                            {
+                                values = new
+                                {
+                                    FechaRegistro = obj.FechaLimiteDictamen,
+                                    id = obj.ProcesoSancionId,
+                                    Titulo = "Fecha Límite Dictamen",
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                };
+                                data[count] = values;
+                                count++;
+                            }
+                        }
+                    }
+                }
+
+                var result = new { Success = "True", sancionFechas = data, dateNow = DateTime.Now.AddDays(-1) };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+           
+        }
+        //}
         #endregion
     }
 }

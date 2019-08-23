@@ -61,6 +61,26 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna una bitácora de hitos asociados a un proceso sancionatorio determinado.
+        /// </summary>
+        /// <returns></returns>
+        public IList<ProcesoSancionBitacoraDto> FetchAllByHito()
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.ProcesoSancionBitacora.Where(b => b.Hito && b.EstadoRegistroId).ToDTOs();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Obtiene un proceso sancion bitacora segun el id de proceso sancion, titulo, hito= true, estadoRegistro true
         /// </summary>
         /// <param name="procesoSancionId">Id proceso sancion </param>
