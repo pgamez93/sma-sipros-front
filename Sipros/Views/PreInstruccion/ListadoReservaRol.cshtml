@@ -313,14 +313,14 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $('.aLiberarRol').click(function () {
-            var fila = $(this).parent().parent().parent().parent().parent();
+            var fila = $(this).closest('tr');
             $('#frmLiberarRol').find('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
             $('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
             $('#bExpediente').text(fila.find("input[name='hdnExpediente']").val());
             $('#modelLiberarRol').modal();
         });
         $('.aExtenderTiempo').click(function () {
-            var fila = $(this).parent().parent().parent().parent().parent();
+            var fila = $(this).closest('tr');
             $('#frmExtenderTiempoReserva').find('#hdnPreInstruccion').val(fila.find("input[name='hdnPreInstruccionId']").val());
             $('#bEtExpediente').text(fila.find("input[name='hdnExpediente']").val());
             $('#modalExtenderTiempo').modal();
