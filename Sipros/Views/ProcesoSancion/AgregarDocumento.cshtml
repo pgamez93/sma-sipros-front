@@ -425,7 +425,28 @@
                 return true;
             }
         }
+
+        function getTypeNotification() {
+            console.log('asjkdhasjkdhasjdhshdjaskdhkjh');
+            try{
+                $.ajax({
+                    url: '/ProcesoSancion/GetTypeNotification',
+                    type: 'POST',
+                    data: {  },
+                    success: function (data) {
+                        console.log(data);
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DGI.");
+                    }
+                });
+            } catch (error) {
+
+            }
+        }
+
         $('#ddlTipoDocumento').change(function () {
+            getTypeNotification();
             switch ($(this).val()) {
                 case "2": // PDC Presentación
                     $('#divAsistenciaTitular').show('slow');

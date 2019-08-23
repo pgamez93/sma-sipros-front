@@ -45,6 +45,8 @@ namespace Sipros.Controllers
         private ICircunstanciaValorSeriedad circunstanciaValorSeriedadRepository = new RCircunstanciaValorSeriedad();
         private IBeneficioEconomicoCategoria beneficioEconomicoCategoriaRepository = new RBeneficioEconomicoCategoria();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
+        private IProcesoSancionTipoNotificacion procesoSancionTipoNotificacion = new RProcesoSancionTipoNotificacion();
+
         #endregion
 
         #region ActionResult
@@ -295,6 +297,8 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+       
 
         /// <summary>
         /// Función que retorna un formulario para editar un documento de un proceso sancionatorio determinado.
@@ -1019,6 +1023,22 @@ namespace Sipros.Controllers
             {
                 IProcesoSancionBitacora procesoSancionBitacoraRepository  = new RProcesoSancionBitacora(); // Se crea una instancia al repositorio de la tabla ProcesoSancionBitacora.
                 var result = new { Success = "True", sancionFechas = procesoSancionBitacoraRepository.FetchAllByHito(id) };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [AnonimoSma, HttpPost]
+        public ActionResult GetTypeNotification()
+        {
+            try
+            {
+                var result = new { Success = "True", procesoSancionTipoNotificacion = procesoSancionTipoNotificacion.GetAllActive() };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
