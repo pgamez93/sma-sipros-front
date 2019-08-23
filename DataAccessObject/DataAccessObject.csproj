@@ -326,6 +326,9 @@
     <Compile Include="ProcesoSancionInstrumento.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="ProcesoSancionNotificacion.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="ProcesoSancionPersona.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
@@ -348,6 +351,9 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ProcesoSancionTipoFecha.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ProcesoSancionTipoNotificacion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ProcesoSancionUnidadFiscalizable.cs">
