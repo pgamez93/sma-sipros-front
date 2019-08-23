@@ -34,7 +34,7 @@
                                         <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-clock-o"></i> Control de Plazos (@listadoControlPlazos.Count())</a></li>
                                     }
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
-                                    <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i>Calandario</a></li>
+                                    <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
                                     <div id="pre-instrucciones" class="tab-pane fade in active">
@@ -494,6 +494,7 @@
     </div>
     <script type="text/javascript">
         $(document).ready(function () {
+            var fechaActual = new Date();
             var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
             $('[data-toggle="tooltip"]').tooltip();
             $('#notificaciones').on("click", "a", function () {
@@ -566,7 +567,7 @@
                 $('#calendar').calendar({
                     enableContextMenu: true,
                     enableRangeSelection: false,
-                    //minDate: new Date(1980,01,01),
+                    minDate: new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActual.getDate()),
                     language: 'es',
                     mouseOnDay: function (e) {
                         if (e.events.length > 0) {
