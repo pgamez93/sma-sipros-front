@@ -1034,7 +1034,7 @@ namespace Sipros.Controllers
         }
 
         [AnonimoSma, HttpPost]
-        public ActionResult GetTypeNotification()
+        public ActionResult GetTypeNotifications()
         {
             try
             {

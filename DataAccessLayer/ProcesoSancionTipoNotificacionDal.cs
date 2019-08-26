@@ -36,7 +36,7 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionTipoNotificacion.Where(a => a.EstadoRegistro.Equals(1)).ToList().ToDTOs();
+                    return ctx.ProcesoSancionTipoNotificacion.Where(a => a.EstadoRegistro.Equals(true)).ToList().ToDTOs();
                 }
             }
             catch (Exception ex)

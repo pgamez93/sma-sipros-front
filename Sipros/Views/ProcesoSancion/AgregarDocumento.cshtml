@@ -164,26 +164,9 @@
                                 </div>
                                 <div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
                                     @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
+                                   
+
+                                   
                                 </div>
                                 <div class="form-group">
                                     @Html.Label("txtFechaDocumento", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
@@ -427,14 +410,59 @@
         }
 
         function getTypeNotification() {
-            console.log('asjkdhasjkdhasjdhshdjaskdhkjh');
+            console.log('test');
+            /*
+                               <div class="col-sm-2">
+                                       <div class="radio radio-inline">
+                                           <label>
+                                               <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
+                                               <span class="cr">
+                                                   <i class="cr-icon fa fa-check"></i>
+                                               </span>
+                                           </label>
+                                       </div>
+                                   </div>
+                               */
             try{
                 $.ajax({
-                    url: '/ProcesoSancion/GetTypeNotification',
+                    url: '/ProcesoSancion/GetTypeNotifications',
                     type: 'POST',
                     data: {  },
                     success: function (data) {
                         console.log(data);
+                        if (data.Success) {
+                            $('#divTipoNotificacionFdC').html('<label class="col-sm-5 control-label" for="rdoTipoNotificacion">Tipo de Notificación</label>');
+                            /*$('#divTipoNotificacionFdC').append('<div id="div1" class="col-sm-2" />');
+                            $('#div1').append('<div id="div2" class="radio radio-inline" />');
+                            $('#div2').html(`                                    
+                                           <label>
+                                               <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
+                                               <span class="cr">
+                                                   <i class="cr-icon fa fa-check"></i>
+                                               </span>
+                                           </label>`);*/
+
+                            for (var i = 0; data.procesoSancionTipoNotificacion.length > i; i++) {
+                                $('#divTipoNotificacionFdC').append('<div id="div1'+i+'" class="col-sm-2" />');
+                                $('#div1'+i).append('<div id="div2'+i+'" class="radio radio-inline" />');
+                                $('#div2'+i).html(`
+                                           <label>
+                                               <input name="rdoTipoNotificacion" type="radio" value= "`+data.procesoSancionTipoNotificacion[i].ProcesoSancionTipoNotificacionId+`" > `+data.procesoSancionTipoNotificacion[i].GlosaTipoNotificacionFdC+`
+                                               <span class="cr">
+                                                   <i class="cr-icon fa fa-check"></i>
+                                               </span>
+                                           </label>`);
+                                //$('#divTipoNotificacionFdC').append('<div id="div1'+i+'" class="col-sm-2" />');
+                                //$('#div1'+i).append('<div id="div2'+i+'" class="radio radio-inline" />');
+                               
+                                //$('#div2'+i).append('<label id="lab'+i+'"></label>');
+                               //$('#lab'+i).append('<input name="rdoTipoNotificacion" type="radio" value="'+data.procesoSancionTipoNotificacion[i].ProcesoSancionTipoNotificacionId+'" />');
+                                //$('#lab'+i).append(data.procesoSancionTipoNotificacion[i].GlosaTipoNotificacionFdC);
+                                //$('#lab'+i).append('<span id="span'+i+'" class="cr"></span>');
+                                //$('#span'+i).append('<i class="cr-icon fa fa-check"></i>');
+                            }
+                        }
+
                     },
                     error: function (e) {
                         mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DGI.");
