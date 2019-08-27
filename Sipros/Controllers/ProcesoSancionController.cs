@@ -251,12 +251,15 @@ namespace Sipros.Controllers
                 var procesoSancion = procesoSancionRepository.Resumen(id); // Se obtiene un resumen del proceso sancionatorio.
                 ViewBag.ddlTipoDocumento = new SelectList(ObtenerListadoDocumentoDisponible(procesoSancion.Estado.EstadoId, procesoSancion.ProcesoSancion.ProcesoSancionId), "ProcesoSancionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documento.
                 ViewBag.OrdenDocumento = procesoSancionDocumentoRepository.ObtenerProximoOrden(id); // Se obtiene el orden del nuevo documento.
-                if (procesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis) // Estado del Sancionatorio PdC en análisis.
+                if (procesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis) // Estado del Sancionatorio PdC en análisis. (El código va sin tildes po favoooo)
                 {
                     procesoSancion = procesoSancionRepository.ResumenCompleto(id); // Se obtiene el resumen completo del sancionatorio.
                     ViewBag.NumeroSancionatorio = ObtenerExpedienteDisponibleProgramaCumplimiento(); // Se optiene el próximo número de sancionatorio de programa de cumplimiento.
                 }
                 ViewBag.ExisteModeloSancionatorio = modeloSancionRepository.Exists(id, procesoSancionVersionRepository.GetByProcesoSancionId(id).ProcesoSancionVersionId); // Se valida que exista un modelo sancionatorio asociado al proceso sancionatorio.
+
+                ViewBag.selTipoNotificacionPS = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
+
                 return View(procesoSancion); // Se énvía la información del proceso sancionatorio al formulario.
             }
             catch (Exception ex)
@@ -448,6 +451,7 @@ namespace Sipros.Controllers
                 ViewBag.ListadoSectorPersona = new SelectList(LibreriaBaseSma.Servicios.Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre"); // Se genera un dropdownlist del sector de la persona.
                 ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica(); // Se genera un dropdownlist de la actividad económica.
                 ViewBag.ListadoTipoPersonaTamano = LibreriaBaseSma.Servicios.Persona.FetchAllTipoPersonaTamano(); // Se genera un dropdownlist del tamaño de persona.
+                
                 return View(procesoSancion);
             }
             catch (Exception ex)
@@ -1801,6 +1805,37 @@ namespace Sipros.Controllers
                 throw;
             }
         }
+
+        private string DetalleTipoNotifBitacoraSancion(int id)
+        {
+
+            string response ="";
+            switch (id)
+            {
+                case 1:
+                    response = "Se notifica al titular personalmente que la SMA ha formulado cargos en su contra.";
+                    break;
+
+                case 2:
+                    response = "Se notifica al titular mediante carta certificada que la SMA ha formulado cargos en su contra.";
+
+                    break;
+
+                case 3:
+                    response = "Se notifica al titular mediante el diario oficial que la SMA ha formulado cargos en su contra.";
+                    break;
+
+                case 4:
+                    response = "Se notifica al titular mediante correo electronico que la SMA ha formulado cargos en su contra.";
+                    break;
+
+                default:
+                    response = "default switch";
+                    break;
+            }
+
+            return response;
+        }
         
         /// <summary>
         /// Método que se encarga de actualizar un estado de un proceso sancionatorio al subir un documento que marque un hito en el mismo.
@@ -1821,12 +1856,18 @@ namespace Sipros.Controllers
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
                         DateTime fechaLimiteDictamen; // Se declara fecha a utilizar.
                         var fechaNotificacionFdC = fechaDocumento; // Se declara la fecha de notificación de la formulación de cargos.
-                        var tipoNotificacionFdC = Convert.ToBoolean(formCollection["rdoTipoNotificacion"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
-                        if (!tipoNotificacionFdC) // Notificación Carta Certificada.
+                        //var tipoNotificacionFdC = Convert.ToBoolean(formCollection["rdoTipoNotificacion"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
+                        var tipoNotificacionFdC = Convert.ToInt32(formCollection["selTipoNotificacionPS"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
+                        if (tipoNotificacionFdC == 2) // Notificación Carta Certificada.
                             fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaDocumento, 3); // Al ser carta certificada, se añaden 3 días habiles adicionales.
-                        IngresarProcesoSancionCuestionatorio(procesoSancionDto.ProcesoSancionId, (byte) EnumProcesoSancionCuestionario.NotificacionFormulacionCargos, procesoSancionVersion.ProcesoSancionVersionId, tipoNotificacionFdC); // Se ingresa un nuevo registro en la tabla registro en la tabla ProcesoSancionCuestionario.
+
+                        if(tipoNotificacionFdC == 3 || tipoNotificacionFdC == 4) // Notificación Diario oficial o Correo electronico
+                            fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaDocumento, 1); // Al ser carta certificada, se añaden 3 días habiles adicionales.
+
+                        //IngresarProcesoSancionCuestionatorio(procesoSancionDto.ProcesoSancionId, (byte) EnumProcesoSancionCuestionario.NotificacionFormulacionCargos, procesoSancionVersion.ProcesoSancionVersionId, tipoNotificacionFdC); // Se ingresa un nuevo registro en la tabla registro en la tabla ProcesoSancionCuestionario. (Se comenta por ya no aplica)
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionFdC); // Se ingresa la fecha de la notificación de la formulación de cargos.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", String.Format("Se notifica al titular {0} que la SMA ha formulado cargos en su contra.", tipoNotificacionFdC ? "personalmente" : "a través de carta certificada"), true); // Se genera una bitácora en el proceso sancionatorio.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true); // Se genera una bitácora en el proceso sancionatorio.
+                        //IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", String.Format("Se notifica al titular que la SMA ha formulado cargos en su contra mediente {0}.",procesoSancionTipoNotificacion.GetById(tipoNotificacionFdC).GlosaTipoNotificacionFdC ), true); // Se genera una bitácora en el proceso sancionatorio.
                         fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 10); // Se genera la fecha límite de presentación del programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.

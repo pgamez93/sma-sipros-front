@@ -163,9 +163,11 @@
                                     </div>
                                 </div>
                                 <div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
-                                    @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                    @Html.Label("selTipoNotificacionPS", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
                                    
-
+                                    <div class="col-sm-7">
+                                        @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control" })
+                                    </div>
                                    
                                 </div>
                                 <div class="form-group">
@@ -418,9 +420,9 @@
                     success: function (data) {
                         console.log(data);
                         if (data.Success) {
-                            $('#divTipoNotificacionFdC').html('<label class="col-sm-5 control-label" for="selTipoNotificacionPS">Tipo de Notificación</label>');
-                            $('#divTipoNotificacionFdC').append('<div id="divTipoNotificacionPS" class="col-sm-7" />');
-                            $('#divTipoNotificacionPS').append('<select class="form-control" id="selTipoNotificacionPS" />');
+                            //$('#divTipoNotificacionFdC').html('<label class="col-sm-5 control-label" for="selTipoNotificacionPS">Tipo de Notificación</label>');
+                           // $('#divTipoNotificacionFdC').append('<div id="divTipoNotificacionPS" class="col-sm-7" />');
+                            //$('#divTipoNotificacionPS').append('<select class="form-control" id="selTipoNotificacionPS" onchange="selectTypeNotificaction()" />');
                             for (var i = 0; data.procesoSancionTipoNotificacion.length > i; i++) {
                                 $("#selTipoNotificacionPS").append('<option value=' + data.procesoSancionTipoNotificacion[i].ProcesoSancionTipoNotificacionId + '>' + data.procesoSancionTipoNotificacion[i].GlosaTipoNotificacionFdC + '</option>');
                             }
@@ -437,7 +439,7 @@
         }
 
         $('#ddlTipoDocumento').change(function () {
-            getTypeNotification();
+            
             switch ($(this).val()) {
                 case "2": // PDC Presentación
                     $('#divAsistenciaTitular').show('slow');
@@ -463,6 +465,7 @@
                     $('#divFechaTerminoProbatorio').show('slow');
                     break;
                 case "34": // Notificación Formulación de Cargos
+                   // getTypeNotification();
                     $('#infoNotificacionFdC').removeClass('hidden');
                     $('#divTipoNotificacionFdC').show('slow');
                     break;
@@ -583,19 +586,6 @@
             }
             return resp;
         }
-        $("input[id='selTipoNotificacionPS']").change( function () {
-            console.log('changeando');
-            if ($(this).val() === 1) {
-                $('#lblFechaDocumento').text('Fecha Documento');
-            } else if ($(this).val() === 2) {
-                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
-            } else if($(this).val() === 3){
-                $('#lblFechaDocumento').text('Fecha del Diario Oficial');
-            } else if ($(this).val() === 4) {
-                $('#lblFechaDocumento').text('Fecha del correo electrónico');
-            }
-        });
-
         $("input[name='rdoBifurcarSancionatorio']").change(function () {
             if ($(this).val() === "True")
                 $('#divInfraccionBifurcarSancionatorio').show('slow');
@@ -621,4 +611,16 @@
             }
         }).on('filecleared', function (event) {});
     });
+
+    function selectTypeNotificaction () {
+        if (document.getElementById("selTipoNotificacionPS").value == 1) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha Documento';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 2) {
+            document.getElementById('lblFechaDocumento').textContent = 'Llegada a Oficina de Correos que corresponda';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 3) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del Diario Oficial';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 4) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del correo electrónico' ;
+        }
+    }
 </script>
