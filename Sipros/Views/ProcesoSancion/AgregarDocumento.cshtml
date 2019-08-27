@@ -166,7 +166,7 @@
                                     @Html.Label("selTipoNotificacionPS", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
                                    
                                     <div class="col-sm-7">
-                                        @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control" })
+                                        @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
                                     </div>
                                    
                                 </div>
@@ -411,33 +411,6 @@
             }
         }
 
-        function getTypeNotification() {
-            try{
-                $.ajax({
-                    url: '/ProcesoSancion/GetTypeNotifications',
-                    type: 'POST',
-                    data: {  },
-                    success: function (data) {
-                        console.log(data);
-                        if (data.Success) {
-                            //$('#divTipoNotificacionFdC').html('<label class="col-sm-5 control-label" for="selTipoNotificacionPS">Tipo de Notificación</label>');
-                           // $('#divTipoNotificacionFdC').append('<div id="divTipoNotificacionPS" class="col-sm-7" />');
-                            //$('#divTipoNotificacionPS').append('<select class="form-control" id="selTipoNotificacionPS" onchange="selectTypeNotificaction()" />');
-                            for (var i = 0; data.procesoSancionTipoNotificacion.length > i; i++) {
-                                $("#selTipoNotificacionPS").append('<option value=' + data.procesoSancionTipoNotificacion[i].ProcesoSancionTipoNotificacionId + '>' + data.procesoSancionTipoNotificacion[i].GlosaTipoNotificacionFdC + '</option>');
-                            }
-                        }
-
-                    },
-                    error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DGI.");
-                    }
-                });
-            } catch (error) {
-
-            }
-        }
-
         $('#ddlTipoDocumento').change(function () {
             
             switch ($(this).val()) {
@@ -465,7 +438,6 @@
                     $('#divFechaTerminoProbatorio').show('slow');
                     break;
                 case "34": // Notificación Formulación de Cargos
-                   // getTypeNotification();
                     $('#infoNotificacionFdC').removeClass('hidden');
                     $('#divTipoNotificacionFdC').show('slow');
                     break;

@@ -147,8 +147,11 @@ namespace Sipros.Controllers
                 if (SmaHelper.ValidarAccesoProcesoSancion(id) && procesoSancion.ProcesoSancionEstadoId == (byte) EnumProcesoSancionEstado.FormulaciónDeCargos) // Se valida que el usuario pueda interactuar en el sancionatorio en estado formulación de cargos.
                 {
                     var fechaFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la última fecha de formulación de cargos.
-                    if (fechaNotificacionFdC == null && (Diccionario.GetDiaHabil(Convert.ToDateTime(fechaFdC), DateTime.Now, 0) > 2)) // Se verificar que no exista fecha de notificacion formulación de cargos y hayan transcurridos 2 días habiles desde la formulación de cargos.
+                    if (fechaNotificacionFdC == null && (Diccionario.GetDiaHabil(Convert.ToDateTime(fechaFdC), DateTime.Now, 0) > 2))   // Se verificar que no exista fecha de notificacion formulación de cargos y hayan transcurridos 2 días habiles desde la formulación de cargos.
+                    {
                         TempData["ModalNotificacionFdC"] = true; // Se muestra modal que pregunta la existencia del documento de notificación de formulación de cargos.
+                        ViewBag.selTipoNotificacionPS = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
+                    }
                     var fechaLimitePdc = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte) EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha limite para presentar el programa de cumplimiento.
                     if (fechaLimitePdc != null && fechaLimitePdc.Value.Date < DateTime.Now.Date) // Se ha excedido el tiempo para presentar el programa de cumplimiento.
                     {
@@ -257,7 +260,6 @@ namespace Sipros.Controllers
                     ViewBag.NumeroSancionatorio = ObtenerExpedienteDisponibleProgramaCumplimiento(); // Se optiene el próximo número de sancionatorio de programa de cumplimiento.
                 }
                 ViewBag.ExisteModeloSancionatorio = modeloSancionRepository.Exists(id, procesoSancionVersionRepository.GetByProcesoSancionId(id).ProcesoSancionVersionId); // Se valida que exista un modelo sancionatorio asociado al proceso sancionatorio.
-
                 ViewBag.selTipoNotificacionPS = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
 
                 return View(procesoSancion); // Se énvía la información del proceso sancionatorio al formulario.
@@ -948,6 +950,7 @@ namespace Sipros.Controllers
                 var procesoSancion = procesoSancionRepository.GetById(hdnProcesoSancion); // Se obtiene un registro de la tabla ProcesoSancion.
                 IngresarProcesoSancionDocumento(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, Convert.ToDateTime(formCollection["txtFechaNotificacionFdC"].Trim()), formCollection["txtNombreNotificacionFdC"].Trim(), null, null, flDocumentoNotificacionFdC); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
                 CambiarEstadoSancionatorio(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, Convert.ToDateTime(formCollection["txtFechaNotificacionFdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
+                ViewBag.selTipoNotificacionPS = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
                 return RedirectToAction("Ficha", new { id = hdnProcesoSancion }); // Redirecciona a la ficha del proceso sancionatorio.
             }
             catch (Exception ex)
