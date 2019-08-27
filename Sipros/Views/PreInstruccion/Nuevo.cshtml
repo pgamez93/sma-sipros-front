@@ -89,7 +89,7 @@
                                                     <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (0)</a></li>
                                                     <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (0)</a></li>
                                                     <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (0)</a></li>
-                                                    <li><a data-toggle="tab" href="#enCurso"><i class="fa fa-beer"></i> Antecedentes en Curso (0)</a></li>
+                                                    <li><a data-toggle="tab" href="#enCurso"><i class="fa fa-file-o"></i> Antecedentes en Curso (0)</a></li>
                                                 </ul>
                                                 <div class="tab-content responsive">
                                                     <div id="denuncia" class="tab-pane fade in active">
@@ -165,8 +165,8 @@
                                                                 <tr>
                                                                     <th>#</th>
                                                                     <th>Tipo de Antecedente</th>
-                                                                    <th>Expediente</th>
-                                                                    <th>Estado</th>
+                                                                    <th>Expediente/Nombre</th>
+                                                                    <th>Asociado a</th>
                                                                     <th>Detalle</th>
                                                                 </tr>
                                                             </thead>
@@ -201,6 +201,8 @@
         var urlFichaProcesoFiscalizacion = '@Url.Action("ProcesoFiscalizacion", "Ficha")';
         var urlAntecedente = '@Url.Action("ObtenerAntecedentePorUnidadFiscalizableId", "PreInstruccion")';
         var urlUnidadFiscalizable = '@Url.Action("GetUnidadFiscalizableById", "UnidadFiscalizable")';
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
         $('.btnAgregarUnidadFiscalizable').click(function () {
             $('#mBuscarUnidadFiscalizable').modal();
         });
@@ -320,20 +322,6 @@
                 });
             }
         }
-
-        // Reporte seguimiento
-
-        function validarReporteSeguimiento(ReporteId) {
-            var resp = true, arregloReporte = obtenerReporteSeguimientoId();
-            var found = arregloReporte.some(function (id) {
-                return id === String(ReporteId);
-            });
-            if (found) {
-                resp = false;
-            }
-            return resp;
-        }
-
         function obtenerReporteSeguimientoId() {
             var reporteId = [];
             if ($('#tblReporteSeguimiento tbody').find('tr').length) {
@@ -345,6 +333,16 @@
             }
             return reporteId;
         }
+        function validarReporteSeguimiento(reporteId) {
+            var resp = true, arregloReporte = obtenerReporteSeguimientoId();
+            var found = arregloReporte.some(function (id) {
+                return id === String(reporteId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
 
         function numeracionReporteSeguimiento() {
             var contador = 0;
@@ -354,7 +352,6 @@
                 });
             }
         }
-
         function numeracionReporteEnCurso() {
             var contador = 0;
             if ($('#tblEnCurso tbody').find('tr').length) {
@@ -363,9 +360,30 @@
                 });
             }
         }
+        function textoEstadoTablaEnCurso(preInstruccion, procesoSancion) {
+            var texto = [];
+            if (preInstruccion != null && preInstruccion != undefined) {
+                texto.push("Pre-Instrucción");
+            } if (procesoSancion != null && procesoSancion != undefined) {
+                texto.push("Procedimiento Sancionatorio");
+            }
+            return texto.join(" y ");
+        }
+        function generarEnlaceTablaEnCurso(preInstruccion, procesoSancion) {
+            var html = "<ul class='fa-ul' style='margin-left: 0;'>";
 
-        /// Reporte seguimiento.
-
+            if (preInstruccion != null && preInstruccion != undefined) {
+                $.each(preInstruccion.split(","), function (key, val) {
+                    html += "<li><a href='" + urlFichaPreInstruccion + "/" + val + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></li>";
+                });
+            } if (procesoSancion != null && procesoSancion != undefined) {
+                $.each(procesoSancion.split(","), function (key, val) {
+                    html += "<li><a href='" + urlFichaProcesoSancion + "/" + val + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></li>";
+                });
+            }
+            html += "</ul>";
+            return html;
+        }
         function agregarAntecedente(unidadFiscalizableId) {
             $.ajax({
                 url: urlAntecedente,
@@ -373,9 +391,8 @@
                 data: { id: unidadFiscalizableId },
                 async: false,
                 success: function (data) {
-                    console.log(data);
                     if (data.Success === "True") {
-                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional, htmlReporteSeguimiento, htmlEnCurso;
+                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional = "", htmlReporteSeguimiento = "", htmlEnCurso = "";
                         if (data.listadoAntecedente != null && data.listadoAntecedente.length > 0) {
                             $.each(data.listadoAntecedente, function (j, antecedente) {
                                 if (antecedente.Tipo === "DEN") {
@@ -424,7 +441,6 @@
                                         htmlMedidaProvisional = "";
                                     }
                                 }
-
                                 if (antecedente.Tipo === "SSA") {
                                     if (validarReporteSeguimiento(antecedente.AntecedenteId)) {
                                         htmlReporteSeguimiento += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
@@ -438,50 +454,27 @@
                                         htmlReporteSeguimiento += "</tr>";
                                         $('#tblReporteSeguimiento tbody').append(htmlReporteSeguimiento);
                                         numeracionReporteSeguimiento();
-
                                         htmlReporteSeguimiento = "";
                                     }
                                 }
-                                if ((antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) || (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null)) {
-
-                                    htmlEnCurso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";;
+                                if ((antecedente.PreInstruccionId != null && antecedente.PreInstruccionId != undefined) || (antecedente.ProcesoSancionId != null && antecedente.ProcesoSancionId != undefined)) {
+                                    htmlEnCurso += "<tr unidadfiscalizable='" + unidadFiscalizableId + "'>";;
                                     htmlEnCurso += "<td></td>";
                                     htmlEnCurso += "<td>" + nombreTipoReporte(antecedente.Tipo) + "</td>";
-                                    htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente != "" ? antecedente.Expediente : 'No aplica') + "</td>";
-                                    if (antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) {
-                                        htmlEnCurso += "<td>Pre-Instrucción</td>";
-                                    } else if (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null) {
-                                        htmlEnCurso += "<td>Procedimiento Sancionatorio</td>";
-                                    } else  {
-                                        htmlEnCurso += "<td>No</td>";
-                                    }
-
-                                    
-                                    // Validar si es preInstruccion o procesoSancion
-
-                                    if (antecedente.preInstruccionId != 0 && antecedente.preInstruccionId != null) {
-                                        htmlEnCurso += "<td><a href = '/PreInstruccion/Ficha/" + antecedente.preInstruccionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
-
-                                    } else if (antecedente.procesoSancionId != 0 && antecedente.procesoSancionId != null) {
-                                        htmlEnCurso += "<td><a href = '/ProcesoSancion/Ficha/" + antecedente.procesoSancionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
-
-                                    } else {
-                                        htmlEnCurso += "<td>No</td>";
-                                    }
-
+                                    htmlEnCurso += "<td>" + (antecedente.Expediente != null && antecedente.Expediente != undefined && antecedente.Expediente !== "" ? antecedente.Expediente : (antecedente.Nombre != null && antecedente.Nombre != undefined ? antecedente.Nombre : 'No aplica')) + "</td>";
+                                    htmlEnCurso += "<td>" + textoEstadoTablaEnCurso(antecedente.PreInstruccionId, antecedente.ProcesoSancionId) + "</td>";
+                                    htmlEnCurso += "<td>" + generarEnlaceTablaEnCurso(antecedente.PreInstruccionId, antecedente.ProcesoSancionId) + "</td>";
                                     htmlEnCurso += "</tr>";
                                     $('#tblEnCurso tbody').append(htmlEnCurso);
                                     numeracionReporteEnCurso();
                                     htmlEnCurso = "";
                                 }
-
-
                             });
                             $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
                             $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
                             $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
                             $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-beer'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
+                            $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-file-o'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
                         }
                     } else
                         mostrarVentanaError(data.Mensaje);
@@ -692,7 +685,7 @@
         $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
-        $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-beer'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
+        $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-file-o'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
     }
 
 
