@@ -18,6 +18,7 @@ namespace DataAccessObject
         public ProcesoSancionEstado()
         {
             this.ProcesoSancion = new HashSet<ProcesoSancion>();
+            this.ProcesoSancionNotificacion = new HashSet<ProcesoSancionNotificacion>();
         }
     
         public byte ProcesoSancionEstadoId { get; set; }
@@ -27,5 +28,7 @@ namespace DataAccessObject
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ProcesoSancion> ProcesoSancion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
     }
 }

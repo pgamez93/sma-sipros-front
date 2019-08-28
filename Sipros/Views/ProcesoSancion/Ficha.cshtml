@@ -1523,30 +1523,14 @@
                         </div>
                         <div class="modal-body padding25 form-horizontal">
                             <div class="form-group">
-                                @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                <div class="col-sm-2">
-                                    <div class="radio radio-inline">
-                                        <label>
-                                            <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
-                                            <span class="cr">
-                                                <i class="cr-icon fa fa-check"></i>
-                                            </span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-3">
-                                    <div class="radio radio-inline">
-                                        <label>
-                                            <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
-                                            <span class="cr">
-                                                <i class="cr-icon fa fa-check"></i>
-                                            </span>
-                                        </label>
-                                    </div>
+                                @Html.Label("selTipoNotificacionPS", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
                                 </div>
                             </div>
                             <div class="form-group">
-                                @Html.Label("txtFechaNotificacionFdC", "Fecha del Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
+                                @Html.Label("txtFechaNotificacionFdC", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
                                     <div class="input-group date" id="dtpNotificacionFdC">
                                         @Html.TextBox("txtFechaNotificacionFdC", null, new { @class = "form-control", @readonly = "readonly" })
@@ -2228,12 +2212,7 @@
             } else
                 return true;
         }
-        $("input[name='rdoTipoNotificacion']").change(function () {
-            if ($(this).val() === "True")
-                $('#lblFechaDocumento').text('Fecha del Documento');
-            else
-                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
-        });
+        
         $('#btnEditarNotificacionFdC').click(function(e) {
             if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
                 mostrarVentanaInformacion('No se pueden guardar los cambios ya que no se ha modificado la fecha de notificación de formulación de cargos.');
@@ -2384,5 +2363,18 @@
     }
     @if (TempData["Snifa"] != null) {
         @:setTimeout(function(){ $('#modalPublicado').modal('show'); }, 1000);
+        }
+
+
+    function selectTypeNotificaction () {
+        if (document.getElementById("selTipoNotificacionPS").value == 1) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha Documento';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 2) {
+            document.getElementById('lblFechaDocumento').textContent = 'Llegada a Oficina de Correos que corresponda';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 3) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del Diario Oficial';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 4) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del correo electrónico' ;
+        }
     }
 </script>

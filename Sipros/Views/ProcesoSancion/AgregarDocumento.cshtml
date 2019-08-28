@@ -163,27 +163,12 @@
                                     </div>
                                 </div>
                                 <div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
-                                    @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
+                                    @Html.Label("selTipoNotificacionPS", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                   
+                                    <div class="col-sm-7">
+                                        @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
                                     </div>
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
+                                   
                                 </div>
                                 <div class="form-group">
                                     @Html.Label("txtFechaDocumento", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
@@ -425,7 +410,9 @@
                 return true;
             }
         }
+
         $('#ddlTipoDocumento').change(function () {
+            
             switch ($(this).val()) {
                 case "2": // PDC Presentación
                     $('#divAsistenciaTitular').show('slow');
@@ -571,12 +558,6 @@
             }
             return resp;
         }
-        $("input[name='rdoTipoNotificacion']").change(function () {
-            if ($(this).val() === "True")
-                $('#lblFechaDocumento').text('Fecha Documento');
-            else
-                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
-        });
         $("input[name='rdoBifurcarSancionatorio']").change(function () {
             if ($(this).val() === "True")
                 $('#divInfraccionBifurcarSancionatorio').show('slow');
@@ -602,4 +583,16 @@
             }
         }).on('filecleared', function (event) {});
     });
+
+    function selectTypeNotificaction () {
+        if (document.getElementById("selTipoNotificacionPS").value == 1) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha Documento';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 2) {
+            document.getElementById('lblFechaDocumento').textContent = 'Llegada a Oficina de Correos que corresponda';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 3) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del Diario Oficial';
+        } else if (document.getElementById("selTipoNotificacionPS").value == 4) {
+            document.getElementById('lblFechaDocumento').textContent = 'Fecha del correo electrónico' ;
+        }
+    }
 </script>
