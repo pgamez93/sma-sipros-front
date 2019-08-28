@@ -1809,37 +1809,64 @@ namespace Sipros.Controllers
             }
         }
 
-        private string DetalleTipoNotifBitacoraSancion(int id)
+        /// <summary>
+        /// Función que retorna la glosa a incorporar en el calendario al subir la notificación de formulación de cargos.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla ProcesoSancionTipoNotificacion.</param>
+        /// <returns></returns>
+        private String DetalleTipoNotifBitacoraSancion(int id)
         {
-
-            string response ="";
+            string response = string.Empty;
             switch (id)
             {
                 case 1:
                     response = "Se notifica al titular personalmente que la SMA ha formulado cargos en su contra.";
                     break;
-
                 case 2:
                     response = "Se notifica al titular mediante carta certificada que la SMA ha formulado cargos en su contra.";
-
                     break;
-
                 case 3:
                     response = "Se notifica al titular mediante el diario oficial que la SMA ha formulado cargos en su contra.";
                     break;
-
                 case 4:
                     response = "Se notifica al titular mediante correo electronico que la SMA ha formulado cargos en su contra.";
                     break;
-
                 default:
-                    response = "default switch";
+                    response = "Se notifica al titular que la SMA ha formulado cargos en su contra.";
                     break;
             }
-
             return response;
         }
-        
+
+        /// <summary>
+        /// Método que se encarga de registrar una notificación de un proceso sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        /// <param name="procesoSancionEstadoId">Identificador del estado del proceso sancionatorio.</param>
+        /// <param name="procesoSancionTipoNotificacionId">Identificador del tipo de notificación.</param>
+        /// <param name="fechaNotificacion">Fecha de notificación.</param>
+        private void RegistrarProcesoSancionNotificacion(int procesoSancionId, byte procesoSancionEstadoId, byte procesoSancionTipoNotificacionId, DateTime fechaNotificacion)
+        {
+            try
+            {
+                IProcesoSancionNotificacion procesoSancionNotificacionRepository = new RProcesoSancionNotificacion();
+                var procesoSancionNotificacion = new ProcesoSancionNotificacionDto
+                {
+                    ProcesoSancionId = procesoSancionId,
+                    ProcesoSancionEstadoId = procesoSancionEstadoId,
+                    ProcesoSancionTipoNotificacionId = procesoSancionTipoNotificacionId,
+                    Fecha = fechaNotificacion,
+                    EstadoRegistro = true,
+                    UsuarioId = SmaSeguridad.UserId
+                };
+                procesoSancionNotificacionRepository.Add(procesoSancionNotificacion);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         /// <summary>
         /// Método que se encarga de actualizar un estado de un proceso sancionatorio al subir un documento que marque un hito en el mismo.
         /// </summary>
@@ -1857,29 +1884,24 @@ namespace Sipros.Controllers
                 switch (procesoSancionTipoDocumentoId) // Se valida el tipo de documento.
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
-                        DateTime fechaLimiteDictamen; // Se declara fecha a utilizar.
                         var fechaNotificacionFdC = fechaDocumento; // Se declara la fecha de notificación de la formulación de cargos.
-                        //var tipoNotificacionFdC = Convert.ToBoolean(formCollection["rdoTipoNotificacion"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
-                        var tipoNotificacionFdC = Convert.ToInt32(formCollection["selTipoNotificacionPS"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
+                        var tipoNotificacionFdC = Convert.ToByte(formCollection["selTipoNotificacionPS"].Trim()); // Se asocia el tipo de notificación de formulación de cargos.
                         if (tipoNotificacionFdC == 2) // Notificación Carta Certificada.
                             fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaDocumento, 3); // Al ser carta certificada, se añaden 3 días habiles adicionales.
-
                         if(tipoNotificacionFdC == 3 || tipoNotificacionFdC == 4) // Notificación Diario oficial o Correo electronico
                             fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaDocumento, 1); // Al ser carta certificada, se añaden 3 días habiles adicionales.
-
-                        //IngresarProcesoSancionCuestionatorio(procesoSancionDto.ProcesoSancionId, (byte) EnumProcesoSancionCuestionario.NotificacionFormulacionCargos, procesoSancionVersion.ProcesoSancionVersionId, tipoNotificacionFdC); // Se ingresa un nuevo registro en la tabla registro en la tabla ProcesoSancionCuestionario. (Se comenta por ya no aplica)
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionFdC); // Se ingresa la fecha de la notificación de la formulación de cargos.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true); // Se genera una bitácora en el proceso sancionatorio.
-                        //IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", String.Format("Se notifica al titular que la SMA ha formulado cargos en su contra mediente {0}.",procesoSancionTipoNotificacion.GetById(tipoNotificacionFdC).GlosaTipoNotificacionFdC ), true); // Se genera una bitácora en el proceso sancionatorio.
                         fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 10); // Se genera la fecha límite de presentación del programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
                         fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15); // Se genera la fecha límite de presentación de descargos.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la fecha límite de descargos.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
+                        var fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen); // Se ingresa la fecha límite dictamen.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        RegistrarProcesoSancionNotificacion(procesoSancionDto.ProcesoSancionId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC, fechaNotificacionFdC);
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -3707,8 +3729,10 @@ namespace Sipros.Controllers
         {
             try
             {
-                DesactivarRegistroProcesoSancionInstructorFiscalia(procesoSancionId); // Se desactiva el registro activo en caso de existir.
-                procesoSancionFechaRepository.Delete(procesoSancionId, SmaSeguridad.UserId); // Se desactiva el registro activo en caso de existir.
+                IProcesoSancionNotificacion procesoSancionNotificacionRepository = new RProcesoSancionNotificacion();
+                DesactivarRegistroProcesoSancionInstructorFiscalia(procesoSancionId);
+                procesoSancionFechaRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
+                procesoSancionNotificacionRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
             }
             catch (Exception)
             {
@@ -3724,8 +3748,8 @@ namespace Sipros.Controllers
         {
             try
             {
-                IProcesoSancionInstructorFiscalia procesoSancionInstructorFiscaliaRepository = new RProcesoSancionInstructorFiscalia(); // Se crea una instancia al repositorio de la tabla ProcesoSancionInstructorFiscalia.
-                procesoSancionInstructorFiscaliaRepository.Delete(procesoSancionId, SmaSeguridad.UserId); // Se desactiva el registro activo en caso de existir.
+                IProcesoSancionInstructorFiscalia procesoSancionInstructorFiscaliaRepository = new RProcesoSancionInstructorFiscalia();
+                procesoSancionInstructorFiscaliaRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
             }
             catch (Exception)
             {
