@@ -5318,35 +5318,35 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionPersona modeloSancionPersonaRepository = new RModeloSancionPersona(); // Se crea una instancia al repositorio de la tabla ModeloSancionPersona.
-                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho(); // Se crea una instancia al repositorio de la tabla ModeloSancionHecho.
-                var listadoPersona = modeloSancionPersonaRepository.FetchAll(modeloSancionId); // Se obtiene un listado de las personas asociadas al modelo sancionatorio.
-                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId); // Se obtiene un listado de los hechos del modelo sancionatorio.
-                var ddlHechoPersonaId = (int[])formCollection.GetValue("ddlHechoPersonaId").ConvertTo(typeof(int[])); // Se genera un arreglo de entero del identificador de la persona asociada a cada hecho.
-                var ddlCategoriaAfectacion = (string[])formCollection.GetValue("ddlCategoriaAfectacion").ConvertTo(typeof(string[])); // Se genera un arreglo de string del identificador de la categoría de afectación.
-                var txtPuntajeSeriedad = (string[])formCollection.GetValue("txtPuntajeSeriedad").ConvertTo(typeof(string[])); // Se genera un arreglo de string del puntaje de seriedad.
-                var txtFundamentacion = (string[])formCollection.GetValue("txtFundamentacion").ConvertTo(typeof(string[])); // Se genera un arreglo de string de la fundamentación del hecho.
-                var txtCooperacionEficaz = (string[])formCollection.GetValue("txtCooperacionEficaz").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a cooperación eficaz.
-                var txtMedidaCorrectiva = (string[])formCollection.GetValue("txtMedidaCorrectiva").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a medida correctiva.
-                var txtAutodenuncia = (string[])formCollection.GetValue("txtAutodenuncia").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a autodenuncia.
-                var txtIrrepConductaAnterior = (string[])formCollection.GetValue("txtIrrepConductaAnterior").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a irreprochable conducta anterior.
-                var txtGradoParticipacion = (string[])formCollection.GetValue("txtGradoParticipacion").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a grado de participación.
-                var txtOtroDisminucion = (string[])formCollection.GetValue("txtOtroDisminucion").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a irreprochable conducta anterior.
-                var txtConductaAnteriorNegativa = (string[])formCollection.GetValue("txtConductaAnteriorNegativa").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a conducta anterior negativa.
-                var txtObstaculizacionProcedimiento = (string[])formCollection.GetValue("txtObstaculizacionProcedimiento").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a obstaculización del procedimiento.
-                var txtIntencionalidad = (string[])formCollection.GetValue("txtIntencionalidad").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a intencionalidad.
-                var txtOtroIncremento = (string[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a otro incremento.
-                for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
+                IModeloSancionPersona modeloSancionPersonaRepository = new RModeloSancionPersona();
+                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                var listadoPersona = modeloSancionPersonaRepository.FetchAll(modeloSancionId);
+                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                var ddlHechoPersonaId = (int[])formCollection.GetValue("ddlHechoPersonaId").ConvertTo(typeof(int[]));
+                var ddlCategoriaAfectacion = (byte[])formCollection.GetValue("ddlCategoriaAfectacion").ConvertTo(typeof(byte[]));
+                var txtPuntajeSeriedad = (double[])formCollection.GetValue("txtPuntajeSeriedad").ConvertTo(typeof(double[]));
+                var txtFundamentacion = (string[])formCollection.GetValue("txtFundamentacion").ConvertTo(typeof(string[]));
+                var txtCooperacionEficaz = (decimal[])formCollection.GetValue("txtCooperacionEficaz").ConvertTo(typeof(decimal[]));
+                var txtMedidaCorrectiva = (decimal[])formCollection.GetValue("txtMedidaCorrectiva").ConvertTo(typeof(decimal[]));
+                var txtAutodenuncia = (decimal[])formCollection.GetValue("txtAutodenuncia").ConvertTo(typeof(decimal[]));
+                var txtIrrepConductaAnterior = (decimal[])formCollection.GetValue("txtIrrepConductaAnterior").ConvertTo(typeof(decimal[]));
+                var txtGradoParticipacion = (decimal[])formCollection.GetValue("txtGradoParticipacion").ConvertTo(typeof(decimal[]));
+                var txtOtroDisminucion = (decimal[])formCollection.GetValue("txtOtroDisminucion").ConvertTo(typeof(decimal[]));
+                var txtConductaAnteriorNegativa = (decimal[])formCollection.GetValue("txtConductaAnteriorNegativa").ConvertTo(typeof(decimal[]));
+                var txtObstaculizacionProcedimiento = (decimal[])formCollection.GetValue("txtObstaculizacionProcedimiento").ConvertTo(typeof(decimal[]));
+                var txtIntencionalidad = (decimal[])formCollection.GetValue("txtIntencionalidad").ConvertTo(typeof(decimal[]));
+                var txtOtroIncremento = (decimal[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(decimal[]));
+                for (var i = 0; i < listadoHecho.Count; i++)
                 {
-                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución)
                         continue;
-                    var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[i], txtMedidaCorrectiva[i], txtAutodenuncia[i], txtIrrepConductaAnterior[i], txtGradoParticipacion[i], txtOtroDisminucion[i]); // Se calcula el total de factor de disminución.
-                    var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[i], txtObstaculizacionProcedimiento[i], txtIntencionalidad[i], txtOtroIncremento[i]); // Se calcula el total de factor de incremento.
-                    var factorTamañoEconomico = Convert.ToDecimal(listadoPersona.Where(p => p.PersonaId == ddlHechoPersonaId[i]).Select(p => p.PctFactorTamañoEconomico).FirstOrDefault()); // Obtiene el porcentaje de factor de tamaño económico de la persona.
-                    var modeloSancionComponenteAfectacion = RegistrarModeloSancionComponenteAfectacion(listadoHecho[i].ModeloSancionHechoId, Convert.ToByte(ddlCategoriaAfectacion[i]), Convert.ToDouble(txtPuntajeSeriedad[i].Replace(".", ",")), txtFundamentacion[i], totalFactorIncremento, totalFactorDisminucion, factorTamañoEconomico); // Se registra el componente de afectación.
-                    RegistrarModeloSancionComponenteAfectacionCircunstancia(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, listadoHecho[i].Numero, formCollection); // Se ingresan/modifican las cincunstancias que configuran el valor de seriedad.
-                    RegistrarModeloSancionFactorDisminucion(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, Convert.ToDecimal(txtCooperacionEficaz[i].Replace(".", ",")), Convert.ToDecimal(txtMedidaCorrectiva[i].Replace(".", ",")), Convert.ToDecimal(txtAutodenuncia[i].Replace(".", ",")), Convert.ToDecimal(txtIrrepConductaAnterior[i].Replace(".", ",")), Convert.ToDecimal(txtGradoParticipacion[i].Replace(".", ",")), Convert.ToDecimal(txtOtroDisminucion[i].Replace(".", ",")), totalFactorDisminucion); // Se registra el factor de disminución de la categoría de afectación.
-                    RegistrarModeloSancionFactorIncremento(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, Convert.ToDecimal(txtConductaAnteriorNegativa[i].Replace(".", ",")), Convert.ToDecimal(txtObstaculizacionProcedimiento[i].Replace(".", ",")), Convert.ToDecimal(txtIntencionalidad[i].Replace(".", ",")), Convert.ToDecimal(txtOtroIncremento[i].Replace(".", ",")), totalFactorIncremento); // Se registra el factor de incremento de la categoría de afectación.
+                    var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[i], txtMedidaCorrectiva[i], txtAutodenuncia[i], txtIrrepConductaAnterior[i], txtGradoParticipacion[i], txtOtroDisminucion[i]);
+                    var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[i], txtObstaculizacionProcedimiento[i], txtIntencionalidad[i], txtOtroIncremento[i]);
+                    var factorTamañoEconomico = Convert.ToDecimal(listadoPersona.Where(p => p.PersonaId == ddlHechoPersonaId[i]).Select(p => p.PctFactorTamañoEconomico).FirstOrDefault());
+                    var modeloSancionComponenteAfectacion = RegistrarModeloSancionComponenteAfectacion(listadoHecho[i].ModeloSancionHechoId, ddlCategoriaAfectacion[i], txtPuntajeSeriedad[i], txtFundamentacion[i], totalFactorIncremento, totalFactorDisminucion, factorTamañoEconomico);
+                    RegistrarModeloSancionComponenteAfectacionCircunstancia(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, listadoHecho[i].Numero, formCollection);
+                    RegistrarModeloSancionFactorDisminucion(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, txtCooperacionEficaz[i], txtMedidaCorrectiva[i], txtAutodenuncia[i], txtIrrepConductaAnterior[i], txtGradoParticipacion[i], txtOtroDisminucion[i], totalFactorDisminucion);
+                    RegistrarModeloSancionFactorIncremento(modeloSancionComponenteAfectacion.ModeloSancionComponenteAfectacionId, txtConductaAnteriorNegativa[i], txtObstaculizacionProcedimiento[i], txtIntencionalidad[i], txtOtroIncremento[i], totalFactorIncremento);
                 }
             }
             catch (Exception)
@@ -5365,12 +5365,12 @@ namespace Sipros.Controllers
         /// <param name="gradoParticipacion">Porcentaje de grado de participación.</param>
         /// <param name="otroDisminucion">Porcentaje de otros disminución.</param>
         /// <returns></returns>
-        private Decimal CalcularTotalFactorDisminucion(string cooperacionEficaz, string medidaCorrectiva, string autodenuncia, string irrepConductaAnterior, string gradoParticipacion, string otroDisminucion)
+        private Decimal CalcularTotalFactorDisminucion(decimal cooperacionEficaz, decimal medidaCorrectiva, decimal autodenuncia, decimal irrepConductaAnterior, decimal gradoParticipacion, decimal otroDisminucion)
         {
             try
             {
-                var totalFactorDisminucion = Convert.ToDecimal(cooperacionEficaz.Replace(".", ",")) + Convert.ToDecimal(medidaCorrectiva.Replace(".", ",")) + Convert.ToDecimal(autodenuncia.Replace(".", ",")) + Convert.ToDecimal(irrepConductaAnterior.Replace(".", ",")) + Convert.ToDecimal(gradoParticipacion.Replace(".", ",")) + Convert.ToDecimal(otroDisminucion.Replace(".", ",")); // Se calcula el total de factor de disminución.
-                return (totalFactorDisminucion <= 50) ? totalFactorDisminucion : 50; // Se valida el valor máximo del factor de disminución.
+                var totalFactorDisminucion = cooperacionEficaz + medidaCorrectiva + autodenuncia + irrepConductaAnterior + gradoParticipacion + otroDisminucion;
+                return (totalFactorDisminucion <= 50) ? totalFactorDisminucion : 50;
             }
             catch (Exception)
             {
@@ -5386,12 +5386,12 @@ namespace Sipros.Controllers
         /// <param name="intencionalidad">Porcentaje de intencionalidad.</param>
         /// <param name="otroIncremento">Porcentaje de otros incrementos.</param>
         /// <returns></returns>
-        private Decimal CalcularTotalFactorIncremento(string conductaAnteriorNegativa, string obstaculizacionProcedimiento, string intencionalidad, string otroIncremento)
+        private Decimal CalcularTotalFactorIncremento(decimal conductaAnteriorNegativa, decimal obstaculizacionProcedimiento, decimal intencionalidad, decimal otroIncremento)
         {
             try
             {
-                var totalFactorIncremento = Convert.ToDecimal(conductaAnteriorNegativa.Replace(".", ",")) + Convert.ToDecimal(obstaculizacionProcedimiento.Replace(".", ",")) + Convert.ToDecimal(intencionalidad.Replace(".", ",")) + Convert.ToDecimal(otroIncremento.Replace(".", ",")); // Se calcula el total de factor de incremento.
-                return (totalFactorIncremento <= 100) ? totalFactorIncremento : 100; // Se valida el valor máximo del factor de incremento.
+                var totalFactorIncremento = conductaAnteriorNegativa + obstaculizacionProcedimiento + intencionalidad + otroIncremento;
+                return (totalFactorIncremento <= 100) ? totalFactorIncremento : 100;
             }
             catch (Exception)
             {
@@ -5412,11 +5412,11 @@ namespace Sipros.Controllers
                 double valorSeriedad = 0;
                 switch (categoriaAfectacionId)
                 {
-                    case 1: // Categoría 1.
+                    case 1:
                         if (puntajeSeriedad >= 1 && puntajeSeriedad <= 15)
                             valorSeriedad = CalcularValorSeriedad(puntajeSeriedad, 0.827586207, 0.172413793);
                         break;
-                    case 2: // Categoría 2.
+                    case 2:
                         if (puntajeSeriedad >= 15 && puntajeSeriedad <= 30)
                             valorSeriedad = CalcularValorSeriedad(puntajeSeriedad, 0.827586207, 0.172413793);
                         else if (puntajeSeriedad >= 30 && puntajeSeriedad <= 40)
@@ -5428,7 +5428,7 @@ namespace Sipros.Controllers
                         else if (puntajeSeriedad >= 60 && puntajeSeriedad <= 70)
                             valorSeriedad = CalcularValorSeriedad(puntajeSeriedad, 25, -1250);
                         break;
-                    case 3: // Categoría 3.
+                    case 3:
                         if (puntajeSeriedad >= 70 && puntajeSeriedad <= 80)
                             valorSeriedad = CalcularValorSeriedad(puntajeSeriedad, 50, -3000);
                         else if (puntajeSeriedad >= 80 && puntajeSeriedad <= 87)
@@ -5672,17 +5672,17 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho(); // Se crea una instancia al repositorio de la tabla ModeloSancionHecho.
-                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId); // Se obtiene un listado de los hechos del modelo sancionatorio.
-                var ddlBeneficioEconomico = (string[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(string[])); // Se genera un arreglo de string del identificador de la categoría del beneficio económico.
-                for (var i = 0; i < listadoHecho.Count; i++) // Se recorre el listado.
+                IModeloSancionHecho modeloSancionHechoRepository = new RModeloSancionHecho();
+                var listadoHecho = modeloSancionHechoRepository.FetchAll(modeloSancionId);
+                var ddlBeneficioEconomico = (string[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(string[]));
+                for (var i = 0; i < listadoHecho.Count; i++)
                 {
-                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución) // La sanción corresponde a una absolución.
+                    if (listadoHecho[i].SancionId == (byte) EnumSancion.Absolución)
                     {
-                        DesactivarBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId); // Se desactiva el beneficio económico (si tuviese).
+                        DesactivarBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId);
                         continue;
                     }
-                    RegistrarModeloSancionBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId, Convert.ToByte(ddlBeneficioEconomico[i]), listadoHecho[i].Numero, formCollection); // Se registra el beneficio económico asociado al hecho.
+                    RegistrarModeloSancionBeneficioEconomico(listadoHecho[i].ModeloSancionHechoId, Convert.ToByte(ddlBeneficioEconomico[i]), listadoHecho[i].Numero, formCollection);
                 }
             }
             catch (Exception)
@@ -5699,8 +5699,8 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionBeneficioEconomico modeloSancionBeneficioEconomicoRepository = new RModeloSancionBeneficioEconomico(); // Se crea una instancia al repositorio de la tabla ModeloSancionBeneficioEconomico.
-                modeloSancionBeneficioEconomicoRepository.Delete(modeloSancionHechoId); // Se elimina el beneficio económico asociado al hecho.
+                IModeloSancionBeneficioEconomico modeloSancionBeneficioEconomicoRepository = new RModeloSancionBeneficioEconomico();
+                modeloSancionBeneficioEconomicoRepository.Delete(modeloSancionHechoId);
             }
             catch (Exception)
             {
@@ -5719,38 +5719,38 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionBeneficioEconomico modeloSancionBeneficioEconomicoRepository = new RModeloSancionBeneficioEconomico(); // Se crea una instancia al repositorio de la tabla ModeloSancionBeneficioEconomico.
-                var modeloSancionBeneficioEconomico = new ModeloSancionBeneficioEconomicoDto(); // Se genera una instancia del objeto ModeloSancionBeneficioEconomicoDto.
-                if (modeloSancionBeneficioEconomicoRepository.ExistsByModeloSancionHechoId(modeloSancionHechoId)) // Se valida si existe ya un un registro asociado al hecho.
-                    modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.GetByModeloSancionHechoId(modeloSancionHechoId); // Se obtiene un registro de la tabla ModeloSancionBeneficioEconomico.
+                IModeloSancionBeneficioEconomico modeloSancionBeneficioEconomicoRepository = new RModeloSancionBeneficioEconomico();
+                var modeloSancionBeneficioEconomico = new ModeloSancionBeneficioEconomicoDto();
+                if (modeloSancionBeneficioEconomicoRepository.ExistsByModeloSancionHechoId(modeloSancionHechoId))
+                    modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.GetByModeloSancionHechoId(modeloSancionHechoId);
                 else
-                    modeloSancionBeneficioEconomico = new ModeloSancionBeneficioEconomicoDto // Se crea una instancia del objeto ModeloSancionBeneficioEconomicoDto.
+                    modeloSancionBeneficioEconomico = new ModeloSancionBeneficioEconomicoDto
                     {
-                        ModeloSancionHechoId = modeloSancionHechoId // Se asocia el identificador del hecho del modelo sancionatorio.
+                        ModeloSancionHechoId = modeloSancionHechoId
                     };
-                modeloSancionBeneficioEconomico.BeneficioEconomicoCategoriaId = beneficioEconomicoCategoriaId; // Se asocia el identificador de la categoría del beneficio económico.
-                modeloSancionBeneficioEconomico.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
-                modeloSancionBeneficioEconomico.EstadoRegistroId = true; // Se asocia el flag de registro activo.
-                modeloSancionBeneficioEconomico.UsuarioId = SmaSeguridad.UserId; // Se asocia el identificador del usuario que realizó la acción.
-                if (beneficioEconomicoCategoriaId != (byte)EnumBeneficioEconomicoCategoria.SiConfigura) // No se registra el beneficio económico.
+                modeloSancionBeneficioEconomico.BeneficioEconomicoCategoriaId = beneficioEconomicoCategoriaId;
+                modeloSancionBeneficioEconomico.FechaRegistro = DateTime.Now;
+                modeloSancionBeneficioEconomico.EstadoRegistroId = true;
+                modeloSancionBeneficioEconomico.UsuarioId = SmaSeguridad.UserId;
+                if (beneficioEconomicoCategoriaId != (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
                 {
-                    modeloSancionBeneficioEconomico.MontoUta = (double?)null; // Se setea a nulo el monto del beneficio económico al no configurarse.
-                    if (modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId > 0) // Existe el registro.
+                    modeloSancionBeneficioEconomico.MontoUta = (double?)null;
+                    if (modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId > 0)
                     {
-                        EliminarModeloSancionBeneficioEconomicoDetalle(modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId); // Se eliminar los costos y ganancias asociadas al beneficio económico del hecho.
-                        modeloSancionBeneficioEconomicoRepository.Update(modeloSancionBeneficioEconomico); // Se actualiza un registro de la tabla ModeloSancionBeneficioEconomico.
+                        EliminarModeloSancionBeneficioEconomicoDetalle(modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId);
+                        modeloSancionBeneficioEconomicoRepository.Update(modeloSancionBeneficioEconomico);
                     }
                     else
-                        modeloSancionBeneficioEconomicoRepository.Add(modeloSancionBeneficioEconomico); // Se ingresa un nuevo registro en la tabla ModeloSancionBeneficioEconomico.
+                        modeloSancionBeneficioEconomicoRepository.Add(modeloSancionBeneficioEconomico);
                 }
-                else // Caso contrario.
+                else
                 {
-                    modeloSancionBeneficioEconomico.MontoUta = CalcularBeneficioEconomicoHecho((numeroHecho - 1), formCollection); // Se setea a nulo el monto del beneficio económico al no configurarse.
-                    if (modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId > 0) // Existe el registro.
-                        modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.Update(modeloSancionBeneficioEconomico); // Se actualiza un registro de la tabla ModeloSancionBeneficioEconomico.
+                    modeloSancionBeneficioEconomico.MontoUta = CalcularBeneficioEconomicoHecho((numeroHecho - 1), formCollection);
+                    if (modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId > 0)
+                        modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.Update(modeloSancionBeneficioEconomico);
                     else
-                        modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.Add(modeloSancionBeneficioEconomico); // Se ingresa un nuevo registro en la tabla ModeloSancionBeneficioEconomico.
-                    RegistrarModeloSancionBeneficioEconomicoDetalle(modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId, numeroHecho, formCollection); // Se registra el detalle del beneficio económico.
+                        modeloSancionBeneficioEconomico = modeloSancionBeneficioEconomicoRepository.Add(modeloSancionBeneficioEconomico);
+                    RegistrarModeloSancionBeneficioEconomicoDetalle(modeloSancionBeneficioEconomico.ModeloSancionBeneficioEconomicoId, numeroHecho, formCollection);
                 }
             }
             catch (Exception)
@@ -5767,11 +5767,11 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionBeneficioEconomicoDetalle modeloSancionBeneficioEconomicoDetalleRepository = new RModeloSancionBeneficioEconomicoDetalle(); // Se crea una instancia al repositorio de la tabla ModeloSancionBeneficioEconomico.
-                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.CostoEvitado); // Se elimina el costo evitado del beneficio económico.
-                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.CostoRetrasado); // Se elimina el costo retrasado del beneficio económico.
-                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada); // Se elimina la ganancia ilicita anticipada del beneficio económico.
-                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional); // Se elimina la ganancia ilicita adicional del beneficio económico.
+                IModeloSancionBeneficioEconomicoDetalle modeloSancionBeneficioEconomicoDetalleRepository = new RModeloSancionBeneficioEconomicoDetalle();
+                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.CostoEvitado);
+                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.CostoRetrasado);
+                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada);
+                modeloSancionBeneficioEconomicoDetalleRepository.Delete(modeloSancionBeneficioEconomicoId, (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional);
             }
             catch (Exception)
             {
@@ -6521,25 +6521,25 @@ namespace Sipros.Controllers
         {
             try
             {
-                IModeloSancionPersona modeloSancionPersonaRepository = new RModeloSancionPersona(); // Se crea una instancia al repositorio de la tabla ModeloSancionPersona.
-                var listadoPersona = modeloSancionPersonaRepository.FetchAll(modeloSancionId); // Se obtiene un listado de las personas asociadas al modelo sancionatorio.
-                var ddlHechoPersonaId = (int[])formCollection.GetValue("ddlHechoPersonaId").ConvertTo(typeof(int[])); // Se genera un arreglo de entero del identificador de la persona asociada a cada hecho.
-                var ddlCategoriaAfectacion = (byte[])formCollection.GetValue("ddlCategoriaAfectacion").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la categoría de afectación.
-                var txtPuntajeSeriedad = (string[])formCollection.GetValue("txtPuntajeSeriedad").ConvertTo(typeof(string[])); // Se genera un arreglo de string del puntaje de seriedad.
-                var txtCooperacionEficaz = (string[])formCollection.GetValue("txtCooperacionEficaz").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a cooperación eficaz.
-                var txtMedidaCorrectiva = (string[])formCollection.GetValue("txtMedidaCorrectiva").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a medida correctiva.
-                var txtAutodenuncia = (string[])formCollection.GetValue("txtAutodenuncia").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a autodenuncia.
-                var txtIrrepConductaAnterior = (string[])formCollection.GetValue("txtIrrepConductaAnterior").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a irreprochable conducta anterior.
-                var txtGradoParticipacion = (string[])formCollection.GetValue("txtGradoParticipacion").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a grado de participación.
-                var txtOtroDisminucion = (string[])formCollection.GetValue("txtOtroDisminucion").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a irreprochable conducta anterior.
-                var txtConductaAnteriorNegativa = (string[])formCollection.GetValue("txtConductaAnteriorNegativa").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a conducta anterior negativa.
-                var txtObstaculizacionProcedimiento = (string[])formCollection.GetValue("txtObstaculizacionProcedimiento").ConvertTo(typeof(string[])); // Se genera un arreglo de string del valor asignado a obstaculización del procedimiento.
-                var txtIntencionalidad = (string[])formCollection.GetValue("txtIntencionalidad").ConvertTo(typeof(string[])); // Se genera un arreglo de decimal del valor asignado a intencionalidad.
-                var txtOtroIncremento = (string[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(string[])); // Se genera un arreglo de decimal del valor asignado a otro incremento.
-                var valorSeriedad = DeterminarValorSeriedad(ddlCategoriaAfectacion[posicionHecho], Convert.ToDouble(txtPuntajeSeriedad[posicionHecho].Replace(".", ","))); // Se calcula el valor de seriedad.
-                var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[posicionHecho], txtMedidaCorrectiva[posicionHecho], txtAutodenuncia[posicionHecho], txtIrrepConductaAnterior[posicionHecho], txtGradoParticipacion[posicionHecho], txtOtroDisminucion[posicionHecho]); // Se calcula el total de factor de disminución.
-                var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[posicionHecho], txtObstaculizacionProcedimiento[posicionHecho], txtIntencionalidad[posicionHecho], txtOtroIncremento[posicionHecho]); // Se calcula el total de factor de incremento.
-                var factorTamañoEconomico = Convert.ToDecimal(listadoPersona.Where(p => p.PersonaId == ddlHechoPersonaId[posicionHecho]).Select(p => p.PctFactorTamañoEconomico).FirstOrDefault()); // Obtiene el porcentaje de factor de tamaño económico de la persona.
+                IModeloSancionPersona modeloSancionPersonaRepository = new RModeloSancionPersona();
+                var listadoPersona = modeloSancionPersonaRepository.FetchAll(modeloSancionId);
+                var ddlHechoPersonaId = (int[])formCollection.GetValue("ddlHechoPersonaId").ConvertTo(typeof(int[]));
+                var ddlCategoriaAfectacion = (byte[])formCollection.GetValue("ddlCategoriaAfectacion").ConvertTo(typeof(byte[]));
+                var txtPuntajeSeriedad = (double[])formCollection.GetValue("txtPuntajeSeriedad").ConvertTo(typeof(double[]));
+                var txtCooperacionEficaz = (decimal[])formCollection.GetValue("txtCooperacionEficaz").ConvertTo(typeof(decimal[]));
+                var txtMedidaCorrectiva = (decimal[])formCollection.GetValue("txtMedidaCorrectiva").ConvertTo(typeof(decimal[]));
+                var txtAutodenuncia = (decimal[])formCollection.GetValue("txtAutodenuncia").ConvertTo(typeof(decimal[]));
+                var txtIrrepConductaAnterior = (decimal[])formCollection.GetValue("txtIrrepConductaAnterior").ConvertTo(typeof(decimal[]));
+                var txtGradoParticipacion = (decimal[])formCollection.GetValue("txtGradoParticipacion").ConvertTo(typeof(decimal[]));
+                var txtOtroDisminucion = (decimal[])formCollection.GetValue("txtOtroDisminucion").ConvertTo(typeof(decimal[]));
+                var txtConductaAnteriorNegativa = (decimal[])formCollection.GetValue("txtConductaAnteriorNegativa").ConvertTo(typeof(decimal[]));
+                var txtObstaculizacionProcedimiento = (decimal[])formCollection.GetValue("txtObstaculizacionProcedimiento").ConvertTo(typeof(decimal[]));
+                var txtIntencionalidad = (decimal[])formCollection.GetValue("txtIntencionalidad").ConvertTo(typeof(decimal[]));
+                var txtOtroIncremento = (decimal[])formCollection.GetValue("txtOtroIncremento").ConvertTo(typeof(decimal[]));
+                var valorSeriedad = DeterminarValorSeriedad(ddlCategoriaAfectacion[posicionHecho], txtPuntajeSeriedad[posicionHecho]);
+                var totalFactorDisminucion = CalcularTotalFactorDisminucion(txtCooperacionEficaz[posicionHecho], txtMedidaCorrectiva[posicionHecho], txtAutodenuncia[posicionHecho], txtIrrepConductaAnterior[posicionHecho], txtGradoParticipacion[posicionHecho], txtOtroDisminucion[posicionHecho]);
+                var totalFactorIncremento = CalcularTotalFactorIncremento(txtConductaAnteriorNegativa[posicionHecho], txtObstaculizacionProcedimiento[posicionHecho], txtIntencionalidad[posicionHecho], txtOtroIncremento[posicionHecho]);
+                var factorTamañoEconomico = Convert.ToDecimal(listadoPersona.Where(p => p.PersonaId == ddlHechoPersonaId[posicionHecho]).Select(p => p.PctFactorTamañoEconomico).FirstOrDefault());
                 return CalcularComponenteAfectacion(valorSeriedad, totalFactorIncremento, totalFactorDisminucion, factorTamañoEconomico);
             }
             catch (Exception)
@@ -6558,11 +6558,11 @@ namespace Sipros.Controllers
         {
             try
             {
-                double beneficioEconomico = 0; // Se declara la variable que tendrá el total del beneficio económico asociado al hecho.
-                var ddlBeneficioEconomico = (byte[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(byte[])); // Se genera un arreglo de byte del identificador de la categoría del beneficio económico.
-                var txtMultaBeneficioEconomico = (string[])formCollection.GetValue("txtMultaBeneficioEconomico").ConvertTo(typeof(string[])); // Se genera un arreglo de string del total del beneficio económico en UTA.
-                if (ddlBeneficioEconomico[posicionHecho] == (byte)EnumBeneficioEconomicoCategoria.SiConfigura) // No se registra el beneficio económico.
-                    beneficioEconomico = Convert.ToDouble(txtMultaBeneficioEconomico[posicionHecho].Replace(".", ",")); // Se obtiene el total del beneficio económico del hecho.
+                double beneficioEconomico = 0;
+                var ddlBeneficioEconomico = (byte[])formCollection.GetValue("ddlBeneficioEconomico").ConvertTo(typeof(byte[]));
+                var txtMultaBeneficioEconomico = (double[])formCollection.GetValue("txtMultaBeneficioEconomico").ConvertTo(typeof(double[]));
+                if (ddlBeneficioEconomico[posicionHecho] == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                    beneficioEconomico = txtMultaBeneficioEconomico[posicionHecho];
                 return beneficioEconomico;
             }
             catch (Exception)
