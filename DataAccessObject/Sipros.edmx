@@ -7007,7 +7007,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="DenunciaId" Nullable="true" MaxLength="250" />
           <Property Type="String" Name="ProcesoFiscalizacionId" Nullable="true" MaxLength="250" />
           <Property Type="String" Name="Detalle" Nullable="true" MaxLength="50" />
-        </ComplexType>
+          <Property Type="String" Name="PreInstruccionId" Nullable="true" MaxLength="250" />
+          <Property Type="String" Name="ProcesoSancionId" Nullable="true" MaxLength="250" />
+          </ComplexType>
         <EntityType Name="ProcesoSancionDocumento">
           <Key>
             <PropertyRef Name="ProcesoSancionDocumentoId" />
@@ -8823,7 +8825,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="DenunciaId" ColumnName="DenunciaId" />
                 <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
                 <ScalarProperty Name="Detalle" ColumnName="Detalle" />
-              </ComplexTypeMapping>
+                <ScalarProperty Name="PreInstruccionId" ColumnName="PreInstruccionId" />
+                <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
+                </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="SPS_BuscarPreInstruccionPropuestaMasiva" FunctionName="SiprosModel.Store.SPS_BuscarPreInstruccionPropuestaMasiva" />
