@@ -15,11 +15,23 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public ProcesoSancionNotificacionDto GetById(int id)
+        public Boolean Exists(int procesoSancionId, int procesoSancionEstadoId)
         {
             try
             {
-                return procesoSancionNotificacionDal.GetById(id);
+                return procesoSancionNotificacionDal.Exists(procesoSancionId, procesoSancionEstadoId);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public ProcesoSancionNotificacionDto Get(int procesoSancionId, int procesoSancionEstadoId)
+        {
+            try
+            {
+                return procesoSancionNotificacionDal.Get(procesoSancionId, procesoSancionEstadoId);
             }
             catch (Exception)
             {
