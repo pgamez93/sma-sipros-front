@@ -945,6 +945,40 @@ namespace Sipros
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que se encarga de calcular las fechas límites de un proceso sancionatorio mediante la fecha de notificación de formulación de cargos.
+        /// </summary>
+        /// <param name="procesoSancionTipoFechaId">Identificador del tipo de fecha.</param>
+        /// <param name="fechaNotificacionFdC">Fecha de notificación de formulación de cargos.</param>
+        /// <returns></returns>
+        public static DateTime CalcularFechaLimiteProcesoSancion(byte procesoSancionTipoFechaId, DateTime fechaNotificacionFdC)
+        {
+            try
+            {
+                DateTime resultado;
+                switch (procesoSancionTipoFechaId)
+                {
+                    case (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC:
+                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 10);
+                        break;
+                    case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos:
+                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15);
+                        break;
+                    case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen:
+                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169);
+                        break;
+                    default:
+                        resultado = new DateTime();
+                        break;
+                }
+                return resultado;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         #endregion
     }
 }
