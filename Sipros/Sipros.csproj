@@ -251,6 +251,7 @@
     <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoFecha.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Enum\EnumSancion.cs" />
     <Compile Include="Models\Enum\EnumSistema.cs" />
