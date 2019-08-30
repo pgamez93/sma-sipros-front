@@ -27,12 +27,7 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionBitacora.SingleOrDefault(
-                           b =>
-                               b.ProcesoSancionId == procesoSancionId &&
-                               b.Titulo.Contains(titulo) &&
-                               b.Hito &&
-                               b.EstadoRegistroId).ToDTO();
+                    return ctx.ProcesoSancionBitacora.FirstOrDefault(b => b.ProcesoSancionId == procesoSancionId && b.Titulo.Contains(titulo) && b.Hito && b.EstadoRegistroId).ToDTO();
                 }
             }
             catch (Exception ex)
