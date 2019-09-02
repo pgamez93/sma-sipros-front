@@ -483,6 +483,14 @@
                                     </div>
                                     <div id="calendario" class="tab-pane fade in">
                                         <div id="calendar" name="calendar" class="top-buffer">el terrible calendar</div>
+                                        <div class="alert alert-info" role="alert">
+                                            <p style="font-style: italic; font-size: 12px; color:green;">
+                                                <i class="fa fa-info-circle"></i> Verde : Fecha Límite aprobación/rechazo de PDC <br />
+                                            </p>
+                                            <p style="font-style: italic; font-size: 12px; color:red;">
+                                                <i class="fa fa-info-circle"></i> Rojo : Fecha Límite Dictamen
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -531,6 +539,13 @@
                 });
             });
 
+            function colorCalendarDay() {
+
+
+                return 'green';
+            }
+
+
             function setearFechas(data) {
                 var fechas = data.sancionFechas;
                 var dataSource = [];
@@ -538,12 +553,14 @@
                     var date;
                     if (fechas[i] != null && fechas[i].FechaRegistro != null) {
                         date = new Date(parseInt(fechas[i].FechaRegistro.substr(6)));
+                        console.log(fechas[i]);
                         dataSource.push({
                             id: i,
                             name: fechas[i].Titulo,
                             location: fechas[i].Detalle,
                             startDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
-                            endDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate())
+                            endDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
+                            color: fechas[i].Color
                         });
                     }
                 }
