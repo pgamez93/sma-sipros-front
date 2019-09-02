@@ -3724,7 +3724,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Se desactivan todos los registros del proceso sancionatorio (Fechas, encargados físcalía, etc).
+        /// Se desactivan todos los registros del proceso sancionatorio (Fechas, encargados físcalía, etc) por una reformulación de cargos.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         private void DesactivarRegistroProcesoSancion(int procesoSancionId)
@@ -3735,6 +3735,7 @@ namespace Sipros.Controllers
                 DesactivarRegistroProcesoSancionInstructorFiscalia(procesoSancionId);
                 procesoSancionFechaRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
                 procesoSancionNotificacionRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
+                DesactivarHitoPorReformulacionCargos(procesoSancionId);
             }
             catch (Exception)
             {
@@ -3758,7 +3759,33 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
+        /// <summary>
+        /// Método que se encarga de desactivar todos los hitos de un proceso sancionatorio por una reformulación de cargos.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        private void DesactivarHitoPorReformulacionCargos(int procesoSancionId)
+        {
+            try
+            {
+                var listadoApagar = new List<string>() { "Notificación Formulación de Cargos", "Nueva Fecha Límite Presentación PdC", "Nueva Fecha Límite Descargos", "Fecha Límite Presentación PdC", "Fecha Límite Dictamen", "Fecha Límite Descargos", "Fecha Límite Aprobación o Rechazo PDC" };
+                IProcesoSancionBitacora procesoSancionBitacoraRepository = new RProcesoSancionBitacora();
+                var listadoHito = procesoSancionBitacoraRepository.FetchAllByHito(procesoSancionId);
+                if (listadoHito.Any(l => listadoApagar.Contains(l.Titulo)))
+                {
+                    foreach (var hito in listadoHito.Where(l => listadoApagar.Contains(l.Titulo)))
+                    {
+                        hito.EstadoRegistroId = false;
+                        procesoSancionBitacoraRepository.Update(hito);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         /// <summary>
         /// Se actualiza un registro de la tabla ProcesoSancion.
         /// </summary>
@@ -4741,6 +4768,7 @@ namespace Sipros.Controllers
         {
             try
             {
+                var actualizarSancionatorio = false;
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 switch (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim())) // Se valida el tipo de documento.
                 {
@@ -4751,6 +4779,7 @@ namespace Sipros.Controllers
                             ActualizarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, fechaFormulacionCargos);
                             ActualizarFechaProcesoSancionBitacora(procesoSancionDto.ProcesoSancionId, "Formulación de Cargos", fechaFormulacionCargos);
                             procesoSancionDto.FechaInicio = fechaFormulacionCargos;
+                            actualizarSancionatorio = true;
                         }
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos:
@@ -4929,6 +4958,11 @@ namespace Sipros.Controllers
                         break;
                     default:
                         break;
+                }
+                if (actualizarSancionatorio)
+                {
+                    procesoSancionDto.UsuarioId = SmaSeguridad.UserId;
+                    procesoSancionRepository.Update(procesoSancionDto);
                 }
             }
             catch (Exception)
