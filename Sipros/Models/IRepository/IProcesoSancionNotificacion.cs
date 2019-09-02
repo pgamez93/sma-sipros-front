@@ -1,4 +1,5 @@
-﻿using DataTransferObject.Dto;
+﻿using System;
+using DataTransferObject.Dto;
 
 namespace Sipros.Models.IRepository
 {
@@ -8,11 +9,20 @@ namespace Sipros.Models.IRepository
     interface IProcesoSancionNotificacion
     {
         /// <summary>
+        /// Función que valida si existe un registro en la tabla ProcesoSancionNotificacion.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
+        /// <returns></returns>
+        Boolean Exists(int procesoSancionId, int procesoSancionEstadoId);
+
+        /// <summary>
         /// Función que retorna un registro de la tabla ProcesoSancionNotificacion.
         /// </summary>
-        /// <param name="id">Identificador de la tabla ProcesoSancionNotificacion.</param>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
         /// <returns></returns>
-        ProcesoSancionNotificacionDto GetById(int id);
+        ProcesoSancionNotificacionDto Get(int procesoSancionId, int procesoSancionEstadoId);
 
         /// <summary>
         /// Función que permite agregar un registro en la tabla ProcesoSancionNotificacion.

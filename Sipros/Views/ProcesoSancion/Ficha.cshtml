@@ -1468,7 +1468,7 @@
     </div>
 </div>
 <div class="modal fade" id="modalEditarFechaNotificacionFdC" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog" style="width: 50%;" role="document">
         <div class="modal-content">
             @using (Html.BeginForm("ActualizarFechaNotificacionFdC", "ProcesoSancion", FormMethod.Post, new { id = "frmEditarFechaNotificacionFdC", @autocomplete = "off" }))
             {
@@ -1479,12 +1479,24 @@
                     <h4 class="modal-title">Editar Fecha Notificación Formulación de Cargos</h4>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-warning" role="alert">
-                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Al modificar la fecha de notificación de formulación de cargos, también se verán afectadas las fechas límites para presentar el programa de cumplimiento y los descargos por parte del titular.
-                    </div>
-                    <div class="padding-25 form-horizontal">
+                    <div class="padding-25 form-horizontal" style="padding-top: 10px;">
+                        <div class="alert alert-warning" role="alert">
+                            <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong>
+                            <ul class="fa-ul">
+                                <li><i class="fa fa-caret-right"></i> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación.</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                            </ul>
+                        </div>
                         <div class="form-group">
-                            @Html.Label("txtEditarFechaNotificacionFdC", "Fecha de Notificación Formulación de Cargos", new { @class = "col-sm-5 control-label" })
+                            @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtEditarFechaNotificacionFdC", "Fecha de Notificación", new { id = "lblEditarFechaNotificacionFdC", @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
                                 <div class="input-group date" id="dtpEditarNotificacionFdC">
                                     @Html.TextBox("txtEditarFechaNotificacionFdC", null, new { @class = "form-control" })
@@ -1493,6 +1505,9 @@
                                     </span>
                                 </div>
                             </div>
+                        </div>
+                        <div class="alert alert-info" style="margin-top: 80px;" role="alert">
+                            Al modificar la fecha de notificación de formulación de cargos, también se verán afectadas las fechas límites para presentar el programa de cumplimiento, descargos y dictamen.
                         </div>
                     </div>
                 </div>
@@ -1518,15 +1533,11 @@
                     </div>
                     <div class="modal-body">
                         <p>A la fecha, no se ha subido el documento de notificación de formulación de cargos, el cual es necesario para el cálculo de las fechas límites del programa de cumplimiento y los descargos del titular. ¿Desea subir el documento ahora mismo?</p>
-                        <div class="alert alert-warning" role="alert">
-                            <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación. Caso contrario, si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.
-                        </div>
                         <div class="modal-body padding25 form-horizontal">
                             <div class="form-group">
-                                @Html.Label("selTipoNotificacionPS", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-
+                                @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
-                                    @Html.DropDownList("selTipoNotificacionPS", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
+                                    @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control" })
                                 </div>
                             </div>
                             <div class="form-group">
@@ -1552,8 +1563,17 @@
                                     <input type="file" id="flDocumentoNotificacionFdC" name="flDocumentoNotificacionFdC" class="file" data-show-upload="false" />
                                 </div>
                             </div>
+                            <div class="alert alert-warning" role="alert">
+                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong>
+                                <ul class="fa-ul margin-top-10">
+                                    <li><i class="fa fa-caret-right"></i> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                </ul>
+                            </div>
                         </div>
-                        <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin suspender presione el botón "Esc"</span>
+                        <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin cargar la notificación de la formulación de cargos presione el botón "Esc"</span>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
@@ -2212,9 +2232,10 @@
             } else
                 return true;
         }
-        
         $('#btnEditarNotificacionFdC').click(function(e) {
-            if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
+            if ($('#frmEditarFechaNotificacionFdC select[name="sltProcesoSancionTipoNotificacion"]').val() === "") {
+                mostrarVentanaInformacion('Debe seleccionar el tipo de notificación de formulación de cargos obligatoriamente.');
+            } else if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
                 mostrarVentanaInformacion('No se pueden guardar los cambios ya que no se ha modificado la fecha de notificación de formulación de cargos.');
             } else {
                 $('.js-loading-bar').modal('show');
@@ -2363,18 +2384,26 @@
     }
     @if (TempData["Snifa"] != null) {
         @:setTimeout(function(){ $('#modalPublicado').modal('show'); }, 1000);
-        }
-
-
-    function selectTypeNotificaction () {
-        if (document.getElementById("selTipoNotificacionPS").value == 1) {
-            document.getElementById('lblFechaDocumento').textContent = 'Fecha Documento';
-        } else if (document.getElementById("selTipoNotificacionPS").value == 2) {
-            document.getElementById('lblFechaDocumento').textContent = 'Llegada a Oficina de Correos que corresponda';
-        } else if (document.getElementById("selTipoNotificacionPS").value == 3) {
-            document.getElementById('lblFechaDocumento').textContent = 'Fecha del Diario Oficial';
-        } else if (document.getElementById("selTipoNotificacionPS").value == 4) {
-            document.getElementById('lblFechaDocumento').textContent = 'Fecha del correo electrónico' ;
-        }
     }
+
+    $('select[name="sltProcesoSancionTipoNotificacion"]').change(function () {
+        switch(parseInt($(this).val())) {
+            case 1:
+                $('#lblFechaDocumento').text('Fecha Documento');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha Documento');
+                break;
+            case 2:
+                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
+                $('#lblEditarFechaNotificacionFdC').text('Llegada a Oficina de Correos que corresponda');
+                break;
+            case 3:
+                $('#lblFechaDocumento').text('Fecha del Diario Oficial');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha del Diario Oficial');
+                break;
+            case 4:
+                $('#lblFechaDocumento').text('Fecha del correo electrónico');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha del correo electrónico');
+                break;
+        }
+    });
 </script>
