@@ -6292,7 +6292,7 @@ namespace Sipros.Controllers
                             multaTotal += AproximarValorMultaUta(Convert.ToByte(modeloSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta), false);
                     }
                 }
-                return (multaTotal > 0) ? multaTotal : (double?)null;
+                return (multaTotal > 0) ? (multaTotal >= 10) ? Math.Round(multaTotal) : Math.Round(multaTotal, 1) : (double?)null;
             }
             catch (Exception)
             {
@@ -6357,7 +6357,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="montoUta">Valor de la multa.</param>
         /// <returns></returns>
-        private static Decimal RedondearMultaHaciaAbajo(decimal montoUta)
+        public static Decimal RedondearMultaHaciaAbajo(decimal montoUta)
         {
             try
             {
