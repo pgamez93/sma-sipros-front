@@ -374,11 +374,12 @@
 
             if (preInstruccion != null && preInstruccion != undefined) {
                 $.each(preInstruccion.split(","), function (key, val) {
-                    html += "<li><a href='" + urlFichaPreInstruccion + "/" + val + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></li>";
+                    html += "<li><a href='" + urlFichaPreInstruccion + "/" + val + "' target='_blank'><i class='fa fa-plus-square'></i> #" + val + "</a></li>";
                 });
             } if (procesoSancion != null && procesoSancion != undefined) {
                 $.each(procesoSancion.split(","), function (key, val) {
-                    html += "<li><a href='" + urlFichaProcesoSancion + "/" + val + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></li>";
+                    var ps = val.split(";");
+                    html += "<li><a href='" + urlFichaProcesoSancion + "/" + ps[0] + "' target='_blank'><i class='fa fa-gavel'></i> " + ps[1] + "</a></li>";
                 });
             }
             html += "</ul>";
