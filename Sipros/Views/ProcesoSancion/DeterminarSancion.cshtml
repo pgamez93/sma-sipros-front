@@ -869,7 +869,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###"))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -2540,7 +2540,7 @@
         }
         function obtenerComponenteAfectacion(numHecho) {
             var valorSeriedad = parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val().replace(',', '.'));
-            var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val()) / 100);
+            var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace(',', '.')) / 100);
             var totalFactorDisminucion = (parseFloat($('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val().replace(',', '.')) / 100);
             var tamanoEconomico = (parseFloat($('#tamano-economico').find('input[name="txtFactorTamanoEconomico"]').val().replace(',', '.')) / 100); // ver escenario 2 titulares.
             return calcularComponenteAfectacion(valorSeriedad, totalFactorIncremento, totalFactorDisminucion, tamanoEconomico);
@@ -3283,7 +3283,7 @@
                     htmlFactorIncremento += "<td data-label='Falta de Cooperación'>" + $('#tab-fi-' + numHecho).find('input[name="txtObstaculizacionProcedimiento"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Intencionalidad'>" + $('#tab-fi-' + numHecho).find('input[name="txtIntencionalidad"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Otros Incrementos'>" + $('#tab-fi-' + numHecho).find('input[name="txtOtroIncremento"]').val() + " %</td>";
-                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace('.', ',') + " %</td></tr>";
+                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val() + " %</td></tr>";
                 } else {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría de Afectación'>-</td>";
@@ -3498,7 +3498,10 @@
             totalFactorIncremento += (($div.find('input[name="txtIntencionalidad"]').val().length > 0) ? parseFloat($div.find('input[name="txtIntencionalidad"]').val().replace(',', '.')) : 0);
             totalFactorIncremento += (($div.find('input[name="txtOtroIncremento"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroIncremento"]').val().replace(',', '.')) : 0);
             totalFactorIncremento = (totalFactorIncremento <= 100) ? totalFactorIncremento : 100; // Se valida el valor máximo del factor de incremento.
-            $div.find('input[name="txtTotalFactorIncremento"]').val(totalFactorIncremento);
+            var $txtTotalFactorIncremento = $div.find('input[name="txtTotalFactorIncremento"]');
+            $txtTotalFactorIncremento.val(+totalFactorIncremento.toFixed(2));
+            $txtTotalFactorIncremento.val($txtTotalFactorIncremento.val().replace('.', ','));
+            //$div.find('input[name="txtTotalFactorIncremento"]').val(totalFactorIncremento);
         }
         $(document).on('blur', 'input[name="txtConductaAnteriorNegativa"]', function () {
             validarInputPorcentaje($(this), 0, 50);
