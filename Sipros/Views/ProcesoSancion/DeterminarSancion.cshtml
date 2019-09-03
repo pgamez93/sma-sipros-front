@@ -3501,7 +3501,6 @@
             var $txtTotalFactorIncremento = $div.find('input[name="txtTotalFactorIncremento"]');
             $txtTotalFactorIncremento.val(+totalFactorIncremento.toFixed(2));
             $txtTotalFactorIncremento.val($txtTotalFactorIncremento.val().replace('.', ','));
-            //$div.find('input[name="txtTotalFactorIncremento"]').val(totalFactorIncremento);
         }
         $(document).on('blur', 'input[name="txtConductaAnteriorNegativa"]', function () {
             validarInputPorcentaje($(this), 0, 50);
