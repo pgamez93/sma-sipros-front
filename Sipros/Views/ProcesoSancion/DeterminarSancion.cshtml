@@ -4285,30 +4285,34 @@
             var resp = true;
             if ($('#tblIncumplimientoPdc tbody tr').length) {
                 $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
-					if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
-						resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
-						if (!resp) {
-							$('a[href$="#incumplimiento-pdc"]').trigger('click');
-							setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
-							return false;
-						}
-					}
-					if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
-					    resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
-					    if (!resp) {
-					        $('a[href$="#incumplimiento-pdc"]').trigger('click');
-					        setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
-					        return false;
-					    }
-					}
-					if ($(row).find('#txtPctCumplimientoPdc').length){
-					    resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
-						if (!resp) {
-							$('a[href$="#incumplimiento-pdc"]').trigger('click');
-							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
-							return false;
-						}
-					}
+                    if ($(row).attr('id') !== undefined) {
+                        if ($('#tab-' + $(row).attr('id').replace('row_', '')).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                            if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
+                                resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
+                                    return false;
+                                }
+                            }
+                            if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
+                                resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
+                                    return false;
+                                }
+                            }
+                            if ($(row).find('#txtPctCumplimientoPdc').length){
+                                resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
+                                    return false;
+                                }
+                            }
+                        }
+                    }
                 });
             }
             return resp;
