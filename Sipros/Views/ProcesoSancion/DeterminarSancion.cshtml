@@ -516,7 +516,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad) : "0")" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.#") : "0")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -2539,7 +2539,7 @@
             return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
         }
         function obtenerComponenteAfectacion(numHecho) {
-            var valorSeriedad = parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val().replace(',', '.'));
+            var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($('#tab-vs-' + numHecho).find('select[name="ddlCategoriaAfectacion"]').val()), parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'))));
             var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace(',', '.')) / 100);
             var totalFactorDisminucion = (parseFloat($('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val().replace(',', '.')) / 100);
             var tamanoEconomico = (parseFloat($('#tamano-economico').find('input[name="txtFactorTamanoEconomico"]').val().replace(',', '.')) / 100); // ver escenario 2 titulares.
@@ -3266,8 +3266,8 @@
                 if (sancionAplicable($ddlSancion)) {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría'>" + $('#tab-vs-' + numHecho).find('#ddlCategoriaAfectacion option:selected').text() + "</td>";
-                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val()).toFixed(2).replace('.', ',') + "</td>";
-                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val().replace(',', '.')).toFixed(2).replace('.', ',') + "</td>";
+                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.')).toFixed(2).replace('.', ',') + "</td>";
+                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val().replace(',', '.')).toFixed(1).replace('.', ',') + "</td>";
                     htmlValorSeriedad += "<td data-label='Circunstancia(s) del Valor de Seriedad'>" + mostrarTextoMultiSelectSeleccionado($('#tab-vs-' + numHecho).find("select[name^='ddlCircunstanciaValorSeriedad_']")) + "</td>";
                     htmlValorSeriedad += "<td data-label='Fundamentación'>" + $('#tab-vs-' + numHecho).find('textarea[name="txtFundamentacion"]').val() + "</td></tr>";
                     htmlFactorDisminucion += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
@@ -3424,9 +3424,9 @@
                 var $txtPuntajeSeriedad = $ddlCategoriaAfectacion.closest("div.panel-collapse.collapse.in").find('input[name="txtPuntajeSeriedad"]');
                 if ($txtPuntajeSeriedad.val().length > 0) {
                     if (validarPuntajeSeriedad($txtPuntajeSeriedad)) {
-                        var valorSeriedad = determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val().replace(',', '.')));
+                        var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val().replace(',', '.'))));
                         var $txtValorSeriedad = $txtPuntajeSeriedad.closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]');
-                        $txtValorSeriedad.val(valorSeriedad);
+                        $txtValorSeriedad.val(valorSeriedad.toFixed(1));
                         $txtValorSeriedad.val($txtValorSeriedad.val().replace('.', ','));
                     }
                 }
@@ -3439,8 +3439,8 @@
             if (validarPuntajeSeriedad($(this))) {
                 var categoriaId = parseInt($(this).closest("div.panel-collapse.collapse.in").find('select[name="ddlCategoriaAfectacion"] option:selected').val());
                 var $txtValorSeriedad = $(this).closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]');
-                var valorSeriedad = determinarValorSeriedad(categoriaId, parseFloat($(this).val().replace(',', '.')));
-                $txtValorSeriedad.val(valorSeriedad);
+                var valorSeriedad = parseFloat(determinarValorSeriedad(categoriaId, parseFloat($(this).val().replace(',', '.'))));
+                $txtValorSeriedad.val(valorSeriedad.toFixed(1));
                 $txtValorSeriedad.val($txtValorSeriedad.val().replace('.', ','));
                 actualizarResumenComponenteAfectacion();
             }
