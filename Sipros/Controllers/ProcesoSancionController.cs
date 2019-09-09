@@ -1236,10 +1236,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -1807,7 +1807,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
                         fechaLimiteDictamen = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169); // Se genera la fecha límite del dictamen al subir documento de notificacion Formulacion de Cargos
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen); // Se ingresa la fecha límite dictamen.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true); // Se genera una bitácora en el proceso sancionatorio.
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -1930,6 +1930,7 @@ namespace Sipros.Controllers
                         procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del rechazo del progrma de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Rechazo de Programa de Cumplimiento", "Se rechaza el programa de cumplimiento presentado por el infractor, por lo que ordena la consecución del procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, (byte)EnumProcesoSancionTipoFecha.RechazoProgramaCumplimiento));// recalcula fechas limite dictamen (presentacion pdc y rechazo pdc)
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso;
@@ -1937,7 +1938,8 @@ namespace Sipros.Controllers
                         procesoSancionDto.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reinicia Procedimiento Sancionatorio", "Se reinicia el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+                        SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio
+                        RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio));// recalcula fechas limite dictamen (presentacion pdc y reinicia pdc)
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcEjecutado; // Se cambia el estado del proceso sancionatorio.
@@ -2001,9 +2003,11 @@ namespace Sipros.Controllers
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         ReiniciarHechoInstrumentoProcesoSancion(procesoSancionDto.ProcesoSancionId); // Se reinician los hechos asociados al proceso sancionatorio.
                         modeloSancionRepository.DesactivarModeloSancion(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ReabreProcedimientoSuspendido, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del reinicio del proceso sancionatorio.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reabre Procedimiento Sancionatorio Suspendido", "Se reabre el procedimiento sancionatorio suspendido.", true); // Se genera una bitácora en el proceso sancionatorio.
                         SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+
+                        RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.Suspensión, (byte)EnumProcesoSancionTipoFecha.ReabreProcedimientoSuspendido));// recalcula fechas limite dictamen (presentacion pdc y reinicia pdc)
                         break;
                     default:
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
@@ -2018,6 +2022,71 @@ namespace Sipros.Controllers
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Procesa datos para recalcular la fecha limite dictamen
+        /// </summary>
+        /// <param name="procesoSancionId">id de proceso sancion</param>
+        /// <param name="procesoSancionVersionId">version proceso sancion</param>
+        /// <param name="tipoFechaA">tipo de fecha A</param>
+        /// <param name="tipoFechaB">tipo de fecha B</param>
+        private DateTime RecalcularFechaLimiteDictamen(int procesoSancionId, int procesoSancionVersionId, byte tipoFechaA, byte tipoFechaB)
+        {
+            ProcesoSancionFechaDto fechaA;
+            ProcesoSancionFechaDto fechaB;
+            ProcesoSancionFechaDto fechaLimite;
+
+            int diasHabiles;
+            DateTime newDate;
+            try
+            {
+                fechaA = procesoSancionFechaRepository.Get(procesoSancionId, tipoFechaA, procesoSancionVersionId);
+                fechaB = procesoSancionFechaRepository.Get(procesoSancionId, tipoFechaB, procesoSancionVersionId);
+                diasHabiles = Diccionario.GetDiaHabil(fechaA.Fecha, fechaB.Fecha, 0);
+                
+                fechaLimite = procesoSancionFechaRepository.Get(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersionId);
+
+                newDate = Diccionario.SumarDiaHabil(fechaLimite.Fecha, diasHabiles);
+                fechaLimite.Fecha = newDate;
+                return procesoSancionFechaRepository.Update(fechaLimite).Fecha;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                fechaA = null;
+                fechaB = null;
+                fechaLimite = null;
+            }
+        }
+
+        /// <summary>
+        /// Actualiza la fecha de un proceso sancion bitacora, segun procesoSancionId y titulo
+        /// </summary>
+        /// <param name="procesoSancionId"></param>
+        /// <param name="titulo"></param>
+        /// <param name="fechaUpdate"></param>
+        private void RecalcularFechaLimiteBitacora(int procesoSancionId, string titulo, DateTime fechaUpdate)
+        {
+            IProcesoSancionBitacora procesoSancionBitacora = new RProcesoSancionBitacora();
+            ProcesoSancionBitacoraDto procesoSancionBitacoraDto;
+            try
+            {
+                procesoSancionBitacoraDto = procesoSancionBitacora.Get(procesoSancionId, titulo);
+                procesoSancionBitacoraDto.FechaRegistro = fechaUpdate;
+                procesoSancionBitacora.update(procesoSancionBitacoraDto);
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                procesoSancionBitacora = null;
             }
         }
 
@@ -2821,10 +2890,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -3040,10 +3109,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -4207,10 +4276,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }
@@ -4287,10 +4356,10 @@ namespace Sipros.Controllers
                             sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
                         sb.Append("</ul></li>");
                     }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("RSA"))) // Existen reportes de seguimiento asociados.
+                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
                     {
                         sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("RSA"))) // Se recorre el listado de reportes de seguimiento.
+                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
                             sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
                         sb.Append("</ul></li>");
                     }

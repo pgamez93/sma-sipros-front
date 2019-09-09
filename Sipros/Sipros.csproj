@@ -203,6 +203,7 @@
     <Compile Include="Controllers\General\AccountController.cs" />
     <Compile Include="Controllers\DenunciaController.cs" />
     <Compile Include="Controllers\General\DocumentoController.cs" />
+    <Compile Include="Controllers\ReporteSeguimientoController.cs" />
     <Compile Include="Controllers\Universal\FichaController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\Universal\InstrumentoController.cs" />
@@ -261,6 +262,7 @@
     <Compile Include="Models\IRepository\IAntecedenteMedidaProvisional.cs" />
     <Compile Include="Models\IRepository\IAntecedenteProcesoFiscalizacion.cs" />
     <Compile Include="Models\IRepository\IBeneficioEconomicoCategoria.cs" />
+    <Compile Include="Models\IRepository\IAntecedenteReporteSeguimiento.cs" />
     <Compile Include="Models\IRepository\IModeloSancionBeneficioEconomicoDetalle.cs" />
     <Compile Include="Models\IRepository\ICategoriaAfectacion.cs" />
     <Compile Include="Models\IRepository\ICategoriaClasificacionInfraccion.cs" />
@@ -349,6 +351,7 @@
     <Compile Include="Models\IRepository\IUniversal.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
     <Compile Include="Models\Repository\RAntecedenteDenuncia.cs" />
+    <Compile Include="Models\Repository\RAntecedenteReporteSeguimiento.cs" />
     <Compile Include="Models\Repository\RAntecedenteMedidaProvisional.cs" />
     <Compile Include="Models\Repository\RAntecedenteProcesoFiscalizacion.cs" />
     <Compile Include="Models\Repository\RBeneficioEconomicoCategoria.cs" />
@@ -1564,6 +1567,7 @@
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.eot" />
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.ttf" />
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -21,7 +21,7 @@
                 return "Medida Provisional";
             case "DFZ":
                 return "Informe de Fiscalización";
-            case "RSA":
+            case "SSA":
                 return "Reporte de Seguimiento Ambiental";
             default:
                 return string.Empty;
@@ -152,7 +152,7 @@
                                                         <th>Pre-Instrucción</th>
                                                         <th>#</th>
                                                         <th>Tipo</th>
-                                                        <th>Expediente</th>
+                                                        <th>Expediente/Detalle</th>
                                                         <th>Nombre</th>
                                                         <th>Fecha de Ingreso</th>
                                                         <th>Estado</th>
@@ -160,7 +160,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId))
+                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
                                                     {
                                                         foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
                                                         {
@@ -171,13 +171,20 @@
                                                                 }
                                                                 <td data-label="#">@contador</td>
                                                                 <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
-                                                                <td data-label="Expediente">@antecedente.Expediente</td>
+                                                                @if (antecedente.Tipo != "SSA")
+                                                                {
+                                                                    <td data-label="Expediente">@antecedente.Expediente</td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td data-label="Detalle">@(!string.IsNullOrEmpty(antecedente.Detalle) ? antecedente.Detalle : "Sin Información")</td>
+                                                                }
                                                                 <td data-label="Expediente">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
                                                                 <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
                                                                 <td data-label="Estado">@antecedente.Estado</td>
                                                                 @if (antecedente == antecedenteXml.First(a => a.PreInstruccionId == item))
                                                                 {
-                                                                    <td>
+                                                                    <td rowspan="@antecedenteXml.Count(a => a.PreInstruccionId == item)">
                                                                         <a href="@Url.Action("Ficha", "PreInstruccion", new {id = antecedente.PreInstruccionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
                                                                     </td>
                                                                 }
@@ -269,7 +276,7 @@
                                                     <tr>
                                                         <th>#</th>
                                                         <th>Tipo</th>
-                                                        <th>Expediente</th>
+                                                        <th>Expediente/Detalle</th>
                                                         <th>Nombre</th>
                                                         <th>Fecha de Ingreso</th>
                                                         <th>Estado</th>
@@ -277,15 +284,22 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId))
+                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
                                                     {
                                                         foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
                                                         {
                                                             <tr>
                                                                 <td data-label="#">@contador</td>
                                                                 <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
-                                                                <td data-label="Expediente">@antecedente.Expediente</td>
-                                                                <td data-label="Expediente">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
+                                                                 @if (antecedente.Tipo != "SSA")
+                                                                 {
+                                                                     <td data-label="Expediente">@antecedente.Expediente</td>
+                                                                 }
+                                                                 else
+                                                                 {
+                                                                     <td data-label="Detalle">@(!string.IsNullOrEmpty(antecedente.Detalle) ? antecedente.Detalle : "No Aplica")</td>
+                                                                 }
+                                                                <td data-label="Nombre">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
                                                                 <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
                                                                 <td data-label="Estado">@antecedente.Estado</td>
                                                                 <td data-label="Acción">
@@ -299,6 +313,9 @@
                                                                             break;
                                                                         case "MP":
                                                                             <a class="verDetalleMedida cursor-pointer" medidaId="@antecedente.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            break;
+                                                                        case "SSA":
+                                                                            <a href="@Url.Action("SeguimientoAmbiental", "Ficha" , new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                             break;
                                                                     }
                                                                 </td>

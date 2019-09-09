@@ -3,7 +3,7 @@
 
 @{
     ViewBag.Title = "Agregar Nuevos Antecedentes";
-    int contadorDenuncia = 1, contadorProcesoFiscalizacion = 1, contadorMedidaProvisional = 1;
+    int contadorDenuncia = 1, contadorProcesoFiscalizacion = 1, contadorMedidaProvisional = 1, contadorReporteSeguimiento = 1;
 }
 
 <div class="container contenido">
@@ -52,7 +52,7 @@
                                     <li class="active"><a data-toggle="tab" href="#denuncia"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(l => l.Tipo.Equals("DEN")))</a></li>
                                     <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (@Model.Antecedentes.Count(l => l.Tipo.Equals("DFZ")))</a></li>
                                     <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@Model.Antecedentes.Count(l => l.Tipo.Equals("MP")))</a></li>
-                                    <li class="disabled"><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (@Model.Antecedentes.Count(l => l.Tipo.Equals("RSA")))</a></li>
+                                    <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (@Model.Antecedentes.Count(l => l.Tipo.Equals("SSA")))</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
                                     <div id="denuncia" class="tab-pane fade in active">
@@ -224,9 +224,68 @@
                                         }
                                     </div>
                                     <div id="reporte" class="tab-pane fade in">
-                                        <div class="alert alert-danger top-buffer" role="alert">
-                                            Funcionalidad en construcción.
-                                        </div>
+                                        <a data-backdrop="static" data-toggle="modal" data-target="#modalBuscarReporteSeguimiento" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Reporte de Seguimiento</a>
+                                        <div class="top-buffer"></div>
+                                        @if (Model.Antecedentes.Any(l => l.Tipo.Equals("SSA")))
+                                        {
+                                            <table id="tblReporteSeguimiento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Nombre Informe</th>
+                                                        <th nowrap>Fecha </th>
+                                                        <th nowrap>Tipo</th>
+                                                        <th nowrap>Estado</th>
+                                                        <th nowrap>Instrumento </th>
+                                                        <th>Unidad Fiscalizable </th>
+                                                        <th class="col-sm-1">Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
+                                                    {
+                                                        <tr id="@item.AntecedenteId">
+                                                            <td data-label="#">@contadorReporteSeguimiento</td>
+                                                            <td data-label="Nombre Informe">@item.Nombre</td>
+                                                            <td data-label="Fecha ">@item.FechaRegistro.ToShortDateString()</td>
+                                                            <td data-label="Tipo">@item.Tipo</td>
+                                                            <td data-label="Estado">@item.Estado</td>
+                                                            <td data-label="Instrumento">@(new HtmlString(item.Instrumento))</td>
+                                                            <td data-label="Unidad Fiscalizable">@(new HtmlString(item.UnidadFiscalizable))</td>
+                                                            <td data-label="Acción">
+                                                                <ul class="fa-ul">
+                                                                    <li>
+                                                                        <a class="verDetalleReporte cursor-pointer" reporteId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </td>
+                                                        </tr>
+                                                        contadorReporteSeguimiento++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <table id="tblReporteSeguimiento" style="display: none;" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Nombre Informe</th>
+                                                        <th>Fecha </th>
+                                                        <th>Tipo</th>
+                                                        <th>Estado</th>
+                                                        <th>Instrumento </th>
+                                                        <th>Unidad Fiscalizable </th>
+                                                        <th>Acción</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                            <div class="alert alert-info" role="alert">
+                                                La pre-instrucción no cuenta con ningún antecedente por el momento.
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                                 <div class="divider" style="margin-top: 15px;"></div>
@@ -255,6 +314,7 @@
     Html.RenderAction("_Buscar", "Denuncia");
     Html.RenderAction("_Buscar", "MedidaProvisional");
     Html.RenderAction("_Buscar", "ProcesoFiscalizacion");
+    Html.RenderAction("_Buscar", "ReporteSeguimiento");
 }
 
 <script type="text/javascript">
@@ -286,6 +346,15 @@
             });
             $('.nav-tabs .active a').html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $('#tblMedidaProvisional tbody tr').length + ")");
         });
+        $('#tblReporteSeguimiento').on("click", ".linkEliminarSeguimiento", function () {
+            var contador = 1;
+            $(this).parent().parent().parent().parent().remove();
+            $("#tblReporteSeguimiento tbody tr").each(function () {
+                $(this).find('td:eq(0)').text(contador);
+                contador++;
+            });
+            $('.nav-tabs .active a').html("<i class='fa fa-area-chart'></i> Reporte Seguimiento Ambiental (" + $('#tblReporteSeguimiento tbody tr').length + ")");
+        });
         function validarDenuncia() {
             return ($('input[name=hdnDenuncia]').length > 0);
         }
@@ -294,6 +363,9 @@
         }
         function validarMedidaProvisional() {
             return ($('input[name=hdnMedidaProvisional]').length > 0);
+        }
+        function validarReporteSeguimiento() {
+            return ($('input[name=hdnReporteSeguimiento]').length > 0);
         }
         function validarDetalle() {
             if ($('#txtDetalle').val().length < 4) {
@@ -306,7 +378,7 @@
         }
         $('#txtDetalle').blur(validarDetalle);
         $('#frmAgregarAntecedente').submit(function (e) {
-            if (validarDenuncia() || validarInformeFiscalizacion() || validarMedidaProvisional()) {
+            if (validarDenuncia() || validarInformeFiscalizacion() || validarMedidaProvisional() || validarReporteSeguimiento()) {
                 if (validarDetalle()) {
                     $('.js-loading-bar').modal('show');
                     return true;

@@ -1,9 +1,14 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using DataAccessObject;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Model;
+using Busqueda = LibreriaBaseSma.Servicios.Busqueda;
+
+
 
 namespace DataAccessLayer
 {
@@ -95,6 +100,37 @@ namespace DataAccessLayer
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public Antecedente GetReporteSeguimientoById(int id)
+        {
+            try
+            {
+                //consumir servicio seguimiento
+                var ssa = Busqueda.FichaSeguimientoAmbiental(id);
+
+                var respuesta = new Antecedente
+                {
+                    AntecedenteId = ssa.InformeId,
+                    Nombre = ssa.NombreInforme,
+                    Tipo = "SSA",
+                    Detalle = !String.IsNullOrEmpty(ssa.NombreTipoReporte)? ssa.NombreTipoReporte: string.Empty,
+                    Expediente = string.Empty,
+                    FechaRegistro = (DateTime) ssa.FechaInforme,
+                    Estado = ssa.NombreEstado,
+                    Instrumento = ssa.InstrumentoCortoHtml,
+                    UnidadFiscalizable = ssa.UnidadFiscalizableHtml
+                };
+                return respuesta;
+
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name,
+                    (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName,
+                    new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
