@@ -3724,7 +3724,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Se desactivan todos los registros del proceso sancionatorio (Fechas, encargados físcalía, etc).
+        /// Se desactivan todos los registros del proceso sancionatorio (Fechas, encargados físcalía, etc) por una reformulación de cargos.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         private void DesactivarRegistroProcesoSancion(int procesoSancionId)
@@ -3735,6 +3735,7 @@ namespace Sipros.Controllers
                 DesactivarRegistroProcesoSancionInstructorFiscalia(procesoSancionId);
                 procesoSancionFechaRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
                 procesoSancionNotificacionRepository.Delete(procesoSancionId, SmaSeguridad.UserId);
+                DesactivarHitoPorReformulacionCargos(procesoSancionId);
             }
             catch (Exception)
             {
@@ -3758,7 +3759,33 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
+        /// <summary>
+        /// Método que se encarga de desactivar todos los hitos de un proceso sancionatorio por una reformulación de cargos.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        private void DesactivarHitoPorReformulacionCargos(int procesoSancionId)
+        {
+            try
+            {
+                var listadoApagar = new List<string>() { "Notificación Formulación de Cargos", "Nueva Fecha Límite Presentación PdC", "Nueva Fecha Límite Descargos", "Fecha Límite Presentación PdC", "Fecha Límite Dictamen", "Fecha Límite Descargos", "Fecha Límite Aprobación o Rechazo PDC" };
+                IProcesoSancionBitacora procesoSancionBitacoraRepository = new RProcesoSancionBitacora();
+                var listadoHito = procesoSancionBitacoraRepository.FetchAllByHito(procesoSancionId);
+                if (listadoHito.Any(l => listadoApagar.Contains(l.Titulo)))
+                {
+                    foreach (var hito in listadoHito.Where(l => listadoApagar.Contains(l.Titulo)))
+                    {
+                        hito.EstadoRegistroId = false;
+                        procesoSancionBitacoraRepository.Update(hito);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         /// <summary>
         /// Se actualiza un registro de la tabla ProcesoSancion.
         /// </summary>
@@ -4741,16 +4768,18 @@ namespace Sipros.Controllers
         {
             try
             {
+                var actualizarSancionatorio = false;
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 switch (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim())) // Se valida el tipo de documento.
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos:
                         if (Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()) != Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId))) // La fecha de formulación de cargos es distinta a la registrada en el sistema.
                         {
-                            procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de formulación de cargos.
-                            IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se ingresa la nueva fecha de formulación de cargos.
-                            IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), "Formulación de Cargos", "Se modifica la fecha de la formulación de cargos.", true); // Se genera una bitácora en el proceso sancionatorio.
-                            procesoSancionDto.FechaInicio = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()); // Se actualiza la fecha de inicio del procedimiento sancionatorio.
+                            var fechaFormulacionCargos = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim());
+                            ActualizarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, fechaFormulacionCargos);
+                            ActualizarFechaProcesoSancionBitacora(procesoSancionDto.ProcesoSancionId, "Formulación de Cargos", fechaFormulacionCargos);
+                            procesoSancionDto.FechaInicio = fechaFormulacionCargos;
+                            actualizarSancionatorio = true;
                         }
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos:
@@ -4929,6 +4958,11 @@ namespace Sipros.Controllers
                         break;
                     default:
                         break;
+                }
+                if (actualizarSancionatorio)
+                {
+                    procesoSancionDto.UsuarioId = SmaSeguridad.UserId;
+                    procesoSancionRepository.Update(procesoSancionDto);
                 }
             }
             catch (Exception)
@@ -6258,7 +6292,7 @@ namespace Sipros.Controllers
                             multaTotal += AproximarValorMultaUta(Convert.ToByte(modeloSancionHecho.ClasificacionInfraccionId), Convert.ToDecimal(modeloSancionHecho.MontoUta), false);
                     }
                 }
-                return (multaTotal > 0) ? multaTotal : (double?)null;
+                return (multaTotal > 0) ? (multaTotal >= 10) ? Math.Round(multaTotal) : Math.Round(multaTotal, 1) : (double?)null;
             }
             catch (Exception)
             {
@@ -6323,7 +6357,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="montoUta">Valor de la multa.</param>
         /// <returns></returns>
-        private static Decimal RedondearMultaHaciaAbajo(decimal montoUta)
+        public static Decimal RedondearMultaHaciaAbajo(decimal montoUta)
         {
             try
             {

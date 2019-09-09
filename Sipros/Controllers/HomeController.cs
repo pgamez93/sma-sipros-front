@@ -250,7 +250,8 @@ namespace Sipros.Controllers
                                     FechaRegistro = obj.FechaLimitePDC,
                                     id = obj.ProcesoSancionId,
                                     Titulo = "Fecha Límite PDC (Aprobación o Rechazo)",
-                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente,
+                                    Color = "green"
                                 };
                                 data[count] = values;
                                 count++;
@@ -265,7 +266,8 @@ namespace Sipros.Controllers
                                     FechaRegistro = obj.FechaLimiteDictamen,
                                     id = obj.ProcesoSancionId,
                                     Titulo = "Fecha Límite Dictamen",
-                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente
+                                    Detalle = "La fecha limite para proceso sancionatorio con expediente : " + obj.Expediente,
+                                    Color = "red"
                                 };
                                 data[count] = values;
                                 count++;

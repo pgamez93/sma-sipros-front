@@ -279,7 +279,7 @@
                                     }
                                 </div>
                             }
-                            @if (esJefatura && PermitirEdicion(Model.Estado.EstadoId))
+                            @if (esJefatura && (PermitirEdicion(Model.Estado.EstadoId) || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.Suspendido))
                             {
                                 <div class="col-md-@mdTamaño">
                                     <i class="fa fa-address-card"></i> @Html.ActionLink("Re-Asignar Encargados", "AsignarEncargado", new { id = Model.ProcesoSancion.ProcesoSancionId })
@@ -789,12 +789,13 @@
                                                 <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
-                                                            <th class="col-sm-1">Hecho #</th>
+                                                            <th nowrap>Hecho #</th>
                                                             <th class="col-sm-2">Clasificación Infracción</th>
                                                             <th class="col-sm-2">Tipo de Sanción</th>
                                                             <th class="col-sm-2">Componente de Afectación</th>
                                                             <th class="col-sm-2">Beneficio Económico</th>
-                                                            <th class="col-sm-3">Detalle/Multa</th>
+                                                            <th class="col-sm-2">Incumplimiento de PDC</th>
+                                                            <th class="col-sm-2">Detalle/Multa Final</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -807,13 +808,21 @@
                                                                 <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
                                                                 <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
                                                                 <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
-                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte) EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
                                                                 <td data-label="Detalle/Multa">
                                                                     @{
                                                                         if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                         {
                                                                             var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                            if (item.ProgramaCumplimiento != null)
+                                                                            {
+                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
+                                                                            }
                                                                         }
                                                                         else
                                                                         {
@@ -884,7 +893,7 @@
                                                                         <td data-label="Hecho #">@item.Numero</td>
                                                                         <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
                                                                         <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
-                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.ToString() : "") : "No Aplica")</td>
+                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
                                                                         <td data-label="Circunstancia(s) del Valor de Seriedad">
                                                                             @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                             {
@@ -1195,13 +1204,13 @@
                                                                                 <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
                                                                                 <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
                                                                                 <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####")</td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") %</td>
                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Original">
                                                                                     @{
                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                         var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(multaOriginal, 1).ToString("##.#")) @:U.T.A.
+                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
                                                                                     }
                                                                                 </td>
                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">

@@ -207,7 +207,7 @@
                                         <li class="disabled"><a href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones</a></li>
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
-                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> Incumplimiento PDC</a></li>
+                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> @(Model.ProcesoSancion.Expediente.Substring(0, 1).Equals("A") ? "Cumplimiento PDC con Autodenuncia" : "Incumplimiento de PDC")</a></li>
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
@@ -516,7 +516,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.#") : "0")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -737,7 +737,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###"))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -869,7 +869,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###"))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -2539,9 +2539,9 @@
             return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
         }
         function obtenerComponenteAfectacion(numHecho) {
-            var valorSeriedad = parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val());
-            var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val()) / 100);
-            var totalFactorDisminucion = (parseFloat($('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val()) / 100);
+            var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($('#tab-vs-' + numHecho).find('select[name="ddlCategoriaAfectacion"]').val()), parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'))));
+            var totalFactorIncremento = (parseFloat($('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace(',', '.')) / 100);
+            var totalFactorDisminucion = (parseFloat($('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val().replace(',', '.')) / 100);
             var tamanoEconomico = (parseFloat($('#tamano-economico').find('input[name="txtFactorTamanoEconomico"]').val().replace(',', '.')) / 100); // ver escenario 2 titulares.
             return calcularComponenteAfectacion(valorSeriedad, totalFactorIncremento, totalFactorDisminucion, tamanoEconomico);
         }
@@ -3266,8 +3266,8 @@
                 if (sancionAplicable($ddlSancion)) {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría'>" + $('#tab-vs-' + numHecho).find('#ddlCategoriaAfectacion option:selected').text() + "</td>";
-                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val()).toFixed(2).replace('.', ',') + "</td>";
-                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val()).toFixed(2).replace('.', ',') + "</td>";
+                    htmlValorSeriedad += "<td data-label='Puntaje de Seriedad'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.')).toFixed(2).replace('.', ',') + "</td>";
+                    htmlValorSeriedad += "<td data-label='Valor de Seriedad (VS)'>" + parseFloat($('#tab-vs-' + numHecho).find('input[name="txtValorSeriedad"]').val().replace(',', '.')).toFixed(1).replace('.', ',') + "</td>";
                     htmlValorSeriedad += "<td data-label='Circunstancia(s) del Valor de Seriedad'>" + mostrarTextoMultiSelectSeleccionado($('#tab-vs-' + numHecho).find("select[name^='ddlCircunstanciaValorSeriedad_']")) + "</td>";
                     htmlValorSeriedad += "<td data-label='Fundamentación'>" + $('#tab-vs-' + numHecho).find('textarea[name="txtFundamentacion"]').val() + "</td></tr>";
                     htmlFactorDisminucion += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
@@ -3277,13 +3277,13 @@
                     htmlFactorDisminucion += "<td data-label='Irrep. Conducta Anterior'>" + $('#tab-fd-' + numHecho).find('input[name="txtIrrepConductaAnterior"]').val() + " %</td>";
                     htmlFactorDisminucion += "<td data-label='Grado de Participación'>" + $('#tab-fd-' + numHecho).find('input[name="txtGradoParticipacion"]').val() + " %</td>";
                     htmlFactorDisminucion += "<td data-label='Otros Disminución'>" + $('#tab-fd-' + numHecho).find('input[name="txtOtroDisminucion"]').val() + " %</td>";
-                    htmlFactorDisminucion += "<td data-label='Total'>" + $('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val().replace('.', ',') + " %</td></tr>";
+                    htmlFactorDisminucion += "<td data-label='Total'>" + $('#tab-fd-' + numHecho).find('input[name="txtTotalFactorDisminucion"]').val() + " %</td></tr>";
                     htmlFactorIncremento += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlFactorIncremento += "<td data-label='Conducta Anterior Negativa'>" + $('#tab-fi-' + numHecho).find('input[name="txtConductaAnteriorNegativa"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Falta de Cooperación'>" + $('#tab-fi-' + numHecho).find('input[name="txtObstaculizacionProcedimiento"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Intencionalidad'>" + $('#tab-fi-' + numHecho).find('input[name="txtIntencionalidad"]').val() + " %</td>";
                     htmlFactorIncremento += "<td data-label='Otros Incrementos'>" + $('#tab-fi-' + numHecho).find('input[name="txtOtroIncremento"]').val() + " %</td>";
-                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val().replace('.', ',') + " %</td></tr>";
+                    htmlFactorIncremento += "<td data-label='Total'>" + $('#tab-fi-' + numHecho).find('input[name="txtTotalFactorIncremento"]').val() + " %</td></tr>";
                 } else {
                     htmlValorSeriedad += "<tr><td data-label='Hecho #'>" + numHecho + "</td>";
                     htmlValorSeriedad += "<td data-label='Categoría de Afectación'>-</td>";
@@ -3424,8 +3424,10 @@
                 var $txtPuntajeSeriedad = $ddlCategoriaAfectacion.closest("div.panel-collapse.collapse.in").find('input[name="txtPuntajeSeriedad"]');
                 if ($txtPuntajeSeriedad.val().length > 0) {
                     if (validarPuntajeSeriedad($txtPuntajeSeriedad)) {
-                        var valorSeriedad = determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val().replace(',', '.')));
-                        $txtPuntajeSeriedad.closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]').val(valorSeriedad);
+                        var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($ddlCategoriaAfectacion.val()), parseFloat($txtPuntajeSeriedad.val().replace(',', '.'))));
+                        var $txtValorSeriedad = $txtPuntajeSeriedad.closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]');
+                        $txtValorSeriedad.val(valorSeriedad.toFixed(1));
+                        $txtValorSeriedad.val($txtValorSeriedad.val().replace('.', ','));
                     }
                 }
             } else {
@@ -3436,7 +3438,10 @@
         $(document).on('blur', 'input[name="txtPuntajeSeriedad"]', function () {
             if (validarPuntajeSeriedad($(this))) {
                 var categoriaId = parseInt($(this).closest("div.panel-collapse.collapse.in").find('select[name="ddlCategoriaAfectacion"] option:selected').val());
-                $(this).closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]').val(determinarValorSeriedad(categoriaId, parseFloat($(this).val().replace(',', '.'))));
+                var $txtValorSeriedad = $(this).closest("div.panel-collapse.collapse.in").find('input[name="txtValorSeriedad"]');
+                var valorSeriedad = parseFloat(determinarValorSeriedad(categoriaId, parseFloat($(this).val().replace(',', '.'))));
+                $txtValorSeriedad.val(valorSeriedad.toFixed(1));
+                $txtValorSeriedad.val($txtValorSeriedad.val().replace('.', ','));
                 actualizarResumenComponenteAfectacion();
             }
         });
@@ -3451,8 +3456,10 @@
             totalFactorDisminucion += (($div.find('input[name="txtIrrepConductaAnterior"]').val().length > 0) ? parseFloat($div.find('input[name="txtIrrepConductaAnterior"]').val().replace(',', '.')) : 0);
             totalFactorDisminucion += (($div.find('input[name="txtGradoParticipacion"]').val().length > 0) ? parseFloat($div.find('input[name="txtGradoParticipacion"]').val().replace(',', '.')) : 0);
             totalFactorDisminucion += (($div.find('input[name="txtOtroDisminucion"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroDisminucion"]').val().replace(',', '.')) : 0);
-            totalFactorDisminucion = (totalFactorDisminucion <= 50) ? totalFactorDisminucion : 50; // Se valida el valor máximo del factor de disminución.
-            $div.find('input[name="txtTotalFactorDisminucion"]').val(totalFactorDisminucion);
+            totalFactorDisminucion = (totalFactorDisminucion <= 50) ? totalFactorDisminucion : 50;
+            var $txtTotalFactorDisminucion = $div.find('input[name="txtTotalFactorDisminucion"]');
+            $txtTotalFactorDisminucion.val(+totalFactorDisminucion.toFixed(2));
+            $txtTotalFactorDisminucion.val($txtTotalFactorDisminucion.val().replace('.', ','));
         }
         $(document).on('blur', 'input[name="txtCooperacionEficaz"]', function () {
             validarInputPorcentaje($(this), 0, 30);
@@ -3491,7 +3498,9 @@
             totalFactorIncremento += (($div.find('input[name="txtIntencionalidad"]').val().length > 0) ? parseFloat($div.find('input[name="txtIntencionalidad"]').val().replace(',', '.')) : 0);
             totalFactorIncremento += (($div.find('input[name="txtOtroIncremento"]').val().length > 0) ? parseFloat($div.find('input[name="txtOtroIncremento"]').val().replace(',', '.')) : 0);
             totalFactorIncremento = (totalFactorIncremento <= 100) ? totalFactorIncremento : 100; // Se valida el valor máximo del factor de incremento.
-            $div.find('input[name="txtTotalFactorIncremento"]').val(totalFactorIncremento);
+            var $txtTotalFactorIncremento = $div.find('input[name="txtTotalFactorIncremento"]');
+            $txtTotalFactorIncremento.val(+totalFactorIncremento.toFixed(2));
+            $txtTotalFactorIncremento.val($txtTotalFactorIncremento.val().replace('.', ','));
         }
         $(document).on('blur', 'input[name="txtConductaAnteriorNegativa"]', function () {
             validarInputPorcentaje($(this), 0, 50);
@@ -4276,30 +4285,34 @@
             var resp = true;
             if ($('#tblIncumplimientoPdc tbody tr').length) {
                 $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
-					if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
-						resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
-						if (!resp) {
-							$('a[href$="#incumplimiento-pdc"]').trigger('click');
-							setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
-							return false;
-						}
-					}
-					if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
-					    resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
-					    if (!resp) {
-					        $('a[href$="#incumplimiento-pdc"]').trigger('click');
-					        setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
-					        return false;
-					    }
-					}
-					if ($(row).find('#txtPctCumplimientoPdc').length){
-					    resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
-						if (!resp) {
-							$('a[href$="#incumplimiento-pdc"]').trigger('click');
-							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
-							return false;
-						}
-					}
+                    if ($(row).attr('id') !== undefined) {
+                        if ($('#tab-' + $(row).attr('id').replace('row_', '')).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                            if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
+                                resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
+                                    return false;
+                                }
+                            }
+                            if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
+                                resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
+                                    return false;
+                                }
+                            }
+                            if ($(row).find('#txtPctCumplimientoPdc').length){
+                                resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
+                                if (!resp) {
+                                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                                    setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
+                                    return false;
+                                }
+                            }
+                        }
+                    }
                 });
             }
             return resp;
