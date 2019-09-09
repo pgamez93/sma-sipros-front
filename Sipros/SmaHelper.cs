@@ -779,7 +779,9 @@ namespace Sipros
         /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
         /// <param name="descripcion">Motivo de la devolución.</param>
         /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
-        public static void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        /// <param name="documento">Objeto que contiene la información del documento de devolución.</param>
+        /// <param name="fileBytes">Arreglo de bytes que contiene el archivo.</param>
+        public static void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, LibreriaBaseSma.SisfaService.Documento documento = null, byte[] fileBytes = null)
         {
             try
             {
@@ -790,7 +792,7 @@ namespace Sipros
                     var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
                     try
                     {
-                        var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId); // Se deriva el proceso de fiscalización a SISFA.
+                        var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId, documento, fileBytes); // Se deriva el proceso de fiscalización a SISFA.
                         if (!respuesta.Respuesta) // Existe un error.
                             throw new Exception(String.Format("ProcesoFiscalizacionId {0} : {1}", procesoFiscalizacionId, respuesta.Mensaje)); // Se levanta la excepción manualmente.
                     }
@@ -892,6 +894,51 @@ namespace Sipros
                     return proceso;
                 }
                 return proceso;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que convierte un archivo enviado por formulario en un arreglo de byte.
+        /// </summary>
+        /// <param name="httpPostedFileBase">Objeto HttpPostedFileBase.</param>
+        /// <returns></returns>
+        public static byte[] ConvertirArchivoEnBytes(HttpPostedFileBase httpPostedFileBase)
+        {
+            try
+            {
+                byte[] data;
+                using (Stream inputStream = httpPostedFileBase.InputStream)
+                {
+                    MemoryStream memoryStream = inputStream as MemoryStream;
+                    if (memoryStream == null)
+                    {
+                        memoryStream = new MemoryStream();
+                        inputStream.CopyTo(memoryStream);
+                    }
+                    data = memoryStream.ToArray();
+                }
+                return data;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que convierte un archivo en un arreglo de byte.
+        /// </summary>
+        /// <param name="pathFile">Ruta del archivo.</param>
+        /// <returns></returns>
+        public static byte[] ConvertirArchivoEnBytes(string pathFile)
+        {
+            try
+            {
+                return File.ReadAllBytes(pathFile);
             }
             catch (Exception)
             {

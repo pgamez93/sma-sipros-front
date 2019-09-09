@@ -71,7 +71,7 @@
     </Reference>
     <Reference Include="LibreriaBaseSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSmaDesarrollo\LibreriaBaseSma.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
@@ -229,6 +229,7 @@
     <Compile Include="Models\Enum\EnumDestino.cs" />
     <Compile Include="Models\Enum\EnumDevolucionMotivo.cs" />
     <Compile Include="Models\Enum\EnumEstadoProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Enum\EnumModeloSancionTipoIncumplimientoPdc.cs" />
     <Compile Include="Models\Enum\EnumModuloTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumMedidaProvisionalTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumModeloSancionEstado.cs" />
@@ -285,6 +286,9 @@
     <Compile Include="Models\IRepository\IModeloSancionHechoMateriaReceptor.cs" />
     <Compile Include="Models\IRepository\IModeloSancionPersona.cs" />
     <Compile Include="Models\IRepository\IModeloSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionProgramaCumplimientoAccionMeta.cs" />
+    <Compile Include="Models\IRepository\IModeloSancionTipoIncumplimientoPdc.cs" />
     <Compile Include="Models\IRepository\IPreInstruccionDevolucionProcesoFiscalizacion.cs" />
     <Compile Include="Models\IRepository\IPreInstruccionPropuestaDevolucion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionCuestionario.cs" />
@@ -348,6 +352,7 @@
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\IRepository\IRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\IRepository\ISisfa.cs" />
+    <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
     <Compile Include="Models\Repository\RAntecedenteDenuncia.cs" />
@@ -377,6 +382,9 @@
     <Compile Include="Models\Repository\RModeloSancionHechoMateriaReceptor.cs" />
     <Compile Include="Models\Repository\RModeloSancionPersona.cs" />
     <Compile Include="Models\Repository\RModeloSancionPersonaActividadEconomica.cs" />
+    <Compile Include="Models\Repository\RModeloSancionProgramaCumplimiento.cs" />
+    <Compile Include="Models\Repository\RModeloSancionProgramaCumplimientoAccionMeta.cs" />
+    <Compile Include="Models\Repository\RModeloSancionTipoIncumplimientoPdc.cs" />
     <Compile Include="Models\Repository\RPreInstruccionDevolucionProcesoFiscalizacion.cs" />
     <Compile Include="Models\Repository\RPreInstruccionPropuestaDevolucion.cs" />
     <Compile Include="Models\Repository\RProcesoSancionCuestionario.cs" />
@@ -440,6 +448,7 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RSisfa.cs" />
+    <Compile Include="Models\Repository\RSpdc.cs" />
     <Compile Include="Models\Repository\RUniversal.cs" />
     <Compile Include="Models\Xml\Antecedente.cs" />
     <Compile Include="Models\Xml\Memorandum.cs" />

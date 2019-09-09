@@ -24,6 +24,14 @@ namespace Sipros.Models.IRepository
         PreInstruccionDocumentoDto GetById(int id);
 
         /// <summary>
+        /// Función que retorna un registro de la tabla PreInstruccionDocumento.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la tabla PreInstruccion.</param>
+        /// <param name="preInstruccionTipoDocumentoId">Identificador de la tabla PreInstruccionTipoDocumento.</param>
+        /// <returns></returns>
+        PreInstruccionDocumentoDto Get(int preInstruccionId, byte preInstruccionTipoDocumentoId);
+
+        /// <summary>
         /// Función que permite agregar un registro en la tabla PreInstruccionDocumento.
         /// </summary>
         /// <param name="preInstruccionDocumentoDto">Objeto PreInstruccionDocumentoDto.</param>

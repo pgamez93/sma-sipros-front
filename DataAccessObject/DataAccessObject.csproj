@@ -170,6 +170,15 @@
     <Compile Include="ModeloSancionPersonaActividadEconomica.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="ModeloSancionProgramaCumplimiento.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ModeloSancionProgramaCumplimientoAccionMeta.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ModeloSancionTipoIncumplimientoPdc.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="ModuloTipoDocumento.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

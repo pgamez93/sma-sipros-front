@@ -59,6 +59,28 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna un registro de la tabla PreInstruccionDocumento.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la tabla PreInstruccion.</param>
+        /// <param name="preInstruccionTipoDocumentoId">Identificador de la tabla PreInstruccionTipoDocumento.</param>
+        /// <returns></returns>
+        public PreInstruccionDocumentoDto Get(int preInstruccionId, byte preInstruccionTipoDocumentoId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PreInstruccionDocumento.FirstOrDefault(p => p.PreInstruccionId == preInstruccionId && p.PreInstruccionTipoDocumentoId == preInstruccionTipoDocumentoId && p.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que permite agregar un registro en la tabla PreInstruccionDocumento.
         /// </summary>
         /// <param name="preInstruccionDocumentoDto">Objeto PreInstruccionDocumentoDto.</param>

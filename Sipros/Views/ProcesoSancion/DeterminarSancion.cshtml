@@ -8,6 +8,7 @@
     IList<GroupedSelectListItem> listadoActividadEconomica = ViewBag.ListadoActividadEconomica;
     var listadoClasificacionMateria = new List<int>(new int[] { 1, 8, 2, 9, /*16*/ });
     int contadorTitular = 1, contadorInstrumento = 1;
+    List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
 }
 
 <style type="text/css">
@@ -206,6 +207,7 @@
                                         <li class="disabled"><a href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones</a></li>
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
+                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> Incumplimiento PDC</a></li>
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
@@ -277,6 +279,7 @@
                                                                     <h4>Detalle</h4>
                                                                     <div style="display: none;">
                                                                         @Html.Hidden("hdnHechoId", item.HechoId)
+                                                                        @Html.Hidden("hdnProcesoSancionHechoId", item.ProcesoSancionHechoId)
                                                                         @Html.Hidden("hdnNumero", item.Numero)
                                                                         @Html.Hidden("ddlHechoPersonaId", Model.Personas.Persona.FirstOrDefault().PersonaId)
                                                                     </div>
@@ -466,7 +469,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                if (item.ComponenteAfectacion.CategoriaAfectacion != null)
+                                                                                                if (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null)
                                                                                                 {
                                                                                                     @Html.DropDownList("ddlCategoriaAfectacion", new SelectList(ViewBag.ListadoCategoriaAfectacion, "CategoriaAfectacionId", "GlosaCategoriaAfectacion", item.ComponenteAfectacion.CategoriaAfectacion.CategoriaAfectacionId), "-", new { @class = "form-control" })
                                                                                                 }
@@ -493,7 +496,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.PuntajeSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.PuntajeSeriedad).Replace(",", ".") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" id="txtPuntajeSeriedad" name="txtPuntajeSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.PuntajeSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.PuntajeSeriedad).Replace(",", ".") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -513,7 +516,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" id="txtValorSeriedad" name="txtValorSeriedad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.ValorSeriedad != null ? Convert.ToString(item.ComponenteAfectacion.ValorSeriedad).Replace(",", ".") : "0")" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -535,7 +538,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                if (item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
+                                                                                                if (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                                                 {
                                                                                                     @Html.DropDownList("ddlCircunstanciaValorSeriedad_" + item.Numero, new MultiSelectList(ViewBag.ListadoCircunstanciaValorSeriedad, "CircunstanciaValorSeriedadId", "GlosaCircunstanciaValorSeriedad", item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Select(c => c.CircunstanciaValorSeriedadId).ToList()), null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 1" })
                                                                                                 }
@@ -562,7 +565,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                @Html.TextArea("txtFundamentacion", item.ComponenteAfectacion.Fundamentacion, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                                                                                @Html.TextArea("txtFundamentacion", (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.Fundamentacion : ""), new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
                                                                                             }
                                                                                             else
                                                                                             {
@@ -612,7 +615,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtCooperacionEficaz" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz != null ? (item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -632,7 +635,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtAutodenuncia" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia != null ? (item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -652,7 +655,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtGradoParticipacion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion != null ? (item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -674,7 +677,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtMedidaCorrectiva" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva != null ? (item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -694,7 +697,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte) EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###").Replace(",", ".") : "0") : "0")"/>
                                                                                             }
                                                                                             else
                                                                                             {
@@ -714,7 +717,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion != null ? (item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -734,7 +737,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0 ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorDisminucion" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total == null || item.ComponenteAfectacion.FactorDisminucion.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -784,7 +787,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtConductaAnteriorNegativa" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa != null ? (item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -804,7 +807,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtIntencionalidad" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad != null ? (item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -826,7 +829,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtObstaculizacionProcedimiento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento != null ? (item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -846,7 +849,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
+                                                                                                <input type="text" class="form-control numerico" name="txtOtroIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento != null ? (item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###").Replace(",", ".") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -866,7 +869,7 @@
                                                                                         {
                                                                                             if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0 ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
+                                                                                                <input type="text" class="form-control numerico" name="txtTotalFactorIncremento" onkeypress="return vnrodecimal(event)" value="@(item.ComponenteAfectacion == null || (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total == null || item.ComponenteAfectacion.FactorIncremento.Total.Value == 0) ? "0" : item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###").Replace(",", "."))" readonly="readonly" />
                                                                                             }
                                                                                             else
                                                                                             {
@@ -1578,7 +1581,163 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-sm-12">
-                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                    <button type="button" id="btnTabBeneficio" class="btn btn-default btn-tab top-buffer pull-right" data-activate="#incumplimiento-pdc"><i class="fa fa-fire"></i> Siguiente</button>
+                                                </div>
+                                            </div>
+                                            <div class="top-buffer"></div>
+                                        </div>
+                                        <div id="incumplimiento-pdc" class="tab-pane fade">
+                                            <div class="top-buffer"></div>
+                                            @if (listadoAccionMeta.Any())
+                                            {
+                                                <table id="tblIncumplimientoPdc" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th style="width: 20%">Hecho Infraccional</th>
+                                                        <th>Autodenuncia</th>
+                                                        <th>ID Acción</th>
+                                                        <th style="width: 20%">Acciones</th>
+                                                        <th>% Cumplimiento por Acción</th>
+                                                        <th>Peso relativo</th>
+                                                        <th>Nivel de Cumplimiento del Programa</th>
+                                                        <th>Sanción Original</th>
+                                                        <th>Sanción Final</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+														@foreach (Hecho item in Model.Infracciones.Hecho)
+                                                        {
+                                                            int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
+                                                            <tr id="row_@item.Numero">
+                                                                <td rowspan="@accionMetaCount" data-label="#">
+                                                                    @item.Numero
+                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount"/>
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Hecho Infraccional">@item.Detalle</td>
+                                                                <td rowspan="@accionMetaCount" data-label="Autodenuncia">
+                                                                    @if (item.ProgramaCumplimiento != null)
+																	{
+																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text", item.ProgramaCumplimiento.TipoIncumplimientoPdc.TipoIncumplimientoPdcId), "-", new {@class = "form-control"})
+																	}
+																	else
+																	{
+																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new {@class = "form-control"})
+																	}
+                                                                </td>
+                                                                <td data-label="ID Acción">
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		var accionMetaId = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault();
+																		@listadoAccionMeta.Where(l => l.accionMetaId == accionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																		<input type="hidden" name="hdnAccionMetaId" value="@accionMetaId"/>
+																	}
+																	else
+																	{
+																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																		<input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()"/>
+																	}
+                                                                </td>
+                                                                <td data-label="Acciones">
+																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		@listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault()
+																	}
+																	else
+																	{
+																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
+																	}
+                                                                </td>
+                                                                <td data-label="% Cumplimiento por acción">
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")"/>
+																	}
+																	else
+																	{
+																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																	}
+                                                                </td>
+                                                                <td data-label="Peso Relativo">
+																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																	{
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")"/>
+																	}
+																	else
+																	{
+																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																	}
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
+                                                                    <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="@(item.ProgramaCumplimiento != null ? item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") : "0")" readonly="readonly" />
+                                                                </td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original UTA"></td>
+                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">-</td>
+                                                            </tr>
+                                                            if (accionMetaCount > 1)
+                                                            {
+																if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+																{
+																	var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+																	for (var i = 1; i < accionMetaCount; i++)
+																	{
+																		<tr>
+																			<td data-label="ID Acción">
+																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].AccionMetaId"/>
+																			</td>
+																			<td data-label="Acciones">
+																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+																			</td>
+																			<td data-label="% Cumplimiento por acción">
+                                                                                <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PctCumplimientoAccion.ToString("0.#####")" />
+																			</td>
+																			<td data-label="Peso Relativo">
+                                                                                <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PesoRelativo.ToString("0.#####")" />
+																			</td>
+																		</tr>
+																	}
+																}
+																else
+																{
+																	var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
+																	for (var i = 1; i < accionMetaCount; i++)
+																	{
+																		<tr>
+																			<td data-label="ID Acción">
+																				@lam[i].numeroIdentificador
+																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId"/>
+																			</td>
+																			<td data-label="Acciones">
+																				@lam[i].accionYmeta
+																			</td>
+																			<td data-label="% Cumplimiento por acción">
+																				<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																			</td>
+																			<td data-label="Peso Relativo">
+																				<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
+																			</td>
+																		</tr>
+																	}
+																}
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="row">
+													<div class="col-sm-12">
+														<div class="alert alert-info">
+															No se detectan acciones y metas asociados a los hechos infringidos en el sistema de PDC.
+														</div>
+													</div>
+												</div>
+                                            }
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
                                                 </div>
                                             </div>
                                             <div class="top-buffer"></div>
@@ -1775,14 +1934,14 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Costo Evitado (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Costo Evitado (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1798,14 +1957,14 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Costo Retrasado (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Costo Retrasado (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1821,14 +1980,14 @@
                                                                     <tr>
                                                                         <th>Hecho #</th>
                                                                         <th>Motivo</th>
-                                                                        <th>Beneficio Económico (UTA)</th>
+                                                                        <th>Ganancia Ilicita Anticipada (UTA)</th>
                                                                     </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                     <tr>
                                                                         <td data-label="Hecho #"></td>
                                                                         <td data-label="Motivo"></td>
-                                                                        <td data-label="Beneficio Económico (UTA)"></td>
+                                                                        <td data-label="Ganancia Ilicita Anticipada (UTA)"></td>
                                                                     </tr>
                                                                     </tbody>
                                                                 </table>
@@ -1844,20 +2003,51 @@
                                                                         <tr>
                                                                             <th>Hecho #</th>
                                                                             <th>Motivo</th>
-                                                                            <th>Beneficio Económico (UTA)</th>
+                                                                            <th>Ganancia Ilicita Adicional (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
                                                                             <td data-label="Hecho #"></td>
                                                                             <td data-label="Motivo"></td>
-                                                                            <td data-label="Beneficio Económico (UTA)"></td>
+                                                                            <td data-label="Ganancia Ilicita Adicional (UTA)"></td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </fieldset>
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento de PDC</legend>
+                                                    <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Hecho #</th>
+                                                                <th>Autodenuncia</th>
+                                                                <th>ID Acción</th>
+                                                                <th class="col-md-3">Acciones</th>
+                                                                <th>% Cumplimiento por Acción</th>
+                                                                <th>Peso Relativo</th>
+                                                                <th>Nivel Cumplimiento del Programa</th>
+                                                                <th>Sanción Original</th>
+                                                                <th>Sanción Final</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td data-label="Hecho #"></td>
+                                                                <td data-label="Autodenuncia"></td>
+                                                                <td data-label="ID Acción"></td>
+                                                                <td data-label="Acciones"></td>
+                                                                <td data-label="% Cumplimiento por Acción"></td>
+                                                                <td data-label="Peso Relativo"></td>
+                                                                <td data-label="Nivel Cumplimiento del Programa"></td>
+                                                                <td data-label="Sanción Original"></td>
+                                                                <td data-label="Sanción Final"></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
                                                 </fieldset>
                                                 <fieldset class="panel-accion-ficha">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-calculator"></i> Resumen Final</legend>
@@ -2323,6 +2513,27 @@
                 return false;
             }
         }
+        function validarInputPorcentaje($input, valMin, valMax) {
+            if ($input.val().length == 0) {
+                $input.val(0);
+                mensajeErrorTooltipInput($input, '', false);
+                return true;
+            } else {
+                if (isNaN(parseFloat($input.val()))) {
+                    mensajeErrorTooltipInput($input, 'Solo se aceptan números', true);
+                    return false;
+                } else {
+                    var inputValue = parseFloat($input.val().replace(',', '.'));
+                    if (inputValue >= valMin && inputValue <= valMax) {
+                        mensajeErrorTooltipInput($input, '', false);
+                        return true;
+                    } else {
+                        mensajeErrorTooltipInput($input, 'Porcentaje incorrecto', true);
+                        return false;
+                    }
+                }
+            }
+        }
         function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
             var componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
             return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
@@ -2358,8 +2569,7 @@
                 montoFinal = 1;
             return montoFinal;
         }
-        function calcularMultaFinal(clasificacionInfraccion, componenteAfectacion, beneficioEconomico) {
-            var totalMulta = parseFloat(componenteAfectacion + beneficioEconomico);
+        function validarClasificacionRangoMulta(clasificacionInfraccion, totalMulta) {
             switch (clasificacionInfraccion) {
                 case "Gravísimas":
                     totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
@@ -2371,10 +2581,81 @@
                     totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
                     break;
             }
-            return ((totalMulta >= 10) ? totalMulta.toFixed(0) : redondearMultaHaciaAbajo(totalMulta));
+            return parseFloat(totalMulta).toFixed(0);
+        }
+        function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
+            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : parseFloat(multaUta).toFixed(2)));
+        }
+        function calcularMulta(numHecho) {
+            var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, true);
+        }
+        function calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
+            var multaFinal = 0;
+            switch (tipoIncumplimientoPdcId) {
+                case "1": // Sin Autodenuncia:
+                    multaFinal = multaOriginal + (multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case "2": // Con Autodenuncia 1ra vez
+                    multaFinal = multaOriginal * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100));
+                    break;
+                case "3": // Con Autodenuncia 2da vez
+                    multaFinal = (multaOriginal * 0.25) + (multaOriginal * 0.75 * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+                case "4": // Con Autodenuncia 3ra vez:
+                    multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
+                    break;
+            }
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaFinal, false);
+        }
+        function calcularMultaFinal(numHecho) {
+            var multaFinal = calcularMulta(numHecho);
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                var $fila = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+                multaFinal = calcularMultaIncumplimientoPdc(numHecho, $fila.find('#ddlIncumplimientoPdc option:selected').val(), parseFloat(multaFinal), $fila.find('#txtPctCumplimientoPdc').val().replace(',', '.'));
+            }
+            return multaFinal;
         }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);
+        }
+        function actualizarResumenIncumplimientoPdc() {
+            var html = "";
+            $('#tblResumenIncumplimientoPdc tbody').empty();
+            $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+                if ($(row).attr('id') !== undefined && $('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                    var accionMetaCantidad = $(row).find("input[name='hdnAccionMetaCantidad']").val();
+                    html += "<tr>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Hecho #'>" + (i + 1) + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Autodenuncia'>" + $(row).find('#ddlIncumplimientoPdc option:selected').text() + "</td>";
+                    html += "<td data-label='ID Acción'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html += "<td data-label='Acciones'>" + $(row).find('td:eq(4)').text() + "</td>";
+                    html += "<td data-label='% Cumplimiento por Acción'>" + $(row).find('#txtPctCumplimientoAccion').val() + "</td>";
+                    html += "<td data-label='Peso Relativo'>" + $(row).find('#txtPesoRelativo').val() + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Nivel de Cumplimiento del Programa'>" + $(row).find('#txtPctCumplimientoPdc').val() + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + $(row).find('td:eq(8)').text() + "</td>";
+                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Final'>" + $(row).find('td:eq(9)').text() + "</td>";
+                    html += "</tr>";
+                    if (parseInt(accionMetaCantidad) > 1) {
+                        var $fila = $(row).next('tr');
+                        for (var j = 1; j < accionMetaCantidad; j++) {
+                            html += "<tr>";
+                            html += "<td data-label='ID Acción'>" + $fila.find('td:eq(0)').text() + "</td>";
+                            html += "<td data-label='Acciones'>" + $fila.find('td:eq(1)').text() + "</td>";
+                            html += "<td data-label='% Cumplimiento por Acción'>" + $fila.find('#txtPctCumplimientoAccion').val() + "</td>";
+                            html += "<td data-label='Peso Relativo'>" + $fila.find('#txtPesoRelativo').val() + "</td>";
+                            html += "</tr>";
+                            $fila = $fila.next('tr');
+                        }
+                    }
+                }
+            });
+            if (html.length === 0) {
+                html += "<tr>";
+                html += "<td colspan='9' class='text-center'>No Aplica</td>";
+                html += "</tr>";
+            }
+            $('#tblResumenIncumplimientoPdc tbody').append(html);
         }
         function actualizarResumenFinal() {
             var html = "";
@@ -2383,7 +2664,6 @@
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
                 var ddlClasificacion = $(row).find('#ddlClasificacion option:selected').closest('optgroup').prop('label');
                 var componenteAfectacion = obtenerComponenteAfectacion((i + 1));
-                debugger;
                 var beneficioEconomico = obtenerBeneficioEconomico((i + 1));
                 html += "<tr>";
                 html += "<td data-label='Hecho #'>" + (i + 1) + "</td>";
@@ -2391,8 +2671,8 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2) + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2) + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
-                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal(ddlClasificacion, componenteAfectacion, beneficioEconomico)).toFixed(0))) : "No Aplica") + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (parseFloat(calcularMultaFinal((i + 1))).toFixed(2) + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
             $('#tblResumenFinal tbody').append(html);
@@ -2757,7 +3037,7 @@
                 }
             });
             $hecho.find("#divCuerpoReceptor").show();
-        } 
+        }
         $(document).on('change', "select[name^='ddlClasificacion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
             switch ($(this).val()) {
@@ -2793,19 +3073,43 @@
             $('#tblBeneficioEconomico tbody tr:eq(' + (numeroHecho - 1) + ')').find('radio').attr('readonly', accion);
             deshabilitarBeneficioEconomico(numeroHecho, true);
         }
+        function bloquearElementoTablaIncumplimiento(accion, numHecho) {
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+				var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+				var accionMetaCantidad = parseInt($filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val());
+				$filaTblIncumplimiento.find('input').attr('readonly', accion);
+				$filaTblIncumplimiento.find('select').attr('readonly', accion);
+				$filaTblIncumplimiento.find("input[name='txtPctCumplimientoPdc']").attr('readonly', true);
+				if (accion) {
+				    $filaTblIncumplimiento.find('td:eq(8)').text('N/A');
+				    $filaTblIncumplimiento.find('td:eq(9)').text('N/A');
+				} else {
+					$filaTblIncumplimiento.find('td:eq(8)').text(calcularMulta(numHecho));
+				    $filaTblIncumplimiento.find('td:eq(9)').text(calcularIncumplimientoPdc($filaTblIncumplimiento, $filaTblIncumplimiento.find('#ddlIncumplimientoPdc option:selected').val(), $filaTblIncumplimiento.find('#txtPctCumplimientoPdc').val()));
+				}
+				if (accionMetaCantidad > 1) {
+					var $filaSiguiente = $filaTblIncumplimiento.next('tr');
+					for (var j = 1; j < accionMetaCantidad; j++) {
+						$filaSiguiente.find('input').attr('readonly', accion);
+						$filaSiguiente = $filaSiguiente.next('tr');
+					}
+				}
+            }
+        }
         $(document).on('change', "select[name^='ddlSancion']", function () {
             var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
-            if ($(this).val() != "2") {
+            if ($(this).val() !== "2") {
                 $hecho.find("#divDetalleSancion").show();
-                if ($(this).val() == "6") {
+                if ($(this).val() === "6") {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), true);
-
                 } else {
                     accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
                 }
+                bloquearElementoTablaIncumplimiento(true, $hecho.find("input[name='hdnNumero']").val());
             } else {
                 $hecho.find("#divDetalleSancion").hide();
                 accionAcordeonHechoMulta($hecho.find("input[name='hdnNumero']").val(), false);
+                bloquearElementoTablaIncumplimiento(false, $hecho.find("input[name='hdnNumero']").val());
             }
         });
         $(document).on("click", ".btnAgregarInstrumento", function () {
@@ -2824,7 +3128,6 @@
             $('#infraccion table').each(function () {
                 $("#" + $(this).parents('.panel-collapse').attr('id')).find("input[name^='hdnCantidadInstrumento']").val($(this).find('tbody tr').length);
             });
-            //actualizarResumenInfraccion();
         });
         $(document).on('blur', 'textarea[name="txtDetalle"]', function () {
             var detalleHecho = $(this).val();
@@ -3466,7 +3769,7 @@
                     mensajeErrorTooltipInput($txtFactorTamanoEconomico, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {                        
+                    if (parseFloat($txtFactorTamanoEconomico.val()) >= 0 && parseFloat($txtFactorTamanoEconomico.val()) <= 100) {
 						if (validarRangoTamanoEconomico($('#tblTitular tbody tr#' + $txtFactorTamanoEconomico.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), parseFloat($txtFactorTamanoEconomico.val()))) {
 							mensajeErrorTooltipInput($txtFactorTamanoEconomico, '', false);
 							return true;
@@ -3782,7 +4085,7 @@
         function accionCostoEvitado($chbCostoEvitado, numeroHecho) {
             if ($chbCostoEvitado.is(":checked")) {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', false);
-                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);				
+                $('#ce-' + numeroHecho).find('input').prop('readOnly', false);
 				$('#tbe-' + numeroHecho).find('input').prop('readOnly', false);
             } else {
                 $('#ce-' + numeroHecho).find('textarea').prop('readOnly', true);
@@ -4039,7 +4342,6 @@
                         resp = validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
 						if (!resp) {
 							$('a[href$="#total-beneficio-economico"]').trigger('click');
-							
 							validarInputMultaBeneficioEconomico($('#tbe-' + (i + 1)).find("input[name='txtMultaBeneficioEconomico']"));
 							return false;
 						}
@@ -4055,26 +4357,179 @@
             }
             return resp;
         }
+        function actualizarMultaPestanaIncumplimiento() {
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+                    if ($(row).attr('id') !== undefined) {
+                        var numHecho = $(row).attr('id').replace('row_', '');
+                        if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                            $(row).find('td:eq(8)').text(calcularMulta(numHecho));
+                            $(row).find('td:eq(9)').text(calcularIncumplimientoPdc($(row), $(row).find('#ddlIncumplimientoPdc option:selected').val(), $(row).find('#txtPctCumplimientoPdc').val()));
+                        } else {
+                            $(row).find('td:eq(8)').text('N/A');
+                            $(row).find('td:eq(9)').text('N/A');
+                        }
+                    }
+                });
+            }
+        }
         $('#btnTabBeneficio').click(function () {
             if ($('#accordion .panel.panel-default').length > 0) {
-                if (validarInputBeneficioEconomicoMasivo())
+                if (validarInputBeneficioEconomicoMasivo()) {
+                    actualizarMultaPestanaIncumplimiento();
                     activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+                }
             }
             else
                 mostrarVentanaError("No se encuentra registrada correctamente la información del beneficio económico.");
         });
         /***** Fin Beneficio Económico *****/
 
+        /**** Inicio Incumplimiento PDC ****/
+        function calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, pctCumplimientoPdc) {
+            var numHecho = $row.attr('id').replace('row_', '');
+            if ($('#tab-' + numHecho).find('select[name="ddlSancion"] option:selected').val() === "2") {
+                $row.find('td:eq(9)').text(calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, parseFloat(calcularMulta(numHecho)), pctCumplimientoPdc.replace(',', '.')));
+            }
+        }
+        function calcularNivelCumplimiento($row) {
+            var nivelCumplimiento = 0, sumaPesoRelativo = 0;
+            var $filaInicial = $row;
+            var $txtPctCumplimientoPdc = $row.find("input[name='txtPctCumplimientoPdc']");
+            var accionMetaCantidad = parseInt($row.find("input[name='hdnAccionMetaCantidad']").val());
+            for (var j = 0; j < accionMetaCantidad; j++) {
+                sumaPesoRelativo += parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.'));
+                nivelCumplimiento += ((parseFloat($row.find('#txtPctCumplimientoAccion').val().replace(',', '.')) / 100) * parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.')));
+                $row = $row.next('tr');
+            }
+            if (sumaPesoRelativo <= 1) {
+                $txtPctCumplimientoPdc.val(parseFloat(nivelCumplimiento * 100).toFixed(2).replace('.', ','));
+                calcularIncumplimientoPdc($filaInicial, $filaInicial.find('#ddlIncumplimientoPdc option:selected').val(), $txtPctCumplimientoPdc.val());
+            } else {
+                mostrarVentanaError("Hecho #" + $filaInicial.attr('id').replace('row_', '') + " :  La suma de los pesos relativos no es igual a 1.");
+            }
+        }
+        $(document).on('change', 'input[name^="txtPctCumplimientoAccion"]', function () {
+            var $input = $(this);
+            if (validarInputPorcentaje($input, 0, 100)) {
+                calcularNivelCumplimiento($('#tblIncumplimientoPdc tbody tr#row_' + $input.attr('numHecho')));
+            }
+        });
+        $(document).on('change', 'input[name^="txtPesoRelativo"]', function () {
+            var $input = $(this);
+            if (validarInputPorcentaje($input, 0, 1)) {
+                calcularNivelCumplimiento($('#tblIncumplimientoPdc tbody tr#row_' + $input.attr('numHecho')));
+            }
+        });
+        function validarTipoIncumplimientoPdc($ddlIncumplimientoPdc) {
+            if (isNaN(parseInt($ddlIncumplimientoPdc.val()))) {
+                mensajeErrorTooltipInput($ddlIncumplimientoPdc, 'Seleccione el tipo de autodenuncia.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput($ddlIncumplimientoPdc, '', false);
+                return true;
+            }
+        }
+        $(document).on('change', "select[name^='ddlIncumplimientoPdc']", function () {
+            var tipoIncumplimientoPdcId = $(this).val();
+            var $row = $(this).closest('tr');
+            calcularIncumplimientoPdc($row, tipoIncumplimientoPdcId, $row.find('#txtPctCumplimientoPdc').val());
+        });
+        function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
+            var resp = true;
+            var numHecho = $fila.attr('id').replace('row_', ''), sumaPesoRelativo = 0;
+		    for (var i = 0; i < filaTotal; i++) {
+		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
+		        if (!resp) {
+		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
+		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
+		            break;
+		        }
+		        resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
+		        if (!resp) {
+		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
+		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
+		            break;
+		        }
+		        sumaPesoRelativo += parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
+		        $fila = $fila.next('tr');
+		    }
+		    if (resp && sumaPesoRelativo !== 1) {
+		        mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
+		        resp = false;
+		    }
+            return resp;
+        }
+        $(document).on('change', 'input[name^="txtPctCumplimientoPdc"]', function () {
+            var pctCumplimientoPdc = $(this).val();
+            var $row = $(this).closest('tr');
+            calcularIncumplimientoPdc($row, $row.find('#ddlIncumplimientoPdc option:selected').val(), pctCumplimientoPdc);
+        });
+        function validarInputIncumplimientoPdcMasivo() {
+            var resp = true;
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
+					if ($(row).find('#ddlIncumplimientoPdc option:selected').length){
+						resp = validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected'));
+						if (!resp) {
+							$('a[href$="#incumplimiento-pdc"]').trigger('click');
+							setTimeout(function () { validarTipoIncumplimientoPdc($(row).find('#ddlIncumplimientoPdc option:selected')); }, 200);
+							return false;
+						}
+					}
+					if ($(row).find("input[name='hdnAccionMetaCantidad']").length) {
+					    resp = validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val()));
+					    if (!resp) {
+					        $('a[href$="#incumplimiento-pdc"]').trigger('click');
+					        setTimeout(function () { validarCumplimientoAccionPesoRelativo($(row), parseInt($(row).find("input[name='hdnAccionMetaCantidad']").val())); }, 200);
+					        return false;
+					    }
+					}
+					if ($(row).find('#txtPctCumplimientoPdc').length){
+					    resp = validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100);
+						if (!resp) {
+							$('a[href$="#incumplimiento-pdc"]').trigger('click');
+							setTimeout(function () { validarInputPorcentaje($(row).find('#txtPctCumplimientoPdc'), 0, 100); }, 200);
+							return false;
+						}
+					}
+                });
+            }
+            return resp;
+        }
+        $('#btnTabIncumplimiento').click(function () {
+            if ($('#accordion .panel.panel-default').length > 0) {
+                if (validarInputIncumplimientoPdcMasivo())
+                    activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+            }
+            else
+                mostrarVentanaError("No se encuentra registrada correctamente la información del incumplimiento del programa de cumplimiento.");
+        });
+        /***** Fin Incumplimiento PDC *****/
+
         /***** Inicio Resumen *****/
         $('#myTab a').click(function () {
+            if ($(this).attr('href') == "#incumplimiento-pdc") {
+                actualizarMultaPestanaIncumplimiento();
+				if ($('#tblIncumplimientoPdc tbody tr').length) {
+					$('#accordion .panel.panel-default').each(function (i, row) {
+						if ($(row).find('#ddlSancion option:selected').val() === "2") {
+							bloquearElementoTablaIncumplimiento(false, (i + 1));
+						} else {
+							bloquearElementoTablaIncumplimiento(true, (i + 1));
+						}
+					});
+				}
+            }
             if ($(this).attr('href') == "#resumen") {
                 actualizarResumenComponenteAfectacion();
                 actualizarResumenBeneficioEconomico();
+                actualizarResumenIncumplimientoPdc();
                 actualizarResumenFinal();
             }
         });
         $('button[type="submit"]').click(function (e) {
-            if (validarInputTitularMasivo() && validarInputInfraccionMasivo() && validarInputComponenteAfectacionMasivo() && validarInputBeneficioEconomicoMasivo()) {
+            if (validarInputTitularMasivo() && validarInputInfraccionMasivo() && validarInputComponenteAfectacionMasivo() && validarInputBeneficioEconomicoMasivo() && validarInputIncumplimientoPdcMasivo()) {
                 switch ($(this).val()) {
                     case "guardar":
                         $('#hdnProceso').val('false');
@@ -4094,6 +4549,7 @@
         });
         $('#frmDeterminarSancion').submit(function (e) {
             $('.js-loading-bar').modal('show');
+            $('button[type="submit"]').attr('disabled', true);
         });
         /***** Fin Resumen *****/
     });

@@ -50,16 +50,60 @@ function mostrarVentanaInformacion(mensaje) {
 }
 
 function mensajeErrorTooltipInput($input, mensaje, error) {
+
     if (error) {
-        $input.parent().parent().addClass("has-error");
-        $input.parent().find('span').removeClass('requisites');
-        $input.parent().attr('data-original-title', mensaje);
-        $input.parent().tooltip('show');
+
+        if ($input.is("input")) {
+
+            $input.parent().addClass("has-error");
+            $("label[for='" + $input.attr('id') + "']").addClass("has-error");
+            $input.find('span').removeClass('requisites');
+            $input.attr('data-original-title', mensaje);
+            $input.tooltip('show');
+
+        } else {
+
+            $input.parent().parent().addClass("has-error");
+            $("label[for='" + $input.parent().attr('id') + "']").addClass("has-error");
+            $input.parent().find('span').removeClass('requisites');
+            $input.parent().attr('data-original-title', mensaje);
+            $input.parent().tooltip('show');
+        }
+
     } else {
-        $input.parent().parent().removeClass("has-error");
-        $input.parent().find('span').addClass('requisites');
-        $input.parent().removeAttr('data-original-title');
-        $input.parent().tooltip('destroy');
+
+        if ($input.is("input")) {
+            $input.parent().removeClass("has-error");
+            $("label[for='" + $input.attr('id') + "']").removeClass("has-error");
+            $input.find('span').addClass('requisites');
+            $input.removeAttr('data-original-title');
+            $input.tooltip('destroy');
+        } else {
+
+            if ($input.parent().is("optgroup")) {
+                $input.parent().parent().parent().removeClass("has-error");
+                $("label[for='" + $input.parent().parent().attr('id') + "']").removeClass("has-error");
+                $input.parent().parent().find('span').addClass('requisites');
+                $input.parent().parent().removeAttr('data-original-title');
+                $input.parent().parent().tooltip('destroy');
+
+            } else {
+                $input.parent().parent().removeClass("has-error");
+                $("label[for='" + $input.parent().attr('id') + "']").removeClass("has-error");
+                $input.parent().find('span').addClass('requisites');
+                $input.parent().removeAttr('data-original-title');
+                $input.parent().tooltip('destroy');
+            }
+
+          
+
+            /*$input.parent().parent().removeClass("has-error");
+            $("label[for='" + $input.parent().attr('id') + "']").removeClass("has-error");
+            $input.parent().find('span').addClass('requisites');
+            $input.parent().removeAttr('data-original-title');
+            $input.parent().tooltip('destroy'); */
+       }
+           
     }
 }
 

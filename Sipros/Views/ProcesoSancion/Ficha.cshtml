@@ -15,6 +15,7 @@
     ModeloSancion modeloSancion = ViewBag.ModeloSancionatorio;
     var valorUta = (int)ViewBag.ValorUta;
     var mostrarArchivoConsolidado = true;
+    List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime) ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
 }
 
@@ -1006,7 +1007,7 @@
                                                                     <tr>
                                                                         <th class="col-xs-1">Hecho #</th>
                                                                         <th class="col-xs-9">Motivo</th>
-                                                                        <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                        <th class="col-xs-2">Costo Evitado (UTA)</th>
                                                                     </tr>
                                                                     </thead>
                                                                     <tbody>
@@ -1048,7 +1049,7 @@
                                                                         <tr>
                                                                             <th class="col-xs-1">Hecho #</th>
                                                                             <th class="col-xs-9">Motivo</th>
-                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                            <th class="col-xs-2">Costo Retrasado (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)))
@@ -1088,7 +1089,7 @@
                                                                         <tr>
                                                                             <th class="col-xs-1">Hecho #</th>
                                                                             <th class="col-xs-9">Motivo</th>
-                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
+                                                                            <th class="col-xs-2">Ganancia Ilicita Anticipada (UTA)</th>
                                                                         </tr>
                                                                     </thead>
                                                                     @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)))
@@ -1125,19 +1126,19 @@
                                                                 <h4>Ganancia Ilicita Adicional</h4>
                                                                 <table id="tblResumenGananciaAdicional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                                     <thead>
-                                                                        <tr>
-                                                                            <th class="col-xs-1">Hecho #</th>
-                                                                            <th class="col-xs-9">Motivo</th>
-                                                                            <th class="col-xs-2">Beneficio Económico (UTA)</th>
-                                                                        </tr>
+                                                                    <tr>
+                                                                        <th class="col-xs-1">Hecho #</th>
+                                                                        <th class="col-xs-9">Motivo</th>
+                                                                        <th class="col-xs-2">Ganancia Ilicita Adicional (UTA)</th>
+                                                                    </tr>
                                                                     </thead>
-                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)))
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte) EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)))
                                                                     {
                                                                         foreach (Hecho item in modeloSancion.Infracciones.Hecho)
                                                                         {
-                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            if (item.Sancion.SancionId != (byte) EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura)
                                                                             {
-                                                                                var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
+                                                                                var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
                                                                                 if (gananciaIlicitaAdicional != null)
                                                                                 {
                                                                                     <tr>
@@ -1152,14 +1153,92 @@
                                                                     else
                                                                     {
                                                                         <tr>
-                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                            <td style="text-align: center;" colspan="3">No Aplica</td>
                                                                         </tr>
                                                                     }
                                                                 </table>
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    
                                                 </fieldset>
+                                                @if (listadoAccionMeta.Any() && modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                {
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento PDC</legend>
+                                                        <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Hecho #</th>
+                                                                    <th>Autodenuncia</th>
+                                                                    <th>ID Acción</th>
+                                                                    <th class="col-md-3">Acciones</th>
+                                                                    <th>% Cumplimiento por Acción</th>
+                                                                    <th>Peso Relativo</th>
+                                                                    <th>Nivel Cumplimiento del Programa</th>
+                                                                    <th>Sanción Original</th>
+                                                                    <th>Sanción Final</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                                {
+                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    {
+                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                        {
+                                                                            int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
+                                                                            <tr>
+                                                                                <td rowspan="@accionMetaCount" data-label="Hecho #">@item.Numero</td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Autodenuncia">@(item.ProgramaCumplimiento.TipoIncumplimientoPdc != null ? item.ProgramaCumplimiento.TipoIncumplimientoPdc.Nombre : "")</td>
+                                                                                <td data-label="ID Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.numeroIdentificador).FirstOrDefault().ToString() : "")</td>
+                                                                                <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
+                                                                                <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####")</td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original">
+                                                                                    @{
+                                                                                        var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
+                                                                                        var beneficioEconomico = item.BeneficioEconomico.MontoUta;
+                                                                                        var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
+                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(multaOriginal, 1).ToString("##.#")) @:U.T.A.
+                                                                                    }
+                                                                                </td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">
+                                                                                    @{
+                                                                                        var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                    }
+                                                                                </td>
+                                                                            </tr>
+                                                                            if (accionMetaCount > 1 && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                            {
+                                                                                var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+                                                                                for (var i = 1; i < accionMetaCount; i++)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="ID Acción">
+                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                                        </td>
+                                                                                        <td data-label="Acciones">
+                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                                        </td>
+                                                                                        <td data-label="% Cumplimiento por acción">
+                                                                                            @lam[i].PctCumplimientoAccion.ToString("0.#####")
+                                                                                        </td>
+                                                                                        <td data-label="Peso Relativo">
+                                                                                            @lam[i].PesoRelativo.ToString("0.#####")
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </fieldset>
+                                                }
                                             </div>
                                         </div>
                                     </div>

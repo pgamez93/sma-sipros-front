@@ -25,12 +25,12 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public RespuestaProceso DevolucionSancion(int procesoFiscalizacionId, int antecedenteProcesoFiscalizacionId, int preInstruccionDevolucionId, int tipoDevolucionId, int devolucionMotivoId, string descripcion, int usuarioId)
+        public RespuestaProceso DevolucionSancion(int procesoFiscalizacionId, int antecedenteProcesoFiscalizacionId, int preInstruccionDevolucionId, int tipoDevolucionId, int devolucionMotivoId, string descripcion, int usuarioId, Documento documento, byte[] fileBytes)
         {
             try
             {
                 using (var ws = new SisfaClient("EndPointTcpSisfa"))
-                    return ws.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionId, devolucionMotivoId, descripcion, usuarioId);
+                    return ws.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionId, devolucionMotivoId, descripcion, usuarioId, documento, fileBytes);
             }
             catch (Exception ex)
             {
