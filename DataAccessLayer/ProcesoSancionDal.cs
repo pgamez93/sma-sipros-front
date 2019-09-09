@@ -507,15 +507,16 @@ namespace DataAccessLayer
                     return null;
                 return new DataTransferObject.Model.ProcesoSancion
                 {
-                    ProcesoSancionId = Convert.ToInt32(Xml.GetValorElemento(xElement, "ProcesoSancionId")), // Se obtiene el identificador del proceso sancionatorio.
-                    Expediente = Xml.GetValorElemento(xElement, "Expediente"), // Se obtiene el expediente del proceso sancionatorio.
-                    FechaInicio = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaInicio")), // Se obtiene la fecha de inicio del proceso sancionatorio.
-                    FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaRegistro")), // Se obtiene la fecha de registro del proceso sancionatorio.
-                    FechaTermino = Functions.GetValorDateTime(Xml.GetValorElemento(xElement, "FechaTermino")), // Se obtiene la fecha de término del proceso sancionatorio.
-                    MultaTotalUta = Xml.GetValorElemento(xElement, "MultaTotalUta"), // Se obtiene el monto total de la multa en UTA.
-                    ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(xElement, "ProcesoPublico")), // Se obtiene el flag que indica si el proceso sancionatorio está publicada en SNIFA.
-                    UsuarioId = Convert.ToInt32(Xml.GetValorElemento(xElement, "UsuarioId")), // Se obtiene el identificador del usuario que realizó modificaciones en el proceso sancionatorio.
-                    Estado = ObtenerEstado(xElement.Descendants("Estado").LastOrDefault()), // Se obtiene el estado del proceso sancionatorio.
+                    ProcesoSancionId = Convert.ToInt32(Xml.GetValorElemento(xElement, "ProcesoSancionId")),
+                    Expediente = Xml.GetValorElemento(xElement, "Expediente"),
+                    FechaInicio = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaInicio")),
+                    FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaRegistro")),
+                    FechaTermino = Functions.GetValorDateTime(Xml.GetValorElemento(xElement, "FechaTermino")),
+                    MultaTotalUta = Xml.GetValorElemento(xElement, "MultaTotalUta"),
+                    ProgramaCumplimiento = Convert.ToBoolean(Xml.GetValorElemento(xElement, "ProgramaCumplimiento")),
+                    ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(xElement, "ProcesoPublico")),
+                    UsuarioId = Convert.ToInt32(Xml.GetValorElemento(xElement, "UsuarioId")),
+                    Estado = ObtenerEstado(xElement.Descendants("Estado").LastOrDefault())
                 };
             }
             catch (Exception)

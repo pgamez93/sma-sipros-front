@@ -264,7 +264,7 @@
                     <fieldset id="accion-sancionatorio" class="panel-accion-ficha">
                         <legend class="panel-accion-ficha">Acciones Procedimiento Sancionatorio</legend>
                         <div class="row">
-                            @if (esJefatura || EsEncargadoSancionatorio())
+                            @if (ViewBag.FechaNotificacionFdC != null && (esJefatura || EsEncargadoSancionatorio()))
                             {
                                 <div class="col-md-@mdTamaño">
                                     @if (Model.ProcesoSancion.ProcesoPublico)
@@ -789,12 +789,13 @@
                                                 <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
-                                                            <th class="col-sm-1">Hecho #</th>
+                                                            <th nowrap>Hecho #</th>
                                                             <th class="col-sm-2">Clasificación Infracción</th>
                                                             <th class="col-sm-2">Tipo de Sanción</th>
                                                             <th class="col-sm-2">Componente de Afectación</th>
                                                             <th class="col-sm-2">Beneficio Económico</th>
-                                                            <th class="col-sm-3">Detalle/Multa</th>
+                                                            <th class="col-sm-2">Incumplimiento de PDC</th>
+                                                            <th class="col-sm-2">Detalle/Multa Final</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -807,13 +808,21 @@
                                                                 <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
                                                                 <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
                                                                 <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
-                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte) EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
                                                                 <td data-label="Detalle/Multa">
                                                                     @{
                                                                         if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                         {
                                                                             var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                            if (item.ProgramaCumplimiento != null)
+                                                                            {
+                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
+                                                                            }
                                                                         }
                                                                         else
                                                                         {
@@ -884,7 +893,7 @@
                                                                         <td data-label="Hecho #">@item.Numero</td>
                                                                         <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
                                                                         <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
-                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.ToString() : "") : "No Aplica")</td>
+                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
                                                                         <td data-label="Circunstancia(s) del Valor de Seriedad">
                                                                             @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                             {
@@ -1195,13 +1204,13 @@
                                                                                 <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
                                                                                 <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
                                                                                 <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####")</td>
+                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") %</td>
                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Original">
                                                                                     @{
                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                         var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(multaOriginal, 1).ToString("##.#")) @:U.T.A.
+                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
                                                                                     }
                                                                                 </td>
                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">
@@ -1468,7 +1477,7 @@
     </div>
 </div>
 <div class="modal fade" id="modalEditarFechaNotificacionFdC" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog" style="width: 50%;" role="document">
         <div class="modal-content">
             @using (Html.BeginForm("ActualizarFechaNotificacionFdC", "ProcesoSancion", FormMethod.Post, new { id = "frmEditarFechaNotificacionFdC", @autocomplete = "off" }))
             {
@@ -1479,12 +1488,24 @@
                     <h4 class="modal-title">Editar Fecha Notificación Formulación de Cargos</h4>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-warning" role="alert">
-                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Al modificar la fecha de notificación de formulación de cargos, también se verán afectadas las fechas límites para presentar el programa de cumplimiento y los descargos por parte del titular.
-                    </div>
-                    <div class="padding-25 form-horizontal">
+                    <div class="padding-25 form-horizontal" style="padding-top: 10px;">
+                        <div class="alert alert-warning" role="alert">
+                            <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong>
+                            <ul class="fa-ul">
+                                <li><i class="fa fa-caret-right"></i> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación.</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                            </ul>
+                        </div>
                         <div class="form-group">
-                            @Html.Label("txtEditarFechaNotificacionFdC", "Fecha de Notificación Formulación de Cargos", new { @class = "col-sm-5 control-label" })
+                            @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                            <div class="col-sm-7">
+                                @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("txtEditarFechaNotificacionFdC", "Fecha de Notificación", new { id = "lblEditarFechaNotificacionFdC", @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
                                 <div class="input-group date" id="dtpEditarNotificacionFdC">
                                     @Html.TextBox("txtEditarFechaNotificacionFdC", null, new { @class = "form-control" })
@@ -1493,6 +1514,9 @@
                                     </span>
                                 </div>
                             </div>
+                        </div>
+                        <div class="alert alert-info" style="margin-top: 80px;" role="alert">
+                            Al modificar la fecha de notificación de formulación de cargos, también se verán afectadas las fechas límites para presentar el programa de cumplimiento, descargos y dictamen.
                         </div>
                     </div>
                 </div>
@@ -1518,35 +1542,15 @@
                     </div>
                     <div class="modal-body">
                         <p>A la fecha, no se ha subido el documento de notificación de formulación de cargos, el cual es necesario para el cálculo de las fechas límites del programa de cumplimiento y los descargos del titular. ¿Desea subir el documento ahora mismo?</p>
-                        <div class="alert alert-warning" role="alert">
-                            <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación. Caso contrario, si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.
-                        </div>
                         <div class="modal-body padding25 form-horizontal">
                             <div class="form-group">
-                                @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                <div class="col-sm-2">
-                                    <div class="radio radio-inline">
-                                        <label>
-                                            <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
-                                            <span class="cr">
-                                                <i class="cr-icon fa fa-check"></i>
-                                            </span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-3">
-                                    <div class="radio radio-inline">
-                                        <label>
-                                            <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
-                                            <span class="cr">
-                                                <i class="cr-icon fa fa-check"></i>
-                                            </span>
-                                        </label>
-                                    </div>
+                                @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control" })
                                 </div>
                             </div>
                             <div class="form-group">
-                                @Html.Label("txtFechaNotificacionFdC", "Fecha del Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
+                                @Html.Label("txtFechaNotificacionFdC", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
                                     <div class="input-group date" id="dtpNotificacionFdC">
                                         @Html.TextBox("txtFechaNotificacionFdC", null, new { @class = "form-control", @readonly = "readonly" })
@@ -1568,8 +1572,17 @@
                                     <input type="file" id="flDocumentoNotificacionFdC" name="flDocumentoNotificacionFdC" class="file" data-show-upload="false" />
                                 </div>
                             </div>
+                            <div class="alert alert-warning" role="alert">
+                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong>
+                                <ul class="fa-ul margin-top-10">
+                                    <li><i class="fa fa-caret-right"></i> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                </ul>
+                            </div>
                         </div>
-                        <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin suspender presione el botón "Esc"</span>
+                        <span style="font-size: 10px; font-style: italic;">* Para volver atrás sin cargar la notificación de la formulación de cargos presione el botón "Esc"</span>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
@@ -2228,14 +2241,10 @@
             } else
                 return true;
         }
-        $("input[name='rdoTipoNotificacion']").change(function () {
-            if ($(this).val() === "True")
-                $('#lblFechaDocumento').text('Fecha del Documento');
-            else
-                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
-        });
         $('#btnEditarNotificacionFdC').click(function(e) {
-            if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
+            if ($('#frmEditarFechaNotificacionFdC select[name="sltProcesoSancionTipoNotificacion"]').val() === "") {
+                mostrarVentanaInformacion('Debe seleccionar el tipo de notificación de formulación de cargos obligatoriamente.');
+            } else if ($('#hdnFechaNotificacionFdC').val() === $('#txtEditarFechaNotificacionFdC').val()) {
                 mostrarVentanaInformacion('No se pueden guardar los cambios ya que no se ha modificado la fecha de notificación de formulación de cargos.');
             } else {
                 $('.js-loading-bar').modal('show');
@@ -2385,4 +2394,25 @@
     @if (TempData["Snifa"] != null) {
         @:setTimeout(function(){ $('#modalPublicado').modal('show'); }, 1000);
     }
+
+    $('select[name="sltProcesoSancionTipoNotificacion"]').change(function () {
+        switch(parseInt($(this).val())) {
+            case 1:
+                $('#lblFechaDocumento').text('Fecha Documento');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha Documento');
+                break;
+            case 2:
+                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
+                $('#lblEditarFechaNotificacionFdC').text('Llegada a Oficina de Correos que corresponda');
+                break;
+            case 3:
+                $('#lblFechaDocumento').text('Fecha del Diario Oficial');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha del Diario Oficial');
+                break;
+            case 4:
+                $('#lblFechaDocumento').text('Fecha del correo electrónico');
+                $('#lblEditarFechaNotificacionFdC').text('Fecha del correo electrónico');
+                break;
+        }
+    });
 </script>

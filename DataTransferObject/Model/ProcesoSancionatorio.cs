@@ -28,6 +28,8 @@ namespace DataTransferObject.Model
         public DateTime FechaRegistro { get; set; }
         public DateTime? FechaTermino { get; set; }
         public string MultaTotalUta { get; set; }
+        [XmlElement("ProgramaCumplimiento")]
+        public bool ProgramaCumplimiento { get; set; }
         public bool ProcesoPublico { get; set; }
         public int UsuarioId { get; set; }
         [XmlElement("Estado")]

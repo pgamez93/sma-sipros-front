@@ -16,6 +16,28 @@ namespace DataAccessLayer
     {
         #region Métodos
         /// <summary>
+        /// Obtiene un proceso sancion bitacora segun el id de proceso sancion, titulo, hito= true, estadoRegistro true
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        /// <param name="titulo">Título del hito.</param>
+        /// <returns></returns>
+        public ProcesoSancionBitacoraDto Get(int procesoSancionId, string titulo)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.ProcesoSancionBitacora.FirstOrDefault(b => b.ProcesoSancionId == procesoSancionId && b.Titulo.Contains(titulo) && b.Hito && b.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que permite agregar un registro en la tabla ProcesoSancionBitacora.
         /// </summary>
         /// <param name="procesoSancionBitacoraDto">Objeto ProcesoSancionBitacoraDto.</param>
@@ -31,6 +53,27 @@ namespace DataAccessLayer
                     ctx.SaveChanges();
                 }
                 return procesoSancionBitacora.ToDTO();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de actualizar un registro de la tabla ProcesoSancionBitacora.
+        /// </summary>
+        /// <param name="procesoSancionBitacoraDto">Objeto ProcesoSancionBitacoraDto.</param>
+        public void Update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    ctx.Entry(procesoSancionBitacoraDto.ToEntity()).State = System.Data.Entity.EntityState.Modified;
+                    ctx.SaveChanges();
+                }
             }
             catch (Exception ex)
             {
@@ -59,55 +102,6 @@ namespace DataAccessLayer
                 throw;
             }
         }
-
-        /// <summary>
-        /// Obtiene un proceso sancion bitacora segun el id de proceso sancion, titulo, hito= true, estadoRegistro true
-        /// </summary>
-        /// <param name="procesoSancionId">Id proceso sancion </param>
-        /// <param name="titulo">titulo </param>
-        /// <returns></returns>
-        public ProcesoSancionBitacoraDto Get(int procesoSancionId, String titulo)
-        {
-            try
-            {
-                using (var ctx = new SiprosEntities())
-                {
-                    return ctx.ProcesoSancionBitacora.SingleOrDefault(
-                           b =>
-                               b.ProcesoSancionId == procesoSancionId &&
-                               b.Titulo.Contains(titulo) &&
-                               b.Hito == true && 
-                               b.EstadoRegistroId == true).ToDTO();
-                }
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-
-
-        public void update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto)
-        {
-            try
-            {
-                using (var ctx = new SiprosEntities())
-                {
-                    ctx.Entry(procesoSancionBitacoraDto.ToEntity()).State = System.Data.Entity.EntityState.Modified;
-                    ctx.SaveChanges();
-                    
-                }
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-
-
-        
         #endregion
     }
 }

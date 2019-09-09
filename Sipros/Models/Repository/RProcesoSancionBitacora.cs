@@ -1,7 +1,5 @@
 ﻿using System;
 using DataAccessLayer;
-using System.Diagnostics;
-using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
@@ -24,9 +22,8 @@ namespace Sipros.Models.Repository
             {
                 return procesoSancionBitacoraDal.Add(procesoSancionBitacoraDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -37,9 +34,8 @@ namespace Sipros.Models.Repository
             {
                 return procesoSancionBitacoraDal.FetchAllByHito(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -49,22 +45,21 @@ namespace Sipros.Models.Repository
             try
             {
                 return procesoSancionBitacoraDal.Get(procesoSancionId,titulo);
-            }catch(Exception ex)
+            }
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
 
-        public void update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto)
+        public void Update(ProcesoSancionBitacoraDto procesoSancionBitacoraDto)
         {
             try
             {
-                procesoSancionBitacoraDal.update(procesoSancionBitacoraDto);
+                procesoSancionBitacoraDal.Update(procesoSancionBitacoraDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }

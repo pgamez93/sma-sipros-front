@@ -32,6 +32,7 @@
                                     @if (esJefatura)
                                     {
                                         <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-clock-o"></i> Control de Plazos (@listadoControlPlazos.Count())</a></li>
+                                        <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
                                     }
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
@@ -403,48 +404,48 @@
                                             {
                                                 <table id="tblControlPlazo" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Expediente</th>
-                                                            <th>Estado</th>
-                                                            <th>Unidad Fiscalizable</th>
-                                                            <th>Titular</th>
-                                                            <th>Encargados</th>
-                                                            <th>Fecha Formulación de Cargo</th>
-                                                            <th>Fecha Notificación Formulación de Cargos</th>
-                                                            <th>Fecha Límite Dictamen</th>
-                                                            <th>Días restantes para Dictamen</th>
-                                                            <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
-                                                            <th>Días restantes para PDC</th>
-                                                            <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
-                                                            <th>Suspensión</th>
-                                                            <th>Detalles</th>
-                                                        </tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Expediente</th>
+                                                        <th>Estado</th>
+                                                        <th>Unidad Fiscalizable</th>
+                                                        <th>Titular</th>
+                                                        <th>Encargados</th>
+                                                        <th>Fecha Formulación de Cargo</th>
+                                                        <th>Fecha Notificación Formulación de Cargos</th>
+                                                        <th>Fecha Límite Dictamen</th>
+                                                        <th>Días restantes para Dictamen</th>
+                                                        <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                        <th>Días restantes para PDC</th>
+                                                        <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
+                                                        <th>Suspensión</th>
+                                                        <th>Detalles</th>
+                                                    </tr>
                                                     </thead>
                                                     <tbody>
-                                                        @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazos)
-                                                        {
-                                                            <tr>
-                                                                <td data-label="#">@cont5</td>
-                                                                <td data-label="Expediente">@procesoSancion.Expediente</td>
-                                                                <td data-label="Estado">@procesoSancion.Estado</td>
-                                                                <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
-                                                                <td data-label="Titular">@procesoSancion.Titular</td>
-                                                                <td data-label="Encargados">@(new HtmlString(LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados)))</td>
-                                                                <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
-                                                                <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
-                                                                <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
-                                                                <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
-                                                                <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
-                                                                <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
-                                                                <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
-                                                                <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
-                                                                <td>
-                                                                    <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
-                                                                </td>
-                                                            </tr>
-                                                            cont5++;
-                                                        }
+                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazos)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@cont5</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
+                                                            <td data-label="Titular">@procesoSancion.Titular</td>
+                                                            <td data-label="Encargados">@(new HtmlString(LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados)))</td>
+                                                            <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
+                                                            <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
+                                                            <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
+                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
+                                                            <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                        cont5++;
+                                                    }
                                                     </tbody>
                                                 </table>
                                                 <div class="alert alert-warning margin-top-10" role="alert">
@@ -457,6 +458,17 @@
                                                     No tiene control de plazos para visualizar.
                                                 </div>
                                             }
+                                        </div>
+                                        <div id="calendario" class="tab-pane fade in">
+                                            <div id="calendar" name="calendar" class="top-buffer">el terrible calendar</div>
+                                            <div class="margin-top-10 alert alert-info" role="alert">
+                                                <p style="font-style: italic; font-size: 12px; color:green;">
+                                                    <i class="fa fa-info-circle"></i> Verde : Fecha Límite aprobación/rechazo de PDC <br />
+                                                </p>
+                                                <p style="font-style: italic; font-size: 12px; color:red;">
+                                                    <i class="fa fa-info-circle"></i> Rojo : Fecha Límite Dictamen
+                                                </p>
+                                            </div>
                                         </div>
                                     }
                                     <div id="notificaciones" class="tab-pane fade in">
@@ -490,6 +502,7 @@
     </div>
     <script type="text/javascript">
         $(document).ready(function () {
+            var fechaActual = new Date();
             var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
             $('[data-toggle="tooltip"]').tooltip();
             $('#notificaciones').on("click", "a", function () {
@@ -525,6 +538,75 @@
                     }
                 });
             });
+            function setearFechas(data) {
+                var fechas = data.sancionFechas;
+                var dataSource = [];
+                for (var i = 0, len = fechas.length; i < len; i++) {
+                    var date;
+                    if (fechas[i] != null && fechas[i].FechaRegistro != null) {
+                        date = new Date(parseInt(fechas[i].FechaRegistro.substr(6)));
+                        console.log(fechas[i]);
+                        dataSource.push({
+                            id: i,
+                            name: fechas[i].Titulo,
+                            location: fechas[i].Detalle,
+                            startDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
+                            endDate: new Date(date.getFullYear(), (date.getMonth()), date.getDate()),
+                            color: fechas[i].Color
+                        });
+                    }
+                }
+                var maxFecha = new Date(parseInt(data.dateNow.substr(6)));
+                $('#calendar').data("calendar").setMinDate(maxFecha);
+                $("#calendar").data("calendar").setDataSource(dataSource);
+            }
+            function getFechasCalendario() {
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("ObtenerFechaCalendario", "Home")',
+                    traditional: true,
+                    data: { },
+                    success: function (data) {
+                        setearFechas(data);
+                    }
+                });
+            };
+            $(function () {
+                $('#calendar').calendar({
+                    enableContextMenu: true,
+                    enableRangeSelection: false,
+                    minDate: new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActual.getDate()),
+                    language: 'es',
+                    mouseOnDay: function (e) {
+                        if (e.events.length > 0) {
+                            var content = '';
+                            for (var i in e.events) {
+                                content += '<div class="event-tooltip-content">'
+                                    + '<div class="event-name" style="color:' + e.events[i].color + '">' + e.events[i].name + '</div>'
+                                    + '<div class="event-location">' + e.events[i].location + '</div>'
+                                    + '</div>';
+                            }
+                            $(e.element).popover({
+                                trigger: 'manual',
+                                container: 'body',
+                                html: true,
+                                content: content
+                            });
+                            $(e.element).popover('show');
+                        }
+                    },
+                    mouseOutDay: function (e) {
+                        if (e.events.length > 0) {
+                            $(e.element).popover('hide');
+                        }
+                    },
+                    dayContextMenu: function (e) {
+                        $(e.element).popover('hide');
+                    }
+                });
+                $('#calendar').data('calendar').setLanguage('es');
+            });
+            getFechasCalendario();
         });
     </script>
 }

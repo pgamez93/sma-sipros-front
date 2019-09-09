@@ -137,6 +137,7 @@
     <Compile Include="Assembler\ProcesoSancionInstructorAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionInstructorFiscaliaAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionInstrumentoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionNotificacionAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionPersonaActividadEconomicaAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionPersonaAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionProgramaCumplimientoAssembler.cs" />
@@ -145,6 +146,7 @@
     <Compile Include="Assembler\ProcesoSancionTipoAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionTipoDocumentoAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionTipoFechaAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionTipoNotificacionAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionUnidadFiscalizableAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionVersionAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoHistorialPublicoAssembler.cs" />
@@ -273,6 +275,7 @@
     <Compile Include="Dto\ProcesoSancionInstructorDto.cs" />
     <Compile Include="Dto\ProcesoSancionInstructorFiscaliaDto.cs" />
     <Compile Include="Dto\ProcesoSancionInstrumentoDto.cs" />
+    <Compile Include="Dto\ProcesoSancionNotificacionDto.cs" />
     <Compile Include="Dto\ProcesoSancionPersonaActividadEconomicaDto.cs" />
     <Compile Include="Dto\ProcesoSancionPersonaDto.cs" />
     <Compile Include="Dto\ProcesoSancionProgramaCumplimientoDto.cs" />
@@ -281,6 +284,7 @@
     <Compile Include="Dto\ProcesoSancionTipoDocumentoDto.cs" />
     <Compile Include="Dto\ProcesoSancionTipoDto.cs" />
     <Compile Include="Dto\ProcesoSancionTipoFechaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionTipoNotificacionDto.cs" />
     <Compile Include="Dto\ProcesoSancionUnidadFiscalizableDto.cs" />
     <Compile Include="Dto\ProcesoSancionVersionDto.cs" />
     <Compile Include="Dto\ProgramaCumplimientoHistorialPublicoDto.cs" />

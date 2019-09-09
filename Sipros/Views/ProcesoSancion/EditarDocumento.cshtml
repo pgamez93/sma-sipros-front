@@ -161,6 +161,9 @@
                         <div class="row">
                             @using (Html.BeginForm("EditarDocumento", "ProcesoSancion", FormMethod.Post, new { id = "frmEditarDocumento", @class = "form-horizontal", enctype = "multipart/form-data" }))
                             {
+                                <div class="alert alert-warning" role="alert">
+                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> No es obligación tener que subir un documento al sistema si se tiene que modificar la fecha y/o el nombre del mismo.
+                                </div>
                                 @Html.Hidden("hdnProcesoSancionDocumento", procesoSancionDocumento.ProcesoSancionDocumentoId)
                                 @Html.Hidden("txtOrden", procesoSancionDocumento.Orden)
                                 <div class="form-group">
@@ -181,7 +184,7 @@
                                             }
                                             else
                                             {
-                                                @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control", @readonly = "readonly" })
+                                                @Html.TextBox("txtFechaDocumento", null, new { @class = "form-control" })
                                             }
                                             <span class="input-group-addon">
                                                 <span class="glyphicon glyphicon-calendar"></span>

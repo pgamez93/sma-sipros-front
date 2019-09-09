@@ -142,7 +142,13 @@
                             {
                                 @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
                                 <div id="infoNotificacionFdC" class="hidden alert alert-warning" role="alert">
-                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación. Caso contrario, si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.
+                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong>
+                                    <ul class="fa-ul margin-top-10">
+                                        <li><i class="fa fa-caret-right"></i> Si se elige "Personal" como tipo de notificación de formulación de cargos, el sistema colocará la misma fecha del documento como fecha de notificación.</li>
+                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+                                    </ul>
                                 </div>
                                 if ((ViewBag.ExisteModeloSancionatorio == false) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
                                 {
@@ -163,26 +169,9 @@
                                     </div>
                                 </div>
                                 <div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
-                                    @Html.Label("rdoTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="True" checked="checked"> Personal
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoTipoNotificacion" type="radio" value="False"> Carta Certificada
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
+                                    @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -425,7 +414,9 @@
                 return true;
             }
         }
+
         $('#ddlTipoDocumento').change(function () {
+            
             switch ($(this).val()) {
                 case "2": // PDC Presentación
                     $('#divAsistenciaTitular').show('slow');
@@ -571,12 +562,6 @@
             }
             return resp;
         }
-        $("input[name='rdoTipoNotificacion']").change(function () {
-            if ($(this).val() === "True")
-                $('#lblFechaDocumento').text('Fecha Documento');
-            else
-                $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
-        });
         $("input[name='rdoBifurcarSancionatorio']").change(function () {
             if ($(this).val() === "True")
                 $('#divInfraccionBifurcarSancionatorio').show('slow');
@@ -600,6 +585,22 @@
                 $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento();
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) { });
+        $('select[name="sltProcesoSancionTipoNotificacion"]').change(function () {
+            switch (parseInt($(this).val())) {
+                case 1:
+                    $('#lblFechaDocumento').text('Fecha Documento');
+                    break;
+                case 2:
+                    $('#lblFechaDocumento').text('Llegada a Oficina de Correos que corresponda');
+                    break;
+                case 3:
+                    $('#lblFechaDocumento').text('Fecha del Diario Oficial');
+                    break;
+                case 4:
+                    $('#lblFechaDocumento').text('Fecha del correo electrónico');
+                    break;
+            }
+        });
     });
 </script>
