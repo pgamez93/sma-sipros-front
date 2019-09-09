@@ -207,7 +207,7 @@
                                         <li class="disabled"><a href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones</a></li>
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
-                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> Incumplimiento PDC</a></li>
+                                        <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> @(Model.ProcesoSancion.Expediente.Substring(0, 1).Equals("A") ? "Cumplimiento PDC con Autodenuncia" : "Incumplimiento de PDC")</a></li>
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
