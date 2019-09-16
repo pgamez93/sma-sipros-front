@@ -332,3 +332,8 @@ ASALocalRun/
 
 # Local History for Visual Studio
 .localhistory/
+
+# Delete Web.config and App.Config
+DataAccessObject/App.Config
+Servicio/Web.config
+Sipros/Web.config
