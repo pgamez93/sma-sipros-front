@@ -12,6 +12,7 @@ using iTextSharp.text.pdf;
 using System.Configuration;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
+using System.Threading.Tasks;
 using Sipros.Models.Repository;
 using DataTransferObject.Model;
 using Sipros.Models.IRepository;
@@ -307,11 +308,11 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador del documento asociado al proceso sancionatorio.</param>
         /// <returns></returns>
-        public ActionResult EditarDocumento(int id = 0)
+        public async Task<ActionResult> EditarDocumento(int id = 0)
         {
             try
             {
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 if (procesoSancionDocumento == null) // No existe el registro.
                 {
                     TempData["Error"] = "No existen registros del documento en el sistema.";
@@ -348,17 +349,17 @@ namespace Sipros.Controllers
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult EditarDocumento(int hdnProcesoSancionDocumento, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        public async Task<ActionResult> EditarDocumento(int hdnProcesoSancionDocumento, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
             {
-                var proceso = ValidarFormularioEditarDocumento(hdnProcesoSancionDocumento, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
+                var proceso = await ValidarFormularioEditarDocumento(hdnProcesoSancionDocumento, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(hdnProcesoSancionDocumento); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(hdnProcesoSancionDocumento); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 var procesoSancion = procesoSancionRepository.GetById(procesoSancionDocumento.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
                 DesactivarDocumentoProgramaCumplimiento(procesoSancionDocumento.ProcesoSancionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim())); // Se desactiva el documento previo marcado como programa de cumplimiento.
                 ActualizarProcesoSancionDocumento(procesoSancion, procesoSancionDocumento, formCollection, flDocumento); // Se actualiza el documento asociado al proceso sancionatorio.
@@ -4610,13 +4611,13 @@ namespace Sipros.Controllers
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Listado de documentos enviado por el formulario.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioEditarDocumento(int procesoSancionDocumentoId, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        private async Task<Proceso> ValidarFormularioEditarDocumento(int procesoSancionDocumentoId, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
             {
                 var listadoArchivoPermitido = new string[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".rar" };
                 var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 if (procesoSancionDocumento == null) // No existe el registro.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.

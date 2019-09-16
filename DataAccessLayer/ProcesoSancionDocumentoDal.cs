@@ -6,6 +6,7 @@ using System.Data.Entity;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DataTransferObject.Assembler;
 
 namespace DataAccessLayer
@@ -21,13 +22,13 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        public Boolean Exists(int id)
+        public async Task<Boolean> Exists(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionDocumento.Any(d => d.ProcesoSancionDocumentoId == id && d.EstadoRegistroId);
+                    return await ctx.ProcesoSancionDocumento.AnyAsync(d => d.ProcesoSancionDocumentoId == id && d.EstadoRegistroId);
                 }
             }
             catch (Exception ex)
@@ -65,13 +66,14 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        public ProcesoSancionDocumentoDto GetById(int id)
+        public async Task<ProcesoSancionDocumentoDto> GetById(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionDocumento.SingleOrDefault(d => d.ProcesoSancionDocumentoId == id && d.EstadoRegistroId).ToDTO();
+                    var procesoSancionDocumento = await ctx.ProcesoSancionDocumento.SingleOrDefaultAsync(d => d.ProcesoSancionDocumentoId == id && d.EstadoRegistroId);
+                    return procesoSancionDocumento.ToDTO();
                 }
             }
             catch (Exception ex)
@@ -220,13 +222,14 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        public ProcesoSancionDocumentoDto ObtenerDocumentoPublico(int id)
+        public async Task<ProcesoSancionDocumentoDto> ObtenerDocumentoPublico(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionDocumento.SingleOrDefault(d => d.ProcesoSancionDocumentoId == id && d.ProcesoPublico && !d.Reservado && d.EstadoRegistroId).ToDTO();
+                    var procesoSancionDocumento = await ctx.ProcesoSancionDocumento.SingleOrDefaultAsync(d => d.ProcesoSancionDocumentoId == id && d.ProcesoPublico && !d.Reservado && d.EstadoRegistroId);
+                    return procesoSancionDocumento.ToDTO();
                 }
             }
             catch (Exception ex)
