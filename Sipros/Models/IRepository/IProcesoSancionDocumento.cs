@@ -1,6 +1,7 @@
 ﻿using System;
 using DataTransferObject.Dto;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Sipros.Models.IRepository
 {
@@ -14,7 +15,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        Boolean Exists(int id);
+        Task<Boolean> Exists(int id);
 
         /// <summary>
         /// Función que valida si existe un registro en la tabla ProcesoSancionDocumento.
@@ -30,7 +31,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        ProcesoSancionDocumentoDto GetById(int id);
+        Task<ProcesoSancionDocumentoDto> GetById(int id);
 
         /// <summary>
         /// Función que retorna un registro de la tabla ProcesoSancionDocumento.
@@ -79,7 +80,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancionDocumento.</param>
         /// <returns></returns>
-        ProcesoSancionDocumentoDto ObtenerDocumentoPublico(int id);
+        Task<ProcesoSancionDocumentoDto> ObtenerDocumentoPublico(int id);
 
         /// <summary>
         /// Función que retorna el último documento de un proceso sancionatorio, descartando una tipología de documento determinada.

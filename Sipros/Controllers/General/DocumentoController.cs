@@ -5,6 +5,7 @@ using AutenticacionSma;
 using System.Diagnostics;
 using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
+using System.Threading.Tasks;
 using DataTransferObject.Dto;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
@@ -140,58 +141,78 @@ namespace Sipros.Controllers.General
         /// </summary>
         /// <param name="id">Identificador del documento de un procedimiento sancionatorio.</param>
         /// <returns></returns>
-        public ActionResult DescargarDocumentoProcesoSancion(int id)
+        public async Task<ActionResult> DescargarDocumentoProcesoSancion(int id)
         {
             try
             {
-                IProcesoSancion procesoSancionRepository = new RProcesoSancion(); // Se crea una instancia al repositorio de la tabla ProcesoSancion.
-                ProcesoSancionDocumentoDto procesoSancionDocumento; // Se declara una instancia del objeto ProcesoSancionDocumentoDto.
-                if (!procesoSancionDocumentoRepository.Exists(id)) // No existe el documento.
+                IProcesoSancion procesoSancionRepository = new RProcesoSancion();
+                ProcesoSancionDocumentoDto procesoSancionDocumento;
+                var existeDocumento = await procesoSancionDocumentoRepository.Exists(id);
+                if (!existeDocumento)
                 {
-                    TempData["Error"] = "No existe el registro del documento del procedimiento sancionatorio."; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
+                    TempData["Error"] = "No existe el registro del documento del procedimiento sancionatorio.";
+                    return View("Error");
                 }
-                if (SmaSeguridad.IsAuthenticated) // Existe autenticación en el sistema.
+                if (SmaSeguridad.IsAuthenticated)
                 {
-                    procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
-                    if (procesoSancionDocumento.Reservado && !SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId)) // Se valida que el usuario este asociado al caso.
+                    procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(id);
+                    if (procesoSancionDocumento.Reservado && !SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId))
                     {
-                        TempData["Error"] = "El usuario no está asignado como encargado del Procedimiento Sancionatorio, por lo que no es posible visualizar el documento."; // Se parametriza el mensaje de error.
-                        return View("Error"); // Redirecciona a la página de error.
+                        TempData["Error"] = "El usuario no está asignado como encargado del Procedimiento Sancionatorio, por lo que no es posible visualizar el documento.";
+                        return View("Error");
                     }
                 }
-                else // Caso contrario.
-                    procesoSancionDocumento = procesoSancionDocumentoRepository.ObtenerDocumentoPublico(id); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
-                if (procesoSancionDocumento == null) // No existe el registro.
-                    return View("Error"); // Redirecciona a la página de error.
-                var procesoSancion = procesoSancionRepository.GetById(procesoSancionDocumento.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
-                if (procesoSancion == null) // No existe el registro.
-                    return View("Error"); // Redirecciona a la página de error.
-                var downloadFileName = ObtenerNombreDocumento(procesoSancionDocumento); // Se obtiene el nombre completo del archivo.
-                var directorioProcesoSancion = SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancion.Expediente); // Se genera el path donde se aloja el documento.
-                var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se descomprimirá el archivo temporalmente.
-                var documentoFilePath = Path.Combine(directorioProcesoSancion, procesoSancionDocumento.InternalFileName); // Se genera el nombre del archivo.
-                var pathNewFileName = Path.Combine(pathDocumentoTemp, Functions.GetTimestamp()); // Se genera el path del nombre que tendrá el archivo.
-                if (procesoSancionDocumento.Comprimido) // Archivo zip.
+                else
+                    procesoSancionDocumento = await procesoSancionDocumentoRepository.ObtenerDocumentoPublico(id);
+                if (procesoSancionDocumento == null)
+                    return View("Error");
+                var procesoSancion = procesoSancionRepository.GetById(procesoSancionDocumento.ProcesoSancionId);
+                if (procesoSancion == null)
+                    return View("Error");
+                var downloadFileName = ObtenerNombreDocumento(procesoSancionDocumento);
+                var directorioProcesoSancion = SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancion.Expediente);
+                var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento();
+                var documentoFilePath = Path.Combine(directorioProcesoSancion, procesoSancionDocumento.InternalFileName);
+                var pathNewFileName = Path.Combine(pathDocumentoTemp, Functions.GetTimestamp());
+                if (procesoSancionDocumento.Comprimido)
                 {
-                    if (!IonicZip.DescomprimirArchivo(String.Format("{0}.zip", documentoFilePath), pathDocumentoTemp)) // Se descomprime el archivo.
-                        throw new Exception(); // En caso de error genera una expeción.
-                    var pathOriginal = Path.Combine(pathDocumentoTemp, procesoSancionDocumento.InternalFileName); // Se genera el path del archivo comprimido.
-                    System.IO.File.Move(pathOriginal, pathNewFileName); // Se cambia de nombre el archivo.
-                    if (procesoSancionDocumento.ContentType == "application/zip" || procesoSancionDocumento.ContentType == "application/x-zip-compressed" || procesoSancionDocumento.ContentType == "application/octet-stream" || procesoSancionDocumento.ContentType == "application/rar")
-                        return File(System.IO.File.OpenRead(pathNewFileName), "application/x-zip-compressed", downloadFileName + ".zip");
-                    else
-                        return File(System.IO.File.OpenRead(pathNewFileName), procesoSancionDocumento.ContentType, downloadFileName);
+                    IonicZip ionicZip = new IonicZip();
+                    var resultExtractFile = await ionicZip.ExtractFileAsync($"{documentoFilePath}.zip", pathDocumentoTemp);
+                    if (!resultExtractFile)
+                    {
+                        TempData["Error"] = $"Ha ocurrido un error al descomprimir el documento {procesoSancionDocumento.Nombre}.";
+                        return View("Error");
+                    }
+                    var pathOriginal = Path.Combine(pathDocumentoTemp, procesoSancionDocumento.InternalFileName);
+                    await Task.Run(() => { System.IO.File.Move(pathOriginal, pathNewFileName); });
+                    var dataBytes = System.IO.File.ReadAllBytes(pathNewFileName);
+                    switch (procesoSancionDocumento.ContentType)
+                    {
+                        case "application/zip":
+                        case "application/x-zip-compressed":
+                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.zip");
+                        case "application/rar":
+                        case "application/octet-stream":
+                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar"); ;
+                        default:
+                            return File(dataBytes, procesoSancionDocumento.ContentType, downloadFileName);
+                    }
                 }
-                else // Archivo normal.
+                else
                 {
-                    System.IO.File.Copy(documentoFilePath, pathNewFileName, true); // Se cambia de nombre el archivo.
-                    if (procesoSancionDocumento.ContentType == "application/zip" || procesoSancionDocumento.ContentType == "application/x-zip-compressed")
-                        return File(System.IO.File.OpenRead(pathNewFileName), procesoSancionDocumento.ContentType, downloadFileName + ".zip");
-                    else if (procesoSancionDocumento.ContentType == "application/octet-stream" || procesoSancionDocumento.ContentType == "application/rar")
-                        return File(System.IO.File.OpenRead(pathNewFileName), procesoSancionDocumento.ContentType, downloadFileName + ".rar");
-                    else
-                        return File(System.IO.File.OpenRead(pathNewFileName), procesoSancionDocumento.ContentType, downloadFileName);
+                    await Task.Run(() => { System.IO.File.Copy(documentoFilePath, pathNewFileName, true); });
+                    var dataBytes = System.IO.File.ReadAllBytes(pathNewFileName);
+                    switch (procesoSancionDocumento.ContentType)
+                    {
+                        case "application/zip":
+                        case "application/x-zip-compressed":
+                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.zip");
+                        case "application/rar":
+                        case "application/octet-stream":
+                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar"); ;
+                        default:
+                            return File(dataBytes, procesoSancionDocumento.ContentType, downloadFileName);
+                    }
                 }
             }
             catch (Exception ex)
@@ -293,11 +314,11 @@ namespace Sipros.Controllers.General
         /// <param name="procesoSancionDocumentoId">Identificador del documento.</param>
         /// <returns></returns>
         [HttpPost, AccesoSma]
-        public JsonResult Eliminar(int procesoSancionDocumentoId)
+        public async Task<JsonResult> Eliminar(int procesoSancionDocumentoId)
         {
             try
             {
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 if (procesoSancionDocumento == null) // No existe el registro.
                     return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
                 procesoSancionDocumento.EstadoRegistroId = false; // Se desactiva el flag de registro activo.
@@ -320,11 +341,11 @@ namespace Sipros.Controllers.General
         /// <param name="procesoSancionDocumentoId">Identificador del documento.</param>
         /// <returns></returns>
         [HttpPost, AccesoSma]
-        public JsonResult Publicar(int procesoSancionDocumentoId)
+        public async Task<JsonResult> Publicar(int procesoSancionDocumentoId)
         {
             try
             {
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 if (procesoSancionDocumento == null) // No existe el registro.
                     return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
                 procesoSancionDocumento.ProcesoPublico = true; // Se activa el flag de documento público.
@@ -348,11 +369,11 @@ namespace Sipros.Controllers.General
         /// <param name="procesoSancionDocumentoId">Identificador del documento.</param>
         /// <returns></returns>
         [HttpPost, AccesoSma]
-        public JsonResult Despublicar(int procesoSancionDocumentoId)
+        public async Task<JsonResult> Despublicar(int procesoSancionDocumentoId)
         {
             try
             {
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                 if (procesoSancionDocumento == null) // No existe el registro.
                     return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
                 procesoSancionDocumento.ProcesoPublico = false; // Se desactiva el flag de documento público.
@@ -375,7 +396,7 @@ namespace Sipros.Controllers.General
         /// <param name="documentoId">Listado de identificadores del documento.</param>
         /// <returns></returns>
         [HttpPost, AccesoSma]
-        public JsonResult ReordenarDocumento(IList<int> documentoId)
+        public async Task<JsonResult> ReordenarDocumento(IList<int> documentoId)
         {
             try
             {
@@ -384,7 +405,7 @@ namespace Sipros.Controllers.General
                 {
                     foreach (int item in documentoId) // Se recorre el listado.
                     {
-                        var procesoSancionDocumento = procesoSancionDocumentoRepository.GetById(item); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                        var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(item); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
                         if (procesoSancionDocumento == null) // No existe el registro.
                             return Json(new { Success = "False", Mensaje = "Uno de los documentos a reordenar no existe en el sitema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
                         if (procesoSancionDocumento.Orden != numeroDocumento) // El número es diferente.

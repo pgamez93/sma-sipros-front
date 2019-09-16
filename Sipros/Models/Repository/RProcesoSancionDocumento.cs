@@ -5,6 +5,7 @@ using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Sipros.Models.Repository
 {
@@ -18,15 +19,14 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public Boolean Exists(int id)
+        public async Task<Boolean> Exists(int id)
         {
             try
             {
-                return procesoSancionDocumentoDal.Exists(id);
+                return await procesoSancionDocumentoDal.Exists(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -44,15 +44,14 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public ProcesoSancionDocumentoDto GetById(int id)
+        public async Task<ProcesoSancionDocumentoDto> GetById(int id)
         {
             try
             {
-                return procesoSancionDocumentoDal.GetById(id);
+                return await procesoSancionDocumentoDal.GetById(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
@@ -135,15 +134,14 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public ProcesoSancionDocumentoDto ObtenerDocumentoPublico(int id)
+        public async Task<ProcesoSancionDocumentoDto> ObtenerDocumentoPublico(int id)
         {
             try
             {
-                return procesoSancionDocumentoDal.ObtenerDocumentoPublico(id);
+                return await procesoSancionDocumentoDal.ObtenerDocumentoPublico(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
