@@ -1,4 +1,5 @@
 ﻿using DataTransferObject.Dto;
+using DataTransferObject.Model;
 using System.Collections.Generic;
 
 namespace Sipros.Models.IRepository
@@ -14,5 +15,12 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador de una unidad fiscalizable.</param>
         /// <returns></returns>
         IList<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> GetAntecedenteByUnidadFiscalizableId(int id);
+
+        /// <summary>
+        /// Función que retorna el objeto Antecedente con información de un reporte de seguimiento ambiental.
+        /// </summary>
+        /// <param name="id">Identificador del reporte de seguimiento.</param>
+        /// <returns></returns>
+        Antecedente GetReporteSeguimientoById(int id);
     }
 }

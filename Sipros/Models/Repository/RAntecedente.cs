@@ -1,6 +1,7 @@
 ﻿using System;
 using DataAccessLayer;
 using DataTransferObject.Dto;
+using DataTransferObject.Model;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 
@@ -21,6 +22,18 @@ namespace Sipros.Models.Repository
             try
             {
                 return antecedenteDal.GetAntecedenteByUnidadFiscalizableId(id);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public Antecedente GetReporteSeguimientoById(int id)
+        {
+            try
+            {
+                return antecedenteDal.GetReporteSeguimientoById(id);
             }
             catch (Exception)
             {

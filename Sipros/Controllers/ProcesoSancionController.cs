@@ -3502,6 +3502,7 @@ namespace Sipros.Controllers
             try
             {
                 IEliminar eliminarRepository = new REliminar(); // Se crea una instancia al repositorio de funciones próximas a eliminar.
+                IAntecedente antecedenteRepository = new RAntecedente();
                 sb.Append("<p>Se añaden los siguientes antecedentes al procedimiento sancionatorio:</p>");
                 if (denunciaId != null && denunciaId.Count > 0) // Existen denuncias que se agregaron.
                 {
@@ -3533,12 +3534,12 @@ namespace Sipros.Controllers
                     }
                     sb.Append(String.Format("<p>- Medidas Provisionales: {0}.</p>", stringMedidaProvisional.Substring(0, stringMedidaProvisional.Length - 1))); // Se añade el listado de las medidas provisionales.
                 }
-                if (reporteSeguimientoId != null && reporteSeguimientoId.Count > 0) // Existen medidas provisionales que se agregaron.
+                if (reporteSeguimientoId != null && reporteSeguimientoId.Count > 0)
                 {
-                    var stringReporteSeguimiento = string.Empty; // Se declara variable de los Reporte Seguimiento.
-                    foreach (var item in reporteSeguimientoId) // Se recorre el listado.
+                    var stringReporteSeguimiento = string.Empty;
+                    foreach (var item in reporteSeguimientoId)
                     {
-                        var reporteSeguimiento = eliminarRepository.GetReporteSeguimientoById(item); // Se obtiene la información de la medida provisional.
+                        var reporteSeguimiento = antecedenteRepository.GetReporteSeguimientoById(item);
                         stringReporteSeguimiento += String.Format("{0},", reporteSeguimiento.Nombre);
                     }
                     sb.Append(String.Format("<p>- Reporte seguimiento: {0}.</p>", stringReporteSeguimiento.Substring(0, stringReporteSeguimiento.Length - 1))); // Se añade el listado de los reportes de seguimiento.
