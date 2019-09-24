@@ -4,8 +4,10 @@ using DataAccessObject;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
+using DataTransferObject.Model;
 using System.Collections.Generic;
 using DataTransferObject.Assembler;
+using Busqueda = LibreriaBaseSma.Servicios.Busqueda;
 
 namespace DataAccessLayer
 {
@@ -25,9 +27,38 @@ namespace DataAccessLayer
             try
             {
                 using (var ctx = new SiprosEntities())
-                {
                     return ctx.SPS_BuscarAntecedenteByUnidadFiscalizableId(id).ToList().ToDTOs();
-                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el objeto Antecedente con información de un reporte de seguimiento ambiental.
+        /// </summary>
+        /// <param name="id">Identificador del reporte de seguimiento.</param>
+        /// <returns></returns>
+        public Antecedente GetReporteSeguimientoById(int id)
+        {
+            try
+            {
+                var ssa = Busqueda.FichaSeguimientoAmbiental(id);
+                var respuesta = new Antecedente
+                {
+                    AntecedenteId = ssa.InformeId,
+                    Nombre = ssa.NombreInforme,
+                    Tipo = "SSA",
+                    Detalle = !String.IsNullOrEmpty(ssa.NombreTipoReporte) ? ssa.NombreTipoReporte : string.Empty,
+                    Expediente = string.Empty,
+                    FechaRegistro = (DateTime)ssa.FechaInforme,
+                    Estado = ssa.NombreEstado,
+                    Instrumento = ssa.InstrumentoCortoHtml,
+                    UnidadFiscalizable = ssa.UnidadFiscalizableHtml
+                };
+                return respuesta;
             }
             catch (Exception ex)
             {
