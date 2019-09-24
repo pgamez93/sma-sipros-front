@@ -35,12 +35,5 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador de la tabla MedidaProvisional.</param>
         /// <returns></returns>
         Antecedente GetMedidaProvisionalById(int id);
-
-        /// <summary>
-        /// Funcion que retorna un registro de la tabla ReporteSeguimiento
-        /// </summary>
-        /// <param name="id">identificador de la tabla</param>
-        /// <returns></returns>
-        Antecedente GetReporteSeguimientoById(int id);
     }
 }

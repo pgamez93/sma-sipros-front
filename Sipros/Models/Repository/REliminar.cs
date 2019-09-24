@@ -74,20 +74,6 @@ namespace Sipros.Models.Repository
                 return null;
             }
         }
-
-
-        public Antecedente GetReporteSeguimientoById(int id)
-        {
-            try
-            {
-                return eliminarDal.GetReporteSeguimientoById(id);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
-            }
-        }
         #endregion
     }
 }
