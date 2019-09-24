@@ -6,11 +6,11 @@ using AutenticacionSma;
 using System.Diagnostics;
 using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
+using DataTransferObject.Dto;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
-using DataTransferObject.Dto;
 
 namespace Sipros.Controllers
 {
@@ -41,12 +41,7 @@ namespace Sipros.Controllers
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3);
                 ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId);
                 if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })))
-                {
-
-                    IList<SPS_PanelControlSancionatorio_ResultDto> listControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
-                    ViewBag.ListadoControlPlazos = listControlPlazos;
-                    //calendario(listControlPlazos);
-                }
+                    ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
                 return View();
             }
             catch (Exception ex)
@@ -55,47 +50,6 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
-
-      /*  private void calendario(IList<SPS_PanelControlSancionatorio_ResultDto> listControlPlazos)
-        {
-
-            Debug.WriteLine("COUNT : " + listControlPlazos.Count);
-            if (listControlPlazos.Any()){
-                var data = new object[listControlPlazos.Count];
-                var count = 0;
-                foreach (SPS_PanelControlSancionatorio_ResultDto obj in listControlPlazos)
-                {
-                    Debug.WriteLine("COUNT ITERA: " + count);
-                    var values = new object();
-                    if (obj.FechaLimitePDC != null)
-                    {
-                        values = new
-                        {
-                            fecha = obj.FechaLimitePDC,
-                            id = obj.ProcesoSancionId,
-                            titulo = "Formulacion de Cargos"
-                            detalle = "";
-                        };
-
-                    }else if(obj.FechaLimiteDictamen != null)
-                    {
-                        values = new
-                        {
-                            fecha = obj.FechaLimitePDC,
-                            id = obj.ProcesoSancionId,
-                            titulo = "Formulacion de Cargos"
-                        };
-                    }
-                    Debug.WriteLine("OBJETO: " + values.ToString());
-                    data[count] = values;
-                    count++;
-                }
-
-                Debug.WriteLine("TEST PRINT OBJECT");
-                Debug.WriteLine(data.ToString());
-                   
-            }
-        } */
 
         /// <summary>
         /// Acción que retorna el glosario del sistema.
@@ -287,7 +241,6 @@ namespace Sipros.Controllers
             }
            
         }
-        //}
         #endregion
     }
 }
