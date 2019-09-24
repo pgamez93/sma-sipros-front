@@ -1360,11 +1360,12 @@ namespace Sipros.Controllers
                 if (hdnMedidaProvisional != null && hdnMedidaProvisional.Count > 0) // Existen medidas provisionales que se agregaron.
                     foreach (var medidaProvisionalId in hdnMedidaProvisional) // Se recorre el listado
                         GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetMedidaProvisionalById(medidaProvisionalId)); // Se ingresa el antecedente a la colección.
-
-                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0) // Existen ReporteSeguimiento que se agregaron.
-                    foreach (var reporteSeguimientoId in hdnReporteSeguimiento) // Se recorre el listado
-                        GenerarXmlAntecedente(antecedenteCollection, eliminarRepository.GetReporteSeguimientoById(reporteSeguimientoId)); // Se ingresa el antecedente a la colección.
-
+                if (hdnReporteSeguimiento != null && hdnReporteSeguimiento.Count > 0)
+                {
+                    IAntecedente antecedenteRepository = new RAntecedente();
+                    foreach (var reporteSeguimientoId in hdnReporteSeguimiento)
+                        GenerarXmlAntecedente(antecedenteCollection, antecedenteRepository.GetReporteSeguimientoById(reporteSeguimientoId));
+                }
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaAntecedente(preInstruccionPropuesta.PreInstruccionPropuestaId, antecedenteCollection, true); // Se ingresa un registro en la tabla PreInstruccionPropuestaAntecedente.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente); // Se genera la notificación a jefatura de la propuesta.
