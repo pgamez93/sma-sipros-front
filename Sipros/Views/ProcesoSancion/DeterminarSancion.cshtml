@@ -4016,11 +4016,11 @@
                 mensajeErrorTooltipInput($txtInputMulta, 'Campo Obligatorio', true);
                 return false;
             } else {
-                if (isNaN(parseFloat($txtInputMulta.val()))) {
+                if (isNaN(parseFloat($txtInputMulta.val().replace(',', '.')))) {
                     mensajeErrorTooltipInput($txtInputMulta, 'Solo se aceptan números', true);
                     return false;
                 } else {
-                    if (parseFloat($txtInputMulta.val()) > 0) {
+                    if (parseFloat($txtInputMulta.val().replace(',', '.')) >= 0) {
                         mensajeErrorTooltipInput($txtInputMulta, '', false);
                         return true;
                     }
