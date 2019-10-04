@@ -73,6 +73,10 @@
     }
 }
 
+
+<script id="bing-custom" type='text/javascript' src="~/Scripts/local/bing-map.js"></script>
+<script id="bing" type='text/javascript' src='http://www.bing.com/api/maps/mapcontrol?key=ArX35GkwNCAbxWH9sNEGlshF2liNjnGzznrzfZQq71mfqQ6848AF4fG0-emd2fPj&callback=cargarMapa' async defer></script>
+
 <div class="container contenido">
     <div class="row">
         <div class="col-md-12">
@@ -1920,7 +1924,7 @@
             }
             if (dibujarMapa)
             {
-                @:cargarMapa("map-simple-desktop");
+                //@:cargarMapa("map-simple-desktop");
             }
         }
         var fechaFdc = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
