@@ -111,7 +111,8 @@ namespace Sipros
             bundles.Add(new ScriptBundle("~/bundles/local").Include(
                 "~/Scripts/local/funciones.js",
                 "~/Scripts/local/universal.js",
-                "~/Scripts/local/sistema.js"
+                "~/Scripts/local/sistema.js",
+                "~/Scripts/local/bing-map.js"
                 ));
 
             BundleTable.EnableOptimizations = true;

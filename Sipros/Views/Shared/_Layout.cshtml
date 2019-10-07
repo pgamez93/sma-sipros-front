@@ -16,6 +16,8 @@
     @Scripts.Render("~/bundles/base")
     @Scripts.Render("~/bundles/local")
     @RenderSection("extra_head", required: false)
+
+    <script id="bing" type='text/javascript' src='http://www.bing.com/api/maps/mapcontrol?key=@WebConfigurationManager.AppSettings["KeyMapAPI"]&callback=cargarMapa' async defer></script>
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!--[if lt IE 9]>
     <script src="~/Scripts/html5shiv.min.js"></script>
