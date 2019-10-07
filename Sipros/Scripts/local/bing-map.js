@@ -1,23 +1,18 @@
 ﻿
 var gmarkers = [];
-//var map = null;
 
 function setearLatitudLongitud(latitud, longitud, divMapa) {
-    console.log('setearLatitudLongitud ---> latitud = ' + latitud + ' // longitud = ' + longitud + 'divMapa = ' + divMapa);
     setearValorDefectoMapa(divMapa);
     añadirPuntoMapa(latitud, longitud, '', "/Images/icon-marker.png", 0);
     cargarMapa(divMapa);
 }
 
 function setearValorDefectoMapa(divMapa) {
-    console.log('setearValorDefectoMapa --> ' + divMapa);
     gmarkers = [];
     $('#' + divMapa).empty();
 }
 
 function añadirPuntoMapa(latitud, longitud, unidadFiscalizableNombre, iconoMapa, unidadFiscalizableId) {
-    console.log('añadirPuntoMapa -> latitud ->' + latitud + '//longitud ->' + longitud + '//unidadFiscalizableNombre ->' + unidadFiscalizableNombre + '//iconoMapa->' + iconoMapa + '// unidadFiscalizableId -> ' + unidadFiscalizableId);
-
     var puntoMapa = [];
     puntoMapa.push(parseFloat(latitud.replace(/,/, '.')));
     puntoMapa.push(parseFloat(longitud.replace(/,/, '.')));
@@ -28,14 +23,9 @@ function añadirPuntoMapa(latitud, longitud, unidadFiscalizableNombre, iconoMapa
 }
 
 
-function testMethod (){
-    console.log('test load script maps ' + gmarkers.length);
-}
-
 var infobox;
 function cargarMapa() {
 
-    console.log('cargar mapa de mierda');
     var idMapa = "mapa-georreferencia";
     if ($('#map-simple-desktop').is(":visible")) {
         idMapa = "map-simple-desktop";
