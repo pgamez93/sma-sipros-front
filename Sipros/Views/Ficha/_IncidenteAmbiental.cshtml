@@ -246,57 +246,6 @@
 }
 <script>
 
-    var marker;
-    var map;
-    var bounds;
-    var image;
-    var activeInfoWindow;
-
-    //initMap();
-    function initMap() {
-
-        var lat = '@Model.Latitud';
-        var lon = '@Model.Longitud';
-
-        var punto = new google.maps.LatLng(lat, lon);
-
-        var mapOptions = {
-            zoom: 16, center: punto,
-            mapTypeId: 'satellite'
-        }
-
-        image = new google.maps.MarkerImage("@Functions.ObtenerValorAppSettings("makerMapGeneral")",
-            new google.maps.Size(58, 45),
-            new google.maps.Point(0, 0),
-            new google.maps.Point(15, 45)
-        );
-
-        var infowindow = new google.maps.InfoWindow({
-            content: "Coordenadas" +
-                "<br/>Latitud: <b>" + lat + "</b>" +
-                "<br/>Longitud: <b>" + lon + "</b>"
-        });
-
-        map = new google.maps.Map(document.getElementById('mapa'), mapOptions);
-
-
-        marker = new google.maps.Marker({
-            position: new google.maps.LatLng(lat, lon),
-            map: map,
-            icon: image,
-            draggable: false
-        });
-
-        marker.addListener('click', function () {
-            activeInfoWindow && activeInfoWindow.close();
-            infowindow.open(map, marker);
-            activeInfoWindow = infowindow;
-        });
-
-
-
-    }
-
     $(document).ready(function () {
         @if (@Model.Latitud != null && @Model.Longitud != null)
         {
