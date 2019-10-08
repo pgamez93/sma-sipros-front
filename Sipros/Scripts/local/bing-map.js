@@ -29,9 +29,17 @@ function cargarMapa() {
     var idMapa = "mapa-georreferencia";
     if ($('#map-simple-desktop').is(":visible")) {
         idMapa = "map-simple-desktop";
+
     } else if ($('#mapa-expediente-denuncia').is(":visible")) {
         idMapa = "mapa-expediente-denuncia";
+
+    } else if ($('#mapa-expediente-proceso-sancion').is(":visible")) {
+        idMapa = "mapa-expediente-proceso-sancion";
+
+    } else if ($('#mapa').is(":visible")) {
+        idMapa = "mapa";
     }
+
 
     if (gmarkers.length == 0) return;
         

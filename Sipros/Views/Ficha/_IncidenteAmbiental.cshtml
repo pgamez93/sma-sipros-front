@@ -246,15 +246,13 @@
 }
 <script>
 
-
-
     var marker;
     var map;
     var bounds;
     var image;
     var activeInfoWindow;
 
-    initMap();
+    //initMap();
     function initMap() {
 
         var lat = '@Model.Latitud';
@@ -298,6 +296,14 @@
 
 
     }
+
+    $(document).ready(function () {
+        @if (@Model.Latitud != null && @Model.Longitud != null)
+        {
+            @:añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', 'Coordenadas', 'http://www.sma.gob.cl/images/iconos/maker/icon-marker.png', 0);
+        }
+
+    });
 
 
 </script>
