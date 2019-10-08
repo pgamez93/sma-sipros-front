@@ -2118,13 +2118,18 @@
                     type: 'POST',
                     data: { procesoSancionDocumentoId: $('#hdnDocumentoId').val() },
                     success: function (data) {
-                        if (data.Success == "True") {
+                        if (data.Success === "True") {
                             $td = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(6)');
                             $td.removeClass('publicado').addClass('no-publicado');
                             $td.find('i').removeClass('fa-check').addClass('fa-times');
                             $li = $('#tblDocumento tbody tr#' + $('#hdnDocumentoId').val()).find('td:eq(7)').find('li:last');
                             $li.find('a').removeClass('linkDespublicarDocumento').addClass('linkPublicarDocumento');
                             $li.find('a').html("<i class='fa fa-cloud-upload'></i> Publicar");
+                            if (data.Despublicar === "True") {
+                                $('#accion-sancionatorio .cursor-pointer').attr('data-target', '#modalPublicar').text('Publicar en SNIFA');
+                                $('h4.titulo-pagina-verde').removeClass('titulo-pagina-verde').addClass('titulo-pagina-rojo').html("<i class='fa fa-cloud-upload'></i> No Publicado");
+                                $('.linkPublicarDocumento').remove();
+                            }
                         } else {
                             mostrarVentanaError(data.Mensaje);
                         }
