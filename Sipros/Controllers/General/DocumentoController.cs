@@ -11,6 +11,7 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Sipros.Controllers.General
 {
@@ -373,14 +374,23 @@ namespace Sipros.Controllers.General
         {
             try
             {
-                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
-                if (procesoSancionDocumento == null) // No existe el registro.
-                    return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
-                procesoSancionDocumento.ProcesoPublico = false; // Se desactiva el flag de documento público.
-                procesoSancionDocumento.Reservado = true; // Se sactiva el flag de documento reservado.
-                procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
-                procesoSancionDocumentoRepository.Update(procesoSancionDocumento); // Se actualiza un registro de la tabla ProcesoSancionDocumento.
-                return Json(new { Success = "True" }, JsonRequestBehavior.AllowGet); // Se envía el acuso recibo de la acción.
+                var procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(procesoSancionDocumentoId);
+                if (procesoSancionDocumento == null)
+                    return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet);
+                procesoSancionDocumento.ProcesoPublico = false;
+                procesoSancionDocumento.Reservado = true;
+                procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId;
+                procesoSancionDocumentoRepository.Update(procesoSancionDocumento);
+                if (procesoSancionDocumentoRepository.FetchAll(procesoSancionDocumento.ProcesoSancionId).Any(d => d.ProcesoPublico) == false)
+                {
+                    IProcesoSancion procesosancionRepository = new RProcesoSancion();
+                    var procesoSancion = procesosancionRepository.GetById(procesoSancionDocumento.ProcesoSancionId);
+                    procesoSancion.ProcesoPublico = false;
+                    procesoSancion.UsuarioId = SmaSeguridad.UserId;
+                    procesosancionRepository.Update(procesoSancion);
+                    return Json(new { Success = "True", Despublicar = "True" }, JsonRequestBehavior.AllowGet);
+                }
+                return Json(new { Success = "True", Despublicar = "False" }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
