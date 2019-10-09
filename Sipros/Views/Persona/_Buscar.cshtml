@@ -156,7 +156,6 @@
             {
                 <text>
                     $('#btnAceptarPersona').click(function () {
-                        console.log('CRTL 0');
                         if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
                             if (validarPersonaIngresada()) {
                                 $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
@@ -198,7 +197,6 @@
             {
                 <text>
                     $('#btnAceptarPersona').click(function () {
-                        console.log('CRTL 1');
                         if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
                             if (validarPersonaIngresada()) {
                                 $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
@@ -239,12 +237,10 @@
             {
                 <text>
                 $('#btnAceptarPersona').click(function () {
-                    console.log('CRTL 2');
                     if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
                         if (validarPersonaIngresada()) {
                             $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
                                 var fila = $(this).closest("tr");
-                                console.log(fila);
                                 var $nuevaFila = $('.template-titular tbody tr:first').clone();
                                 $nuevaFila.attr("id", fila.find('input[name=chbPersona]:checked').val());
                                 $nuevaFila.find('td:eq(0)').text(($('#tblTitular tbody tr').length + 1));
@@ -252,7 +248,6 @@
                                 $nuevaFila.find('td:eq(2)').text(fila.find('td:eq(2)').text());
                                 $nuevaFila.find('td:eq(3)').text(fila.find('td:eq(3)').text());
                                 $nuevaFila.find("input[name='hdnPersona']").val(fila.find('input[name=chbPersona]:checked').val());
-                                console.log(fila.find('td:eq(4)').text().trim());
                                 if (fila.find('td:eq(4)').text().trim() != "Sin Información")
                                     $nuevaFila.find("select[name='ddlTipoPersonaTamano']").val($("#ddlTipoPersonaTamano option:contains('" + fila.find('td:eq(4)').text().trim() + "')").val());
                                 $nuevaFila.find("select[name='ddlActividadEconomica_']").attr("name", "ddlActividadEconomica_" + ($('#tblTitular tbody tr').length + 1)).addClass("selectpicker").selectpicker('render');

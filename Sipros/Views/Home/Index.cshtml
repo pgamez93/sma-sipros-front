@@ -545,7 +545,6 @@
                     var date;
                     if (fechas[i] != null && fechas[i].FechaRegistro != null) {
                         date = new Date(parseInt(fechas[i].FechaRegistro.substr(6)));
-                        console.log(fechas[i]);
                         dataSource.push({
                             id: i,
                             name: fechas[i].Titulo,
