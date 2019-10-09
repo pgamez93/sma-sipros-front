@@ -16,7 +16,7 @@
                             <div class="form-group">
                                 <label class="col-xs-3 col-sm-3 col-md-3 col-lg-3 control-label" for="fUnidadFiscalizableId"> # Id </label>
                                 <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
-                                    <input class="form-control" id="fUnidadFiscalizableId" name="fUnidadFiscalizableId" placeholder="Ingresar datos" type="text"  onkeypress="return vnumero(event)"  value="">
+                                    <input class="form-control" id="fUnidadFiscalizableId" name="fUnidadFiscalizableId" placeholder="Ingresar datos" type="text" onkeypress="return vnumero(event)" value="">
                                 </div>
                             </div>
                             <div class="form-group">
@@ -105,7 +105,7 @@
                                    @multiple = "multiple",
                                    @data_selected_text_format = "count > 2",
                                    @data_actions_box = "false",
-                                   @data_max_options ="10"
+                                   @data_max_options = "10"
                                })
                                 </div>
                             </div>
@@ -173,17 +173,17 @@
 
 
 <script>
-    
+
     $('document').ready(function () {
         $("#checkTodos").change(function () {
             $("input:checkbox").prop('checked', $(this).prop("checked"));
         });
 
-   
+
     });
 
     $(function () {
-        mostrarResultadoBusqueda("mapa", null);
+       // mostrarResultadoBusqueda("mapa", null);
     });
 
     var markers = [];
@@ -265,99 +265,103 @@
         });
     }
 
+    var infobox;
     function mostrarResultadoBusqueda(mapa, data) {
         var html = "";
         var contador = 0;
+        var lat = ""
+        var lon = "";
 
-        var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
-        latlngbounds = new google.maps.LatLngBounds();
-        var mapOptions = {
-            zoom: 8, center: punto //,mapTypeId: 'satellite'
-        }
 
-        //El icono del marcador
-        var image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
-            new google.maps.Size(58, 45),
-            new google.maps.Point(0, 0),
-            new google.maps.Point(15, 45)
-        );
+        map = new Microsoft.Maps.Map(document.getElementById(mapa), {
+            center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+            showLocateMeButton: false,
+            showMapTypeSelector: false,
+            enableClickableLogo: false,
 
-        map = new google.maps.Map(document.getElementById(mapa), mapOptions);
+        });
+
+        //Create an infobox at the center of the map but don't show it.
+        infobox = new Microsoft.Maps.Infobox(map.getCenter(), {
+            visible: false
+        });
+
+        //Assign the infobox to a map instance.
+        infobox.setMap(map);
 
         if (data != null) {
             $("#mapa").show();
             if (data.length > 0) {
-                $.each(data, function (i, item) {
-                    if(data[i].Latitud != null && data[i].Longitud != null) {
-                        punto = new google.maps.LatLng(data[i].Latitud, data[i].Longitud);
 
-                        contador++;
-                        var infowindow = new google.maps.InfoWindow({ content: "Información" });
-                        var contentString = data[i].Nombre;
 
-                        var marker = new google.maps.Marker({
-                            position: punto,
-                            draggable: false,
-                            animation: google.maps.Animation.DROP,
-                            icon: image,
-                            buborek: contentString
-                        });
+                var locs = [];
+                for (var i = 0; i < data.length; i++){
 
-                        markers.push(marker);
 
-                        marker.addListener('click', function (e) {
-                            infowindow.setContent(this.buborek);
-                            infowindow.open(map, this);
-                        });
-
-                        google.maps.event.addListener(map, 'click', function () {
-                            infowindow.close();
-                        });
-
-                        latlngbounds.extend(punto);
-                        marker.setMap(map);
-                    }
-
-                    //var categoriaEconomica = [];
-                    //Categoria Economica
-                    //var sub = data[i].SubCategoriaEconomica;
-                    //if (sub != null) {
-                    //    $.each(sub, function (index, info) {
-                    //        if (info.Principal) {
-                    //            categoriaEconomica.push(info.CategoriaEconomica.Nombre + " - " + info.Nombre);
-                    //        }
-                    //    });
-                    //}
-                    //Fin Categoria Economica
-
+                    /** PINTA TABLA */
                     var region = (data[i].Region == null ? "" : data[i].Region);
                     html += "<tr>";
                     html += "<td><div id='ufId_" + data[i].UnidadFiscalizableId + "'>" + data[i].UnidadFiscalizableId + "</div></td>";
                     html += "<td><div id='ufNombre_" + data[i].UnidadFiscalizableId + "'>" + data[i].Nombre + "</div></td>";
                     html += "<td>";
                     if (data[i].CategoriaEconomicaNombre != "" && data[i].CategoriaEconomicaNombre != 'undefined' && data[i].CategoriaEconomicaNombre != null) {
-                        html +=  data[i].CategoriaEconomicaNombre;
+                        html += data[i].CategoriaEconomicaNombre;
                     }
                     if (data[i].SubCategoriaEconomicaNombre != "" && data[i].SubCategoriaEconomicaNombre != 'undefined' && data[i].SubCategoriaEconomicaNombre != null) {
-                        html +=  "<br/>"+ data[i].SubCategoriaEconomicaNombre;
+                        html += "<br/>" + data[i].SubCategoriaEconomicaNombre;
                     }
                     html += "</td>";
                     //html += "<td><input type='hidden' id='ufRegionId_" + data[i].UnidadFiscalizableId + "' name='ufRegionId_" + data[i].UnidadFiscalizableId + "' value='" + data[i].RegionId + "' />" + data[i].RegionNombre + "</td>";
                     html += "<td>";
                     if (data[i].RegionNombre != "" && data[i].RegionNombre != 'undefined' && data[i].RegionNombre != null) {
-                        html +=  "<input type='hidden' id='ufRegionId_" + data[i].UnidadFiscalizableId + "' name='ufRegionId_" + data[i].UnidadFiscalizableId + "' value='" + data[i].RegionId + "' />" + data[i].RegionNombre + "</td>";
+                        html += "<input type='hidden' id='ufRegionId_" + data[i].UnidadFiscalizableId + "' name='ufRegionId_" + data[i].UnidadFiscalizableId + "' value='" + data[i].RegionId + "' />" + data[i].RegionNombre + "</td>";
                     }
                     html += "</td>";
                     html += "<td>";
 
-                    if ('@tipo' == 'False') {
+                    if ('tipo' == 'False') {
                         html += "<div class='checkbox'><label><input name='uf' type='checkbox' id='uf' value='" + data[i].UnidadFiscalizableId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div>";
                     } else {
                         html += "<div class='radio'><label><input name='uf' type='radio' id='uf' value='" + data[i].UnidadFiscalizableId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div>";
                     }
                     html += "</td>";
                     html += "</tr>";
-                });
+
+
+                    /** LOS MAPAS XD */
+                    lat = data[i].Latitud;
+                    lon = data[i].Longitud;
+
+                    if ((lat !== null && lat !== undefined && lat !== "") || (lon !== null && lon != undefined && lon != "")) {
+
+                        var pin = new Microsoft.Maps.Pushpin({ latitude:lat , longitude: lon, altitude: 0, altitudeReference: -1 },
+                        { icon: "@WebConfigurationManager.AppSettings["makerMapDefault"]" });
+
+                        //Store some metadata with the pushpin.
+                        pin.metadata = {
+                            title: "Información",
+                            description: data[i].Nombre
+                        };
+
+                        Microsoft.Maps.Events.addHandler(pin, 'click', pushpinClicked);
+
+                        map.entities.push(pin);
+
+                        locs.push(new Microsoft.Maps.Location(lat, lon));
+                    }
+
+                }
+
+                if (locs != undefined && locs.length > 1) {
+                    map.setView({
+                        bounds: Microsoft.Maps.LocationRect.fromLocations(locs)
+                    });
+                } else if(locs.length == 1){
+                    map.setView({
+                        center: locs[0],
+                        zoom : 8
+                    });
+                }
 
                 $("#conResultado").show();
                 $("#sinResultado").hide();
@@ -378,12 +382,22 @@
 
         if (contador === 0) {
             deleteMarkers();
-        } else {
-            map.setCenter(latlngbounds.getCenter());
-            map.fitBounds(latlngbounds);
         }
-        
+
         cerrarCargando();
+    }
+
+    function pushpinClicked(e) {
+        //Make sure the infobox has metadata to display.
+        if (e.target.metadata) {
+            //Set the infobox options with the metadata of the pushpin.
+            infobox.setOptions({
+                location: e.target.getLocation(),
+                title: e.target.metadata.title,
+                description: e.target.metadata.description,
+                visible: true
+            });
+        }
     }
 
     function infoPunto(id, nombre, direccion, estado, url, subcategoria, categoria, rca, ne, nc, ppda, pc) {

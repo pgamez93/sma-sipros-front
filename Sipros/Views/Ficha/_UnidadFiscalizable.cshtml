@@ -343,8 +343,6 @@
 
 
     if ('@Model.Latitud' != null && '@Model.Longitud' != null && '@Model.Latitud' != '' && '@Model.Longitud' != '') {
-        var nombreMapa = "mapa";
         añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', '@Model.Nombre', null, @Model.UnidadFiscalizableId);
-        cargarMapa(nombreMapa);
     }
 </script>

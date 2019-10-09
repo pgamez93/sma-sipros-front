@@ -1,6 +1,5 @@
 ﻿@using Sipros.Models.Enum;
 @using DataTransferObject.Model;
-
 @model DatoProcesoSancion
 
 @{
@@ -72,6 +71,7 @@
         return String.Format("{0}/{1}/{2}", fecha.Day.ToString().PadLeft(2, '0'), fecha.Month.ToString().PadLeft(2, '0'), fecha.Year);
     }
 }
+
 
 <div class="container contenido">
     <div class="row">
@@ -1920,7 +1920,7 @@
             }
             if (dibujarMapa)
             {
-                @:cargarMapa("map-simple-desktop");
+                //@:cargarMapa("map-simple-desktop");
             }
         }
         var fechaFdc = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
