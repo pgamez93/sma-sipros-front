@@ -1448,6 +1448,7 @@
     <Content Include="Scripts\jqwidgets\styles\jqx.web.css" />
     <Content Include="Scripts\jqwidgets\styles\jqx.windowsphone.css" />
     <Content Include="Scripts\less\less.min.js" />
+    <Content Include="Scripts\local\bing-map.js" />
     <Content Include="Scripts\local\funciones.js" />
     <Content Include="Scripts\local\google-map.js" />
     <Content Include="Scripts\local\sistema.js" />

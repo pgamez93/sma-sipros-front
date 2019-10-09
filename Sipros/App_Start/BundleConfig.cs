@@ -112,7 +112,7 @@ namespace Sipros
                 "~/Scripts/local/funciones.js",
                 "~/Scripts/local/universal.js",
                 "~/Scripts/local/sistema.js",
-                "~/Scripts/local/google-map.js"
+                "~/Scripts/local/bing-map.js"
                 ));
 
             BundleTable.EnableOptimizations = true;
