@@ -294,6 +294,12 @@
                                     </div>
                                     mostrarArchivoConsolidado = false;
                                 }
+                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso && esJefatura)
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-handshake-o"></i> <a data-toggle="modal" data-target="#modalActivarCargaPdc" class="cursor-pointer">Activar Carga de PDC</a>
+                                    </div>
+                                }
                                 if ((modeloSancion == null && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
                                 {
                                     <div class="col-md-@mdTamaño">
@@ -1671,9 +1677,9 @@
                                 </label>
                             </div>
                             <div id="divEntregaPDC" class="padding-25" style="display: none;">
-                                <div class="alert alert-warning" role="alert">
+                                @*<div class="alert alert-warning" role="alert">
                                     <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> La fecha límite para presentar el programa de cumplimiento es el @Convert.ToDateTime(ViewBag.FechaLimitePdC).ToShortDateString(), por lo que no se podrá seleccionar una fecha posterior a ésta.
-                                </div>
+                                </div>*@
                                 <div class="form-group">
                                     @Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
                                     <div class="col-sm-2">
@@ -1902,6 +1908,44 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
                 <button type="button" id="btnPublicarAntecedente" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalActivarCargaPdc" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("ActivarCargaProgramaCumplimiento", "ProcesoSancion", FormMethod.Post, new { id = "frmActivarCargaPdc" }))
+            {
+                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Activar Carga de Programa de Cumplimiento</h4>
+                </div>
+                <div class="modal-body">
+                    <p>¿Desea realmente activar la carga del programa de cumplimiento de este procedimiento sancionatorio?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmActivarCargaPdc').submit();$('.js-loading-bar').modal('show');"><i class="fa fa-check"></i> Si</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalCargaPdcActivado" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Información del Proceso</h4>
+            </div>
+            <div class="modal-body">
+                <p>El procedimiento sancionatorio ha cambiado su estado a Formulación de Cargos, lo cual permite la carga del documento de presentación de programa de cumplimiento.</p>
+                <span style="font-size: 10px; font-style: italic;">* No olvidar que el documento se tiene cargar al sistema durante el transcurso del día.</span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Aceptar</button>
             </div>
         </div>
     </div>
@@ -2399,7 +2443,9 @@
     @if (TempData["Snifa"] != null) {
         @:setTimeout(function(){ $('#modalPublicado').modal('show'); }, 1000);
     }
-
+    @if (TempData["ModalActivarCargaPdc"] != null) {
+        @:setTimeout(function(){ $('#modalCargaPdcActivado').modal('show'); }, 1500);
+    }
     $('select[name="sltProcesoSancionTipoNotificacion"]').change(function () {
         switch(parseInt($(this).val())) {
             case 1:

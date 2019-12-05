@@ -420,6 +420,45 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Función que muestra la página de error del sistema ya que no se encuentra disponible por GET.
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult ActivarCargaProgramaCumplimiento()
+        {
+            return View("Error");
+        }
+
+        /// <summary>
+        /// Acción que procesa las variables enviadas por 'post' desde el formulario.
+        /// Se activa nuevamente la carga del programa de cumplimiento de un procedimiento sancionatorio determinado.
+        /// </summary>
+        /// <param name="hdnProcesoSancion">Identificador del proceso sancionatorio.</param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult ActivarCargaProgramaCumplimiento(int hdnProcesoSancion)
+        {
+            try
+            {
+                if (!procesoSancionRepository.Exists(hdnProcesoSancion))
+                {
+                    TempData["Error"] = "No existen registros de la Proceso Sancionatorio en el sistema.";
+                    return View("Error");
+                }
+                var procesoSancion = procesoSancionRepository.GetById(hdnProcesoSancion);
+                procesoSancion.ProcesoSancionEstadoId = (byte) EnumProcesoSancionEstado.FormulaciónDeCargos;
+                procesoSancion.UsuarioId = SmaSeguridad.UserId;
+                procesoSancionRepository.Update(procesoSancion);
+                TempData["ModalActivarCargaPdc"] = true;
+                return RedirectToAction("Ficha", new { id = hdnProcesoSancion });
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un formulario para realizar una reformulación de cargos a un proceso sancionatorio determinado.
         /// </summary>
         /// <param name="id">Identificador del proceso sancionatorio.</param>
@@ -2377,18 +2416,26 @@ namespace Sipros.Controllers
         {
             try
             {
-                IProcesoSancionProgramaCumplimiento procesoSancionProgramaCumplimientoRepository = new RProcesoSancionProgramaCumplimiento(); // Se crea una instancia al repositorio de la tabla ProcesoSancionProgramaCumplimiento.
-                var procesoSancionProgramaCumplimiento = new ProcesoSancionProgramaCumplimientoDto // Se crea una instancia del objeto ProcesoSancionProgramaCumplimientoDto.
+                IProcesoSancionProgramaCumplimiento procesoSancionProgramaCumplimientoRepository = new RProcesoSancionProgramaCumplimiento();
+                if (procesoSancionProgramaCumplimientoRepository.ExistsByProcesoSancionId(procesoSancionId))
                 {
-                    ProcesoSancionId = procesoSancionId, // Se asocia el identificador del proceso sancionatorio.
-                    DocumentoId = procesoSancionDocumentoId, // Se asocia el identificador del documento.
-                    AsistenciaTitular = asistenciaTitular, // Se asocia el flag que indica si existe asistencia al titular en el programa de cumplimiento.
-                    ProcesoPublico = false, // Se asocia el flag de registro publico.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+                    var activeRecord = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId);
+                    activeRecord.EstadoRegistroId = false;
+                    activeRecord.FechaRegistro = DateTime.Now;
+                    activeRecord.UsuarioId = SmaSeguridad.UserId;
+                    procesoSancionProgramaCumplimientoRepository.Update(activeRecord);
+                }
+                var procesoSancionProgramaCumplimiento = new ProcesoSancionProgramaCumplimientoDto
+                {
+                    ProcesoSancionId = procesoSancionId,
+                    DocumentoId = procesoSancionDocumentoId,
+                    AsistenciaTitular = asistenciaTitular,
+                    ProcesoPublico = false,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistroId = true,
+                    UsuarioId = SmaSeguridad.UserId
                 };
-                procesoSancionProgramaCumplimientoRepository.Add(procesoSancionProgramaCumplimiento); // Se ingresa un registro en la tabla ProcesoSancionProgramaCumplimiento.
+                procesoSancionProgramaCumplimientoRepository.Add(procesoSancionProgramaCumplimiento);
             }
             catch (Exception)
             {
