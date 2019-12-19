@@ -17,6 +17,19 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
+        public Boolean ExistsByProcesoSancionId(int id)
+        {
+            try
+            {
+                return procesoSancionProgramaCumplimientoDal.ExistsByProcesoSancionId(id);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
         public ProcesoSancionProgramaCumplimientoDto GetByProcesoSancionId(int id)
         {
             try

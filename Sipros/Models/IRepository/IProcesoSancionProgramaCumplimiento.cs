@@ -8,6 +8,13 @@ namespace Sipros.Models.IRepository
     /// </summary>
     interface IProcesoSancionProgramaCumplimiento
     {
+        /// <summary>
+        /// Función que valida si existe un registro en la tabla ProcesoSancionProgramaCumplimiento.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla ProcesoSancion.</param>
+        /// <returns></returns>
+        Boolean ExistsByProcesoSancionId(int id);
+
         ///// <summary>
         ///// Función que retorna un registro de la tabla ProcesoSancionProgramaCumplimiento.
         ///// </summary>
