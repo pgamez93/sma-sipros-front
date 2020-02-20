@@ -43,7 +43,7 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="procesoSancionHechoMultaDto">Objeto ProcesoSancionHechoMultaDto.</param>
         /// <returns></returns>
-        public ModeloSancionHechoDto Update(ModeloSancionHechoDto procesoSancionHechoMultaDto)
+        public ProcesoSancionHechoMultaDto Update(ProcesoSancionHechoMultaDto procesoSancionHechoMultaDto)
         {
             try
             {
