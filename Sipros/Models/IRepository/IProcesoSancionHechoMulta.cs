@@ -19,6 +19,6 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="procesoSancionHechoMultaDto">Objeto ProcesoSancionHechoMultaDto.</param>
         /// <returns></returns>
-        ModeloSancionHechoDto Update(ModeloSancionHechoDto procesoSancionHechoMultaDto);
+        ProcesoSancionHechoMultaDto Update(ProcesoSancionHechoMultaDto procesoSancionHechoMultaDto);
     }
 }

@@ -30,7 +30,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public ModeloSancionHechoDto Update(ModeloSancionHechoDto procesoSancionHechoMultaDto)
+        public ProcesoSancionHechoMultaDto Update(ProcesoSancionHechoMultaDto procesoSancionHechoMultaDto)
         {
             try
             {
