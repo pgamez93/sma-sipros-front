@@ -1162,21 +1162,21 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que retorna un formulario para realizar una devolución definitiva de informes a fiscalización asociadas a una pre-instrucción determinada.
+        /// Función que retorna un formulario para realizar una publicación en SNIFA de los procesos de fiscalización (por IDD o resolución de cierre [tiene asociada denuncias]) asociadas a una pre-instrucción determinada.
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult DevolucionDefinitiva(int id = 0)
+        public ActionResult PublicacionSnifa(int id = 0)
         {
             try
             {
-                var proceso = ValidarFormularioDevolucionDefinitiva(id); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
+                var proceso = ValidarFormularioPublicacionSnifa(id);
+                if (!proceso.Respuesta)
                 {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
+                    TempData["Error"] = proceso.Mensaje;
+                    return View("Error");
                 }
-                return View(preInstruccionRepository.Resumen(id)); // Se obtiene un resumen de la pre-instrucción.
+                return View(preInstruccionRepository.Resumen(id));
             }
             catch (Exception ex)
             {
@@ -1187,14 +1187,14 @@ namespace Sipros.Controllers
 
         /// <summary>
         /// Función que procesa las variables enviadas por 'post' desde el formulario.
-        /// Función que se encarga de realizar una devolución definitiva de informes a DFZ de una pre-instrucción determinada.
+        /// Función que se encarga de realizar una publicación en SNIFA los procesos de fisalización asociadas a una pre-instrucción determinada.
         /// </summary>
         /// <param name="hdnPreInstruccion">Identificador de la pre-instrucción.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult DevolucionDefinitiva(int hdnPreInstruccion, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        public ActionResult PublicacionSnifa(int hdnPreInstruccion, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
             {
@@ -1559,8 +1559,8 @@ namespace Sipros.Controllers
                 }
                 switch (Convert.ToByte(formCollection["ddlTipoPropuesta"])) // Se valida el tipo de propuesta.
                 {
-                    case (byte)EnumPreInstruccionTipoPropuesta.CartaAdvertencia:
-                        break;
+                    //case (byte)EnumPreInstruccionTipoPropuesta.CartaAdvertencia:
+                    //    break;
                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                         GenerarPropuestaMasivaDevolucion(formCollection); // Se genera la propuesta masiva de devolución.
                         break;
@@ -5074,58 +5074,44 @@ namespace Sipros.Controllers
         {
             const string titulo = "Solicitud de Revisión de Informe"; // Se define el título de la notificación.
             var descripcion = new StringBuilder();
-            try
-            {
-                var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
-                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
-                listadoUsuario.AddRange(SmaHelper.ObtenerJefatura()); // Se añaden la jefatura para que les aparezca la notificación correspondiente.
-                descripcion.Append("Se ha ingresado una nueva solicitud de revisión de informe a DFZ asociada a la pre-instrucción " + preInstruccionId + ". Para ver el detalle, ");
-                descripcion.Append("<a href = '" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "' > clic aquí </ a >.");
-                var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.SolicitudRevisiónInforme, titulo, descripcion.ToString(), preInstruccionId); // Se genera la notificación de la asignación de encargados.
-                notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
-                foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
-                    notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
+            var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
+            listadoUsuario.AddRange(SmaHelper.ObtenerJefatura()); // Se añaden la jefatura para que les aparezca la notificación correspondiente.
+            descripcion.Append("Se ha ingresado una nueva solicitud de revisión de informe a DFZ asociada a la pre-instrucción " + preInstruccionId + ". Para ver el detalle, ");
+            descripcion.Append("<a href = '" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "' > clic aquí </ a >.");
+            var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.SolicitudRevisiónInforme, titulo, descripcion.ToString(), preInstruccionId); // Se genera la notificación de la asignación de encargados.
+            notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
+            foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
+                notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
         }
 
         /// <summary>
-        /// Función que válida las condiciones mínimos para subir una devolución definitiva de informe a DFZ de una pre-instrucción determinada.
+        /// Función que válida las condiciones mínimos para realizar una publicación en SNIFA de los procesos de fiscalización asociados a una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioDevolucionDefinitiva(int preInstruccionId)
+        private Proceso ValidarFormularioPublicacionSnifa(int preInstruccionId)
         {
-            try
+            var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+            if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
             {
-                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
-                    return proceso;
-                }
-                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
-                    return proceso;
-                }
-                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva) // Se valida la última propuesta.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "No existen registros de una propuesta de Devolución Definitiva de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
-                    return proceso;
-                }
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
                 return proceso;
             }
-            catch (Exception)
+            if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
             {
-                throw;
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
+                return proceso;
             }
+            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa) // Se valida la última propuesta.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "No existen registros de una propuesta de publicación en SNIFA aprobada asociada a la pre-instrucción.";
+                return proceso;
+            }
+            return proceso;
         }
 
         /// <summary>

@@ -1506,7 +1506,7 @@
     <Content Include="Views\PreInstruccion\AgregarAntecedente.cshtml" />
     <Content Include="Views\Denuncia\_Buscar.cshtml" />
     <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
-    <Content Include="Views\PreInstruccion\DevolucionDefinitiva.cshtml" />
+    <Content Include="Views\PreInstruccion\PublicacionSnifa.cshtml" />
     <Content Include="Views\PreInstruccion\PropuestaMasiva.cshtml" />
     <Content Include="Views\MedidaProvisional\Solicitud.cshtml" />
     <Content Include="Views\PreInstruccion\Infraccion.cshtml" />
