@@ -1162,7 +1162,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que retorna un formulario para realizar una publicación en SNIFA de los procesos de fiscalización (por IDD o resolución de cierre [tiene asociada denuncias]) asociadas a una pre-instrucción determinada.
+        /// Función que retorna un formulario para realizar una publicación en SNIFA de los procesos de fiscalización (por IDD [sin denuncias] o resolución de cierre [con denuncias]) asociadas a una pre-instrucción determinada.
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
@@ -1176,7 +1176,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje;
                     return View("Error");
                 }
-                return View(preInstruccionRepository.Resumen(id));
+                return View(preInstruccionRepository.ResumenCompleto(id));
             }
             catch (Exception ex)
             {
