@@ -12,6 +12,6 @@ namespace Sipros.Models.Enum
         AgregarAntecedente = 7,
         EliminarAntecedente = 8,
         AsistenciaCorrecciónTemprana = 9,
-        CartaAdvertencia = 10
+        PublicacionEnSnifa = 10
     }
 }
