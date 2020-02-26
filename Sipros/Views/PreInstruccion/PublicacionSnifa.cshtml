@@ -2,7 +2,8 @@
 @model DatoPreInstruccion
 
 @{
-    ViewBag.Title = "Publicar en SNIFA - Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId;
+    ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
+    int contadorDocumento = 1;
 }
 
 <div class="container contenido">
@@ -32,7 +33,7 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="titulo-pagina">
-                        <h4><i class="fa fa-upload"></i> @ViewBag.Title - Tipo: @SmaHelper.UltimoTipoPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId)</h4>
+                        <h4><i class="fa fa-upload"></i> @ViewBag.Title: @SmaHelper.UltimoTipoPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId)</h4>
                     </div>
                 </div>
             </div>
@@ -51,6 +52,7 @@
                                     <div class="panel panel-default">
                                         <div class="panel-body">
                                             <div class="padding-10">
+                                                <h4>Informe Devolución Definitivo (IDD)</h4>
                                                 <div class="form-group">
                                                     @Html.Label("txtNumero", "N° / Año", new {@class = "col-sm-4 control-label"})
                                                     <div class="col-sm-4">
@@ -77,7 +79,7 @@
                                                 <div class="form-group">
                                                     @Html.Label("flDocumento", "Documento", new {@class = "col-sm-4 control-label"})
                                                     <div class="col-sm-8">
-                                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false"/>
                                                     </div>
                                                 </div>
                                             </div>
@@ -90,9 +92,9 @@
                                     <div class="panel panel-default">
                                         <div class="panel-body">
                                             <div class="padding-10">
+                                                <h4>Motivo de la publicación</h4>
                                                 <div class="form-group">
-                                                    @Html.Label("txtDetalle", "Motivo", new {@class = "col-sm-2 control-label"})
-                                                    <div class="col-sm-10">
+                                                    <div class="col-sm-12">
                                                         @Html.TextArea("txtDetalle", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
                                                     </div>
                                                 </div>
@@ -105,7 +107,62 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="row">
-                                    <button class="btn btn-default pull-right top-buffer" type="submit">Publicar en SNIFA</button>
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <div class="padding-10">
+                                                <h4>Listado de documentos a publicar en SNIFA</h4>
+                                                @if (Model.Documentos.Any())
+                                                {
+                                                    <table id="tblDocumento" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                        <tr>
+                                                            <th style="width: 10%;">#</th>
+                                                            <th style="width: 30%;">Tipo Documento</th>
+                                                            <th style="width: 30%;">Nombre Documento</th>
+                                                            <th style="width: 10%;">Fecha</th>
+                                                            <th style="width: 10%;">Creación</th>
+                                                            <th style="width: 10%;">Publicar</th>
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        @foreach (Documento item in Model.Documentos.ToList())
+                                                        {
+                                                            <tr id="@item.DocumentoId">
+                                                                <td data-label="#">@contadorDocumento</td>
+                                                                <td data-label="Tipo Documento">@item.TipoDocumento</td>
+                                                                <td data-label="Nombre Documento">@item.Nombre</td>
+                                                                <td data-label="Fecha">@item.FechaDocumento.ToShortDateString()</td>
+                                                                <td data-label="Creación">@item.Usuario</td>
+                                                                <td data-label="Publicar">
+                                                                    <div class='checkbox'>
+                                                                        <label>
+                                                                            <input type='checkbox' name='chbPublicarDocumento' value='@item.DocumentoId'/>
+                                                                            <span class='cr'><i class='cr-icon fa fa-check'></i></span>
+                                                                        </label>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            contadorDocumento++;
+                                                        }
+                                                        </tbody>
+                                                    </table>
+                                                }
+                                                else
+                                                {
+                                                    <div class="alert alert-info" role="alert">
+                                                        La pre-instrucción no posee ningún documento por el momento.
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <button id="btnEnviar" class="btn btn-default pull-right top-buffer" type="button">Publicar en SNIFA</button>
                                 </div>
                             </div>
                         </div>
@@ -164,18 +221,32 @@
             }
         }
         $('#txtDetalle').blur(validarDetalle);
-        $('#frmPublicacionSnifa').submit(function (e) {
-            if (validarNumero() && validarAnno() && validarFile() && validarDetalle())
-                $('.js-loading-bar').modal('show');
-            else
-                e.preventDefault();
+        $('#btnEnviar').click(function () {
+            if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
+                if ($('#tblDocumento').length) {
+                    if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
+                        modalGeneric('Confirmación', '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "$('#frmPublicacionSnifa').submit();");
+                    } else
+                        $('#frmPublicacionSnifa').submit();
+                } else
+                    $('#frmPublicacionSnifa').submit();
+            }
         });
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
-        }).on('fileselect', function (event, numFiles, label) { RedimensionarColumnas(); }).on('filecleared', function (event) { });
+            allowedFileTypes: ['image', 'text', 'audio', 'object']
+        }).on('fileselect', function(event, numFiles, label) {
+            RedimensionarColumnas();
+            $('#txtDetalle').prop('rows', '18');
+        }).on('filecleared', function(event) {
+            $('#txtDetalle').prop('rows', '6');
+            RedimensionarColumnas();
+        });
+        $('#frmPublicacionSnifa').submit(function () {
+            abrirCargando();
+        });
     });
 </script>
