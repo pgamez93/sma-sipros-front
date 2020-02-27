@@ -829,6 +829,7 @@
                                                     <th style="width: 30%;">Tipo Documento</th>
                                                     <th style="width: 30%;">Nombre Documento</th>
                                                     <th style="width: 10%;">Creación</th>
+                                                    <th style="width: 10%;">Publicado</th>
                                                     <th style="width: 10%;">Acciones</th>
                                                 </tr>
                                             </thead>
@@ -841,6 +842,9 @@
                                                         <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                         <td data-label="Nombre Documento">@item.Nombre</td>
                                                         <td data-label="Creación">@item.Usuario</td>
+                                                        <td data-label="Publicado" class="@(item.ProcesoPublico ? "publicado" : "no-publicado")">
+                                                            <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                        </td>
                                                         <td data-label="Acciones" nowrap="nowrap">
                                                             <ul class="fa-ul" style="margin-left: 0;">
                                                                 <li>
