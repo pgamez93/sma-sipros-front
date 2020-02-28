@@ -1,6 +1,7 @@
 ﻿@using Sipros.Models.Enum;
 @using DataTransferObject.Dto;
 @using DataTransferObject.Model;
+@using LibreriaBaseSma.Base;
 @model DatoPreInstruccion
 
 @{
@@ -821,7 +822,7 @@
                                     }
                                     @if (Model.Documentos.Any())
                                     {
-                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <table id="tblDocumento" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
                                                     <th style="width: 10%;">#</th>
@@ -856,6 +857,21 @@
                                                                     {
                                                                         <li>
                                                                             <a class="cursor-pointer linkEliminarDocumento"><i class="fa fa-trash"></i> Eliminar</a>
+                                                                        </li>
+                                                                    }
+                                                                }
+                                                                @if (Model.PreInstruccion.ProcesoPublico)
+                                                                {
+                                                                    if (item.ProcesoPublico == false)
+                                                                    {
+                                                                        <li>
+                                                                            <a class="cursor-pointer linkPublicarDocumento"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                        </li>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <li>
+                                                                            <a class="cursor-pointer linkDespublicarDocumento"><i class="fa fa-cloud-download"></i> Despublicar</a>
                                                                         </li>
                                                                     }
                                                                 }
@@ -1120,6 +1136,26 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDocumentoSnifa" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @Html.Hidden("hdnSnifaDocumentoId")
+            @Html.Hidden("hdnPublicar")
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="lblSnifaDocumento"></h4>
+            </div>
+            <div class="modal-body">
+                <p id="pDetalle"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                <button type="button" id="btnSnifaDocumento" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
     $(document).ready(function () {
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
@@ -1134,7 +1170,7 @@
             }
             if (dibujarMapa)
             {
-                //@:cargarMapa("map-simple-desktop");
+                //@:cargarMapa();
             }
         }
         $('a.btn.btn-default').click(function () {
@@ -1166,5 +1202,80 @@
                 }
             });
         });
+
+
+        var urlDespublicarDocumento = '@Functions.ObtenerValorAppSettings("Despublicar")';
+        var urlPublicarDocumento = '@Functions.ObtenerValorAppSettings("Publicar")';
+
+       $('#tblDocumento tbody').on("click", ".linkDespublicarDocumento", function () {
+           $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
+           urlDespublicarDocumento = 'http://tacora.sma.gob.cl:8094/api/sipros/v1/preinstrucciones/documentos/'+$(this).closest("tr").attr("id")+'/despublicar'
+           $('#lblSnifaDocumento').text('Despublicar Documento de SNIFA');
+           $('#hdnPublicar').val('False');
+           $('#pDetalle').html('¿Desea realmente despublicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
+           $('#modalDocumentoSnifa').modal('show');
+       });
+
+       $('#tblDocumento tbody').on("click", ".linkPublicarDocumento", function () {
+           $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
+           urlPublicarDocumento = 'http://tacora.sma.gob.cl:8094/api/sipros/v1/preinstrucciones/documentos/'+$(this).closest("tr").attr("id")+'/publicar'
+           $('#lblSnifaDocumento').text('Publicar Documento en SNIFA');
+           $('#hdnPublicar').val('True');
+           $('#pDetalle').html('¿Desea realmente publicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
+           $('#modalDocumentoSnifa').modal('show');
+       });
+
+        $('#btnSnifaDocumento').click(function() {
+            if ($('#hdnPublicar').val() === "True") {
+                $.ajax({
+                    url: urlPublicarDocumento,
+                    type: 'PATCH',
+                    data: $('#hdnSnifaDocumentoId').val(),
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            $td = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(5)');
+                            $td.removeClass('no-publicado').addClass('publicado');
+                            $td.find('i').removeClass('fa-times').addClass('fa-check');
+
+                            $li = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(6)').find('li:last');
+                            $li.find('a').removeClass('linkPublicarDocumento').addClass('linkDespublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-upload'></i> Despublicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error.");
+                    }
+                });
+            } else if ($('#hdnPublicar').val() === "False") {
+                $.ajax({
+                    url: urlDespublicarDocumento,
+                    type: 'PATCH',
+                    data: $('#hdnSnifaDocumentoId').val(),
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            $td = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(5)');
+                            $td.removeClass('publicado').addClass('no-publicado');
+                            $td.find('i').removeClass('fa-check').addClass('fa-times');
+
+                            $li = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(6)').find('li:last');
+                            $li.find('a').removeClass('linkDespublicarDocumento').addClass('linkPublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-upload'></i> Publicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al despublicar el documento. Si el problema persiste, contactar a DGI.");
+                    }
+                });
+            }
+        });
+
     });
 </script>
