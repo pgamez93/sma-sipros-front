@@ -1204,12 +1204,12 @@
         });
 
 
-        var urlDespublicarDocumento = '@Functions.ObtenerValorAppSettings("Despublicar")';
-        var urlPublicarDocumento = '@Functions.ObtenerValorAppSettings("Publicar")';
+        var urlDespublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
+        var urlPublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
 
        $('#tblDocumento tbody').on("click", ".linkDespublicarDocumento", function () {
            $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
-           urlDespublicarDocumento = 'http://tacora.sma.gob.cl:8094/api/sipros/v1/preinstrucciones/documentos/'+$(this).closest("tr").attr("id")+'/despublicar'
+           urlDespublicarDocumento += $(this).closest("tr").attr("id")+'/despublicar'
            $('#lblSnifaDocumento').text('Despublicar Documento de SNIFA');
            $('#hdnPublicar').val('False');
            $('#pDetalle').html('¿Desea realmente despublicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
@@ -1218,7 +1218,7 @@
 
        $('#tblDocumento tbody').on("click", ".linkPublicarDocumento", function () {
            $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
-           urlPublicarDocumento = 'http://tacora.sma.gob.cl:8094/api/sipros/v1/preinstrucciones/documentos/'+$(this).closest("tr").attr("id")+'/publicar'
+           urlPublicarDocumento += $(this).closest("tr").attr("id")+'/publicar'
            $('#lblSnifaDocumento').text('Publicar Documento en SNIFA');
            $('#hdnPublicar').val('True');
            $('#pDetalle').html('¿Desea realmente publicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
