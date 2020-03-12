@@ -21,6 +21,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logica", "Logica\Logica.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Servicio", "Servicio\Servicio.csproj", "{B8E41F0D-5E3C-4242-912A-8D219817B835}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{38CA8A3D-3653-4E50-A5EC-10A61FD019B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SiprosUnitTest", "SiprosUnitTest\SiprosUnitTest.csproj", "{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +55,10 @@ Global
 		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B8E41F0D-5E3C-4242-912A-8D219817B835}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -62,6 +70,7 @@ Global
 		{F11FD297-0FD9-4340-B93D-9DB0E87C31E0} = {103B1FD5-5107-4987-88B2-B533F2DDDCF3}
 		{AE92C0FE-4CEA-4C2C-B572-EE10D5B5FCEC} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
 		{B8E41F0D-5E3C-4242-912A-8D219817B835} = {A03B11B8-6D7A-4B79-988A-41EDFD88CA17}
+		{3B8F699D-7A68-47C8-B7AE-65221FC2B5A1} = {38CA8A3D-3653-4E50-A5EC-10A61FD019B1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C656C65D-D990-45EE-9893-C51DC23E527F}
