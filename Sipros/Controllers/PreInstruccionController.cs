@@ -17,6 +17,7 @@ using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
+using Sipros.Services;
 
 namespace Sipros.Controllers
 {
@@ -53,6 +54,13 @@ namespace Sipros.Controllers
         private IRelPreInstruccionUnidadFiscalizable relPreInstruccionUnidadFiscalizableRepository = new RRelPreInstruccionUnidadFiscalizable();
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
         #endregion
+
+        private readonly IPreInstruccionService _preInstruccionService;
+
+        public PreInstruccionController(IPreInstruccionService preInstruccionService)
+        {
+            this._preInstruccionService = preInstruccionService;
+        }
 
         #region ActionResult
         /// <summary>
@@ -1198,36 +1206,39 @@ namespace Sipros.Controllers
         {
             try
             {
-                var proceso = ValidarFormularioDevolucionDefinitiva(hdnPreInstruccion, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
+                var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
+                var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
+                if (!proceso.Respuesta)
                 {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
+                    TempData["Error"] = proceso.Mensaje;
+                    return View("Error");
                 }
-                var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaRepository.ObtenerUltimaPropuestaAprobada(hdnPreInstruccion).PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
-                var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
-                var tipoDevolucionMotivo = Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
-                if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(hdnPreInstruccion)) // La pre-Instrucción se encuentra agrupada.
+                var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaRepository.ObtenerUltimaPropuestaAprobada(hdnPreInstruccion).PreInstruccionPropuestaId);
+                var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId);
+                var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId));
+                var tipoDevolucionMotivo = Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId);
+                if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(hdnPreInstruccion))
                 {
-                    var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(hdnPreInstruccion); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
-                    var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId); // Se obtiene un listado de pre-instrucciones agrupadas.
-                    foreach (var item in listadoPreInstruccion) // Se recorre el listado.
+                    var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(hdnPreInstruccion);
+                    var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId);
+                    foreach (var item in listadoPreInstruccion)
                     {
-                        IngresarDevolucionDefinitiva(item.PreInstruccionId, Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId), tipoDevolucionMotivo, formCollection, flDocumento); // Se ingresa la devolución definititva.
-                        ActualizarPreInstruccion(item, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
-                        IngresarPreInstruccionBitacora(item.PreInstruccionId, "Se realiza una devolución definitiva de informe a DFZ."); // Se ingresa una bitácora automática de la acción en la pre-instrucción.
+                        IngresarDevolucionDefinitiva(item.PreInstruccionId, Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId), tipoDevolucionMotivo, formCollection, flDocumento);
+                        _preInstruccionService.ActualizarPreInstruccion(item, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId, true);
+                        IngresarPreInstruccionBitacora(item.PreInstruccionId, "Se realiza una devolución definitiva de informe a DFZ.");
                     }
                 }
-                else // Caso contrario.
+                else
                 {
-                    IngresarDevolucionDefinitiva(hdnPreInstruccion, Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId), tipoDevolucionMotivo, formCollection, flDocumento); // Se ingresa la devolución definititva.
-                    ActualizarPreInstruccion(hdnPreInstruccion, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
-                    IngresarPreInstruccionBitacora(hdnPreInstruccion, "Se realiza una devolución definitiva de informe a DFZ.");  // Se genera una bitácora automática de la acción en la pre-instrucción.
+                    IngresarDevolucionDefinitiva(hdnPreInstruccion, Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId), tipoDevolucionMotivo, formCollection, flDocumento);
+                    _preInstruccionService.ActualizarPreInstruccion(hdnPreInstruccion, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId, true);
+                    IngresarPreInstruccionBitacora(hdnPreInstruccion, "Se realiza una devolución definitiva de informe a DFZ.");
                 }
-                PreInstruccionDerivacionTotal(hdnPreInstruccion, formCollection["txtDetalle"].Trim(), tipoDevolucionMotivo, flDocumento); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
-                GenerarNotificacionDevolucionDefinitiva(hdnPreInstruccion); // Se genera la notificación de la devolución definitiva de informe.
-                return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
+                PreInstruccionDerivacionTotal(hdnPreInstruccion, formCollection["txtDetalle"].Trim(), tipoDevolucionMotivo, flDocumento);
+                if (documentoId != null)
+                    _preInstruccionService.PublicarDocumentosPreInstruccion(documentoId.ToList(), SmaSeguridad.UserId);
+                GenerarNotificacionDevolucionDefinitiva(hdnPreInstruccion);
+                return RedirectToAction("Ficha", new { id = hdnPreInstruccion });
             }
             catch (Exception ex)
             {
@@ -4677,20 +4688,13 @@ namespace Sipros.Controllers
         /// <param name="fechaUltimoEstado">Fecha del último estado.</param>
         private void ActualizarPreInstruccion(int preInstruccionId, byte preInstruccionEstadoId, DateTime fechaUltimoEstado)
         {
-            try
+            var preInstruccion = preInstruccionRepository.GetById(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccion.
+            if (preInstruccion != null) // Existe el registro
             {
-                var preInstruccion = preInstruccionRepository.GetById(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccion.
-                if (preInstruccion != null) // Existe el registro
-                {
-                    preInstruccion.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
-                    preInstruccion.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
-                    preInstruccion.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario.
-                    preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                preInstruccion.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
+                preInstruccion.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
+                preInstruccion.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario.
+                preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
             }
         }
 
@@ -4702,16 +4706,9 @@ namespace Sipros.Controllers
         /// <param name="fechaUltimoEstado">Fecha del último estado.</param>
         private void ActualizarPreInstruccion(PreInstruccionDto preInstruccionDto, byte preInstruccionEstadoId, DateTime fechaUltimoEstado)
         {
-            try
-            {
-                preInstruccionDto.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
-                preInstruccionDto.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
-                preInstruccionRepository.Update(preInstruccionDto); // Se actualiza un registro de la tabla PreInstruccion.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            preInstruccionDto.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
+            preInstruccionDto.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
+            preInstruccionRepository.Update(preInstruccionDto); // Se actualiza un registro de la tabla PreInstruccion.
         }
 
         /// <summary>
@@ -5121,60 +5118,53 @@ namespace Sipros.Controllers
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioDevolucionDefinitiva(int preInstruccionId, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        private Proceso ValidarFormularioPublicacionSnifa(int preInstruccionId, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
-            try
+            var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+            if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
             {
-                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
-                    return proceso;
-                }
-                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
-                    return proceso;
-                }
-                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva) // Se valida la última propuesta.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "No existen registros de una propuesta de Devolución Definitiva de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
-                    return proceso;
-                }
-                int validNumbers;
-                if (!int.TryParse(formCollection["txtNumero"], out validNumbers) || !int.TryParse(formCollection["txtAño"], out validNumbers)) // Se valida el número y año del documento.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Tanto el año como el número deben ser números enteros positivos.";
-                    return proceso;
-                }
-                if (string.IsNullOrEmpty(formCollection["txtFechaDocumento"])) // Se valida la fecha del documento.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe incorporar la fecha del documento del requerimiento de Información.";
-                    return proceso;
-                }
-                if (flDocumento == null) // Se valida el documento adjunto.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe incorporar el documento obligatoriamente.";
-                    return proceso;
-                }
-                if (string.IsNullOrEmpty(formCollection["txtDetalle"])) // Se valida el detalle de la devolución definitiva.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe incorporar el detalle de la devolución definitiva.";
-                    return proceso;
-                }
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
                 return proceso;
             }
-            catch (Exception)
+            if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
             {
-                throw;
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
+                return proceso;
             }
+            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva) // Se valida la última propuesta.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "No existen registros de una propuesta de Devolución Definitiva de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
+                return proceso;
+            }
+            int validNumbers;
+            if (!int.TryParse(formCollection["txtNumero"], out validNumbers) || !int.TryParse(formCollection["txtAño"], out validNumbers)) // Se valida el número y año del documento.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Tanto el año como el número deben ser números enteros positivos.";
+                return proceso;
+            }
+            if (string.IsNullOrEmpty(formCollection["txtFechaDocumento"])) // Se valida la fecha del documento.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe incorporar la fecha del documento del requerimiento de Información.";
+                return proceso;
+            }
+            if (flDocumento == null) // Se valida el documento adjunto.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe incorporar el documento obligatoriamente.";
+                return proceso;
+            }
+            if (string.IsNullOrEmpty(formCollection["txtDetalle"])) // Se valida el detalle de la devolución definitiva.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe incorporar el detalle de la devolución definitiva.";
+                return proceso;
+            }
+            return proceso;
         }
 
         /// <summary>
@@ -5309,24 +5299,17 @@ namespace Sipros.Controllers
         /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
         private Int32 IngresarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
         {
-            try
+            IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucion.
+            var preInstruccionDevolucion = new PreInstruccionDevolucionDto // Se crea una instancia del objeto PreInstruccionDevolucionDto.
             {
-                IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucion.
-                var preInstruccionDevolucion = new PreInstruccionDevolucionDto // Se crea una instancia del objeto PreInstruccionDevolucionDto.
-                {
-                    PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId, // Se asocia el identificador de la acción de pre-instrucción.
-                    TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId, // Se asocia el identificador del motivo de la devolución.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
-                };
-                preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion); // Se ingresa un nuevo registro en la tabla PreInstruccionDevolucion.
-                return preInstruccionDevolucion.PreInstruccionDevolucionId; // Retorna el identificador de la tabla.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId, // Se asocia el identificador de la acción de pre-instrucción.
+                TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId, // Se asocia el identificador del motivo de la devolución.
+                FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
+            };
+            preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion); // Se ingresa un nuevo registro en la tabla PreInstruccionDevolucion.
+            return preInstruccionDevolucion.PreInstruccionDevolucionId; // Retorna el identificador de la tabla.
         }
         
         /// <summary>
@@ -5337,24 +5320,17 @@ namespace Sipros.Controllers
         {
             const string titulo = "Devolución Definitiva de Informe a DFZ"; // Se define el título de la notificación.
             var descripcion = new StringBuilder();
-            try
-            {
-                var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
-                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
-                listadoUsuario.AddRange(SmaHelper.ObtenerJefatura()); // Se añaden la jefatura para que les aparezca la notificación correspondiente.
-                descripcion.Append("Se ha realizado una devolución definitiva de informe a DFZ asociada a la pre-instrucción " + preInstruccionId + ". Para ver el detalle, ");
-                descripcion.Append("<a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "'>clic aquí</a>.");
-                var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.PreInstruccionDevolucionDefinitiva, titulo, descripcion.ToString(), preInstruccionId); // Se genera la notificación de la asignación de encargados.
-                notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
-                foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
-                    notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            var preInstruccionInstructor = preInstruccionInstructorRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionInstructor.
+            var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccionInstructor.InstructorId, preInstruccionInstructor.InstructorSuplenteId, preInstruccionInstructor.TecnicoId)).ToList(); // Se obtienen los identificadores de los encargados.
+            listadoUsuario.AddRange(SmaHelper.ObtenerJefatura()); // Se añaden la jefatura para que les aparezca la notificación correspondiente.
+            descripcion.Append("Se ha realizado una devolución definitiva de informe a DFZ asociada a la pre-instrucción " + preInstruccionId + ". Para ver el detalle, ");
+            descripcion.Append("<a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "'>clic aquí</a>.");
+            var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.PreInstruccionDevolucionDefinitiva, titulo, descripcion.ToString(), preInstruccionId); // Se genera la notificación de la asignación de encargados.
+            notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
+            foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
+                notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
         }
-
+        
         /// <summary>
         /// Función que válida las condiciones mínimos para subir un documento en etapa de asistencia para corrección temprana de una pre-instrucción determinada.
         /// </summary>
