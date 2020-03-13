@@ -18,98 +18,42 @@ namespace Sipros.Models.Repository
         #region Métodos
         public Boolean Exists(int id)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.Exists(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.Exists(id);
         }
 
         public PreInstruccionDocumentoDto GetById(int id)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.GetById(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.GetById(id);
         }
 
         public PreInstruccionDocumentoDto Get(int preInstruccionId, byte preInstruccionTipoDocumentoId)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.Get(preInstruccionId, preInstruccionTipoDocumentoId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.Get(preInstruccionId, preInstruccionTipoDocumentoId);
         }
 
         public PreInstruccionDocumentoDto Add(PreInstruccionDocumentoDto preInstruccionDocumentoDto)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.Add(preInstruccionDocumentoDto);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.Add(preInstruccionDocumentoDto);
         }
 
         public PreInstruccionDocumentoDto Update(PreInstruccionDocumentoDto preInstruccionDocumentoDto)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.Update(preInstruccionDocumentoDto);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.Update(preInstruccionDocumentoDto);
         }
 
         public IList<PreInstruccionDocumentoDto> FetchAll(int id)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.FetchAll(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.FetchAll(id);
         }
         
         public Int32 ObtenerProximoOrden(int id)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.ObtenerProximoOrden(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.ObtenerProximoOrden(id);
         }
 
         public Int32 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId)
         {
-            try
-            {
-                return preInstruccionDocumentoDal.ObtenerProximoNumeroDocumento(añoActual, tipoDocumentoId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDocumentoDal.ObtenerProximoNumeroDocumento(añoActual, tipoDocumentoId);
         }
         #endregion
     }

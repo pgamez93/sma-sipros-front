@@ -11,6 +11,7 @@ namespace Sipros.Models.Enum
         InformeRevisado = 6,
         AsistenciaCorrecciónTemprana = 7,
         PerteneceSancionatorio = 8,
-        DerivadoFiscalía = 9
+        DerivadoFiscalía = 9,
+        PublicadoEnSnifa = 10
     }
 }

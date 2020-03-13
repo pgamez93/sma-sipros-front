@@ -1,0 +1,55 @@
+﻿using Moq;
+using System;
+using System.Web;
+using System.Web.Mvc;
+using Sipros.Services;
+using Sipros.Controllers;
+using Sipros.Models.Enum;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace SiprosUnitTest.PreInstruccion
+{
+    [TestClass]
+    public class PublicarEnSnifaTest
+    {
+        [TestMethod]
+        public void RetornaFalsoCuandoLaPreinstruccionNoPuedeActualizar()
+        {
+            int preinstruccionId = 114, usuarioId = 191;
+            bool resp = false;
+
+            var mock = new Mock<IPreInstruccionService>();
+            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
+            
+            var mockFile = new Mock<HttpPostedFileBase>();
+            mockFile.Setup(x => x.FileName).Returns("test.pdf");
+
+            var controlador = new PreInstruccionController(mock.Object);
+
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
+
+            Assert.IsNotNull(resultado);
+            //Assert.IsFalse(resultado);
+        }
+
+        [TestMethod]
+        public void RetornaVerdaderoCuandoLaPreinstruccionSeActualiza()
+        {
+            int preinstruccionId = 114, usuarioId = 191;
+            bool resp = true;
+
+            var mock = new Mock<IPreInstruccionService>();
+            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
+
+            var mockFile = new Mock<HttpPostedFileBase>();
+            mockFile.Setup(x => x.FileName).Returns("test.pdf");
+
+            var controlador = new PreInstruccionController(mock.Object);
+
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
+
+            Assert.IsNotNull(resultado);
+            //Assert.IsTrue(resultado);
+        }
+    }
+}

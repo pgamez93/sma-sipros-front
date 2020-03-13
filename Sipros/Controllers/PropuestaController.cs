@@ -96,7 +96,6 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
-                ViewBag.DevolucionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva); // Se obtiene un listado de propuestas de devolución de pre-instrucción pendientes.
                 ViewBag.DenunciaPendiente = sidenRepository.ListarPropuestaPendientePreInstruccion(); // Se obtiene un listado de propuestas pendientes de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
