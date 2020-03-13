@@ -1,9 +1,10 @@
 ﻿using Moq;
 using System;
+using System.Web;
+using System.Web.Mvc;
+using Sipros.Services;
 using Sipros.Controllers;
-using DataTransferObject.Dto;
-using Sipros.Models.IRepository;
-using System.Collections.Generic;
+using Sipros.Models.Enum;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace SiprosUnitTest.PreInstruccion
@@ -11,119 +12,44 @@ namespace SiprosUnitTest.PreInstruccion
     [TestClass]
     public class PublicarEnSnifaTest
     {
-
-        /*[TestMethod]
-        public void RetornaFalsoCuandoLaPreinstruccionNoExiste()
+        [TestMethod]
+        public void RetornaFalsoCuandoLaPreinstruccionNoPuedeActualizar()
         {
-            int preinstruccionId = 114;
+            int preinstruccionId = 114, usuarioId = 191;
             bool resp = false;
 
-            var mock = new Mock<IPreInstruccion>();
-            mock.Setup(x => x.Exists(preinstruccionId)).Returns(resp);
+            var mock = new Mock<IPreInstruccionService>();
+            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
+            
+            var mockFile = new Mock<HttpPostedFileBase>();
+            mockFile.Setup(x => x.FileName).Returns("test.pdf");
 
             var controlador = new PreInstruccionController(mock.Object);
 
-            var resultado = controlador.PublicarDocumentosPreInstruccion(preinstruccionId, 1);
-            Assert.IsFalse(resultado);
-        }*/
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
 
-        /*[TestMethod]
-        public void PublicarDocumentoPreInstruccion()
-        {
-            try
-            {
-                int usuarioId = 191;
-                int preinstruccionId = 114;
-
-                var listadoDocumento = ObtenerDocumentos(preinstruccionId);
-                foreach (var documento in listadoDocumento)
-                {
-                    documento.ProcesoPublico = true;
-                    documento.UsuarioId = usuarioId;
-                    ActualizarDocumento(documento);
-                }
-
-                Assert.Algo();
-            }
-            catch (Exception ex)
-            {
-                Assert.Fail(ex.Message);
-            }
+            Assert.IsNotNull(resultado);
+            //Assert.IsFalse(resultado);
         }
 
-        #region Segunda derivada
         [TestMethod]
-        public void PublicarDocumentosPreInstruccionVersion2()
+        public void RetornaVerdaderoCuandoLaPreinstruccionSeActualiza()
         {
-            try
-            {
-                int usuarioId = 191;
-                int preinstruccionId = 114;
+            int preinstruccionId = 114, usuarioId = 191;
+            bool resp = true;
 
-                IList<PreInstruccionDocumentoDto> documentoList = new List<PreInstruccionDocumentoDto>()
-                {
-                    new PreInstruccionDocumentoDto
-                    {
-                        PreInstruccionDocumentoId = 1,
-                        PreInstruccionId = preinstruccionId,
-                        ProcesoPublico = false
-                    },
-                    new PreInstruccionDocumentoDto
-                    {
-                        PreInstruccionDocumentoId = 2,
-                        PreInstruccionId = preinstruccionId,
-                        ProcesoPublico = false
-                    }
-                };
+            var mock = new Mock<IPreInstruccionService>();
+            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
 
-                var mock = new Mock<IPreInstruccionDocumento>();
-                mock.Setup(x => x.FetchAll(preinstruccionId)).Returns(documentoList);
+            var mockFile = new Mock<HttpPostedFileBase>();
+            mockFile.Setup(x => x.FileName).Returns("test.pdf");
 
-                foreach (var documento in mock.Object.FetchAll(preinstruccionId))
-                {
-                    documento.ProcesoPublico = true;
-                    documento.UsuarioId = usuarioId;
-                    mock.Setup(x => x.Update(documento)).Returns(new PreInstruccionDocumentoDto());
-                }
+            var controlador = new PreInstruccionController(mock.Object);
 
-                //mock.Setup(x => x.FetchAll(preinstruccionId)).Returns(new List<PreInstruccionDocumentoDto>());
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
 
-                //foreach (PreInstruccionDocumentoDto documento in mock.Object.FetchAll(preinstruccionId))
-                //{
-                //    documento.ProcesoPublico = true;
-                //    documento.UsuarioId = usuarioId;
-
-                //    mock.Setup(x => x.Update(documento)).Returns(new PreInstruccionDocumentoDto());
-                //}
-
-                Assert.IsTrue();
-            }
-            catch (Exception ex)
-            {
-                Assert.Fail(ex.Message);
-            }
+            Assert.IsNotNull(resultado);
+            //Assert.IsTrue(resultado);
         }
-        #endregion
-
-        #region Tercera derivada
-        [TestMethod]
-        public void PublicarDocumentosPreInstruccionVersion3()
-        {
-            try
-            {
-                int usuarioId = 191;
-                int preinstruccionId = 114;
-
-                PreInstruccionController preInstruccionController = new PreInstruccionController();
-                var resp = preInstruccionController.PublicarDocumentosPreInstruccion(preinstruccionId, usuarioId);
-
-                Assert.IsTrue(resp);
-            }
-            catch (Exception ex)
-            {
-                Assert.Fail(ex.Message);
-            }
-        }
-        #endregion*/
     }
 }
