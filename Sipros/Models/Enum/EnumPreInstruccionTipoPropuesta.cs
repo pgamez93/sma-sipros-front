@@ -12,6 +12,7 @@ namespace Sipros.Models.Enum
         AgregarAntecedente = 7,
         EliminarAntecedente = 8,
         AsistenciaCorrecciónTemprana = 9,
-        PublicacionEnSnifa = 10
+        Derivacion = 11,
+        Publicacion = 12
     }
 }

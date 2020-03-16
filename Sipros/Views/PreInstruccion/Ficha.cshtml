@@ -49,8 +49,8 @@
                     break;
                 case (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional:
                 case (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación:
-                case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                case (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa:
+                case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                 case (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana:
                     tamaño++;
                     break;
@@ -80,6 +80,14 @@
         if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva))
         {
             cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva && d.Respuesta != null).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
+        }
+        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion))
+        {
+            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
+        }
+        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion))
+        {
+            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion && d.Respuesta != null).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
         }
         return cantidadDevolucion;
     }
@@ -300,21 +308,28 @@
                                         </div>
                                         break;
                                     case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                                        
-
-                                        
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-retweet"></i> @Html.ActionLink("Solicitud de Revisión", "SolicitudRevision", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
-                                    case (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa:
+                                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                                         <div class="col-md-@mdTamaño">
-                                            <i class="fa fa-upload"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
+                                            <i class="fa fa-share-square-o"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
                                     case (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana:
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-thumbs-o-up"></i> @Html.ActionLink("Asistencia Corrección Temprana", "AsistenciaCorreccionTemprana", new { id = Model.PreInstruccion.PreInstruccionId })
+                                        </div>
+                                        break;
+                                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                                        <div class="col-md-@mdTamaño">
+                                            <i class="fa fa-retweet"></i> @Html.ActionLink("Solicitud de Revisión", "SolicitudRevision", new { id = Model.PreInstruccion.PreInstruccionId })
+                                        </div>
+                                        break;
+                                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                                        <div class="col-md-@mdTamaño">
+                                            <i class="fa fa-upload"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
                                 }
@@ -744,7 +759,8 @@
                                         {
                                             var cabecera = listadoDevolucion.FirstOrDefault(d => d.PreInstruccionDevolucionId == devolucionId);
                                             var contadorTabla = 1;
-                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva)
+                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion 
+                                                || cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva)
                                             {
                                                 if (listadoDevolucion.Any(d => d.PreInstruccionDevolucionId == devolucionId && d.Respuesta != null))
                                                 {

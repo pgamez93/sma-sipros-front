@@ -76,7 +76,7 @@ namespace Sipros.Controllers
             {
                 ViewBag.ddlAño = new SelectList(SmaHelper.ObtenerFechaHistoricoDropDownList().OrderByDescending(r => r)); // Se genera un dropdownlist con los años de existencia de la SMA.
                 ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
-                ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
+                ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.Publicacion, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
                 ViewBag.DenunciaRespondida = sidenRepository.ListarPropuestaPreInstruccion(ddlAño); // Se obtiene un listado de propuestas respondidas de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas(ddlAño));
             }
@@ -131,6 +131,14 @@ namespace Sipros.Controllers
                     case (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente:
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
+                        break;
+                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                        var preInstruccionPropuestaPublicacion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
+                        if (preInstruccionPropuestaPublicacion != null) // Existe registro.
+                        {
+                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                        }
                         break;
                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
@@ -209,7 +217,7 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
                         break;
-                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
@@ -735,7 +743,7 @@ namespace Sipros.Controllers
                 var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
                 switch (relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
                 {
-                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {

@@ -7,7 +7,7 @@
 @{
     ViewBag.Title = "Listado de Propuestas Pendientes";
     int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1, contadorDenuncia = 1;
-    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana, (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa });
+    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.Derivacion, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, (byte)EnumPreInstruccionTipoPropuesta.Publicacion });
     var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
     IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionPendiente;
     IList<DenunciaPropuesta> listadoDenunciaPendiente = ViewBag.DenunciaPendiente;

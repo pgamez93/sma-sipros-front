@@ -1572,7 +1572,7 @@ namespace Sipros.Controllers
                 {
                     //case (byte)EnumPreInstruccionTipoPropuesta.CartaAdvertencia:
                     //    break;
-                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                         GenerarPropuestaMasivaDevolucion(formCollection); // Se genera la propuesta masiva de devolución.
                         break;
                 }
@@ -4914,7 +4914,8 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión) // Se valida la última propuesta.
+                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión 
+                    && SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Derivacion) // Se valida la última propuesta.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No existen registros de una propuesta de Solicitud Revisión de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
@@ -4952,7 +4953,8 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión) // Se valida la última propuesta.
+                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión
+                    && SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Derivacion) // Se valida la última propuesta.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "No existen registros de una propuesta de Solicitud Revisión de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
@@ -5102,7 +5104,7 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                 return proceso;
             }
-            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa) // Se valida la última propuesta.
+            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Publicacion) // Se valida la última propuesta.
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                 proceso.Mensaje = "No existen registros de una propuesta de publicación en SNIFA aprobada asociada a la pre-instrucción.";
@@ -5133,10 +5135,10 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
                 return proceso;
             }
-            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva) // Se valida la última propuesta.
+            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Publicacion) // Se valida la última propuesta.
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                proceso.Mensaje = "No existen registros de una propuesta de Devolución Definitiva de Informe a DFZ aprobada asociada a la Pre-Instrucción.";
+                proceso.Mensaje = "No existen registros de una propuesta de publicación en SNIFA aprobada asociada a la pre-instrucción.";
                 return proceso;
             }
             int validNumbers;
@@ -6081,9 +6083,9 @@ namespace Sipros.Controllers
                 var preInstruccionId = (int[])formCollection.GetValue("hdnPreInstruccion").ConvertTo(typeof(int[])); // Se obtiene un listado de los identificadores de las pre-instrucciones asociadas.
                 GenerarXmlEncabezadoMemorandum(encabezadoXml, formCollection["hdnMateriaDevolucion"].Trim(), destinatario, remitente); // Se genera el objeto que contiene el encabezado del memorándum.
                 GenerarXmlParrafoMemorandum(parrafosXml, formCollection); // Se genera la colección con los parrafos del memorándum.
-                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, Convert.ToByte(formCollection["ddlSubtipoPropuesta"]), formCollection["txtDetalle"]); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, (byte)EnumPreInstruccionTipoPropuesta.Publicacion, Convert.ToByte(formCollection["ddlSubtipoPropuesta"]), formCollection["txtDetalle"]); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaDevolucion(preInstruccionPropuesta.PreInstruccionPropuestaId, encabezadoXml, parrafosXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaDevolucion.
-                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva); // Se genera la notificación a jefatura de la propuesta.
+                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.Publicacion); // Se genera la notificación a jefatura de la propuesta.
                 EnviarEmailPropuestaMasivaDevolucion(preInstruccionPropuesta, preInstruccionId); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta masiva de devolución.
             }
             catch (Exception)
