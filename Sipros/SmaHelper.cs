@@ -741,6 +741,10 @@ namespace Sipros
                     return (int)EnumTipoDevolucion.DerivaciónParcial;
                 case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                     return (int)EnumTipoDevolucion.DerivaciónDefinitiva;
+                case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                    return (int)EnumTipoDevolucion.Derivacion;
+                case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                    return (int)EnumTipoDevolucion.Publicacion;
                 default:
                     return 0;
             }
@@ -760,13 +764,31 @@ namespace Sipros
                 case (byte)EnumPreInstruccionSubTipoPropuesta.ComplementarContenidoInforme:
                     return (int)EnumDevolucionMotivo.ComplementarContenidoInforme;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfracciones:
-                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfraccionesOriginal;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.ObservacionesRespectoFiscalización:
                     return (int)EnumDevolucionMotivo.ObservacionesRespectoFiscalización;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.AsistenciaCorrecciónTempranaConcluida:
                     return (int)EnumDevolucionMotivo.AsistenciaCorrecciónTempranaConcluida;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.CartaAdvertenciaConcluida:
                     return (int)EnumDevolucionMotivo.CartaAdvertenciaConcluida;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.IfaPresentaInformacionIncompletaONoConcluyente:
+                    return (int)EnumDevolucionMotivo.IfaPresentaInformacionIncompletaONoConcluyente;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfraccionesDerivacion:
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfraccionesPublicacion:
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoReunenMeritoParaIniciarSancionatorio:
+                    return (int)EnumDevolucionMotivo.HallazgosNoReunenMeritoParaIniciarSancionatorio;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoSonCompetenciaDeLaSma:
+                    return (int)EnumDevolucionMotivo.HallazgosNoSonCompetenciaDeLaSma;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosPresentanErroresDeficienciasTecnicas:
+                    return (int)EnumDevolucionMotivo.HallazgosPresentanErroresDeficienciasTecnicas;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosSubsanados:
+                    return (int)EnumDevolucionMotivo.HallazgosSubsanados;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.SeEnvioCartaAdvertenciaHallazgosMenorEntidad:
+                    return (int)EnumDevolucionMotivo.SeEnvioCartaAdvertenciaHallazgosMenorEntidad;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.SeRequirioCorreccionPreProcedimental:
+                    return (int)EnumDevolucionMotivo.SeRequirioCorreccionPreProcedimental;
                 default:
                     return 0;
             }
