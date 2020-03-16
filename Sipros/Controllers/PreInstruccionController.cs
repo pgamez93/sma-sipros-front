@@ -5102,7 +5102,7 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                 return proceso;
             }
-            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa) // Se valida la última propuesta.
+            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Publicacion) // Se valida la última propuesta.
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                 proceso.Mensaje = "No existen registros de una propuesta de publicación en SNIFA aprobada asociada a la pre-instrucción.";

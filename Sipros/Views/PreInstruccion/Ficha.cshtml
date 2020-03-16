@@ -50,7 +50,7 @@
                 case (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional:
                 case (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación:
                 case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                case (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa:
+                case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                 case (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana:
                     tamaño++;
                     break;
@@ -307,7 +307,7 @@
                                             <i class="fa fa-retweet"></i> @Html.ActionLink("Solicitud de Revisión", "SolicitudRevision", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
-                                    case (byte)EnumPreInstruccionTipoPropuesta.PublicacionEnSnifa:
+                                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-upload"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
