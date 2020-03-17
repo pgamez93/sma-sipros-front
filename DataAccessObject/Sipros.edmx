@@ -1246,8 +1246,8 @@
           <Property Name="GlosaSancion" Type="varchar" MaxLength="100" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_Denuncia' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_Denuncia' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_Denuncia">
           <Key>
             <PropertyRef Name="DenunciaId" />
@@ -1262,8 +1262,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_Denuncia' no tiene defin
           <Property Name="FechaIngreso" Type="datetime" Nullable="false" />
           <Property Name="Estado" Type="varchar" MaxLength="50" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_MedidaProvisional' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_MedidaProvisional' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_MedidaProvisional">
           <Key>
             <PropertyRef Name="MedidaProvisionalId" />
@@ -1275,8 +1275,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_MedidaProvisional' no ti
           <Property Name="FechaIngreso" Type="datetime" />
           <Property Name="Estado" Type="varchar" MaxLength="100" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="Eliminar_ProcesoFiscalizacion">
           <Key>
             <PropertyRef Name="ProcesoFiscalizacionId" />
@@ -1290,8 +1290,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.Eliminar_ProcesoFiscalizacion' no
           <Property Name="EstadoId" Type="int" Nullable="false" />
           <Property Name="Estado" Type="varchar" MaxLength="100" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoAntecedenteDenuncia">
           <Key>
             <PropertyRef Name="DenunciaId" />
@@ -1308,8 +1308,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoAntecedenteDenuncia' n
           <Property Name="Estado" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="UnidadFiscalizable" Type="varchar(max)" Nullable="false" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoPropuesta' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoPropuesta' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoPropuesta">
           <Key>
             <PropertyRef Name="PreInstruccionPropuestaId" />
@@ -1332,8 +1332,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoPropuesta' no tiene de
           <Property Name="Resolutor" Type="varchar" MaxLength="30" />
           <Property Name="Resolucion" Type="bit" />
         </EntityType>
-        <!--Errores durante la generación:
-advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
         <EntityType Name="VWS_ListadoReservaExpediente">
           <Key>
             <PropertyRef Name="PreInstruccionReservaExpedienteId" />
@@ -2875,6 +2875,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         <Function Name="SPS_PreInstruccionLiviano" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="int" Mode="In" />
         </Function>
+        <Function Name="SPS_ProcesoFiscalizacionNoAsignado" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="SPS_ProcesoFiscalizacionUnidadFiscalizable" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="PreInstruccionId" Type="varchar" Mode="In" />
         </Function>
@@ -4738,7 +4739,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPS_AntecedenteProcesoFiscalizacion" ReturnType="Collection(SiprosModel.SPS_AntecedenteProcesoFiscalizacion_Result)">
           <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
-          <FunctionImport Name="SPS_ProcesoFiscalizacionNoAsignado" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result)" />
           <FunctionImport Name="SPI_PreInstruccionMasivo" ReturnType="Collection(SiprosModel.SPI_PreInstruccionMasivo_Result)">
             <Parameter Name="InstructorId" Mode="In" Type="Int32" />
             <Parameter Name="SuplenteId" Mode="In" Type="Int32" />
@@ -5220,6 +5220,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="ProcesoSancionTipoNotificacion" EntitySet="ProcesoSancionTipoNotificacion" />
             <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
           </AssociationSet>
+          <FunctionImport Name="SPS_ProcesoFiscalizacionNoAsignado" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result)" />
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -5678,13 +5679,13 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         </ComplexType>
         <ComplexType Name="SPS_ProcesoFiscalizacionNoAsignado_Result">
           <Property Type="Int32" Name="ProcesoFiscalizacionId" Nullable="false" />
-          <Property Type="String" Name="Expediente" Nullable="false" />
+          <Property Type="String" Name="Expediente" Nullable="false" MaxLength="30" />
           <Property Type="DateTime" Name="FechaIngreso" Nullable="false" Precision="23" />
           <Property Type="String" Name="Estado" Nullable="true" MaxLength="100" />
           <Property Type="String" Name="UnidadFiscalizable" Nullable="false" />
           <Property Type="String" Name="UnidadFiscalizableId" Nullable="false" />
           <Property Type="String" Name="Persona" Nullable="false" />
-          <Property Type="String" Name="Tipo" Nullable="false" MaxLength="4" />
+          <Property Type="String" Name="Tipo" Nullable="true" MaxLength="10" />
         </ComplexType>
         <ComplexType Name="SPI_PreInstruccionMasivo_Result">
           <Property Type="Int32" Name="Estado" Nullable="false" />
@@ -6042,7 +6043,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="ProcesoSancionVersion" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_PROCESOS_14" FromRole="ModeloSancion" ToRole="ProcesoSancionVersion" />
           <NavigationProperty Name="ProcesoSancion" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_PROCESOS_12" FromRole="ModeloSancion" ToRole="ProcesoSancion" />
           <NavigationProperty Name="ModeloSancionHecho" Relationship="SiprosModel.FK_MODELOSA_REFERENCE_MODELOSA_11" FromRole="ModeloSancion" ToRole="ModeloSancionHecho" />
-        </EntityType>
+          </EntityType>
         <EntityType Name="ModeloSancionPersona">
           <Key>
             <PropertyRef Name="ModeloSancionPersonaId" />
@@ -9166,6 +9167,20 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SPS_ProcesoFiscalizacionNoAsignado" FunctionName="SiprosModel.Store.SPS_ProcesoFiscalizacionNoAsignado">
+          <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result">
+                <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
+                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
+                <ScalarProperty Name="FechaIngreso" ColumnName="FechaIngreso" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="UnidadFiscalizable" ColumnName="UnidadFiscalizable" />
+                <ScalarProperty Name="UnidadFiscalizableId" ColumnName="UnidadFiscalizableId" />
+                <ScalarProperty Name="Persona" ColumnName="Persona" />
+                <ScalarProperty Name="Tipo" ColumnName="Tipo" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
