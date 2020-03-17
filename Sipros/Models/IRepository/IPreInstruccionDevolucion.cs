@@ -27,7 +27,8 @@ namespace Sipros.Models.IRepository
         /// Función que retorna un listado de las devoluciones definitivas de informe de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="preInstruccionTipoAccionId">Identificador del tipo de acción.</param>
         /// <returns></returns>
-        IList<DevolucionDefinitiva> FetchAll(int preInstruccionId);
+        IList<DevolucionDefinitiva> FetchAll(int preInstruccionId, byte preInstruccionTipoAccionId);
     }
 }

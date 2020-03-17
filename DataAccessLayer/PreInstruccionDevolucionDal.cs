@@ -86,8 +86,9 @@ namespace DataAccessLayer
         /// Función que retorna un listado de las devoluciones definitivas de informe de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="preInstruccionTipoAccionId">Identificador del tipo de acción.</param>
         /// <returns></returns>
-        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId)
+        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId, byte preInstruccionTipoAccionId)
         {
             try
             {
@@ -107,7 +108,7 @@ namespace DataAccessLayer
                             pisp.PreInstruccionSubTipoPropuestaId
                         where
                             rpp.PreInstruccionId == preInstruccionId && rpp.EstadoRegistroId &&
-                            pia.PreInstruccionTipoAccionId == 3
+                            pia.PreInstruccionTipoAccionId == preInstruccionTipoAccionId
                             && pia.EstadoRegistroId && pid.EstadoRegistroId
                         select new DevolucionDefinitiva
                         {
