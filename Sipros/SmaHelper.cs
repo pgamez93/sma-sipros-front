@@ -740,11 +740,9 @@ namespace Sipros
             switch (preInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
             {
                 case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                    return (int)EnumTipoDevolucion.DerivaciónParcial;
-                case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
-                    return (int)EnumTipoDevolucion.DerivaciónDefinitiva;
                 case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                     return (int)EnumTipoDevolucion.Derivacion;
+                case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                 case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                     return (int)EnumTipoDevolucion.Publicacion;
                 default:
@@ -850,9 +848,16 @@ namespace Sipros
                         procesoFiscalizacionId = procesoFiscalizacionId,
                         usuarioId = usuarioId
                     };
-                    Response respuesta = await Functions.ConsumePostRestService<Response>(uri, sendObj);
-                    if (!respuesta.Data)
-                        throw new Exception($"ProcesoFiscalizacionId {procesoFiscalizacionId} : {respuesta.Message}");
+                    var respuesta = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
+                    if (respuesta is bool)
+                    {
+                        if (!respuesta)
+                            throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                    }
+                    else
+                    {
+                        throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                    }
                 }
                 catch (Exception ex)
                 {
