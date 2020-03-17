@@ -838,32 +838,25 @@ namespace Sipros
         /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
         public static void PublicacionProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId, int usuarioId)
         {
-            try
+            string uri = Functions.ObtenerValorAppSettings("PublicacionProcesoFiscalizacion");
+            foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId)
             {
-                string uri = Functions.ObtenerValorAppSettings("PublicacionProcesoFiscalizacion");
-                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId)
+                try
                 {
-                    try
+                    var sendObj = new
                     {
-                        var sendObj = new
-                        {
-                            sistemaId = EnumSistema.Sipros,
-                            procesoFiscalizacionId = procesoFiscalizacionId,
-                            usuarioId = usuarioId
-                        };
-                        Response respuesta = (dynamic)Functions.ConsumePostRestService<Response>(uri, sendObj);
-                        if (!respuesta.Data)
-                            throw new Exception(String.Format("ProcesoFiscalizacionId {0} : {1}", procesoFiscalizacionId, respuesta.Message));
-                    }
-                    catch (Exception ex)
-                    {
-                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                    }
+                        sistemaId = (int)EnumSistema.Sipros,
+                        procesoFiscalizacionId = procesoFiscalizacionId,
+                        usuarioId = usuarioId
+                    };
+                    Response respuesta = (dynamic)Functions.ConsumePostRestService<Response>(uri, sendObj);
+                    if (!respuesta.Data)
+                        throw new Exception($"ProcesoFiscalizacionId {procesoFiscalizacionId} : {respuesta.Message}");
                 }
-            }
-            catch (Exception)
-            {
-                throw;
+                catch (Exception ex)
+                {
+                    ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                }
             }
         }
 
