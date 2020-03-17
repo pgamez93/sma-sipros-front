@@ -14,6 +14,7 @@ using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
 using AutenticacionSma.Models.ViewModel;
 using DataTransferObject.General;
@@ -836,7 +837,7 @@ namespace Sipros
         /// </summary>
         /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
-        public static void PublicacionProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId, int usuarioId)
+        public static async Task PublicacionProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId, int usuarioId)
         {
             string uri = Functions.ObtenerValorAppSettings("PublicacionProcesoFiscalizacion");
             foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId)
@@ -849,7 +850,7 @@ namespace Sipros
                         procesoFiscalizacionId = procesoFiscalizacionId,
                         usuarioId = usuarioId
                     };
-                    Response respuesta = (dynamic)Functions.ConsumePostRestService<Response>(uri, sendObj);
+                    Response respuesta = await Functions.ConsumePostRestService<Response>(uri, sendObj);
                     if (!respuesta.Data)
                         throw new Exception($"ProcesoFiscalizacionId {procesoFiscalizacionId} : {respuesta.Message}");
                 }
