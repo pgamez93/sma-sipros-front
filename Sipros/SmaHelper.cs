@@ -17,6 +17,7 @@ using System.Text.RegularExpressions;
 using System.Web;
 using AutenticacionSma.Models.ViewModel;
 using DataTransferObject.General;
+using LibreriaBaseSma.Clases;
 using LibreriaBaseSma.InstrumentoService;
 
 namespace Sipros
@@ -817,6 +818,42 @@ namespace Sipros
                         var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId, documento, fileBytes); // Se deriva el proceso de fiscalización a SISFA.
                         if (!respuesta.Respuesta) // Existe un error.
                             throw new Exception(String.Format("ProcesoFiscalizacionId {0} : {1}", procesoFiscalizacionId, respuesta.Mensaje)); // Se levanta la excepción manualmente.
+                    }
+                    catch (Exception ex)
+                    {
+                        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de publicar un listado de procesos de fiscalización en SNIFA.
+        /// </summary>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
+        public static void PublicacionProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId, int usuarioId)
+        {
+            try
+            {
+                string uri = Functions.ObtenerValorAppSettings("PublicacionProcesoFiscalizacion");
+                foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId)
+                {
+                    try
+                    {
+                        var sendObj = new
+                        {
+                            sistemaId = EnumSistema.Sipros,
+                            procesoFiscalizacionId = procesoFiscalizacionId,
+                            usuarioId = usuarioId
+                        };
+                        Response respuesta = (dynamic)Functions.ConsumePostRestService<Response>(uri, sendObj);
+                        if (!respuesta.Data)
+                            throw new Exception(String.Format("ProcesoFiscalizacionId {0} : {1}", procesoFiscalizacionId, respuesta.Message));
                     }
                     catch (Exception ex)
                     {
