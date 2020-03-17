@@ -6,7 +6,7 @@
 
 @{
     ViewBag.Title = "Pre-Instrucción";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorPublicacionSnifa = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<SPS_PreInstruccionHistorialEstado_ResultDto> historialEstados = ViewBag.HistorialEstados;
@@ -15,10 +15,11 @@
     IList<PreInstruccionAccionDto> listadoArchivoProvisional = ViewBag.ArchivoProvisional;
     IList<PreInstruccionAccion> listadoCorreccionTemprana = ViewBag.CorreccionTemprana;
     IList<DevolucionDefinitiva> listadoDevolucionDefinitiva = ViewBag.DevolucionDefinitiva;
+    IList<DevolucionDefinitiva> listadoPublicacionSnifa = ViewBag.PublicacionSnifa;
     IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
     IList<SPS_PreInstruccionDevolucion_ResultDto> listadoDevolucion = ViewBag.DevolucionProcesoFiscalizacion;
     var cantidadDevolucion = ObtenerCantidadDevoluciones(listadoDevolucion);
-    var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count;
+    var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count + listadoPublicacionSnifa.Count;
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
 }
 
@@ -73,14 +74,6 @@
         var cantidadDevolucion = 0;
         if (listadoDevolucion != null && listadoDevolucion.Select(d => d.PreInstruccionDevolucionId).Distinct().Any() == false)
             return cantidadDevolucion;
-        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónParcial))
-        {
-            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónParcial).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
-        }
-        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva))
-        {
-            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva && d.Respuesta != null).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
-        }
         if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion))
         {
             cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
@@ -256,7 +249,7 @@
             </div>
         </div>
     </div>
-    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
     {
         <div class="row">
             <div class="col-md-12">
@@ -744,7 +737,39 @@
                                             </table>
                                         </fieldset>
                                     }
-                                    @if (listadoRequerimientoInformacion.Any() == false && listadoArchivoProvisional.Any() == false && listadoCorreccionTemprana.Any() == false && listadoDevolucionDefinitiva.Any() == false)
+                                    @if (listadoPublicacionSnifa.Any())
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha">Publicación en SNIFA</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-md-1">#</th>
+                                                        <th class="col-md-2">Fecha</th>
+                                                        <th class="col-md-3">Tipo</th>
+                                                        <th class="col-md-5">Detalle</th>
+                                                        <th class="col-md-1">Link</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (DevolucionDefinitiva item in listadoPublicacionSnifa)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorPublicacionSnifa</td>
+                                                            <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                            <td data-label="Tipo">@item.Subtipo</td>
+                                                            <td data-label="Detalle">@item.Detalle</td>
+                                                            <td data-label="Link" nowrap>
+                                                                <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorPublicacionSnifa++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (listadoRequerimientoInformacion.Any() == false && listadoArchivoProvisional.Any() == false && listadoCorreccionTemprana.Any() == false && listadoDevolucionDefinitiva.Any() == false && listadoPublicacionSnifa.Any() == false)
                                     {
                                         <div class="alert alert-info top-buffer" role="alert">
                                             La pre-instrucción no cuenta con ninguna acción por el momento.
@@ -759,8 +784,7 @@
                                         {
                                             var cabecera = listadoDevolucion.FirstOrDefault(d => d.PreInstruccionDevolucionId == devolucionId);
                                             var contadorTabla = 1;
-                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion 
-                                                || cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva)
+                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion)
                                             {
                                                 if (listadoDevolucion.Any(d => d.PreInstruccionDevolucionId == devolucionId && d.Respuesta != null))
                                                 {
