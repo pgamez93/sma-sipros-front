@@ -23,6 +23,7 @@ namespace Sipros.Models.Enum
         ProcesoSancionSuspendido = 18,
         LiberarReservaRolSancionatorio = 19,
         RespuestaDevoluciónProcesoFiscalización = 20,
-        ProcesoSancionArchivo = 21
+        ProcesoSancionArchivo = 21,
+        InformeAnálisisPublicación = 22
     }
 }

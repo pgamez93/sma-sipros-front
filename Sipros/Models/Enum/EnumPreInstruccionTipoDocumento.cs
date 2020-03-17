@@ -26,6 +26,7 @@ namespace Sipros.Models.Enum
         MemorandoDfz = 21,
         MemorandoOficinaRegional = 22,
         SolicitudAmpliaciónPlazo = 23,
-        PronunciamientoSobreAmpliaciónPlazo = 24
+        PronunciamientoSobreAmpliaciónPlazo = 24,
+        InformeAnalisisPublicacion = 25
     }
 }

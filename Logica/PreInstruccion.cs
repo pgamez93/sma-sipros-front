@@ -46,10 +46,10 @@ namespace Logica
                 var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivoById(Convert.ToInt32(preInstruccionDevolucion.TipoDevolucionMotivoId)); // Se obtiene el tipo de devolución realizada.
                 switch (tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId) // Se valida el tipo de devolución.
                 {
-                    case (int)EnumTipoDevolucion.DerivaciónParcial: // Derivación Parcial.
+                    case (int)EnumTipoDevolucion.Derivacion: // Derivación.
                         CambiarEstadoPreInstruccionPorDevolucionParcial(preInstruccionDevolucionId, fechaRegistro, usuarioId); // Se actualiza el estado de la pre-instrucción a través de la recepción de la devolución.
                         break;
-                    case (int)EnumTipoDevolucion.DerivaciónDefinitiva: // Derivación Definitiva.
+                    case (int)EnumTipoDevolucion.Publicacion: // Publicación en SNIFA.
                         ReversaDevolucionAntecedenteProcesoFiscalizacion(antecedenteProcesoFiscalizacion, fechaRegistro, usuarioId); // Se reactivan los procesos de fiscalización.
                         ReactivarPreInstruccion(antecedenteProcesoFiscalizacion.ProcesoFiscalizacionId, fechaRegistro, usuarioId); // Se reactivan las pre-instrucciones asociadas al proceso de fiscalización.
                         break;

@@ -7,6 +7,7 @@ namespace Sipros.Models.Enum
         RequerimientoInformación = 2,
         DevoluciónDefinitiva = 3,
         SolicitudRevisiónInforme = 4,
-        AsistenciaCorrecciónTemprana = 5
+        AsistenciaCorrecciónTemprana = 5,
+        PublicaciónEnSnifa = 6
     }
 }
