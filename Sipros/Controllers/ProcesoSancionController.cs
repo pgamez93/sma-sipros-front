@@ -2188,7 +2188,7 @@ namespace Sipros.Controllers
                 fechaLimite.Fecha = newDate;
                 return procesoSancionFechaRepository.Update(fechaLimite).Fecha;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -2216,7 +2216,7 @@ namespace Sipros.Controllers
                 procesoSancionBitacoraDto.FechaRegistro = fechaUpdate;
                 procesoSancionBitacora.Update(procesoSancionBitacoraDto);
             }
-            catch(Exception ex)
+            catch(Exception)
             {
                 throw;
             }

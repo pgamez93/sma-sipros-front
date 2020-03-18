@@ -31,7 +31,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public PreInstruccionSubTipoPropuestaDto GetById(byte id)
+        public PreInstruccionSubTipoPropuestaDto GetById(int id)
         {
             try
             {

@@ -457,7 +457,7 @@ namespace DataAccessLayer
                                 Fecha = pp.FechaRegistro,
                                 TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
                                 TipoPropuesta = ptp.GlosaTipoPropuesta,
-                                SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != null) ? o.GlosaSubTipoPropuesta : "No Aplica",
+                                SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
                                 ResponsableId = pp.ResponsableUsuarioId,
                                 Detalle = pp.Detalle,
                                 FechaResolucion = pp.FechaResolucion,
