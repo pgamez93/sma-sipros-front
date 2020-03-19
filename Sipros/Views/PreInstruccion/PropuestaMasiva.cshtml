@@ -1,4 +1,5 @@
-﻿
+﻿@using Sipros.Models.Enum
+
 @{
     ViewBag.Title = "Propuesta Masiva";
     var i = 1;
@@ -66,17 +67,16 @@
                                                             <div class="form-group top-buffer">
                                                                 @Html.Label("ddlTipoPropuesta", "Tipo de Propuesta", new {@class = "col-sm-5 control-label"})
                                                                 <div class="col-sm-7">
-                                                                    <select id="ddlTipoPropuesta" name="ddlTipoPropuesta" class="form-control">
-                                                                        <option>-</option>
-                                                                        @*<option value="1">Carta de Advertencia</option>*@
-                                                                        <option value="5">Devolución Definitiva</option>
+                                                                    <select name="ddlTipoPropuesta" id="ddlTipoPropuesta" class="selectpicker justified-selection" data-width="100%" data-size="10">
+                                                                        <option value="">-</option>
+                                                                        <option value="@((byte)EnumPreInstruccionTipoPropuesta.Publicacion)">Publicación</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
                                                                 @Html.Label("ddlSubtipoPropuesta", "Subtipo de Propuesta", new { @class = "col-sm-5 control-label" })
                                                                 <div class="col-sm-7">
-                                                                    <select id="ddlSubtipoPropuesta" name="ddlSubtipoPropuesta" class="form-control">
+                                                                    <select name="ddlSubtipoPropuesta" id="ddlSubtipoPropuesta" class="selectpicker show-tick justified-selection" data-width="100%" data-size="10" multiple="multiple" data-actions-box="true">
                                                                         <option value="">-</option>
                                                                     </select>
                                                                 </div>
@@ -507,32 +507,39 @@
         }
         activateTab('#myTab a:first');
         $('#ddlTipoPropuesta').change(function () {
-            $.ajax({
-                url: urlSubTipoPropuesta,
-                type: 'POST',
-                data: { tipoPropuestaId: $(this).val() },
-                success: function (data) {
-                    if (data.Success === "True") {
-                        $('#ddlSubtipoPropuesta').empty();
-                        var items;
-                        if (data.listadoSubtipoPropuesta.length > 0) {
-                            items = "<option value=''>-</option>";
-                            $.each(data.listadoSubtipoPropuesta, function (i, subtipoPropuesta) {
-                                items += "<option value='" + subtipoPropuesta.Value + "'>" + subtipoPropuesta.Text + "</option>";
-                            });
+            if ($(this).val() === "") {
+                $('#ddlSubTipoPropuesta').empty();
+                $("#ddlSubtipoPropuesta").html("<option value=''>-</option>");
+                $("#ddlSubtipoPropuesta").selectpicker('refresh');
+            } else {
+                $.ajax({
+                    url: urlSubTipoPropuesta,
+                    type: 'POST',
+                    data: { tipoPropuestaId: $(this).val() },
+                    success: function (data) {
+                        if (data.Success === "True") {
+                            $('#ddlSubtipoPropuesta').empty();
+                            var items = "";
+                            if (data.listadoSubtipoPropuesta.length > 0) {
+                                $.each(data.listadoSubtipoPropuesta, function (i, subtipoPropuesta) {
+                                    items += "<option value='" + subtipoPropuesta.Value + "'>" + subtipoPropuesta.Text + "</option>";
+                                });
+                            } else {
+                                items += "<option value='0'>No Aplica</option>";
+                            }
+
+                            $("#ddlSubtipoPropuesta").html(items);
+                            $("#ddlSubtipoPropuesta").selectpicker('refresh');
                         } else {
-                            items += "<option value='0'>No Aplica</option>";
+                            mostrarVentanaInformacion(data.Mensaje);
                         }
-                        $('#ddlSubtipoPropuesta').append(items);
-                    } else {
-                        mostrarVentanaError(data.Mensaje);
+                    },
+                    error: function (e) {
+                        $('#ddlSubTipoPropuesta').empty();
+                        mostrarVentanaError("Ha ocurrido un error al obtener los subtipos de propuestas. Favor de intentarlo nuevamente.");
                     }
-                },
-                error: function (e) {
-                    $('#ddlSubTipoPropuesta').empty();
-                    mostrarVentanaError("Ha ocurrido un error al obtener los subtipos de propuestas. Favor de intentarlo nuevamente.");
-                }
-            });
+                });
+            }
         });
         function validarTipoPropuesta() {
             if (isNaN(parseInt($('#ddlTipoPropuesta').val()))) {
@@ -734,8 +741,8 @@
             }
         }
         function validarDetalle() {
-            if ($('#txtDetalle').val().length === 0) {
-                mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución de las pre-instrucciones seleccionadas.");
+            if ($('#txtDetalle').val().length < 4) {
+                mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución de las pre-instrucciones seleccionadas (Mínimo 4 caracteres).");
                 return false;
             } else {
                 return true;

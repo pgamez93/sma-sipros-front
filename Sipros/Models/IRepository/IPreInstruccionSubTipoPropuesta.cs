@@ -21,7 +21,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccionSubTipoPropuesta.</param>
         /// <returns></returns>
-        PreInstruccionSubTipoPropuestaDto GetById(byte id);
+        PreInstruccionSubTipoPropuestaDto GetById(int id);
 
         /// <summary>
         /// Función que retorna una lista de los subtipos de propuestas de una propuesta determinada.

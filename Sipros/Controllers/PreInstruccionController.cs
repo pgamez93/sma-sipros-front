@@ -526,32 +526,34 @@ namespace Sipros.Controllers
         /// Acción que procesa las variables enviadas por 'post' desde el formulario.
         /// Se ingresa una nuevo registro en la propuesta de una pre-instrucción determinada.
         /// </summary>
-        /// <param name="hdnPreInstruccion">Identificador de la pre-instrucción.</param>
-        /// <param name="ddlTipoPropuesta">Identificador del tipo de propuesta.</param>
-        /// <param name="ddlSubtipoPropuesta">Identificador del subtipo de propuesta.</param>
-        /// <param name="txtDetalle">Detalle de la propuesta.</param>
+        /// <param name="formCollection"></param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult GenerarPropuesta(int hdnPreInstruccion, byte ddlTipoPropuesta, byte ddlSubtipoPropuesta, string txtDetalle)
+        public ActionResult GenerarPropuesta(FormCollection formCollection)
         {
             try
             {
-                var proceso = ValidarFormularioPropuesta(hdnPreInstruccion, ddlTipoPropuesta, ddlSubtipoPropuesta, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
+                int preInstruccionId = formCollection["hdnPreInstruccion"].ToString() == string.Empty ? 0 : Convert.ToInt32(formCollection["hdnPreInstruccion"]);
+                int tipoPropuestaId = formCollection["ddlTipoPropuesta"].ToString() == string.Empty ? 0 : Convert.ToInt32(formCollection["ddlTipoPropuesta"]);
+                List<int> listSubtipoPropuestaId = formCollection["ddlSubtipoPropuesta"].Split(',').Select(int.Parse).ToList();
+                var detalle = formCollection["txtDetalle"].ToString();
+
+                var proceso = ValidarFormularioPropuesta(preInstruccionId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                if (!SmaHelper.ValidarAccesoPreInstruccion(hdnPreInstruccion)) // Se valida que el usuario este asociado al caso.
+                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
                 {
                     TempData["Error"] = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                AnularPropuestaSinRespuesta(hdnPreInstruccion); // Se anulan las propuestas sin respuesta asociadas a la pre-instrucción.
-                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, ddlTipoPropuesta, ddlSubtipoPropuesta, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
-                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, ddlTipoPropuesta); // Se genera la notificación a jefatura de la propuesta.
-                EnviarEmailPropuestaPreInstruccion(hdnPreInstruccion, preInstruccionPropuesta.PreInstruccionPropuestaId, ddlTipoPropuesta, ddlSubtipoPropuesta, txtDetalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
-                return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
+                AnularPropuestaSinRespuesta(preInstruccionId); // Se anulan las propuestas sin respuesta asociadas a la pre-instrucción.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, tipoPropuestaId); // Se genera la notificación a jefatura de la propuesta.
+                EnviarEmailPropuestaPreInstruccion(preInstruccionId, preInstruccionPropuesta.PreInstruccionPropuestaId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
+                return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
             {
@@ -769,7 +771,7 @@ namespace Sipros.Controllers
         /// <param name="txtDetalle">String que contiene el detalle de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult AgruparPreInstruccion(IList<int> hdnPreInstruccion, int? hdnInstructor, int? hdnSuplente, int? hdnTecnico, string txtDetalle)
+        public ActionResult AgruparPreInstruccion(List<int> hdnPreInstruccion, int? hdnInstructor, int? hdnSuplente, int? hdnTecnico, string txtDetalle)
         {
             try
             {
@@ -1346,6 +1348,8 @@ namespace Sipros.Controllers
         {
             try
             {
+                var listSubtipoPropuestaId = new List<int>();
+
                 var proceso = ValidarFormularioAgregarAntecedente(hdnPreInstruccion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, hdnReporteSeguimiento, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
@@ -1371,7 +1375,7 @@ namespace Sipros.Controllers
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaAntecedente(preInstruccionPropuesta.PreInstruccionPropuestaId, antecedenteCollection, true); // Se ingresa un registro en la tabla PreInstruccionPropuestaAntecedente.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente); // Se genera la notificación a jefatura de la propuesta.
-                EnviarEmailPropuestaPreInstruccion(hdnPreInstruccion, preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, 0, txtDetalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
+                EnviarEmailPropuestaPreInstruccion(hdnPreInstruccion, preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, listSubtipoPropuestaId, txtDetalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
                 return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -1420,6 +1424,8 @@ namespace Sipros.Controllers
         {
             try
             {
+                var listSubtipoPropuestaId = new List<int>();
+
                 var proceso = ValidarFormularioEliminarAntecedente(hdnPreInstruccion, hdnDenuncia, hdnProcesoFiscalizacion, hdnMedidaProvisional, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
@@ -1439,7 +1445,7 @@ namespace Sipros.Controllers
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(hdnPreInstruccion, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente, txtDetalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaAntecedente(preInstruccionPropuesta.PreInstruccionPropuestaId, antecedenteCollection, false); // Se ingresa un registro en la tabla PreInstruccionPropuestaAntecedente.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente); // Se genera la notificación a jefatura de la propuesta.
-                EnviarEmailPropuestaPreInstruccion(hdnPreInstruccion, preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente, 0, txtDetalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
+                EnviarEmailPropuestaPreInstruccion(hdnPreInstruccion, preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente, listSubtipoPropuestaId, txtDetalle); // Se envía un correo electrónico informando que se ha generado una nueva propuesta.
                 return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -1930,7 +1936,6 @@ namespace Sipros.Controllers
         /// <param name="listadoUsuario">Listado que contiene la información de uno o más usuarios.</param>
         private void GenerarNotificacionEncargados(int origenId, IList<SmaUsuario> listadoUsuario)
         {
-            const string titulo = "PreInstrucción - Asignación de Encargados"; // Se define el título de la notificación.
             var sb = new StringBuilder();
             try
             {
@@ -2330,7 +2335,7 @@ namespace Sipros.Controllers
         /// <param name="subtipoPropuestaId">Identificador del subtipo de propuesta.</param>
         /// <param name="detalle">Detalle de la propuesta.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioPropuesta(int preInstruccionId, byte tipoPropuestaId, byte subtipoPropuestaId, string detalle)
+        private Proceso ValidarFormularioPropuesta(int preInstruccionId, int tipoPropuestaId, List<int> listSubTipoPropuestaId, string detalle)
         {
             try
             {
@@ -2347,7 +2352,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "Se debe incorporar una propuesta de tipo de acción.";
                     return proceso;
                 }
-                if (subtipoPropuestaId == 0 && preInstruccionSubtipoPropuestaRepository.ExistByPreInstruccionTipoPropuestaId(tipoPropuestaId)) // No existe el tipo de propuesta.
+                if (!listSubTipoPropuestaId.Any() && preInstruccionSubtipoPropuestaRepository.ExistByPreInstruccionTipoPropuestaId(tipoPropuestaId)) // No existe el tipo de propuesta.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "Se debe incorporar un subtipo de propuesta de acción.";
@@ -2399,9 +2404,9 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
-        /// <param name="subtipoPropuestaId">Identificador del subtipo de propuesta.</param>
+        /// <param name="listSubTipoPropuestaId">Identificador del subtipo de propuesta.</param>
         /// <param name="detalle">Detalle de la propuesta.</param>
-        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(int preInstruccionId, byte tipoPropuestaId, byte subtipoPropuestaId, string detalle)
+        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(int preInstruccionId, int tipoPropuestaId, List<int> listSubTipoPropuestaId, string detalle)
         {
             try
             {
@@ -2413,16 +2418,39 @@ namespace Sipros.Controllers
                     EstadoRegistroId = true // Se asocia el flag de registro activo.
                 };
                 preInstruccionPropuesta = preInstruccionPropuestaRepository.Add(preInstruccionPropuesta); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
-                var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto // Se crea una instancia del objeto RelPropuestaPreInstruccionTipoDto.
+
+                #region RelacionPropuestaPreInstruccionTipo
+                if (!listSubTipoPropuestaId.Any())
                 {
-                    PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId, // Se asocia el identificador de la propuesta.
-                    PreInstruccionTipoPropuestaId = tipoPropuestaId, // Se asocia el identificador del tipo de propuesta.
-                    PreInstruccionSubTipoPropuestaId = (subtipoPropuestaId > 0) ? subtipoPropuestaId : (byte?)null, // Se asocia el identificador del subtipo de propuesta.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario.
-                };
-                relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto); // Se ingresa un nuevo registro en la tabla RelPropuestaPreInstruccionTipo.
+                    var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
+                    {
+                        PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId,
+                        PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
+                        PreInstruccionSubTipoPropuestaId = (byte?)null,
+                        FechaRegistro = DateTime.Now,
+                        EstadoRegistroId = true,
+                        UsuarioId = SmaSeguridad.UserId
+                    };
+                    relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
+                }
+                else
+                {
+                    foreach (var subTipoPropuestaId in listSubTipoPropuestaId)
+                    {
+                        var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
+                        {
+                            PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId,
+                            PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
+                            PreInstruccionSubTipoPropuestaId = Convert.ToByte(subTipoPropuestaId),
+                            FechaRegistro = DateTime.Now,
+                            EstadoRegistroId = true,
+                            UsuarioId = SmaSeguridad.UserId
+                        };
+                        relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
+                    }
+                }
+                #endregion
+
                 if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
                 {
                     var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
@@ -2489,9 +2517,9 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
-        /// <param name="subtipoPropuestaId">Identificador del subtipo de propuesta.</param>
+        /// <param name="listSubtipoPropuestaId">Identificador del subtipo de propuesta.</param>
         /// <param name="detalle">Detalle de la propuesta.</param>
-        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(IEnumerable<int> preInstruccionId, byte tipoPropuestaId, byte? subtipoPropuestaId, string detalle)
+        private PreInstruccionPropuestaDto IngresarPreInstruccionPropuesta(List<int> preInstruccionId, byte tipoPropuestaId, List<int> listSubtipoPropuestaId, string detalle)
         {
             try
             {
@@ -2507,7 +2535,7 @@ namespace Sipros.Controllers
                 {
                     PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId, // Se asocia el identificador de la propuesta.
                     PreInstruccionTipoPropuestaId = tipoPropuestaId, // Se asocia el identificador del tipo de propuesta.
-                    PreInstruccionSubTipoPropuestaId = (subtipoPropuestaId != null) ? Convert.ToByte(subtipoPropuestaId) : (byte?)null, // Se asocia el identificador del subtipo de propuesta.
+                    PreInstruccionSubTipoPropuestaId = (listSubtipoPropuestaId != null) ? Convert.ToByte(listSubtipoPropuestaId) : (byte?)null, // Se asocia el identificador del subtipo de propuesta.
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
                     UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario.
@@ -2563,7 +2591,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionPropuestaId">Identificador de la propuesta.</param>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
-        private void GenerarNotificacionPropuesta(int preInstruccionPropuestaId, byte tipoPropuestaId)
+        private void GenerarNotificacionPropuesta(int preInstruccionPropuestaId, int tipoPropuestaId)
         {
             try
             {
@@ -2586,9 +2614,9 @@ namespace Sipros.Controllers
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="preInstruccionPropuestaId">Identificador de la propuesta.</param>
         /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
-        /// <param name="subtipoPropuestaId">Identificador del subtipo de propuesta.</param>
+        /// <param name="listSubtipoPropuestaId">Identificador del subtipo de propuesta.</param>
         /// <param name="detalle">Detalle de la propuesta.</param>
-        private void EnviarEmailPropuestaPreInstruccion(int preInstruccionId, int preInstruccionPropuestaId, byte tipoPropuestaId, byte subtipoPropuestaId, string detalle)
+        private void EnviarEmailPropuestaPreInstruccion(int preInstruccionId, int preInstruccionPropuestaId, int tipoPropuestaId, List<int> listSubtipoPropuestaId, string detalle)
         {
             const string subject = "Propuesta de acción con Pre-Instrucción Asignada - SIPROS";
             var sb = new StringBuilder();
@@ -2652,7 +2680,20 @@ namespace Sipros.Controllers
                 sb.Append("<p>El detalle de la propuesta generada es el siguiente:</p>");
                 sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
                 sb.Append("<p>Tipo de Propuesta: <b>" + preInstruccionTipoPropuestaRepository.GetById(tipoPropuestaId).GlosaTipoPropuesta + "</b>.</p>");
-                sb.Append("<p>Subtipo de Propuesta: <b>" + ((subtipoPropuestaId > 0) ? preInstruccionSubTipoPropuestaRepository.GetById(subtipoPropuestaId).GlosaSubTipoPropuesta : "No Aplica") + "</b>.</p>");
+                sb.Append("<p>Subtipo de Propuesta:");
+
+                if (!listSubtipoPropuestaId.Any())
+                {
+                    sb.Append("<b>No Aplica</b>");
+                }
+
+                foreach (var subtipoPropuestaId in listSubtipoPropuestaId)
+                {
+                    var glosaSubTipoPropuesta = preInstruccionSubTipoPropuestaRepository.GetById(subtipoPropuestaId).GlosaSubTipoPropuesta;
+                    sb.Append($"<b>{glosaSubTipoPropuesta}</b></br>");
+                }
+
+                sb.Append("</p>");
                 sb.Append("<p>Detalle: <b>" + detalle.Trim() + "</b>.</p>");
                 sb.Append("<p>Para revisar los detalles, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Detalle", "Propuesta", new { id = preInstruccionPropuestaId }) + "'>aquí</a>.</p>");
                 sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
@@ -6077,10 +6118,11 @@ namespace Sipros.Controllers
                 var parrafosXml = new ParrafoMemorandumCollection(); // Se crea una instancia de la colección ParrafoMemorandum.
                 var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim()); // Se obtiene la información del destinatario.
                 var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim()); // Se obtiene la información del remitente.
-                var preInstruccionId = (int[])formCollection.GetValue("hdnPreInstruccion").ConvertTo(typeof(int[])); // Se obtiene un listado de los identificadores de las pre-instrucciones asociadas.
+                var preInstruccionId = ((int[])formCollection.GetValue("hdnPreInstruccion").ConvertTo(typeof(int[]))).ToList(); // Se obtiene un listado de los identificadores de las pre-instrucciones asociadas.
+                var listSubtipoPropuestaId = ((int[])formCollection.GetValue("ddlSubtipoPropuesta").ConvertTo(typeof(int[]))).ToList();
                 GenerarXmlEncabezadoMemorandum(encabezadoXml, formCollection["hdnMateriaDevolucion"].Trim(), destinatario, remitente); // Se genera el objeto que contiene el encabezado del memorándum.
                 GenerarXmlParrafoMemorandum(parrafosXml, formCollection); // Se genera la colección con los parrafos del memorándum.
-                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, (byte)EnumPreInstruccionTipoPropuesta.Publicacion, Convert.ToByte(formCollection["ddlSubtipoPropuesta"]), formCollection["txtDetalle"]); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
+                var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, (byte)EnumPreInstruccionTipoPropuesta.Publicacion, listSubtipoPropuestaId, formCollection["txtDetalle"]); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 IngresarPreInstruccionPropuestaDevolucion(preInstruccionPropuesta.PreInstruccionPropuestaId, encabezadoXml, parrafosXml); // Se ingresa un registro en la tabla PreInstruccionPropuestaDevolucion.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, (byte)EnumPreInstruccionTipoPropuesta.Publicacion); // Se genera la notificación a jefatura de la propuesta.
                 EnviarEmailPropuestaMasivaDevolucion(preInstruccionPropuesta, preInstruccionId); // Se envía un correo electrónico informado a la jefatura que se ha generado una nueva propuesta masiva de devolución.

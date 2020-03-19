@@ -96,7 +96,7 @@ namespace DataAccessLayer
                             Fecha = (DateTime) pia.Fecha,
                             Tipo = rit.GlosaTipo,
                             Destinatario =
-                                (o.RequerimientoInformacionDestinatarioId != null) ? o.GlosaDestinatario : "No Aplica",
+                                (o.RequerimientoInformacionDestinatarioId != 0) ? o.GlosaDestinatario : "No Aplica",
                             Detalle = pia.Detalle,
                             DocumentoId = doc.PreInstruccionDocumentoId
                         }).ToList();
