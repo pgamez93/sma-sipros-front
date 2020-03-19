@@ -120,18 +120,27 @@ namespace DataAccessLayer
                 {
                     return (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
-                        join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
-                        join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
-                        where
-                            rel.PreInstruccionId == id && rel.EstadoRegistroId && pp.EstadoRegistroId &&
-                            ppt.EstadoRegistroId
+                        //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
+                        //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
+                        //join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
+                        //    into n from o in n.DefaultIfEmpty()
+                        where pp.EstadoRegistroId 
+                              && rel.EstadoRegistroId 
+                              //&& ppt.EstadoRegistroId 
+                              //&& ptp.EstadoRegistroId 
+                              && rel.PreInstruccionId == id
                         select new Propuesta
                         {
                             PropuestaId = pp.PreInstruccionPropuestaId,
                             Fecha = pp.FechaRegistro,
-                            TipoPropuesta = ptp.GlosaTipoPropuesta,
+                            //TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
+                            //TipoPropuesta = ptp.GlosaTipoPropuesta,
+                            //SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
                             ResponsableId = pp.ResponsableUsuarioId,
                             Detalle = pp.Detalle,
+                            FechaResolucion = pp.FechaResolucion,
+                            ResolutorId = pp.ResolucionUsuarioId,
+                            DetalleResolucion = pp.DetalleResolucion,
                             Resolucion = pp.Resolucion
                         }).ToList();
                 }
@@ -443,28 +452,31 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-
                     return (from pp in ctx.PreInstruccionPropuesta
-                            join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
-                            join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
-                            join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
-                                into n from o in n.DefaultIfEmpty()
-                            where
-                                pp.PreInstruccionPropuestaId == id && pp.EstadoRegistroId && ppt.EstadoRegistroId
-                            select new Propuesta
-                            {
-                                PropuestaId = pp.PreInstruccionPropuestaId,
-                                Fecha = pp.FechaRegistro,
-                                TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
-                                TipoPropuesta = ptp.GlosaTipoPropuesta,
-                                SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
-                                ResponsableId = pp.ResponsableUsuarioId,
-                                Detalle = pp.Detalle,
-                                FechaResolucion = pp.FechaResolucion,
-                                ResolutorId = pp.ResolucionUsuarioId,
-                                DetalleResolucion = pp.DetalleResolucion,
-                                Resolucion = pp.Resolucion
-                            }).SingleOrDefault();
+                        join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
+                        //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
+                        //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
+                        //join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
+                        //    into n from o in n.DefaultIfEmpty()
+                        where pp.EstadoRegistroId
+                              && rel.EstadoRegistroId
+                              //&& ppt.EstadoRegistroId
+                              //&& ptp.EstadoRegistroId
+                              && rel.PreInstruccionPropuestaId == id
+                        select new Propuesta
+                        {
+                            PropuestaId = pp.PreInstruccionPropuestaId,
+                            Fecha = pp.FechaRegistro,
+                            //TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
+                            //TipoPropuesta = ptp.GlosaTipoPropuesta,
+                            //SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
+                            ResponsableId = pp.ResponsableUsuarioId,
+                            Detalle = pp.Detalle,
+                            FechaResolucion = pp.FechaResolucion,
+                            ResolutorId = pp.ResolucionUsuarioId,
+                            DetalleResolucion = pp.DetalleResolucion,
+                            Resolucion = pp.Resolucion
+                        }).FirstOrDefault();
                 }
             }
             catch (Exception ex)
