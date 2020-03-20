@@ -154,8 +154,6 @@ namespace DataAccessLayer
                         propuesta.TipoPropuestaId = tipos.Select(t => Convert.ToInt32(t.TipoPropuestaId)).Distinct().FirstOrDefault();
                         propuesta.TipoPropuesta = tipos.Select(t => t.GlosaTipoPropuesta).Distinct().FirstOrDefault();
                         propuesta.SubtipoPropuesta = tipos.Select(t => t.GlosaSubTipoPropuesta).ToList();
-
-                        propuestas.Add(propuesta);
                     }
 
                     return propuestas;
