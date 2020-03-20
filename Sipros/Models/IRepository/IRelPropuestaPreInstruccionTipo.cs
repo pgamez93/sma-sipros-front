@@ -1,4 +1,5 @@
 ﻿using DataTransferObject.Dto;
+using System.Collections.Generic;
 
 namespace Sipros.Models.IRepository
 {
@@ -12,7 +13,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccionPropuesta.</param>
         /// <returns></returns>
-        RelPropuestaPreInstruccionTipoDto GetByPropuestaId(int id);
+        IList<RelPropuestaPreInstruccionTipoDto> GetByPropuestaId(int id);
 
         /// <summary>
         /// Función que permite agregar un registro en la tabla RelPropuestaPreInstruccionTipo.

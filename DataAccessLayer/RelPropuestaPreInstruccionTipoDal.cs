@@ -4,6 +4,7 @@ using DataAccessObject;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
+using System.Collections.Generic;
 using DataTransferObject.Assembler;
 
 namespace DataAccessLayer
@@ -19,13 +20,13 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccionPropuesta.</param>
         /// <returns></returns>
-        public RelPropuestaPreInstruccionTipoDto GetByPropuestaId(int id)
+        public IList<RelPropuestaPreInstruccionTipoDto> GetByPropuestaId(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return RelPropuestaPreInstruccionTipoAssembler.ToDTO(ctx.RelPropuestaPreInstruccionTipo.SingleOrDefault(p => p.PreInstruccionPropuestaId == id && p.EstadoRegistroId));
+                    return ctx.RelPropuestaPreInstruccionTipo.Where(p => p.PreInstruccionPropuestaId == id && p.EstadoRegistroId).ToList().ToDTOs();
                 }
             }
             catch (Exception ex)
