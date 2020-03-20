@@ -132,7 +132,7 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
                         break;
-                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                         var preInstruccionPropuestaPublicacion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaPublicacion != null) // Existe registro.
                         {
@@ -217,7 +217,7 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
                         break;
-                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
@@ -741,14 +741,14 @@ namespace Sipros.Controllers
             {
                 IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio de la tabla RelPropuestaPreInstruccionTipo.
                 var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                switch (relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
+                switch (relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()) // Se valida el tipo de propuesta.
                 {
-                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
-                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
+                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
+                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
                             var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
                             var encabezadoDocumento = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
                             var parrafoDocumento = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
@@ -1754,8 +1754,10 @@ namespace Sipros.Controllers
             var doc = new XmlDocument();
             try
             {
-                doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
-                return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
+                if (!string.IsNullOrEmpty(antecedenteXml))
+                {
+                    doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
+                    return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
                         select
                             new Models.Xml.Antecedente
                             {
@@ -1768,6 +1770,9 @@ namespace Sipros.Controllers
                                 PreInstruccionId = Functions.GetValorString(Xml.GetValorElemento(x, "PreInstruccionId")), // Se obtiene el identificador de la pre-instrucción que pertenece.
                                 Agrupada = Functions.GetValorString(Xml.GetValorElemento(x, "Agrupada")), // Se obtiene el flag que indica si la pre-instrucción se encuentra agrupada.
                             }).ToList();
+                }
+                
+                return new List<Antecedente>();
             }
             catch (Exception)
             {

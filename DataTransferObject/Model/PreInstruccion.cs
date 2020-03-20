@@ -31,7 +31,7 @@ namespace DataTransferObject.Model
         public DateTime Fecha { get; set; }
         public int TipoPropuestaId { get; set; }
         public string TipoPropuesta { get; set; }
-        public string SubtipoPropuesta { get; set; }
+        public List<string> SubtipoPropuesta { get; set; }
         public int ResponsableId { get; set; }
         public string Detalle { get; set; }
         public DateTime? FechaResolucion { get; set; }
@@ -61,7 +61,7 @@ namespace DataTransferObject.Model
     {
         public int Id { get; set; }
         public DateTime Fecha { get; set; }
-        public string Subtipo { get; set; }
+        public List<string> Subtipo { get; set; }
         public string Detalle { get; set; }
         public int DocumentoId { get; set; }
     }

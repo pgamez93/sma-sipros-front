@@ -1,9 +1,7 @@
-﻿using System;
-using DataAccessLayer;
-using System.Diagnostics;
-using LibreriaBaseSma.Base;
+﻿using DataAccessLayer;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
+using System.Collections.Generic;
 
 namespace Sipros.Models.Repository
 {
@@ -17,30 +15,14 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public RelPropuestaPreInstruccionTipoDto GetByPropuestaId(int id)
+        public IList<RelPropuestaPreInstruccionTipoDto> GetByPropuestaId(int id)
         {
-            try
-            {
-                return relPropuestaPreInstruccionTipoDal.GetByPropuestaId(id);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
-            }
+            return relPropuestaPreInstruccionTipoDal.GetByPropuestaId(id);
         }
 
         public RelPropuestaPreInstruccionTipoDto Add(RelPropuestaPreInstruccionTipoDto relPropuestaPreInstruccionTipoDto)
         {
-            try
-            {
-                return relPropuestaPreInstruccionTipoDal.Add(relPropuestaPreInstruccionTipoDto);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return null;
-            }
+            return relPropuestaPreInstruccionTipoDal.Add(relPropuestaPreInstruccionTipoDto);
         }
         #endregion
     }

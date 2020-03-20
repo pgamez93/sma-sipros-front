@@ -354,7 +354,7 @@
                             <div class="tab-content responsive">
                                 <div id="antecedente" class="tab-pane fade in active">
                                     <div class="top-buffer"></div>
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <div class="btn-group" role="group" aria-label="...">
                                             <div class="btn-group" role="group">
@@ -535,7 +535,7 @@
 
                                 </div>
                                 <div id="infraccion" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("Infraccion", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar/Modificar Infracciones</a>
                                         <div class="top-buffer"></div>
@@ -725,7 +725,16 @@
                                                         <tr>
                                                             <td data-label="#">@contadorDevolucionDefinitiva</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
-                                                            <td data-label="Tipo">@item.Subtipo</td>
+                                                            <td data-label="Tipo">
+                                                                <ul class="fa-ul">
+                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa-li fa fa-angle-right"></i> @subtipo
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                             <td data-label="Link">
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
@@ -757,7 +766,16 @@
                                                         <tr>
                                                             <td data-label="#">@contadorPublicacionSnifa</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
-                                                            <td data-label="Tipo">@item.Subtipo</td>
+                                                            <td data-label="Tipo">
+                                                                <ul class="fa-ul">
+                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa-li fa fa-angle-right"></i> @subtipo
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                             <td data-label="Link" nowrap>
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
@@ -855,7 +873,7 @@
                                     </div>
                                 }
                                 <div id="documento" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("AgregarDocumento", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
                                         <div class="top-buffer"></div>
@@ -931,7 +949,7 @@
                                     }
                                 </div>
                                 <div id="bitacora" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("IngresarBitacora", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar Bitácora</a>
                                         <div class="top-buffer"></div>

@@ -75,7 +75,4 @@ Global
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C656C65D-D990-45EE-9893-C51DC23E527F}
 	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {C656C65D-D990-45EE-9893-C51DC23E527F}
-	EndGlobalSection
 EndGlobal
