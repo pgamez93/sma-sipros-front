@@ -231,7 +231,7 @@ namespace Sipros
                 var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
-                return tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionTipoPropuestaId; // Se obtiene el tipo de la propuesta.
+                return tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
             }
             catch (Exception)
             {
@@ -254,7 +254,7 @@ namespace Sipros
                 var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
-                var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionSubTipoPropuestaId; // Se obtiene el tipo de la propuesta.
+                var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
                 return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId).GlosaSubTipoPropuesta : null;
             }
             catch (Exception)
