@@ -725,7 +725,16 @@
                                                         <tr>
                                                             <td data-label="#">@contadorDevolucionDefinitiva</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
-                                                            <td data-label="Tipo">@item.Subtipo</td>
+                                                            <td data-label="Tipo">
+                                                                <ul class="fa-ul">
+                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa-li fa fa-angle-right"></i> @subtipo
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                             <td data-label="Link">
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
