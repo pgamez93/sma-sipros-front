@@ -120,24 +120,15 @@ namespace DataAccessLayer
                 {
                     List<Propuesta> propuestas = new List<Propuesta>();
 
-                    var consulta = (from pp in ctx.PreInstruccionPropuesta
+                    propuestas = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
-                        //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
-                        //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
-                        //join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
-                        //    into n from o in n.DefaultIfEmpty()
                         where pp.EstadoRegistroId 
-                              && rel.EstadoRegistroId 
-                              //&& ppt.EstadoRegistroId 
-                              //&& ptp.EstadoRegistroId 
+                              && rel.EstadoRegistroId
                               && rel.PreInstruccionId == id
                         select new Propuesta
                         {
                             PropuestaId = pp.PreInstruccionPropuestaId,
                             Fecha = pp.FechaRegistro,
-                            //TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
-                            //TipoPropuesta = ptp.GlosaTipoPropuesta,
-                            //SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
                             ResponsableId = pp.ResponsableUsuarioId,
                             Detalle = pp.Detalle,
                             FechaResolucion = pp.FechaResolucion,
@@ -146,7 +137,7 @@ namespace DataAccessLayer
                             Resolucion = pp.Resolucion
                         }).ToList();
 
-                    foreach (var propuesta in consulta)
+                    foreach (var propuesta in propuestas)
                     {
                         var tipos = (from ppt in ctx.RelPropuestaPreInstruccionTipo
                             join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
@@ -156,7 +147,6 @@ namespace DataAccessLayer
                             select new
                             {
                                 TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
-                                //SubTipoPropuestaId = o.PreInstruccionSubTipoPropuestaId,
                                 GlosaTipoPropuesta = ptp.GlosaTipoPropuesta,
                                 GlosaSubTipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica"
                             }).ToList();
@@ -480,24 +470,15 @@ namespace DataAccessLayer
                 {
                     Propuesta propuesta = new Propuesta();
 
-                    var consulta = (from pp in ctx.PreInstruccionPropuesta
+                    propuesta = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
-                        //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
-                        //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
-                        //join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
-                        //    into n from o in n.DefaultIfEmpty()
                         where pp.EstadoRegistroId
                               && rel.EstadoRegistroId
-                              //&& ppt.EstadoRegistroId
-                              //&& ptp.EstadoRegistroId
                               && rel.PreInstruccionPropuestaId == id
                         select new Propuesta
                         {
                             PropuestaId = pp.PreInstruccionPropuestaId,
                             Fecha = pp.FechaRegistro,
-                            //TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
-                            //TipoPropuesta = ptp.GlosaTipoPropuesta,
-                            //SubtipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica",
                             ResponsableId = pp.ResponsableUsuarioId,
                             Detalle = pp.Detalle,
                             FechaResolucion = pp.FechaResolucion,
@@ -511,11 +492,10 @@ namespace DataAccessLayer
                         join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
                             into n
                         from o in n.DefaultIfEmpty()
-                        where ppt.PreInstruccionPropuestaId == consulta.PropuestaId
+                        where ppt.PreInstruccionPropuestaId == propuesta.PropuestaId
                         select new
                         {
                             TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
-                            //SubTipoPropuestaId = o.PreInstruccionSubTipoPropuestaId,
                             GlosaTipoPropuesta = ptp.GlosaTipoPropuesta,
                             GlosaSubTipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica"
                         }).ToList();
