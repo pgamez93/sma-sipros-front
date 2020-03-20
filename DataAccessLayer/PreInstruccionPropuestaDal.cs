@@ -118,7 +118,9 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return (from pp in ctx.PreInstruccionPropuesta
+                    List<Propuesta> propuestas = new List<Propuesta>();
+
+                    var consulta = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
                         //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
                         //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
@@ -143,6 +145,30 @@ namespace DataAccessLayer
                             DetalleResolucion = pp.DetalleResolucion,
                             Resolucion = pp.Resolucion
                         }).ToList();
+
+                    foreach (var propuesta in consulta)
+                    {
+                        var tipos = (from ppt in ctx.RelPropuestaPreInstruccionTipo
+                            join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
+                            join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
+                                into n from o in n.DefaultIfEmpty()
+                            where ppt.PreInstruccionPropuestaId == propuesta.PropuestaId
+                            select new
+                            {
+                                TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
+                                //SubTipoPropuestaId = o.PreInstruccionSubTipoPropuestaId,
+                                GlosaTipoPropuesta = ptp.GlosaTipoPropuesta,
+                                GlosaSubTipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica"
+                            }).ToList();
+
+                        propuesta.TipoPropuestaId = tipos.Select(t => Convert.ToInt32(t.TipoPropuestaId)).Distinct().FirstOrDefault();
+                        propuesta.TipoPropuesta = tipos.Select(t => t.GlosaTipoPropuesta).Distinct().FirstOrDefault();
+                        propuesta.SubtipoPropuesta = tipos.Select(t => t.GlosaSubTipoPropuesta).ToList();
+
+                        propuestas.Add(propuesta);
+                    }
+
+                    return propuestas;
                 }
             }
             catch (Exception ex)
@@ -452,7 +478,9 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return (from pp in ctx.PreInstruccionPropuesta
+                    Propuesta propuesta = new Propuesta();
+
+                    var consulta = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
                         //join ppt in ctx.RelPropuestaPreInstruccionTipo on pp.PreInstruccionPropuestaId equals ppt.PreInstruccionPropuestaId
                         //join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
@@ -477,6 +505,26 @@ namespace DataAccessLayer
                             DetalleResolucion = pp.DetalleResolucion,
                             Resolucion = pp.Resolucion
                         }).FirstOrDefault();
+
+                    var tipos = (from ppt in ctx.RelPropuestaPreInstruccionTipo
+                        join ptp in ctx.PreInstruccionTipoPropuesta on ppt.PreInstruccionTipoPropuestaId equals ptp.PreInstruccionTipoPropuestaId
+                        join pisp in ctx.PreInstruccionSubTipoPropuesta on ppt.PreInstruccionSubTipoPropuestaId equals pisp.PreInstruccionSubTipoPropuestaId
+                            into n
+                        from o in n.DefaultIfEmpty()
+                        where ppt.PreInstruccionPropuestaId == consulta.PropuestaId
+                        select new
+                        {
+                            TipoPropuestaId = ptp.PreInstruccionTipoPropuestaId,
+                            //SubTipoPropuestaId = o.PreInstruccionSubTipoPropuestaId,
+                            GlosaTipoPropuesta = ptp.GlosaTipoPropuesta,
+                            GlosaSubTipoPropuesta = (o.PreInstruccionSubTipoPropuestaId != 0) ? o.GlosaSubTipoPropuesta : "No Aplica"
+                        }).ToList();
+
+                    propuesta.TipoPropuestaId = tipos.Select(t => Convert.ToInt32(t.TipoPropuestaId)).Distinct().FirstOrDefault();
+                    propuesta.TipoPropuesta = tipos.Select(t => t.GlosaTipoPropuesta).Distinct().FirstOrDefault();
+                    propuesta.SubtipoPropuesta = tipos.Select(t => t.GlosaSubTipoPropuesta).ToList();
+
+                    return propuesta;
                 }
             }
             catch (Exception ex)

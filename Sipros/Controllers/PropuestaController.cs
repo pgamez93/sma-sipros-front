@@ -1754,8 +1754,10 @@ namespace Sipros.Controllers
             var doc = new XmlDocument();
             try
             {
-                doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
-                return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
+                if (!string.IsNullOrEmpty(antecedenteXml))
+                {
+                    doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
+                    return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
                         select
                             new Models.Xml.Antecedente
                             {
@@ -1768,6 +1770,9 @@ namespace Sipros.Controllers
                                 PreInstruccionId = Functions.GetValorString(Xml.GetValorElemento(x, "PreInstruccionId")), // Se obtiene el identificador de la pre-instrucción que pertenece.
                                 Agrupada = Functions.GetValorString(Xml.GetValorElemento(x, "Agrupada")), // Se obtiene el flag que indica si la pre-instrucción se encuentra agrupada.
                             }).ToList();
+                }
+                
+                return new List<Antecedente>();
             }
             catch (Exception)
             {
