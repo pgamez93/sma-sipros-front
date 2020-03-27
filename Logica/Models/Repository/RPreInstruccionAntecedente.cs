@@ -40,6 +40,17 @@ namespace Logica.Models.Repository
                 throw;
             }
         }
+
+        public IEnumerable<Int32> ObtenerListadoAntecedenteId(int preInstruccionId, byte preInstruccionAntecedenteTipoId)
+        {
+            try
+            {
+                return preInstruccionAntecedenteDal.ObtenerListadoAntecedenteId(preInstruccionId, preInstruccionAntecedenteTipoId);            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         #endregion
     }
 }
