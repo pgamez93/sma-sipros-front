@@ -1,9 +1,11 @@
 ﻿@using DataTransferObject.Model;
+@using Logica.Models.Enum;
 @model DatoPreInstruccion
 
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
     int contadorDocumento = 1;
+    int denunciaEstadoId = Convert.ToInt32(EnumDenunciaEstado.EnCurso);
 }
 
 <div class="container contenido">
@@ -173,6 +175,8 @@
     </div>
 </div>
 
+@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId, denunciaEstadoId = denunciaEstadoId }); }
+
 <script type="text/javascript">
     $(document).ready(function () {
         $('#datetimepicker').datetimepicker({
@@ -222,6 +226,14 @@
         }
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
+
+            $('#mSeleccionDenuncias').modal();
+
+            //algo();
+
+        });
+
+        function algo() {
             if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
                 if ($('#tblDocumento').length) {
                     if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
@@ -231,7 +243,8 @@
                 } else
                     $('#frmPublicacionSnifa').submit();
             }
-        });
+        }
+
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,

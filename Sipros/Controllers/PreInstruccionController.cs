@@ -1785,6 +1785,33 @@ namespace Sipros.Controllers
         {
             return PartialView(preInstruccion);
         }
+
+        [AnonimoSma]
+        public PartialViewResult _Denuncias(int id, int denunciaEstadoId = 0)
+        {
+            try
+            {
+                var proceso = ValidarFormularioPublicacionSnifa(id);
+                if (!proceso.Respuesta)
+                {
+                    TempData["Error"] = proceso.Mensaje;
+                    return PartialView("Error");
+                }
+
+                List<DataTransferObject.Model.Antecedente> antecedentes = 
+                    preInstruccionRepository.ResumenCompleto(id)?.Antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
+
+                if (denunciaEstadoId != 0)
+                    antecedentes = antecedentes.Where(d => d.EstadoId == denunciaEstadoId).ToList();
+
+                return PartialView(antecedentes);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
         #endregion
 
         #region Métodos

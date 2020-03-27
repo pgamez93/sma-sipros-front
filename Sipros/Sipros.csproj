@@ -1614,6 +1614,7 @@
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.ttf" />
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.woff" />
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
+    <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -1645,6 +1646,10 @@
     <ProjectReference Include="..\DataTransferObject\DataTransferObject.csproj">
       <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>
       <Name>DataTransferObject</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Logica\Logica.csproj">
+      <Project>{ae92c0fe-4cea-4c2c-b572-ee10d5b5fcec}</Project>
+      <Name>Logica</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
