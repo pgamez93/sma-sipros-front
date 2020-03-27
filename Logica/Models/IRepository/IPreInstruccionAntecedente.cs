@@ -22,5 +22,13 @@ namespace Logica.Models.IRepository
         /// <param name="procesoFiscalizacionId">Listado de procesos de fiscalización.</param>
         /// <returns></returns>
         IEnumerable<Int32> GetPreInstruccionIdByProcesoFiscalizacionId(int[] procesoFiscalizacionId);
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="preInstruccionId"></param>
+        /// <param name="preInstruccionAntecedenteTipoId"></param>
+        /// <returns></returns>
+        IEnumerable<Int32> ObtenerListadoAntecedenteId(int preInstruccionId, byte preInstruccionAntecedenteTipoId);
     }
 }

@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
 using Sipros.Services;
+//using DataTransferObject.Model;
 
 namespace Sipros.Controllers
 {
@@ -54,6 +55,7 @@ namespace Sipros.Controllers
         private IRequerimientoInformacionDestinatario requerimientoInformacionDestinatario = new RRequerimientoInformacionDestinatario();
         private IRelPreInstruccionUnidadFiscalizable relPreInstruccionUnidadFiscalizableRepository = new RRelPreInstruccionUnidadFiscalizable();
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
+
         #endregion
 
         private readonly IPreInstruccionService _preInstruccionService;
@@ -798,6 +800,11 @@ namespace Sipros.Controllers
             }
         }
 
+        private void GenerarXmlEncargado(DataTransferObject.Model.Encargado encargadoXml, int? hdnInstructor, int? hdnSuplente, int? hdnTecnico)
+        {
+            throw new NotImplementedException();
+        }
+
         /// <summary>
         /// Función que retorna un formulario para realizar una formulación de cargos a una pre-instrucción determinada.
         /// </summary>
@@ -1188,6 +1195,13 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje;
                     return View("Error");
                 }
+
+                // Verifica si tiene denuncias asociadas
+                IPreInstruccionAntecedente preInstruccionAntecedente = new RPreInstruccionAntecedente();
+                IEnumerable<Int32> lista = preInstruccionAntecedente.ObtenerListadoAntecedenteId(id, (int)EnumPreInstruccionAntecedenteTipo.Denuncia);
+
+                ViewBag.TieneDenuncia = (!lista.Equals(null) && lista.GetEnumerator().MoveNext()) ? true : false; 
+
                 return View(preInstruccionRepository.ResumenCompleto(id));
             }
             catch (Exception ex)
