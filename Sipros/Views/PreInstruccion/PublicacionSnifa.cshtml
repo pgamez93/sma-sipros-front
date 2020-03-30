@@ -50,7 +50,6 @@
                 @using (Html.BeginForm("PublicacionSnifa", "PreInstruccion", FormMethod.Post, new { id = "frmPublicacionSnifa", @class = "form-horizontal", enctype = "multipart/form-data", @autocomplete = "off" }))
                 {
                     @Html.Hidden("hdnDenunciaId", denunciasId)
-                    @Html.TextBox("txtDenunciaId", denunciasId)
                     @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
                     
                     <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
