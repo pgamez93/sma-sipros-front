@@ -5,6 +5,7 @@
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
     int contadorDocumento = 1;
+    var TieneDenuncia = ViewBag.TieneDenuncia;
     int denunciaEstadoId = Convert.ToInt32(EnumDenunciaEstado.EnCurso);
 }
 
@@ -53,8 +54,23 @@
                                 <div class="row">
                                     <div class="panel panel-default">
                                         <div class="panel-body">
+
+
                                             <div class="padding-10">
-                                                <h4>Informe de Análisis de Publicación (IAP)</h4>
+                                                @if (TieneDenuncia)
+                                                {
+                                                    <h4>Resolución de archivo</h4>
+                                                    <div class="form-group">
+                                                        @Html.Label("ddlTipoArchivo", "Tipo Archivo", new { @class = "col-sm-5 control-label" })
+                                                        <div class="col-sm-7">
+                                                            tipos de archivo (Select)
+                                                        </div>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <h4>Informe de Análisis de Publicación (IAP)</h4>
+                                                }
                                                 <div class="form-group">
                                                     @Html.Label("txtNumero", "N° / Año", new {@class = "col-sm-4 control-label"})
                                                     <div class="col-sm-4">
@@ -85,6 +101,10 @@
                                                     </div>
                                                 </div>
                                             </div>
+
+
+
+
                                         </div>
                                     </div>
                                 </div>
