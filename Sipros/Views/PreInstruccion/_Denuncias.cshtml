@@ -1,6 +1,7 @@
 ﻿@model List<DataTransferObject.Model.Antecedente>
 @{
-    int contadorDenuncia = 1;
+    var contadorDenuncia = 1;
+    var seleccionCheckbox = false;
 }
 
 <div class="modal fade" id="mSeleccionDenuncias" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
@@ -28,7 +29,6 @@
                                                     <th>Estado Denuncia</th>
                                                     <th>Detalle</th>
                                                     <th>Selección</th>
-                                                    <th>Selección</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -44,20 +44,24 @@
                                                             <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                         </td>
                                                         <td>
-                                                            <div class="checkbox">
-                                                                <label>
-                                                                    <input id="chk_@item.AntecedenteId" name="chk_@item.AntecedenteId" value="@item.AntecedenteId" type="checkbox">
-                                                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
-                                                                </label>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <div class="radio">
-                                                                <label>
-                                                                    <input id="rdo_@item.AntecedenteId" name="rdoDenuncia" type="radio" value="@item.AntecedenteId">
-                                                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
-                                                                </label>
-                                                            </div>
+                                                            @if (seleccionCheckbox)
+                                                            {
+                                                                <div class="checkbox">
+                                                                    <label>
+                                                                        <input id="chk_@item.AntecedenteId" name="chk_@item.AntecedenteId" value="@item.AntecedenteId" type="checkbox">
+                                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                                    </label>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="radio">
+                                                                    <label>
+                                                                        <input id="rdo_@item.AntecedenteId" name="rdoDenuncia" type="radio" value="@item.AntecedenteId">
+                                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                                    </label>
+                                                                </div>
+                                                            }    
                                                         </td>
                                                     </tr>
                                                     contadorDenuncia++;
@@ -87,11 +91,27 @@
 
     function seleccionarDenunciasAPublicar() {
 
-        var denunciasIdRdo = recorrerTabla('listaDenunciasAPublicar', 'radio', 'rdo_');
-        var denunciasIdChk = recorrerTabla('listaDenunciasAPublicar', 'checkbox', 'chk_');
+        var seleccionCheckbox = @(seleccionCheckbox.ToString().ToLower());
+        var denuncias = "";
+        var textoDenuncia = "";
 
-        console.log(denunciasIdChk);
-        console.log(denunciasIdRdo);
+        if (seleccionCheckbox) {
+            denuncias = recorrerTabla('listaDenunciasAPublicar', 'checkbox', 'chk_');
+            textoDenuncia = "Debe seleccionar al menos una denuncia";
+        } else {
+            denuncias = recorrerTabla('listaDenunciasAPublicar', 'radio', 'rdo_');
+            textoDenuncia = "Debe seleccionar una denuncia";
+        }
+
+        if (denuncias === "") {
+            modalGeneric('Información', textoDenuncia);
+        } else {
+
+            $('[id*=hdnDenunciaId]').val(denuncias);
+            $('[id*=txtDenunciaId]').val(denuncias);
+
+            $("#mSeleccionDenuncias").modal("hide");
+        }
     }
 </script>
 

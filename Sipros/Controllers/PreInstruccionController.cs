@@ -18,7 +18,15 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
+using Logica.Models.Enum;
 using Sipros.Services;
+using EnumAntecedenteEstado = Sipros.Models.Enum.EnumAntecedenteEstado;
+using EnumNotificacionTipo = Sipros.Models.Enum.EnumNotificacionTipo;
+using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
+using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
+using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
+using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
+
 //using DataTransferObject.Model;
 
 namespace Sipros.Controllers
@@ -1200,7 +1208,7 @@ namespace Sipros.Controllers
                 IPreInstruccionAntecedente preInstruccionAntecedente = new RPreInstruccionAntecedente();
                 IEnumerable<Int32> lista = preInstruccionAntecedente.ObtenerListadoAntecedenteId(id, (int)EnumPreInstruccionAntecedenteTipo.Denuncia);
 
-                ViewBag.TieneDenuncia = (!lista.Equals(null) && lista.GetEnumerator().MoveNext()) ? true : false; 
+                ViewBag.TieneDenuncia = (!lista.Equals(null) && lista.GetEnumerator().MoveNext());
 
                 return View(preInstruccionRepository.ResumenCompleto(id));
             }
@@ -1224,6 +1232,8 @@ namespace Sipros.Controllers
         {
             try
             {
+                List<int> denuncias = formCollection["hdnDenunciaId"].Trim().Split(',').Select(int.Parse).ToList();
+
                 var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
                 if (!proceso.Respuesta)
                 {
