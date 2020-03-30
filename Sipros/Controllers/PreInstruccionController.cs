@@ -18,7 +18,15 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
+using Logica.Models.Enum;
 using Sipros.Services;
+using EnumAntecedenteEstado = Sipros.Models.Enum.EnumAntecedenteEstado;
+using EnumNotificacionTipo = Sipros.Models.Enum.EnumNotificacionTipo;
+using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
+using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
+using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
+using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
+
 //using DataTransferObject.Model;
 
 namespace Sipros.Controllers
@@ -1200,7 +1208,7 @@ namespace Sipros.Controllers
                 IPreInstruccionAntecedente preInstruccionAntecedente = new RPreInstruccionAntecedente();
                 IEnumerable<Int32> lista = preInstruccionAntecedente.ObtenerListadoAntecedenteId(id, (int)EnumPreInstruccionAntecedenteTipo.Denuncia);
 
-                ViewBag.TieneDenuncia = (!lista.Equals(null) && lista.GetEnumerator().MoveNext()) ? true : false; 
+                ViewBag.TieneDenuncia = (!lista.Equals(null) && lista.GetEnumerator().MoveNext());
 
                 return View(preInstruccionRepository.ResumenCompleto(id));
             }
@@ -1224,6 +1232,9 @@ namespace Sipros.Controllers
         {
             try
             {
+                var denunciasId = formCollection["hdnDenunciaId"].Trim();
+                List<int> denuncias = string.IsNullOrEmpty(denunciasId) ? new List<int>() : denunciasId.Split(',').Select(int.Parse).ToList();
+
                 var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
                 if (!proceso.Respuesta)
                 {
@@ -1798,6 +1809,33 @@ namespace Sipros.Controllers
         public PartialViewResult _Resumen(DataTransferObject.Model.DatoPreInstruccion preInstruccion)
         {
             return PartialView(preInstruccion);
+        }
+
+        [AnonimoSma]
+        public PartialViewResult _Denuncias(int id, int denunciaEstadoId = 0)
+        {
+            try
+            {
+                var proceso = ValidarFormularioPublicacionSnifa(id);
+                if (!proceso.Respuesta)
+                {
+                    TempData["Error"] = proceso.Mensaje;
+                    return PartialView("Error");
+                }
+
+                List<DataTransferObject.Model.Antecedente> antecedentes = 
+                    preInstruccionRepository.ResumenCompleto(id)?.Antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
+
+                if (denunciaEstadoId != 0)
+                    antecedentes = antecedentes.Where(d => d.EstadoId == denunciaEstadoId).ToList();
+
+                return PartialView(antecedentes);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
         }
         #endregion
 

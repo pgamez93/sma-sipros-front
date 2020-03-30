@@ -1,10 +1,14 @@
 ﻿@using DataTransferObject.Model;
+@using Logica.Models.Enum;
 @model DatoPreInstruccion
 
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
-    int contadorDocumento = 1;
-    var TieneDenuncia = ViewBag.TieneDenuncia;
+
+    var contadorDocumento = 1;
+    var tieneDenuncia = ViewBag.TieneDenuncia;
+    var denunciasEnCurso = Model.Antecedentes?.Where(a => a.Tipo.Equals("DEN") && a.EstadoId == (int) EnumDenunciaEstado.EnCurso).ToList() ?? new List<Antecedente>();
+    var denunciasId = string.Join(",", denunciasEnCurso.Select(d => d.AntecedenteId).ToList());
 }
 
 <div class="container contenido">
@@ -45,17 +49,17 @@
             <div class="row">
                 @using (Html.BeginForm("PublicacionSnifa", "PreInstruccion", FormMethod.Post, new { id = "frmPublicacionSnifa", @class = "form-horizontal", enctype = "multipart/form-data", @autocomplete = "off" }))
                 {
+                    @Html.Hidden("hdnDenunciaId", denunciasId)
                     @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                    
                     <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="row">
                                     <div class="panel panel-default">
                                         <div class="panel-body">
-
-
                                             <div class="padding-10">
-                                                @if (TieneDenuncia)
+                                                @if (tieneDenuncia)
                                                 {
                                                     <h4>Resolución de archivo</h4>
                                                     <div class="form-group">
@@ -99,10 +103,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-
-
-
-
                                         </div>
                                     </div>
                                 </div>
@@ -193,6 +193,8 @@
     </div>
 </div>
 
+@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId, denunciaEstadoId = (int)EnumDenunciaEstado.EnCurso }); }
+
 <script type="text/javascript">
     $(document).ready(function () {
         $('#datetimepicker').datetimepicker({
@@ -202,6 +204,11 @@
             maxDate: Date.now(),
             locale: 'es'
         });
+
+        $('#mSeleccionDenuncias').on('hidden.bs.modal', function() {
+            desmarcarTabla('listaDenunciasAPublicar');
+        });
+
         function validarNumero() {
             if ($('#txtNumero').val().length < 1) {
                 mensajeErrorTooltip('txtNumero', 'Campo Obligatorio.', true);
@@ -242,16 +249,32 @@
         }
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
+
             if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
                 if ($('#tblDocumento').length) {
                     if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
-                        modalGeneric('Confirmación', '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "$('#frmPublicacionSnifa').submit();");
-                    } else
-                        $('#frmPublicacionSnifa').submit();
-                } else
-                    $('#frmPublicacionSnifa').submit();
+                        modalGeneric('Confirmación',
+                            '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "publicar();");
+                    } else {
+                        publicar();
+                    }
+                } else {
+                    publicar();
+                }
             }
         });
+
+        function publicar() {
+            var denunciasEnCurso = @(denunciasEnCurso.Count());
+
+            if (denunciasEnCurso > 1) {
+                $('#mSeleccionDenuncias').modal();
+
+            } else {
+                $('#frmPublicacionSnifa').submit();
+            }
+        }
+
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,
@@ -265,6 +288,7 @@
             $('#txtDetalle').prop('rows', '6');
             RedimensionarColumnas();
         });
+
         $('#frmPublicacionSnifa').submit(function () {
             abrirCargando();
         });
