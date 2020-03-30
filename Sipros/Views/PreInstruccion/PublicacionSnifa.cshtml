@@ -63,7 +63,7 @@
                                                         @Html.Label("ddlTipoArchivo", "Tipo Archivo", new { @class = "col-sm-4 control-label" })
                                                         <div class="col-sm-8" >
                                                             <select class="form-control" id="ddlTipoArchivo">
-                                                              <option>Seleccionar</option>
+                                                              <option value="0">Seleccionar</option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -239,9 +239,19 @@
                 return true;
             }
         }
+
+        function validarTipoArchivo() {
+            if ($('#ddlTipoArchivo').val() <= 0) {
+                mostrarVentanaInformacion("Debe seleccionar un tipo de archivo.");
+                return false;
+            } else {
+                return true;
+            }
+
+        }
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
-            if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
+            if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
                 if ($('#tblDocumento').length) {
                     if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
                         modalGeneric('Confirmación', '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "$('#frmPublicacionSnifa').submit();");
@@ -281,7 +291,6 @@
             contentType: 'application/json',
             success: function (data) {
                 if (data.status == 200) {
-                    console.log(data);
                     $.each(data.data, function (i, item) {
                         $('#ddlTipoArchivo').append($('<option>', {
                             value: item.tipoArchivoId,
