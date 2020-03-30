@@ -1232,7 +1232,8 @@ namespace Sipros.Controllers
         {
             try
             {
-                List<int> denuncias = formCollection["hdnDenunciaId"].Trim().Split(',').Select(int.Parse).ToList();
+                var denunciasId = formCollection["hdnDenunciaId"].Trim();
+                List<int> denuncias = string.IsNullOrEmpty(denunciasId) ? new List<int>() : denunciasId.Split(',').Select(int.Parse).ToList();
 
                 var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
                 if (!proceso.Respuesta)

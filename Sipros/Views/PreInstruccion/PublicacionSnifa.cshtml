@@ -206,7 +206,7 @@
         });
 
         $('#mSeleccionDenuncias').on('hidden.bs.modal', function() {
-            publicar();
+            desmarcarTabla('listaDenunciasAPublicar');
         });
 
         function validarNumero() {
@@ -250,24 +250,28 @@
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
 
-            var denunciasEnCurso = @(denunciasEnCurso.Count());
-
-            if (denunciasEnCurso > 1) {
-                $('#mSeleccionDenuncias').modal();
-            } else {
-                publicar();
+            if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
+                if ($('#tblDocumento').length) {
+                    if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
+                        modalGeneric('Confirmación',
+                            '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "publicar();");
+                    } else {
+                        publicar();
+                    }
+                } else {
+                    publicar();
+                }
             }
         });
 
         function publicar() {
-            if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
-                if ($('#tblDocumento').length) {
-                    if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
-                        modalGeneric('Confirmación', '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "$('#frmPublicacionSnifa').submit();");
-                    } else
-                        $('#frmPublicacionSnifa').submit();
-                } else
-                    $('#frmPublicacionSnifa').submit();
+            var denunciasEnCurso = @(denunciasEnCurso.Count());
+
+            if (denunciasEnCurso > 1) {
+                $('#mSeleccionDenuncias').modal();
+
+            } else {
+                $('#frmPublicacionSnifa').submit();
             }
         }
 
