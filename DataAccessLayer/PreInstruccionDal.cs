@@ -745,6 +745,7 @@ namespace DataAccessLayer
                             Tipo = Xml.GetValorElemento(i, "Tipo"),
                             Expediente = Xml.GetValorElemento(i, "Expediente"),
                             Nombre = Xml.GetValorElemento(i, "Nombre"),
+                            EstadoId = Convert.ToInt32(Xml.GetValorElemento(i, "EstadoId")),
                             Estado = Xml.GetValorElemento(i, "Estado"),
                             FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")),
                             Instrumento = Xml.GetValorElemento(i, "Instrumento"),

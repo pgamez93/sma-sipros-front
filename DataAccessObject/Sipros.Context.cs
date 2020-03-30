@@ -189,15 +189,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<Nullable<int>>("SPS_NumeroExpediente", tipoParameter, añoParameter);
         }
     
-        public virtual ObjectResult<string> SPS_PreInstruccion(Nullable<int> preInstruccionId)
-        {
-            var preInstruccionIdParameter = preInstruccionId.HasValue ?
-                new ObjectParameter("PreInstruccionId", preInstruccionId) :
-                new ObjectParameter("PreInstruccionId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_PreInstruccion", preInstruccionIdParameter);
-        }
-    
         public virtual ObjectResult<SPS_NotificacionUsuario_Result> SPS_NotificacionUsuario(Nullable<int> usuarioId)
         {
             var usuarioIdParameter = usuarioId.HasValue ?
@@ -302,11 +293,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_AntecedenteProcesoFiscalizacion_Result>("SPS_AntecedenteProcesoFiscalizacion", buscadorParameter);
         }
     
-        public virtual ObjectResult<SPS_ProcesoFiscalizacionNoAsignado_Result> SPS_ProcesoFiscalizacionNoAsignado()
-        {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionNoAsignado_Result>("SPS_ProcesoFiscalizacionNoAsignado");
-        }
-    
         public virtual ObjectResult<SPI_PreInstruccionMasivo_Result> SPI_PreInstruccionMasivo(Nullable<int> instructorId, Nullable<int> suplenteId, Nullable<int> tecnicoId, string procesosFiscalizacion, Nullable<int> usuarioId)
         {
             var instructorIdParameter = instructorId.HasValue ?
@@ -363,15 +349,6 @@ namespace DataAccessObject
                 new ObjectParameter("expediente", typeof(string));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarProcesoFiscalizacion", nombreParameter, regionesParameter, comunasParameter, fechaInicioParameter, fechaTerminoParameter, estadoParameter, expedienteParameter);
-        }
-    
-        public virtual ObjectResult<string> SPS_PreInstruccionLiviano(Nullable<int> preInstruccionId)
-        {
-            var preInstruccionIdParameter = preInstruccionId.HasValue ?
-                new ObjectParameter("PreInstruccionId", preInstruccionId) :
-                new ObjectParameter("PreInstruccionId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_PreInstruccionLiviano", preInstruccionIdParameter);
         }
     
         public virtual ObjectResult<string> SPS_ProcesoSancionLiviano(Nullable<int> procesoSancionId)
@@ -763,6 +740,29 @@ namespace DataAccessObject
                 new ObjectParameter("buscador", typeof(string));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_AntecedenteReporteSeguimiento_Result>("SPS_AntecedenteReporteSeguimiento", buscadorParameter);
+        }
+    
+        public virtual ObjectResult<SPS_ProcesoFiscalizacionNoAsignado_Result> SPS_ProcesoFiscalizacionNoAsignado()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_ProcesoFiscalizacionNoAsignado_Result>("SPS_ProcesoFiscalizacionNoAsignado");
+        }
+    
+        public virtual ObjectResult<string> SPS_PreInstruccion(Nullable<int> preInstruccionId)
+        {
+            var preInstruccionIdParameter = preInstruccionId.HasValue ?
+                new ObjectParameter("PreInstruccionId", preInstruccionId) :
+                new ObjectParameter("PreInstruccionId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_PreInstruccion", preInstruccionIdParameter);
+        }
+    
+        public virtual ObjectResult<string> SPS_PreInstruccionLiviano(Nullable<int> preInstruccionId)
+        {
+            var preInstruccionIdParameter = preInstruccionId.HasValue ?
+                new ObjectParameter("PreInstruccionId", preInstruccionId) :
+                new ObjectParameter("PreInstruccionId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_PreInstruccionLiviano", preInstruccionIdParameter);
         }
     }
 }
