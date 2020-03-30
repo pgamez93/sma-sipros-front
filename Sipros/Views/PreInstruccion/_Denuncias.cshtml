@@ -18,7 +18,7 @@
                                 <div class="panel-body">
                                     <div class="row">
 
-                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <table id="listaDenunciasAPublicar" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
@@ -27,6 +27,8 @@
                                                     <th>Fecha Ingreso</th>
                                                     <th>Estado Denuncia</th>
                                                     <th>Detalle</th>
+                                                    <th>Selección</th>
+                                                    <th>Selección</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -40,6 +42,22 @@
                                                         <td data-label="Estado Denuncia">@item.Estado</td>
                                                         <td data-label="Link">
                                                             <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                        </td>
+                                                        <td>
+                                                            <div class="checkbox">
+                                                                <label>
+                                                                    <input id="chk_@item.AntecedenteId" name="chk_@item.AntecedenteId" value="@item.AntecedenteId" type="checkbox">
+                                                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                                </label>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="radio">
+                                                                <label>
+                                                                    <input id="rdo_@item.AntecedenteId" name="rdoDenuncia" type="radio" value="@item.AntecedenteId">
+                                                                    <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                                </label>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                     contadorDenuncia++;
@@ -56,6 +74,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-default" onclick="seleccionarDenunciasAPublicar()"><i class="fa fa-check" aria-hidden="true"></i> Aceptar</button>
             </div>
         </div>
     </div>
@@ -63,8 +82,17 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
-
+        
     });
+
+    function seleccionarDenunciasAPublicar() {
+
+        var denunciasIdRdo = recorrerTabla('listaDenunciasAPublicar', 'radio', 'rdo_');
+        var denunciasIdChk = recorrerTabla('listaDenunciasAPublicar', 'checkbox', 'chk_');
+
+        console.log(denunciasIdChk);
+        console.log(denunciasIdRdo);
+    }
 </script>
 
 
