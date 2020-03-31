@@ -31,6 +31,7 @@ namespace DataAccessObject
         public Nullable<double> MontoUta { get; set; }
         public bool EstadoRegistroId { get; set; }
         public int UsuarioId { get; set; }
+        public bool Vigente { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ModeloSancionPersona> ModeloSancionPersona { get; set; }
