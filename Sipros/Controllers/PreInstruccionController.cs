@@ -5272,7 +5272,7 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "Se debe incorporar el detalle de la devolución definitiva.";
                 return proceso;
             }
-            if (string.IsNullOrEmpty(formCollection["ddlTipoArchivo"])) // Se valida el detalle de la devolución definitiva.
+            if (string.IsNullOrEmpty(formCollection["ddlTipoArchivo"])) // Se valida el tipo de archivo.
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                 proceso.Mensaje = "Se debe seleccionar un tipo de archivo.";
