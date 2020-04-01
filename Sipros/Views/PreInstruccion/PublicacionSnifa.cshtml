@@ -1,6 +1,7 @@
 ﻿@using DataTransferObject.Model;
 @using Logica.Models.Enum;
 @model DatoPreInstruccion
+@using LibreriaBaseSma.Base;
 
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
@@ -63,9 +64,11 @@
                                                 {
                                                     <h4>Resolución de archivo</h4>
                                                     <div class="form-group">
-                                                        @Html.Label("ddlTipoArchivo", "Tipo Archivo", new { @class = "col-sm-5 control-label" })
-                                                        <div class="col-sm-7">
-                                                            tipos de archivo (Select)
+                                                        @Html.Label("ddlTipoArchivo", "Tipo Archivo", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8" >
+                                                            <select class="form-control" id="ddlTipoArchivo">
+                                                              <option value="0">Seleccionar</option>
+                                                            </select>
                                                         </div>
                                                     </div>
                                                 }
@@ -247,10 +250,19 @@
                 return true;
             }
         }
+
+        function validarTipoArchivo() {
+            if ($('#ddlTipoArchivo').val() <= 0) {
+                mostrarVentanaInformacion("Debe seleccionar un tipo de archivo.");
+                return false;
+            } else {
+                return true;
+            }
+
+        }
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
-
-            if (validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
+            if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
                 if ($('#tblDocumento').length) {
                     if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
                         modalGeneric('Confirmación',
@@ -292,5 +304,35 @@
         $('#frmPublicacionSnifa').submit(function () {
             abrirCargando();
         });
+
+        selectTipoDocumento();
     });
+
+    var urlTipoArchivo = '@Functions.ObtenerValorAppSettings("TipoArchivo")';
+    function selectTipoDocumento() {
+        $.ajax({
+            url: urlTipoArchivo,
+            type: 'GET',
+            data: {},
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (data.status == 200) {
+                    $.each(data.data, function (i, item) {
+                        $('#ddlTipoArchivo').append($('<option>', {
+                            value: item.tipoArchivoId,
+                            text: item.nombre
+                        }));
+                    });
+                } else {
+                    mostrarVentanaError(data.Mensaje);
+                }
+            },
+            error: function (e) {
+                mostrarVentanaError("Ha ocurrido un error al listar los tipos de archivos. Si el problema persiste, contactar a DGI.");
+            }
+        });
+
+        
+    }
 </script>
