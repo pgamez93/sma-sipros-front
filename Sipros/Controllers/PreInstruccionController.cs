@@ -1249,7 +1249,8 @@ namespace Sipros.Controllers
                
                 foreach (var denuncia in denuncias)  // Por cada denuncia verifico si existe un PF asociado
                 {
-                    IEnumerable<Int32> listaProcesos = new List<int> { 2090 };  // obtengo listado de PF asociadas a la denuncia ws rest-siden -> ObtenerProcesoFiscalizacionByDenuncia
+
+                    List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("procesoFiscalizacionPorDenuncia")+denuncia+ "/procesoFiscalizacion");
                     foreach (var id in listaProcesos)
                     {
                         if (preInstruccionAntecedente.Exists(hdnPreInstruccion, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, id)) // si el proceso de fiscalizacion se encuentra asociado a una preinstruccion

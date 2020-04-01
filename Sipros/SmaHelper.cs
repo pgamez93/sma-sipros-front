@@ -20,11 +20,17 @@ using AutenticacionSma.Models.ViewModel;
 using DataTransferObject.General;
 using LibreriaBaseSma.Clases;
 using LibreriaBaseSma.InstrumentoService;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace Sipros
 {
     public class SmaHelper
     {
+
+        private static readonly HttpClient client = new HttpClient();
         #region Métodos
         /// <summary>
         /// Función que valida si el usuario posee un perfil determinado.
@@ -1033,6 +1039,66 @@ namespace Sipros
                 return resultado;
             }
             catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo GET.
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme.</param>
+        /// /// <param name="token">Token del servicio (opcional).</param>
+        /// <returns></returns>
+        public static async Task<dynamic> ConsumeGetRestService<T>(string uri, string token = "")
+        {
+            try
+            {
+                client.DefaultRequestHeaders.Accept.Clear();
+                if (!string.IsNullOrEmpty(token))
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var strGet = client.GetStringAsync(uri);
+                var msgGet = await strGet;
+                if (string.IsNullOrEmpty(msgGet))
+                    return null;
+                dynamic data = JObject.Parse(msgGet);
+                if (data.data != null)
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                else
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+            }
+            catch (HttpRequestException ex)
+            {
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo POST.
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme.</param>
+        /// <param name="requestBody">Parámetros del servicio.</param>
+        /// <returns></returns>
+        public static async Task<dynamic> ConsumePostRestService<T>(string uri, object requestBody)
+        {
+            try
+            {
+                client.DefaultRequestHeaders.Accept.Clear();
+                var response = await client.PostAsJsonAsync(uri, requestBody);
+                var content = await response.Content.ReadAsStringAsync();
+                dynamic data = JObject.Parse(content);
+                if (data.data != null)
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                else
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+            }
+            catch (Exception e)
             {
                 throw;
             }
