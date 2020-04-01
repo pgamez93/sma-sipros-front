@@ -325,6 +325,7 @@
     <Compile Include="Dto\VWS_ListadoReservaExpedienteDto.cs" />
     <Compile Include="General\Comuna.cs" />
     <Compile Include="General\Region.cs" />
+    <Compile Include="General\Response.cs" />
     <Compile Include="General\RespuestaDerivacion.cs" />
     <Compile Include="General\Token.cs" />
     <Compile Include="Model\AccionMeta.cs" />
