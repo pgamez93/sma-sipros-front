@@ -9,14 +9,14 @@ namespace Sipros.Models.Enum
         ObservacionesRespectoFiscalización = 12,
         AsistenciaCorrecciónTempranaConcluida = 14,
         CartaAdvertenciaConcluida = 15,
-        IfaPresentaInformacionIncompletaONoConcluyente = 20,
-        HallazgosNoConstituyenInfraccionesDerivacion = 17,
-        HallazgosNoConstituyenInfraccionesPublicacion = 22,
-        HallazgosNoReunenMeritoParaIniciarSancionatorio = 23,
-        HallazgosNoSonCompetenciaDeLaSma = 21,
-        HallazgosPresentanErroresDeficienciasTecnicas = 19,
-        HallazgosSubsanados = 18,
-        SeEnvioCartaAdvertenciaHallazgosMenorEntidad = 24,
-        SeRequirioCorreccionPreProcedimental = 25
+        HallazgosNoConstituyenInfraccionesDerivacion = 16,
+        HallazgosSubsanados = 17,
+        HallazgosPresentanErroresDeficienciasTecnicas = 18,
+        IfaPresentaInformacionIncompletaONoConcluyente = 19,
+        HallazgosNoSonCompetenciaDeLaSma = 20,
+        HallazgosNoConstituyenInfraccionesPublicacion = 21,
+        HallazgosNoReunenMeritoParaIniciarSancionatorio = 22,
+        SeEnvioCartaAdvertenciaHallazgosMenorEntidad = 23,
+        SeRequirioCorreccionPreProcedimental = 24
     }
 }
