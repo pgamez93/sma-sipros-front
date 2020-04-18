@@ -376,7 +376,14 @@
                                             <div class="form-group">
                                                 <b class="col-sm-4 control-label">Subtipo de Propuesta</b>
                                                 <div class="col-sm-8">
-                                                    @Html.Raw(string.Join("</br>", Model.SubtipoPropuesta.ToList()))
+                                                    @if (Model.SubtipoPropuesta.Any(x => x != null))
+                                                    {
+                                                        @Html.Raw(string.Join("</br>", Model.SubtipoPropuesta.ToList()))
+                                                    }
+                                                    else
+                                                    {
+                                                        @:No Aplica
+                                                    }
                                                 </div>
                                             </div>
                                             <div class="form-group">
