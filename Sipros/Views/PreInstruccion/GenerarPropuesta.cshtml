@@ -99,9 +99,8 @@
                                     items += "<option value='" + subtipoPropuesta.Value + "'>" + subtipoPropuesta.Text + "</option>";
                                 });
                             } else {
-                                items += "<option value='0'>No Aplica</option>";
+                                items += "<option value='0' selected='selected'>No Aplica</option>";
                             }
-
                             $("#ddlSubtipoPropuesta").html(items);
                             $("#ddlSubtipoPropuesta").selectpicker('refresh');
                         } else {
