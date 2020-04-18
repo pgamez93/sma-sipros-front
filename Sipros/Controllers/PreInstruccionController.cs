@@ -27,8 +27,6 @@ using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
 using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
 using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
 
-//using DataTransferObject.Model;
-
 namespace Sipros.Controllers
 {
     /// <summary>
@@ -547,18 +545,12 @@ namespace Sipros.Controllers
                 int tipoPropuestaId = formCollection["ddlTipoPropuesta"].ToString() == string.Empty ? 0 : Convert.ToInt32(formCollection["ddlTipoPropuesta"]);
                 List<int> listSubtipoPropuestaId = formCollection["ddlSubtipoPropuesta"].Split(',').Select(int.Parse).ToList();
                 var detalle = formCollection["txtDetalle"].ToString();
-
                 var proceso = ValidarFormularioPropuesta(preInstruccionId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
-                }
-                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
-                {
-                    TempData["Error"] = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
-                    return View("Error"); // Redirecciona a la página de error.
-                }
+                }                
                 AnularPropuestaSinRespuesta(preInstruccionId); // Se anulan las propuestas sin respuesta asociadas a la pre-instrucción.
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, tipoPropuestaId); // Se genera la notificación a jefatura de la propuesta.
@@ -2420,6 +2412,11 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "No existen registros de la Pre-Instrucción en el sistema.";
                     return proceso;
                 }
+                if (!SmaHelper.ValidarAccesoPreInstruccion(preInstruccionId)) // Se valida que el usuario este asociado al caso.
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
+                }
                 if (tipoPropuestaId == 0) // No existe el tipo de propuesta.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -2492,39 +2489,7 @@ namespace Sipros.Controllers
                     EstadoRegistroId = true // Se asocia el flag de registro activo.
                 };
                 preInstruccionPropuesta = preInstruccionPropuestaRepository.Add(preInstruccionPropuesta); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
-
-                #region RelacionPropuestaPreInstruccionTipo
-                if (!listSubTipoPropuestaId.Any())
-                {
-                    var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
-                    {
-                        PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId,
-                        PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
-                        PreInstruccionSubTipoPropuestaId = (byte?)null,
-                        FechaRegistro = DateTime.Now,
-                        EstadoRegistroId = true,
-                        UsuarioId = SmaSeguridad.UserId
-                    };
-                    relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
-                }
-                else
-                {
-                    foreach (var subTipoPropuestaId in listSubTipoPropuestaId)
-                    {
-                        var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
-                        {
-                            PreInstruccionPropuestaId = preInstruccionPropuesta.PreInstruccionPropuestaId,
-                            PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
-                            PreInstruccionSubTipoPropuestaId = Convert.ToByte(subTipoPropuestaId),
-                            FechaRegistro = DateTime.Now,
-                            EstadoRegistroId = true,
-                            UsuarioId = SmaSeguridad.UserId
-                        };
-                        relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
-                    }
-                }
-                #endregion
-
+                IngresarRelPropuestaPreInstruccionTipo(preInstruccionPropuesta.PreInstruccionPropuestaId, tipoPropuestaId, listSubTipoPropuestaId, SmaSeguridad.UserId);
                 if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
                 {
                     var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
@@ -2539,6 +2504,46 @@ namespace Sipros.Controllers
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar un nuevo registro en la tabla RelPropuestaPreInstruccionTipo.
+        /// </summary>
+        /// <param name="preInstruccionPropuestaId">Identificador de la tabla PreInstruccionPropuesta.</param>
+        /// <param name="tipoPropuestaId">Identificador del tipo de propuesta.</param>
+        /// <param name="listSubTipoPropuestaId">Listado que contiene los identificadores de los tipos de propuestas</param>
+        /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
+        private void IngresarRelPropuestaPreInstruccionTipo(int preInstruccionPropuestaId, int tipoPropuestaId, List<int> listSubTipoPropuestaId, int usuarioId)
+        {
+            if (!listSubTipoPropuestaId.Any() || (listSubTipoPropuestaId.Count == 1 && listSubTipoPropuestaId.First() == 0))
+            {
+                var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
+                {
+                    PreInstruccionPropuestaId = preInstruccionPropuestaId,
+                    PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
+                    PreInstruccionSubTipoPropuestaId = (byte?)null,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistroId = true,
+                    UsuarioId = usuarioId
+                };
+                relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
+            }
+            else
+            {
+                foreach (var subTipoPropuestaId in listSubTipoPropuestaId)
+                {
+                    var relPropuestaPreInstruccionTipoDto = new RelPropuestaPreInstruccionTipoDto
+                    {
+                        PreInstruccionPropuestaId = preInstruccionPropuestaId,
+                        PreInstruccionTipoPropuestaId = Convert.ToByte(tipoPropuestaId),
+                        PreInstruccionSubTipoPropuestaId = Convert.ToByte(subTipoPropuestaId),
+                        FechaRegistro = DateTime.Now,
+                        EstadoRegistroId = true,
+                        UsuarioId = usuarioId
+                    };
+                    relPropuestaPreInstruccionTipoRepository.Add(relPropuestaPreInstruccionTipoDto);
+                }
             }
         }
 
@@ -2755,18 +2760,18 @@ namespace Sipros.Controllers
                 sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
                 sb.Append("<p>Tipo de Propuesta: <b>" + preInstruccionTipoPropuestaRepository.GetById(tipoPropuestaId).GlosaTipoPropuesta + "</b>.</p>");
                 sb.Append("<p>Subtipo de Propuesta:");
-
-                if (!listSubtipoPropuestaId.Any())
+                if (!listSubtipoPropuestaId.Any() || (listSubtipoPropuestaId.Count == 1 && listSubtipoPropuestaId.First() == 0))
                 {
                     sb.Append("<b>No Aplica</b>");
                 }
-
-                foreach (var subtipoPropuestaId in listSubtipoPropuestaId)
+                else
                 {
-                    var glosaSubTipoPropuesta = preInstruccionSubTipoPropuestaRepository.GetById(subtipoPropuestaId).GlosaSubTipoPropuesta;
-                    sb.Append($"<b>{glosaSubTipoPropuesta}</b></br>");
+                    foreach (var subtipoPropuestaId in listSubtipoPropuestaId)
+                    {
+                        var glosaSubTipoPropuesta = preInstruccionSubTipoPropuestaRepository.GetById(subtipoPropuestaId).GlosaSubTipoPropuesta;
+                        sb.Append($"<b>{glosaSubTipoPropuesta}</b></br>");
+                    }
                 }
-
                 sb.Append("</p>");
                 sb.Append("<p>Detalle: <b>" + detalle.Trim() + "</b>.</p>");
                 sb.Append("<p>Para revisar los detalles, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Detalle", "Propuesta", new { id = preInstruccionPropuestaId }) + "'>aquí</a>.</p>");
