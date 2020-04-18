@@ -1550,7 +1550,6 @@
     <Content Include="Views\PreInstruccion\AsignarProcesoFiscalizacion.cshtml" />
     <Content Include="Views\Shared\Success.cshtml" />
     <Content Include="Views\Propuesta\DetallePropuestaDenuncia.cshtml" />
-    <Content Include="Views\Propuesta\RespuestaPropuestaDenuncia.cshtml" />
     <Content Include="Views\ProcesoSancion\AgregarDocumento.cshtml" />
     <Content Include="Views\ProcesoSancion\AsignarEncargado.cshtml" />
     <Content Include="Views\ProcesoSancion\IngresarBitacora.cshtml" />
