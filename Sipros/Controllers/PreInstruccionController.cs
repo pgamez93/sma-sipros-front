@@ -1242,7 +1242,7 @@ namespace Sipros.Controllers
                 foreach (var denuncia in denuncias)  // Por cada denuncia verifico si existe un PF asociado
                 {
 
-                    List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("procesoFiscalizacionPorDenuncia")+denuncia+ "/procesoFiscalizacion");
+                    List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("ProcesoFiscalizacionPorDenuncia")+denuncia+ "/procesoFiscalizacion");
                     foreach (var id in listaProcesos)
                     {
                         if (preInstruccionAntecedente.Exists(hdnPreInstruccion, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, id)) // si el proceso de fiscalizacion se encuentra asociado a una preinstruccion
@@ -1265,6 +1265,13 @@ namespace Sipros.Controllers
 
 
                 await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
+
+                foreach (var denuncia in denuncias)
+                {
+                    //Aquí va la copia del archivo
+                    //Aqui va el registro del archivo
+                    //await SmaHelper.ArchivarDenuncia(denuncia, 0, SmaSeguridad.UserId);
+                }
 
                 var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
@@ -5392,7 +5399,6 @@ namespace Sipros.Controllers
             var listadoProcesosFiscalizacionDisponiblesId = ObtenerProcesoFiscalizacionDisponible(listadoProcesoFiscalizacionId); // Se obtienen los proceso de fiscalización disponibles
             IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesosFiscalizacionDisponiblesId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
             await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesosFiscalizacionDisponiblesId, SmaSeguridad.UserId);
-           
         }
 
         /// <summary>

@@ -872,6 +872,37 @@ namespace Sipros
             }
         }
 
+        public static async Task ArchivarDenuncia(int denunciaId, int tipoArchivoId, int usuarioId)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("ArchivarDenuncia").Replace("{id}", denunciaId.ToString());
+
+                var sendObj = new
+                {
+                    TipoArchivoId = tipoArchivoId,
+                    UsuarioId = usuarioId
+                };
+
+                var respuesta = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
+
+
+                //if (respuesta is bool)
+                //{
+                //    if (!respuesta)
+                //        throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                //}
+                //else
+                //{
+                //    throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                //}
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+            }
+        }
+
         /// <summary>
         /// Función que retorna obtiene el texto dentro uno o más tag html del mismo tipo.
         /// </summary>
