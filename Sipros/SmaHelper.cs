@@ -261,9 +261,9 @@ namespace Sipros
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
                 var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
-                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId).GlosaSubTipoPropuesta : null;
+                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId)?.GlosaSubTipoPropuesta : null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw;
             }
@@ -872,7 +872,7 @@ namespace Sipros
             }
         }
 
-        public static async Task ArchivarDenuncia(int denunciaId, int tipoArchivoId, int usuarioId)
+        public static async Task<bool> ArchivarDenuncia(int denunciaId, int tipoArchivoId, int usuarioId)
         {
             try
             {
@@ -884,22 +884,14 @@ namespace Sipros
                     UsuarioId = usuarioId
                 };
 
-                var respuesta = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
+                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(uri, sendObj);
 
-
-                //if (respuesta is bool)
-                //{
-                //    if (!respuesta)
-                //        throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
-                //}
-                //else
-                //{
-                //    throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
-                //}
+                return (response != null && response.Data != null);
             }
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
             }
         }
 
