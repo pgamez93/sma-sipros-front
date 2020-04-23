@@ -1277,7 +1277,7 @@ namespace Sipros.Controllers
                     {
                         foreach (var tipoArchivoId in tipoArchivo)
                         {
-							CopiarArchivoDenunciaEnSiden(denuncia, preInstruccionDocumentoDto, tipoArchivoId);
+							await CopiarArchivoDenunciaEnSiden(denuncia, preInstruccionDocumentoDto, tipoArchivoId);
                             await SmaHelper.ArchivarDenuncia(denuncia, tipoArchivoId, SmaSeguridad.UserId);
                         }
                     }
@@ -1300,10 +1300,11 @@ namespace Sipros.Controllers
         /// <summary>
         /// Metodo que copia un documento en Expediente de Denuncia Siden.
         /// </summary>
-        private void CopiarArchivoDenunciaEnSiden(int denuncia, PreInstruccionDocumentoDto preInstruccionDocumentoDto, int tipoArchivo)
+        private async Task<bool> CopiarArchivoDenunciaEnSiden(int denuncia, PreInstruccionDocumentoDto preInstruccionDocumentoDto, int tipoArchivo)
         {
             try
             {
+                
                 // 1 Copiar documento en la denuncia siden
 
                 var copyObj = new
@@ -1315,8 +1316,7 @@ namespace Sipros.Controllers
 
                 };
 
-                var responseCopyObject = Functions.ConsumePostRestService<Boolean>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
-
+                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
                 // 2 Registrar documento en siden 
 
                 var documentoSiden = new
@@ -1337,7 +1337,9 @@ namespace Sipros.Controllers
                     usuarioId = SmaSeguridad.UserId
                 };
 
-                Functions.ConsumePostRestService<Boolean>(Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden"), documentoSiden);
+                response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden"), documentoSiden);
+
+                return true;
             }
             catch (Exception ex)
             {
