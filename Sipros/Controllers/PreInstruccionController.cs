@@ -1304,15 +1304,15 @@ namespace Sipros.Controllers
         {
             try
             {
-                
-                // 1 Copiar documento en la denuncia siden
 
+                // 1 Copiar documento en la denuncia siden
+                string fileName = preInstruccionDocumentoDto.InternalFileName + ".zip";
                 var copyObj = new
                 {
                     fromBucketName = Functions.ObtenerValorAppSettings("MinioSipros"),
-                    fromObjectName = Functions.ObtenerValorAppSettings("MinioSiprosRepoPreInstruccion") + "/" + preInstruccionDocumentoDto.PreInstruccionId + "/" + preInstruccionDocumentoDto.InternalFileName,
+                    fromObjectName = Functions.ObtenerValorAppSettings("MinioSiprosRepoPreInstruccion") + "/" + preInstruccionDocumentoDto.PreInstruccionId + "/" + fileName,
                     destBucketName = Functions.ObtenerValorAppSettings("MinioSiden"),
-                    destObjectName = Functions.ObtenerValorAppSettings("MinioSidenRepoDenuncia") + "/" + denuncia + "/" + preInstruccionDocumentoDto.InternalFileName,
+                    destObjectName = Functions.ObtenerValorAppSettings("MinioSidenRepoDenuncia") + "/" + denuncia + "/" + fileName,
 
                 };
 
