@@ -1317,7 +1317,7 @@ namespace Sipros.Controllers
                 };
 
 
-                var response = await SmaHelper.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
+                var response = await SmaHelper.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioCopyObjectAsync"), copyObj);
                 // await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
                 // 2 Registrar documento en siden 
 
