@@ -1316,9 +1316,7 @@ namespace Sipros.Controllers
 
                 };
 
-
-                var response = await SmaHelper.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioCopyObjectAsync"), copyObj);
-                // await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
+                await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioCopyObjectAsync"), copyObj);
                 // 2 Registrar documento en siden 
 
                 var documentoSiden = new
@@ -1339,7 +1337,7 @@ namespace Sipros.Controllers
                     usuarioId = SmaSeguridad.UserId
                 };
 
-                response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden"), documentoSiden);
+                await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden"), documentoSiden);
 
                 return true;
             }
