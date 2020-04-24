@@ -1310,13 +1310,15 @@ namespace Sipros.Controllers
                 var copyObj = new
                 {
                     fromBucketName = Functions.ObtenerValorAppSettings("MinioSipros"),
-                    fromObjectName = Functions.ObtenerValorAppSettings("MinioSiprosRepoPreInstruccion") + "/" + preInstruccionDocumentoDto.PreInstruccionId + "/" + fileName,
+                    fromObjectName = Functions.ObtenerValorAppSettings("MinioSiprosRepoPreInstruccion")+"/"+preInstruccionDocumentoDto.PreInstruccionId + "/" + fileName,
                     destBucketName = Functions.ObtenerValorAppSettings("MinioSiden"),
                     destObjectName = Functions.ObtenerValorAppSettings("MinioSidenRepoDenuncia") + "/" + denuncia + "/" + fileName,
 
                 };
 
-                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
+
+                var response = await SmaHelper.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
+                // await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioUploadFile"), copyObj);
                 // 2 Registrar documento en siden 
 
                 var documentoSiden = new
