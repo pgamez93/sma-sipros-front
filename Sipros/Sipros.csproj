@@ -481,6 +481,8 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccion.cs" />
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Services\IModeloSancionService.cs" />
+    <Compile Include="Services\ModeloSancionService.cs" />
     <Compile Include="Models\Repository\RSisfa.cs" />
     <Compile Include="Models\Repository\RSpdc.cs" />
     <Compile Include="Models\Repository\RUniversal.cs" />

@@ -4,6 +4,13 @@ using System.Collections.Generic;
 
 namespace DataTransferObject.Model
 {
+    [XmlRoot("ModelosSancionatorios")]
+    public class ModelosSancionatorios
+    {
+        [XmlElement("ModeloSancion")]
+        public List<ModeloSancion> ModeloSancion { get; set; }
+    }
+
     [XmlRoot("ModeloSancion")]
     public class ModeloSancion
     {
@@ -11,7 +18,7 @@ namespace DataTransferObject.Model
         public int ModeloSancionId { get; set; }
 
         [XmlElement("Version")]
-        public int Version { get; set; }
+        public byte Version { get; set; }
 
         [XmlElement("FechaRegistro")]
         public DateTime FechaRegistro { get; set; }
