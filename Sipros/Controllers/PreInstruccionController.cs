@@ -1237,12 +1237,11 @@ namespace Sipros.Controllers
                 }
                 var tipoDevolucionMotivo = ObtenerTipoDevolucionMotivoByPreInstruccionId(hdnPreInstruccion);
 
-                #region Publica los Procesos  Fiscalizacion asociadas a las denuncias de una Preinstruccion
-               
+                #region Publica los Procesos Fiscalizacion asociadas a las denuncias de una Preinstruccion
+
                 foreach (var denuncia in denuncias)  // Por cada denuncia verifico si existe un PF asociado
                 {
-
-                    List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("procesoFiscalizacionPorDenuncia")+denuncia+ "/procesoFiscalizacion");
+                    List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("ProcesoFiscalizacionPorDenuncia") + denuncia + "/procesoFiscalizacion");
                     foreach (var id in listaProcesos)
                     {
                         if (preInstruccionAntecedente.Exists(hdnPreInstruccion, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, id)) // si el proceso de fiscalizacion se encuentra asociado a una preinstruccion
@@ -1258,13 +1257,32 @@ namespace Sipros.Controllers
                     var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(hdnPreInstruccion);
                     var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId);
                     foreach (var item in listadoPreInstruccion)
+                    {
                         PreInstruccionPublicacionEnSnifa(item.PreInstruccionId, tipoDevolucionMotivo, formCollection, flDocumento);
+                    }
                 }
                 else
+                {
                     PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
-
+                }
 
                 await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
+
+                if (denuncias.Any())
+                {
+                    var tipoArchivo = formCollection["ddlTipoArchivo"].Split(',').Select(int.Parse).ToList();
+
+                    foreach (var denuncia in denuncias)
+                    {
+                        //Aquí va la copia del archivo
+                        //Aqui va el registro del archivo
+
+                        foreach (var tipoArchivoId in tipoArchivo)
+                        {
+                            await SmaHelper.ArchivarDenuncia(denuncia, tipoArchivoId, SmaSeguridad.UserId);
+                        }
+                    }
+                }
 
                 var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
@@ -5215,7 +5233,10 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                 return proceso;
             }
-            if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Publicacion) // Se valida la última propuesta.
+
+            var tipoPropuestaPreInstruccionId = SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId);
+
+            if (tipoPropuestaPreInstruccionId != (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva && tipoPropuestaPreInstruccionId != (byte)EnumPreInstruccionTipoPropuesta.Publicacion) // Se valida la última propuesta.
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                 proceso.Mensaje = "No existen registros de una propuesta de publicación en SNIFA aprobada asociada a la pre-instrucción.";
@@ -5392,7 +5413,6 @@ namespace Sipros.Controllers
             var listadoProcesosFiscalizacionDisponiblesId = ObtenerProcesoFiscalizacionDisponible(listadoProcesoFiscalizacionId); // Se obtienen los proceso de fiscalización disponibles
             IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesosFiscalizacionDisponiblesId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
             await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesosFiscalizacionDisponiblesId, SmaSeguridad.UserId);
-           
         }
 
         /// <summary>

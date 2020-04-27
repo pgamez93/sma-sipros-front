@@ -261,9 +261,9 @@ namespace Sipros
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
                 var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
-                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId).GlosaSubTipoPropuesta : null;
+                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId)?.GlosaSubTipoPropuesta : null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw;
             }
@@ -869,6 +869,29 @@ namespace Sipros
                 {
                     ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 }
+            }
+        }
+
+        public static async Task<bool> ArchivarDenuncia(int denunciaId, int tipoArchivoId, int usuarioId)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("ArchivarDenuncia").Replace("{id}", denunciaId.ToString());
+
+                var sendObj = new
+                {
+                    TipoArchivoId = tipoArchivoId,
+                    UsuarioId = usuarioId
+                };
+
+                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(uri, sendObj);
+
+                return (response != null && response.Data != null);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
             }
         }
 
