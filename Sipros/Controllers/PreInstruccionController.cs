@@ -1283,8 +1283,23 @@ namespace Sipros.Controllers
                     }
 
                 }
+                // Evaluar estado preinstruccion
+                var preInstruccionValidacion = ValidacionEstadoPreInstruccion(hdnPreInstruccion);
+                byte preInstruccionEstadoId = 0;
+                if (preInstruccionValidacion)
+                {
+                    // En curso 
+                    preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso;
+                }
+                else
+                {
+                    // publicado en snifa
+                    preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.PublicadoEnSnifa;
+                }
 
-                var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
+                ActualizarPreInstruccion(hdnPreInstruccion, preInstruccionEstadoId, DateTime.Now);
+
+            var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
                     _preInstruccionService.PublicarDocumentosPreInstruccion(documentoId.ToList(), SmaSeguridad.UserId);
                 GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
@@ -1296,6 +1311,33 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+
+        /// <summary>
+        /// Metodo que valida si una preInstruccion tiene una denuncia en curso.
+        /// </summary>
+        /// <param name="preInstruccionId"></param>
+        /// <returns></returns>
+        private Boolean ValidacionEstadoPreInstruccion(int preInstruccionId)
+        {
+            try
+            {
+                var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+                var antecedentesEnCurso = false;
+                foreach (var item in resumen.Antecedentes)
+                {
+                    if (EnumAntecedenteEstado.Disponible.Equals(item.EstadoId) && EnumEstadoProcesoFiscalizacion.DerivadoSancion.Equals(item.EstadoId))
+                    {
+                        antecedentesEnCurso = true;
+                    }
+                }
+                return antecedentesEnCurso;
+            }catch(Exception ex)
+            {
+                throw;
+            }
+        }
+            
 
         /// <summary>
         /// Metodo que copia un documento en Expediente de Denuncia Siden.
