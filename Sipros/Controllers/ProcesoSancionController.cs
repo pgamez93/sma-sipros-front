@@ -4,6 +4,7 @@ using System.Web;
 using System.Linq;
 using System.Text;
 using System.Web.Mvc;
+using Sipros.Services;
 using iTextSharp.text;
 using AutenticacionSma;
 using Sipros.Models.Enum;
@@ -49,6 +50,13 @@ namespace Sipros.Controllers
         private IProcesoSancionTipoNotificacion procesoSancionTipoNotificacion = new RProcesoSancionTipoNotificacion();
 
         #endregion
+
+        private readonly IModeloSancionService _modeloSancionService;
+
+        public ProcesoSancionController(IModeloSancionService modeloSancionService)
+        {
+            this._modeloSancionService = modeloSancionService;
+        }
 
         #region ActionResult
         /// <summary>
@@ -119,7 +127,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador del procedimiento sancionatorio.</param>
         /// <returns></returns>
-        public ActionResult Ficha(int id = 0)
+        public async Task<ActionResult> Ficha(int id = 0)
         {
             try
             {
@@ -135,7 +143,7 @@ namespace Sipros.Controllers
                 var preInstruccionId = relProcesoSancionPreInstruccionRepository.GetPreInstruccionId(id); // Se obtiene un identificador de pre-instrucción asociada al proceso sancionatorio.
                 ViewBag.PreInstruccion = preInstruccionRepository.ResumenCompleto(preInstruccionId); // Se obtiene el resumen de la pre-instrucción asociada al proceso sancionatorio.
                 ViewBag.HistorialPropuestas = preInstruccionPropuestaRepository.FetchAllByPreInstruccionId(preInstruccionId); // Se obtiene un listado del historial de propuestas de la pre-instrucción.
-                ViewBag.ModeloSancionatorio = modeloSancionRepository.Resumen(id); // Se obtiene el modelo sancionatorio asociado al proceso sancionatorio.
+                ViewBag.ModeloSancionatorio = await _modeloSancionService.ModelosSancionatoriosTerminados(id);
                 ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
                 ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id); // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
