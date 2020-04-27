@@ -22,6 +22,7 @@ namespace Sipros
         {
             var container = new UnityContainer();
 
+            container.RegisterType<IModeloSancionService, ModeloSancionService>();
             container.RegisterType<IPreInstruccionService, PreInstruccionService>();
 
             container.RegisterType<IPreInstruccion, RPreInstruccion>();
