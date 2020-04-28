@@ -1230,7 +1230,7 @@ namespace Sipros.Controllers
                 var denunciasId = formCollection["hdnDenunciaId"].Trim();
                 List<int> denuncias = string.IsNullOrEmpty(denunciasId) ? new List<int>() : denunciasId.Split(',').Select(int.Parse).ToList();
                 List<int> listaProcesosAsociadosPreInstruccion = new List<int>();
-
+                
                 var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
                 if (!proceso.Respuesta)
                 {
@@ -1283,6 +1283,7 @@ namespace Sipros.Controllers
                     }
 
                 }
+                
                 // Evaluar estado preinstruccion
                 var preInstruccionValidacion = ValidacionEstadoPreInstruccion(hdnPreInstruccion);
                 byte preInstruccionEstadoId = 0;
@@ -1328,7 +1329,7 @@ namespace Sipros.Controllers
                 var antecedentesEnCurso = false;
                 foreach (var item in resumen.Antecedentes)
                 {
-                    if ( (item.Estado.Equals("DEN") && (int) EnumAntecedenteEstado.Disponible  == item.EstadoId ) || (item.Estado.Equals("DFZ") &&(int)EnumEstadoProcesoFiscalizacion.DerivadoSancion == item.EstadoId))
+                    if ( (item.Tipo.Equals("DEN") && (int) EnumAntecedenteEstado.Disponible  == item.EstadoId ) || (item.Tipo.Equals("DFZ") &&(int)EnumEstadoProcesoFiscalizacion.DerivadoSancion == item.EstadoId))
                     {
                         antecedentesEnCurso = true;
                     }
