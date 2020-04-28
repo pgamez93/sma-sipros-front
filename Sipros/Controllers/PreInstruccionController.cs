@@ -1326,7 +1326,7 @@ namespace Sipros.Controllers
                 var antecedentesEnCurso = false;
                 foreach (var item in resumen.Antecedentes)
                 {
-                    if (EnumAntecedenteEstado.Disponible.Equals(item.EstadoId) && EnumEstadoProcesoFiscalizacion.DerivadoSancion.Equals(item.EstadoId))
+                    if ( (item.Estado.Equals("DEN") && (int) EnumAntecedenteEstado.Disponible  == item.EstadoId ) || (item.Estado.Equals("DFZ") &&(int)EnumEstadoProcesoFiscalizacion.DerivadoSancion == item.EstadoId))
                     {
                         antecedentesEnCurso = true;
                     }
