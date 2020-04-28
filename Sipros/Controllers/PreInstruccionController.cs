@@ -1286,18 +1286,20 @@ namespace Sipros.Controllers
                 // Evaluar estado preinstruccion
                 var preInstruccionValidacion = ValidacionEstadoPreInstruccion(hdnPreInstruccion);
                 byte preInstruccionEstadoId = 0;
+                bool procesoPublico = false;
                 if (preInstruccionValidacion)
                 {
                     // En curso 
                     preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso;
+                    procesoPublico = false;
                 }
                 else
                 {
                     // publicado en snifa
                     preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.PublicadoEnSnifa;
+                    procesoPublico = true;
                 }
-
-                ActualizarPreInstruccion(hdnPreInstruccion, preInstruccionEstadoId, DateTime.Now);
+                _preInstruccionService.ActualizarPreInstruccion(hdnPreInstruccion, preInstruccionEstadoId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId, procesoPublico);
 
             var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
