@@ -329,13 +329,13 @@
                                                                                     </div>
                                                                                 </div>
                                                                                 break;
-                                                                                @*case 16:
+                                                                            @* case 16:
                                                                                 <div id="divCuerpoReceptor" class="form-group">
                                                                                     @Html.Label("ddlCuerpoReceptor", "Área Silvestre", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                     </div>
                                                                                 </div>
-                                                                                break;*@
+                                                                                break; *@
                                                                         }
                                                                     }
                                                                     else
@@ -361,7 +361,7 @@
                                                                             }
                                                                         </div>
                                                                     </div>
-                                                                    <div id="divDetalleSancion" class="form-group" style="@(item.Sancion.SancionId == null || (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? "display: none;" : string.Empty)">
+                                                                    <div id="divDetalleSancion" class="form-group" style="@(item.Sancion == null || (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta) ? "display: none;" : string.Empty)">
                                                                         @Html.Label("txtDetalleSancion", "Detalle de la Sanción", new { @class = "col-sm-4 control-label" })
                                                                         <div class="col-sm-8">
                                                                             @if (item.Sancion != null && item.Sancion.SancionId != null)
@@ -476,7 +476,7 @@
                                                                                                 else
                                                                                                 {
                                                                                                     @Html.DropDownList("ddlCategoriaAfectacion", new SelectList(ViewBag.ListadoCategoriaAfectacion, "CategoriaAfectacionId", "GlosaCategoriaAfectacion"), "-", new { @class = "form-control" })
-                                                                                                }                                                                                                
+                                                                                                }
                                                                                             }
                                                                                             else
                                                                                             {
@@ -691,22 +691,22 @@
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtIrrepConductaAnterior", "Irrep. Conducta Anterior", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtIrrepConductaAnterior", "Irrep. Conducta Anterior", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.Sancion != null && item.Sancion.SancionId != null)
                                                                                         {
-                                                                                            if (item.Sancion.SancionId != (byte) EnumSancion.Absolución)
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución)
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") : "0")"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="@(item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior != null ? (item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") : "0")" />
                                                                                             }
                                                                                             else
                                                                                             {
-                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly"/>
+                                                                                                <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0" readonly="readonly" />
                                                                                             }
                                                                                         }
                                                                                         else
                                                                                         {
-                                                                                            <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0"/>
+                                                                                            <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0" />
                                                                                         }
                                                                                     </div>
                                                                                 </div>
@@ -893,13 +893,13 @@
                                                         <div class="padding-25">
                                                             <table id="tblTamanoEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                                 <thead>
-                                                                <tr>
-                                                                    <th>#</th>
-                                                                    <th>RUT Titular</th>
-                                                                    <th>Nombre Titular</th>
-                                                                    <th>Tamaño Empresa</th>
-                                                                    <th>Factor de Tamaño Económico (%)</th>
-                                                                </tr>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>RUT Titular</th>
+                                                                        <th>Nombre Titular</th>
+                                                                        <th>Tamaño Empresa</th>
+                                                                        <th>Factor de Tamaño Económico (%)</th>
+                                                                    </tr>
                                                                 </thead>
                                                                 <tbody>
                                                                     @foreach (Persona item in Model.Personas.Persona)
@@ -966,12 +966,12 @@
                                                                         }
                                                                         else
                                                                         {
-                                                                            @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new {@class = "form-control", @readonly = "readonly"})
+                                                                            @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new { @class = "form-control", @readonly = "readonly" })
                                                                         }
                                                                     }
                                                                     else
                                                                     {
-                                                                        @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new {@class = "form-control"})
+                                                                        @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new { @class = "form-control" })
                                                                     }
                                                                 </td>
                                                                 @if (item.Sancion != null && item.Sancion.SancionId != null)
@@ -1152,8 +1152,8 @@
                                                     <li class="active"><a href="#costo-evitado" data-toggle="pill">Costo Evitado</a></li>
                                                     <li><a href="#costo-retrasado" data-toggle="pill">Costo Retrasado</a></li>
                                                     <li><a href="#ganancia-anticipada" data-toggle="pill">Ganancia Ilicita Anticipada</a></li>
-                                                    <li><a href="#ganancia-adicional" data-toggle="pill">Ganancia Ilicita Adicional</a></li>													
-													<li><a href="#total-beneficio-economico" data-toggle="pill">Total Beneficio Económico</a></li>													
+                                                    <li><a href="#ganancia-adicional" data-toggle="pill">Ganancia Ilicita Adicional</a></li>
+                                                    <li><a href="#total-beneficio-economico" data-toggle="pill">Total Beneficio Económico</a></li>
                                                     <li><a href="#tasa-descuento" data-toggle="pill">Tasa de Descuento</a></li>
                                                 </ul>
                                                 <div class="tab-content col-md-10" style="border: 0; padding-top: 0;">
@@ -1181,7 +1181,7 @@
                                                                         <div class="row padding-25">
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMotivoCostoEvitado", "Motivo", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMotivoCostoEvitado", "Motivo", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1210,7 +1210,7 @@
                                                                             </div>
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMultaCostoEvitado", "Costo Evitado (UTA)", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMultaCostoEvitado", "Costo Evitado (UTA)", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1267,7 +1267,7 @@
                                                                         <div class="row padding-25">
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMotivoCostoRetrasado", "Motivo", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMotivoCostoRetrasado", "Motivo", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1296,7 +1296,7 @@
                                                                             </div>
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMultaCostoRetrasado", "Costo Retrasado (UTA)", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMultaCostoRetrasado", "Costo Retrasado (UTA)", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1353,7 +1353,7 @@
                                                                         <div class="row padding-25">
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMotivoGananciaAnticipada", "Motivo", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMotivoGananciaAnticipada", "Motivo", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1382,7 +1382,7 @@
                                                                             </div>
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMultaGananciaAnticipada", "Ganancia Ilicita Anticipada (UTA)", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMultaGananciaAnticipada", "Ganancia Ilicita Anticipada (UTA)", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1439,7 +1439,7 @@
                                                                         <div class="row padding-25">
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMotivoGananciaAdicional", "Motivo", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMotivoGananciaAdicional", "Motivo", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1468,7 +1468,7 @@
                                                                             </div>
                                                                             <div class="col-md-6">
                                                                                 <div class="form-group">
-                                                                                    @Html.Label("txtMultaGananciaAdicional", "Ganancia Ilicita Adicional (UTA)", new {@class = "col-sm-4 control-label"})
+                                                                                    @Html.Label("txtMultaGananciaAdicional", "Ganancia Ilicita Adicional (UTA)", new { @class = "col-sm-4 control-label" })
                                                                                     <div class="col-sm-8">
                                                                                         @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
                                                                                         {
@@ -1501,8 +1501,8 @@
                                                             }
                                                         </div>
                                                     </div>
-													<div class="tab-pane" id="total-beneficio-economico">
-														<div class="padding-25">
+                                                    <div class="tab-pane" id="total-beneficio-economico">
+                                                        <div class="padding-25">
                                                             <table id="tblTotalBeneficioEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                                 <thead>
                                                                     <tr>
@@ -1519,33 +1519,33 @@
                                                                             <td data-label="Descripción">@item.Detalle</td>
                                                                             <td data-label="Beneficio Económico (UTA)">
                                                                                 @if (item.BeneficioEconomico != null && item.BeneficioEconomico.BeneficioEconomicoCategoria != null)
-																				{
-																					if (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
-																					{
-																						if (item.BeneficioEconomico.MontoUta != null)
-																						{
-																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.MontoUta.Value.ToString("##.###")" />
-																						}
-																						else
-																						{
-																							<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
-																						}
-																					}
-																					else
-																					{
-																						<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
-																					}
-																				}
-																				else
-																				{
-																					<input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
-																				}
+                                                                                {
+                                                                                    if (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                    {
+                                                                                        if (item.BeneficioEconomico.MontoUta != null)
+                                                                                        {
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" value="@item.BeneficioEconomico.MontoUta.Value.ToString("##.###")" />
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
+                                                                                        }
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
+                                                                                    }
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <input type="text" class="form-control numerico" id="txtMultaBeneficioEconomico" name="txtMultaBeneficioEconomico" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
+                                                                                }
                                                                             </td>
                                                                         </tr>
                                                                     }
                                                                 </tbody>
                                                             </table>
-                                                        </div>                                                        
+                                                        </div>
                                                     </div>
                                                     <div class="tab-pane" id="tasa-descuento">
                                                         <div class="padding-25">
@@ -1592,81 +1592,81 @@
                                             {
                                                 <table id="tblIncumplimientoPdc" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th style="width: 20%">Hecho Infraccional</th>
-                                                        <th>Autodenuncia</th>
-                                                        <th>ID Acción</th>
-                                                        <th style="width: 20%">Acciones</th>
-                                                        <th>% Cumplimiento por Acción</th>
-                                                        <th>Peso relativo</th>
-                                                        <th>Nivel de Cumplimiento del Programa</th>
-                                                        <th>Sanción Original</th>
-                                                        <th>Sanción Final</th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th style="width: 20%">Hecho Infraccional</th>
+                                                            <th>Autodenuncia</th>
+                                                            <th>ID Acción</th>
+                                                            <th style="width: 20%">Acciones</th>
+                                                            <th>% Cumplimiento por Acción</th>
+                                                            <th>Peso relativo</th>
+                                                            <th>Nivel de Cumplimiento del Programa</th>
+                                                            <th>Sanción Original</th>
+                                                            <th>Sanción Final</th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-														@foreach (Hecho item in Model.Infracciones.Hecho)
+                                                        @foreach (Hecho item in Model.Infracciones.Hecho)
                                                         {
                                                             int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
                                                             <tr id="row_@item.Numero">
                                                                 <td rowspan="@accionMetaCount" data-label="#">
                                                                     @item.Numero
-                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount"/>
+                                                                    <input type="hidden" id="hdnAccionMetaCantidad" name="hdnAccionMetaCantidad" value="@accionMetaCount" />
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Hecho Infraccional">@item.Detalle</td>
                                                                 <td rowspan="@accionMetaCount" data-label="Autodenuncia">
                                                                     @if (item.ProgramaCumplimiento != null)
-																	{
-																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text", item.ProgramaCumplimiento.TipoIncumplimientoPdc.TipoIncumplimientoPdcId), "-", new {@class = "form-control"})
-																	}
-																	else
-																	{
-																		@Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new {@class = "form-control"})
-																	}
+                                                                    {
+                                                                        @Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text", item.ProgramaCumplimiento.TipoIncumplimientoPdc.TipoIncumplimientoPdcId), "-", new { @class = "form-control" })
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @Html.DropDownList("ddlIncumplimientoPdc", new SelectList(ViewBag.ListadoTipoIncumplimientoPdc, "Value", "Text"), "-", new { @class = "form-control" })
+                                                                    }
                                                                 </td>
                                                                 <td data-label="ID Acción">
                                                                     @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-																	{
-																		var accionMetaId = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault();
-																		@listadoAccionMeta.Where(l => l.accionMetaId == accionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
-																		<input type="hidden" name="hdnAccionMetaId" value="@accionMetaId"/>
-																	}
-																	else
-																	{
-																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
-																		<input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()"/>
-																	}
+                                                                    {
+                                                                        var accionMetaId = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault();
+                                                                        @listadoAccionMeta.Where(l => l.accionMetaId == accionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                        <input type="hidden" name="hdnAccionMetaId" value="@accionMetaId" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                        <input type="hidden" name="hdnAccionMetaId" value="@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionMetaId).FirstOrDefault()" />
+                                                                    }
                                                                 </td>
                                                                 <td data-label="Acciones">
-																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-																	{
-																		@listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault()
-																	}
-																	else
-																	{
-																		@listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
-																	}
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                    {
+                                                                        @listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                    }
                                                                 </td>
                                                                 <td data-label="% Cumplimiento por acción">
                                                                     @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-																	{
-																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")"/>
-																	}
-																	else
-																	{
-																		<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
-																	}
+                                                                    {
+                                                                        <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####")" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                    }
                                                                 </td>
                                                                 <td data-label="Peso Relativo">
-																	@if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-																	{
-																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")"/>
-																	}
-																	else
-																	{
-																		<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
-																	}
+                                                                    @if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                    {
+                                                                        <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####")" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                    }
                                                                 </td>
                                                                 <td rowspan="@accionMetaCount" data-label="Nivel de Cumplimiento del Programa">
                                                                     <input type="text" class="form-control numerico" id="txtPctCumplimientoPdc" name="txtPctCumplimientoPdc" onkeypress="return vnrodecimalchile(event)" value="@(item.ProgramaCumplimiento != null ? item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") : "0")" readonly="readonly" />
@@ -1676,50 +1676,50 @@
                                                             </tr>
                                                             if (accionMetaCount > 1)
                                                             {
-																if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-																{
-																	var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
-																	for (var i = 1; i < accionMetaCount; i++)
-																	{
-																		<tr>
-																			<td data-label="ID Acción">
-																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
-																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].AccionMetaId"/>
-																			</td>
-																			<td data-label="Acciones">
-																				@listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
-																			</td>
-																			<td data-label="% Cumplimiento por acción">
+                                                                if (item.ProgramaCumplimiento != null && item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                {
+                                                                    var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+                                                                    for (var i = 1; i < accionMetaCount; i++)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="ID Acción">
+                                                                                @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                                <input type="hidden" name="hdnAccionMetaId" value="@lam[i].AccionMetaId" />
+                                                                            </td>
+                                                                            <td data-label="Acciones">
+                                                                                @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                            </td>
+                                                                            <td data-label="% Cumplimiento por acción">
                                                                                 <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PctCumplimientoAccion.ToString("0.#####")" />
-																			</td>
-																			<td data-label="Peso Relativo">
+                                                                            </td>
+                                                                            <td data-label="Peso Relativo">
                                                                                 <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="@lam[i].PesoRelativo.ToString("0.#####")" />
-																			</td>
-																		</tr>
-																	}
-																}
-																else
-																{
-																	var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
-																	for (var i = 1; i < accionMetaCount; i++)
-																	{
-																		<tr>
-																			<td data-label="ID Acción">
-																				@lam[i].numeroIdentificador
-																				<input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId"/>
-																			</td>
-																			<td data-label="Acciones">
-																				@lam[i].accionYmeta
-																			</td>
-																			<td data-label="% Cumplimiento por acción">
-																				<input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
-																			</td>
-																			<td data-label="Peso Relativo">
-																				<input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0"/>
-																			</td>
-																		</tr>
-																	}
-																}
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    var lam = listadoAccionMeta.Where(l => l.hechoId == item.ProcesoSancionHechoId).ToList();
+                                                                    for (var i = 1; i < accionMetaCount; i++)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="ID Acción">
+                                                                                @lam[i].numeroIdentificador
+                                                                                <input type="hidden" name="hdnAccionMetaId" value="@lam[i].accionMetaId" />
+                                                                            </td>
+                                                                            <td data-label="Acciones">
+                                                                                @lam[i].accionYmeta
+                                                                            </td>
+                                                                            <td data-label="% Cumplimiento por acción">
+                                                                                <input type="text" class="form-control numerico" id="txtPctCumplimientoAccion" name="txtPctCumplimientoAccion" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                            </td>
+                                                                            <td data-label="Peso Relativo">
+                                                                                <input type="text" class="form-control numerico" id="txtPesoRelativo" name="txtPesoRelativo" numHecho="@item.Numero" onkeypress="return vnrodecimalchile(event)" value="0" />
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                }
                                                             }
                                                         }
                                                     </tbody>
@@ -1728,12 +1728,12 @@
                                             else
                                             {
                                                 <div class="row">
-													<div class="col-sm-12">
-														<div class="alert alert-info">
-															No se detectan acciones y metas asociados a los hechos infringidos en el sistema de PDC.
-														</div>
-													</div>
-												</div>
+                                                    <div class="col-sm-12">
+                                                        <div class="alert alert-info">
+                                                            No se detectan acciones y metas asociados a los hechos infringidos en el sistema de PDC.
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             }
                                             <div class="row">
                                                 <div class="col-sm-12">
@@ -1817,7 +1817,7 @@
                                                                             else
                                                                             {
                                                                                 @:No Aplica
-								                                            }
+                                                                            }
                                                                         </td>
                                                                     </tr>
                                                                 }
@@ -1890,24 +1890,24 @@
                                                     <h4>Factor de Incremento</h4>
                                                     <table id="tblResumenFactorIncremento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                         <thead>
-                                                        <tr>
-                                                            <th style="width: 10%;">Hecho #</th>
-                                                            <th style="width: 20%;">Conducta Anterior Negativa</th>
-                                                            <th style="width: 25%;">Falta de Cooperación</th>
-                                                            <th style="width: 15%;">Intencionalidad</th>
-                                                            <th style="width: 15%;">Otros Incrementos</th>
-                                                            <th style="width: 15%;">Total</th>
-                                                        </tr>
+                                                            <tr>
+                                                                <th style="width: 10%;">Hecho #</th>
+                                                                <th style="width: 20%;">Conducta Anterior Negativa</th>
+                                                                <th style="width: 25%;">Falta de Cooperación</th>
+                                                                <th style="width: 15%;">Intencionalidad</th>
+                                                                <th style="width: 15%;">Otros Incrementos</th>
+                                                                <th style="width: 15%;">Total</th>
+                                                            </tr>
                                                         </thead>
                                                         <tbody>
-                                                        <tr>
-                                                            <td data-label="Hecho #"></td>
-                                                            <td data-label="Conducta Anterior Negativa"></td>
-                                                            <td data-label="Falta de Cooperación"></td>
-                                                            <td data-label="Intencionalidad"></td>
-                                                            <td data-label="Otros Incrementos"></td>
-                                                            <td data-label="Total"></td>
-                                                        </tr>
+                                                            <tr>
+                                                                <td data-label="Hecho #"></td>
+                                                                <td data-label="Conducta Anterior Negativa"></td>
+                                                                <td data-label="Falta de Cooperación"></td>
+                                                                <td data-label="Intencionalidad"></td>
+                                                                <td data-label="Otros Incrementos"></td>
+                                                                <td data-label="Total"></td>
+                                                            </tr>
                                                         </tbody>
                                                     </table>
                                                     <h4>Factor de Tamaño Económico</h4>
@@ -1977,18 +1977,18 @@
                                                                 <h4>Ganancia Ilicita Anticipada</h4>
                                                                 <table id="tblResumenGananciaAnticipada" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                                     <thead>
-                                                                    <tr>
-                                                                        <th>Hecho #</th>
-                                                                        <th>Motivo</th>
-                                                                        <th>Ganancia Ilicita Anticipada (UTA)</th>
-                                                                    </tr>
+                                                                        <tr>
+                                                                            <th>Hecho #</th>
+                                                                            <th>Motivo</th>
+                                                                            <th>Ganancia Ilicita Anticipada (UTA)</th>
+                                                                        </tr>
                                                                     </thead>
                                                                     <tbody>
-                                                                    <tr>
-                                                                        <td data-label="Hecho #"></td>
-                                                                        <td data-label="Motivo"></td>
-                                                                        <td data-label="Ganancia Ilicita Anticipada (UTA)"></td>
-                                                                    </tr>
+                                                                        <tr>
+                                                                            <td data-label="Hecho #"></td>
+                                                                            <td data-label="Motivo"></td>
+                                                                            <td data-label="Ganancia Ilicita Anticipada (UTA)"></td>
+                                                                        </tr>
                                                                     </tbody>
                                                                 </table>
                                                             </div>
@@ -2076,8 +2076,8 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
-                                                <button class="btn btn-default pull-right" style="margin-left: 10px;" type="submit" name="btnSubmit" value="finalizar"><i class="fa fa-check-circle"></i> Guardar y Finalizar</button>
-                                                <button class="btn btn-default pull-right" type="submit" name="btnSubmit" value="guardar"><i class="fa fa-floppy-o"></i> Guardar</button>
+                                                <button class="btn btn-default pull-right" style="margin-left: 10px;" type="button" name="btnSubmit" value="finalizar"><i class="fa fa-check-circle"></i> Guardar y Finalizar</button>
+                                                <button class="btn btn-default pull-right" type="button" name="btnSubmit" value="guardar"><i class="fa fa-floppy-o"></i> Guardar</button>
                                                 <div class="top-buffer">&nbsp;</div>
                                             </div>
                                         </div>
@@ -2135,15 +2135,15 @@
                     </div>
                 </div>
                 <div id="divCuerpoReceptor" style="display: none;" class="form-group">
-                    @Html.Label("ddlCuerpoReceptor", "Cuerpo Receptor", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("ddlCuerpoReceptor", "Cuerpo Receptor", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
                         <select name="ddlCuerpoReceptor" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-selected-text-format="count > 2"></select>
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("ddlSancion", "Sanción Aplicada", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("ddlSancion", "Sanción Aplicada", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        @Html.DropDownList("ddlSancion", new SelectList(ViewBag.ListadoSancion, "SancionId", "GlosaSancion"), "-", new {@class = "form-control"})
+                        @Html.DropDownList("ddlSancion", new SelectList(ViewBag.ListadoSancion, "SancionId", "GlosaSancion"), "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div id="divDetalleSancion" class="form-group" style="display: none;">
@@ -2186,35 +2186,35 @@
         <div class="row padding-25">
             <div class="col-md-5">
                 <div class="form-group">
-                    @Html.Label("ddlCategoriaAfectacion", "Categoría de Afectación", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("ddlCategoriaAfectacion", "Categoría de Afectación", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        @Html.DropDownList("ddlCategoriaAfectacion", new SelectList(ViewBag.ListadoCategoriaAfectacion, "CategoriaAfectacionId", "GlosaCategoriaAfectacion"), "-", new {@class = "form-control"})
+                        @Html.DropDownList("ddlCategoriaAfectacion", new SelectList(ViewBag.ListadoCategoriaAfectacion, "CategoriaAfectacionId", "GlosaCategoriaAfectacion"), "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtPuntajeSeriedad", "Puntaje de Seriedad", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtPuntajeSeriedad", "Puntaje de Seriedad", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)"/>
+                        <input type="text" class="form-control numerico" name="txtPuntajeSeriedad" onkeypress="return vnrodecimalchile(event)" />
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtValorSeriedad", "Valor de Seriedad", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtValorSeriedad", "Valor de Seriedad", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtValorSeriedad" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" name="txtValorSeriedad" readonly="readonly" />
                     </div>
                 </div>
             </div>
             <div class="col-md-7">
                 <div class="form-group">
-                    @Html.Label("ddlCircunstanciaValorSeriedad", "Circunstancia que configuran el Valor de Seriedad", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("ddlCircunstanciaValorSeriedad", "Circunstancia que configuran el Valor de Seriedad", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        @Html.DropDownList("ddlCircunstanciaValorSeriedad_", new MultiSelectList(ViewBag.ListadoCircunstanciaValorSeriedad, "CircunstanciaValorSeriedadId", "GlosaCircunstanciaValorSeriedad"), null, new {@data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 1"})
+                        @Html.DropDownList("ddlCircunstanciaValorSeriedad_", new MultiSelectList(ViewBag.ListadoCircunstanciaValorSeriedad, "CircunstanciaValorSeriedadId", "GlosaCircunstanciaValorSeriedad"), null, new { @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 1" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtFundamentacion", "Fundamentación", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtFundamentacion", "Fundamentación", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        @Html.TextArea("txtFundamentacion", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                        @Html.TextArea("txtFundamentacion", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
                     </div>
                 </div>
             </div>
@@ -2259,9 +2259,9 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtIrrepConductaAnterior", "Irrep. Conducta Anterior", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtIrrepConductaAnterior", "Irrep. Conducta Anterior", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0"/>
+                        <input type="text" class="form-control numerico" name="txtIrrepConductaAnterior" onkeypress="return vnrodecimalchile(event)" value="0" />
                     </div>
                 </div>
                 <div class="form-group">
@@ -2329,33 +2329,33 @@
 </div>
 <table class="template5">
     <tbody>
-    <tr>
-        <td data-label="#"></td>
-        <td data-label="Descripción"></td>
-        <td data-label="Efecto">
-            @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new {@class = "form-control"})
-        </td>
-        <td data-label="Costo Evitado">
-            <div class="checkbox disabled">
-                <label><input type="checkbox" name="chbCostoEvitado" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
-            </div>
-        </td>
-        <td data-label="Costo Retrasado">
-            <div class="checkbox disabled">
-                <label><input type="checkbox" name="chbCostoRetrasado" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
-            </div>
-        </td>
-        <td data-label="Ganancia Ilicita Anticipada">
-            <div class="checkbox disabled">
-                <label><input type="checkbox" name="chbGananciaIlicitaAnticipada" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
-            </div>
-        </td>
-        <td data-label="Ganancia Ilicita Adicional">
-            <div class="checkbox disabled">
-                <label><input type="checkbox" name="chbGananciaIlicitaAdicional" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
-            </div>
-        </td>
-    </tr>
+        <tr>
+            <td data-label="#"></td>
+            <td data-label="Descripción"></td>
+            <td data-label="Efecto">
+                @Html.DropDownList("ddlBeneficioEconomico", new SelectList(ViewBag.ListadoCategoriaBeneficioEconomico, "BeneficioEconomicoCategoriaId", "GlosaCategoria"), "-", new { @class = "form-control" })
+            </td>
+            <td data-label="Costo Evitado">
+                <div class="checkbox disabled">
+                    <label><input type="checkbox" name="chbCostoEvitado" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
+                </div>
+            </td>
+            <td data-label="Costo Retrasado">
+                <div class="checkbox disabled">
+                    <label><input type="checkbox" name="chbCostoRetrasado" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
+                </div>
+            </td>
+            <td data-label="Ganancia Ilicita Anticipada">
+                <div class="checkbox disabled">
+                    <label><input type="checkbox" name="chbGananciaIlicitaAnticipada" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
+                </div>
+            </td>
+            <td data-label="Ganancia Ilicita Adicional">
+                <div class="checkbox disabled">
+                    <label><input type="checkbox" name="chbGananciaIlicitaAdicional" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
+                </div>
+            </td>
+        </tr>
     </tbody>
 </table>
 <div class="panel panel-default template-costo-evitado">
@@ -2368,17 +2368,17 @@
         <div class="row padding-25">
             <div class="col-md-6">
                 <div class="form-group">
-                    @Html.Label("txtMotivoCostoEvitado", "Motivo", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtMotivoCostoEvitado", "Motivo", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        @Html.TextArea("txtMotivoCostoEvitado", null, new {rows = "6", @class = "form-control", @readonly = "readonly", @placeholder = "Ingresar datos"})
+                        @Html.TextArea("txtMotivoCostoEvitado", null, new { rows = "6", @class = "form-control", @readonly = "readonly", @placeholder = "Ingresar datos" })
                     </div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
-                    @Html.Label("txtMultaCostoEvitado", "Beneficio Económico (UTA)", new {@class = "col-sm-4 control-label"})
+                    @Html.Label("txtMultaCostoEvitado", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaCostoEvitado" name="txtMultaCostoEvitado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                     </div>
                 </div>
             </div>
@@ -2405,7 +2405,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaCostoRetrasado", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaCostoRetrasado" name="txtMultaCostoRetrasado" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                     </div>
                 </div>
             </div>
@@ -2432,7 +2432,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaGananciaAnticipada", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaGananciaAnticipada" name="txtMultaGananciaAnticipada" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                     </div>
                 </div>
             </div>
@@ -2459,7 +2459,7 @@
                 <div class="form-group">
                     @Html.Label("txtMultaGananciaAdicional", "Beneficio Económico (UTA)", new { @class = "col-sm-4 control-label" })
                     <div class="col-sm-8">
-                        <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly"/>
+                        <input type="text" class="form-control numerico" id="txtMultaGananciaAdicional" name="txtMultaGananciaAdicional" onkeypress="return vnrodecimalchile(event)" readonly="readonly" />
                     </div>
                 </div>
             </div>
@@ -2473,6 +2473,9 @@
 }
 
 <script type="text/javascript">
+    var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
+    var expedienteSancion = '@Model.ProcesoSancion.Expediente';
+    var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion", new { id = Model.ProcesoSancion.ProcesoSancionId})';
     function actualizarResumenInfraccion() {
         var html = "", instrumentoHtml = "", cuerpoHtml = "";
         $('#tblResumenHecho tbody').empty();
@@ -2499,19 +2502,211 @@
         });
         $('#tblResumenHecho tbody').append(html);
     }
+    function finishForm(valueButton){
+        var resp = false;
+        if (valueButton === "finalizar") {
+            resp = true;
+        }
+        return resp;
+    }
+    function sancionAplicable($ddlSancion) {
+        if ($ddlSancion.val() !== "6") {
+            return true;
+        } else {
+            return false;
+        }
+    }
+    function returnArrayValueMultiSelect($input){
+        var data = [];
+        if ($input !== null && $input.val() !== null){
+            data = $input.val().map(Number);
+        }
+        return data;
+    }
+    function buildJsonPersona(){
+        var data = [], countPersona = $('#tblTitular > tbody > tr').length;
+        $('#tblTitular tbody tr').each(function (i, row) {
+            var personaId = $(row).attr('id');
+            data.push({
+                'personaId': personaId,
+                'sectorPersonaId': $(row).find('#ddlSectorPersona option:selected').val(),
+                'tipoPersonaTamanoId': $(row).find('#ddlTipoPersonaTamano option:selected').val(),
+                'factorTamanoEconomico': $('#tblTamanoEconomico tbody tr#' + personaId).find("input[name='txtFactorTamanoEconomico']").val().replace(",", "."),
+                'tasaDescuento': $('#tblTasaDescuento tbody tr#' + personaId).find("input[name='txtTasaDescuento']").val().replace(",", "."),
+                'actividadEconomicaId': returnArrayValueMultiSelect($(row).find("select[name^='ddlActividadEconomica_']"))
+            });
+        });
+        return data;
+    }
+    function buildJsonFactorDisminucion(numHecho, $ddlSancion){
+        var data = {};
+        if (sancionAplicable($ddlSancion)){
+            data = {
+                'cooperacionEficaz': $('#tab-fd-' + numHecho).find('input[name="txtCooperacionEficaz"]').val().replace(',', '.'),
+                'medidaCorrectiva': $('#tab-fd-' + numHecho).find('input[name="txtMedidaCorrectiva"]').val().replace(',', '.'),
+                'autodenuncia': $('#tab-fd-' + numHecho).find('input[name="txtAutodenuncia"]').val().replace(',', '.'),
+                'irrepConductaAnterior': $('#tab-fd-' + numHecho).find('input[name="txtIrrepConductaAnterior"]').val().replace(',', '.'),
+                'gradoParticipacion': $('#tab-fd-' + numHecho).find('input[name="txtGradoParticipacion"]').val().replace(',', '.'),
+                'otrosDisminucion': $('#tab-fd-' + numHecho).find('input[name="txtOtroDisminucion"]').val().replace(',', '.')
+            };
+        }
+        return data;
+    }
+    function buildJsonFactorIncremento(numHecho, $ddlSancion){
+        var data = {};
+        if (sancionAplicable($ddlSancion)){
+            data = {
+                'conductaAnteriorNegativa': $('#tab-fi-' + numHecho).find('input[name="txtConductaAnteriorNegativa"]').val().replace(',', '.'),
+                'obstaculizacionProcedimiento': $('#tab-fi-' + numHecho).find('input[name="txtObstaculizacionProcedimiento"]').val().replace(',', '.'),
+                'intencionalidad': $('#tab-fi-' + numHecho).find('input[name="txtIntencionalidad"]').val().replace(',', '.'),
+                'otrosIncremento': $('#tab-fi-' + numHecho).find('input[name="txtOtroIncremento"]').val().replace(',', '.')
+            };
+        }
+        return data;
+    }
+    function buildJsonComponenteAfectacion(numHecho, $ddlSancion){
+        var data = {};
+        if (sancionAplicable($ddlSancion)){
+            data = {
+                'categoriaAfectacionId': $('#tab-vs-' + numHecho).find('#ddlCategoriaAfectacion option:selected').val(),
+                'puntajeSeriedad': $('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'),
+                'fundamentacion': $('#tab-vs-' + numHecho).find('textarea[name="txtFundamentacion"]').val(),
+                'circunstanciaValorSeriedad': returnArrayValueMultiSelect($('#tab-vs-' + numHecho).find("select[name^='ddlCircunstanciaValorSeriedad_']")),
+                'factorDisminucion': buildJsonFactorDisminucion(numHecho, $ddlSancion),
+                'factorIncremento': buildJsonFactorIncremento(numHecho, $ddlSancion)
+            };
+        }
+        return data;
+    }
+    function buildJsonBeneficioEconomico(numHecho, $ddlSancion){
+        var data = {};
+        if (sancionAplicable($ddlSancion)){
+            var $row = $('#tblBeneficioEconomico tbody tr:eq(' + (numHecho - 1) + ')');
+            data = {
+                'beneficioEconomicoCategoriaId': $row.find('#ddlBeneficioEconomico option:selected').val(),
+                'montoUta': $('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val() !== "" ? $('#tbe-' + numHecho).find('input[name="txtMultaBeneficioEconomico"]').val().replace(',', '.') : 0,
+                'costoEvitado': {
+                    'existe': $("input[name='chbCostoEvitado_" + numHecho + "']").is(":checked"),
+                    'motivo': $('#tab-ce-' + numHecho).find('textarea[name="txtMotivoCostoEvitado"]').val(),
+                    'montoUta': $('#tab-ce-' + numHecho).find('input[name="txtMultaCostoEvitado"]').val() !== "" ? $('#tab-ce-' + numHecho).find('input[name="txtMultaCostoEvitado"]').val().replace(',', '.') : 0
+                },
+                'costoRetrasado': {
+                    'existe': $("input[name='chbCostoRetrasado_" + numHecho + "']").is(":checked"),
+                    'motivo': $('#tab-cr-' + numHecho).find('textarea[name="txtMotivoCostoRetrasado"]').val(),
+                    'montoUta': $('#tab-cr-' + numHecho).find('input[name="txtMultaCostoRetrasado"]').val() !== "" ? $('#tab-cr-' + numHecho).find('input[name="txtMultaCostoRetrasado"]').val().replace(',', '.') : 0
+                },
+                'gananciaAnticipada': {
+                    'existe': $("input[name='chbGananciaIlicitaAnticipada_" + numHecho + "']").is(":checked"),
+                    'motivo': $('#tab-ga-' + numHecho).find('textarea[name="txtMotivoGananciaAnticipada"]').val(),
+                    'montoUta': $('#tab-ga-' + numHecho).find('input[name="txtMultaGananciaAnticipada"]').val() !== "" ? $('#tab-ga-' + numHecho).find('input[name="txtMultaGananciaAnticipada"]').val().replace(',', '.') : 0
+                },
+                'gananciaAdicional': {
+                    'existe': $("input[name='chbGananciaIlicitaAdicional_" + numHecho + "']").is(":checked"),
+                    'motivo': $('#tab-gia-' + numHecho).find('textarea[name="txtMotivoGananciaAdicional"]').val(),
+                    'montoUta': $('#tab-gia-' + numHecho).find('input[name="txtMultaGananciaAdicional"]').val() !== "" ? $('#tab-gia-' + numHecho).find('input[name="txtMultaGananciaAdicional"]').val().replace(',', '.') : 0
+                }
+            };
+        }
+        return data;
+    }
+    function buildJsonProgramaCumplimiento(numHecho, $ddlSancion){
+        var data = {};
+        if (sancionAplicable($ddlSancion) && $('#tblIncumplimientoPdc tbody tr').length){
+            console.log('tiene incumplimiento');
+            /*$row = $('#tblIncumplimientoPdc tbody tr#' + );
+                data = {
+                'tipoIncumplimientoPdcId': $row.find('#ddlIncumplimientoPdc option:selected').val(),
+                'pctNivelCumplimiento': $row.,
+                'accionMetaPdc': []
+            }; */
+            /*
+            "accionMetaPdc": [
+                {
+                    "accionMetaId": 0,
+                    "pctCumplimientoAccion": 0,
+                    "pesoRelativo": 0
+                }
+                ]
+            */
+        }
+        return data;
+    }
+    function buildJsonHecho(){
+        var data = [], countPersona = $('#tblTitular > tbody > tr').length;
+        $('#accordion .panel.panel-default').each(function (i, row) {
+            var hechoId = $(row).find("input[name='hdnHechoId']").val();
+            var tipoHechoId = $(row).find('#ddlTipoHecho option:selected').val();
+            var $ddlSancion = $(row).find('#ddlSancion option:selected');
+            var instrumento = [];
+            $(row).find("input[name='hdnInstrumentoSmaId']").each(function() {
+                instrumento.push($(this).val());
+            });
+            data.push({
+                'hechoId': hechoId,
+                'procesoSancionHechoId': $(row).find("input[name='hdnProcesoSancionHechoId']").val(),
+                'tipoHechoId': tipoHechoId === undefined ? null : tipoHechoId,
+                'hechoPersonaId': $(row).find("input[name='ddlHechoPersonaId']").val(),
+                'clasificacionInfraccionId': $(row).find('#ddlClasificacion option:selected').val(),
+                'infraccionId': $(row).find('#ddlInfraccion option:selected').val(),
+                'sancionId': $ddlSancion.val(),
+                'numero': $(row).find("input[name='hdnNumero']").val(),
+                'detalle': $(row).find("textarea[name='txtDetalle']").val().trim(),
+                'detalleSancion': $(row).find("textarea[name='txtDetalleSancion']").val().trim(),
+                'instrumentoSmaId': instrumento,
+                'cuerpoReceptorId': returnArrayValueMultiSelect($(row).find("select[name^='ddlCuerpoReceptor']")),
+                'componenteAfectacion': buildJsonComponenteAfectacion((i + 1), $ddlSancion),
+                'beneficioEconomico': buildJsonBeneficioEconomico((i + 1), $ddlSancion),
+                'incumplimientoProgramaCumplimiento': buildJsonProgramaCumplimiento((i + 1), $ddlSancion)
+            });
+        });
+        return data;
+    }
+    function saveChanges(valueButton) {
+        var dataForm = JSON.stringify({
+                'saveAndFinish': finishForm(valueButton),
+                'usuarioId': usuarioId,
+                'personas': buildJsonPersona(),
+                'hechos': buildJsonHecho()
+            });
+        //console.log(dataForm);
+        $.ajax({
+            type: "POST",
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostModeloSancion"))'.replace("{id}", $('#hdnProcesoSancion').val()),
+            data: dataForm,
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (valueButton === "guardar") {
+                    mostrarVentanaInformacion('Se han guardado los cambios satisfactoriamente.');
+                } else if (valueButton === "finalizar") {
+                    setTimeout(function () {
+                        abrirCargando();
+                    }, 50);
+                    window.location.replace(urlFichaProcesoSancion);
+                } else {
+                    mostrarVentanaError("Ha ocurrido un error. Contacte a DGI.")
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+                $('button[name="btnSubmit"]').attr('disabled', true);
+            },
+            complete: function () {
+                cerrarCargando();
+                $('button[name="btnSubmit"]').attr('disabled', false);
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
     $(document).ready(function () {
         var $template = $(".template");
         var urlMateriaReceptor = '@Url.Action("GetMateriaAmbientalReceptorByTipoReceptorId", "Home")';
-        var expedienteSancion = '@Model.ProcesoSancion.Expediente';
         @if (Model.Estado.EstadoId == (byte)EnumModeloSancionEstado.Nuevo) {
             @:actualizarTamanoEconomico();
-        }
-        function sancionAplicable($ddlSancion) {
-            if ($ddlSancion.val() !== "6") {
-                return true;
-            } else {
-                return false;
-            }
         }
         function validarInputPorcentaje($input, valMin, valMax) {
             if ($input.val().length == 0) {
@@ -4348,28 +4543,17 @@
                 actualizarResumenFinal();
             }
         });
-        $('button[type="submit"]').click(function (e) {
+        $('button[name="btnSubmit"]').click(function () {
+            var valueButton = $(this).val();
             if (validarInputTitularMasivo() && validarInputInfraccionMasivo() && validarInputComponenteAfectacionMasivo() && validarInputBeneficioEconomicoMasivo() && validarInputIncumplimientoPdcMasivo()) {
-                switch ($(this).val()) {
-                    case "guardar":
-                        $('#hdnProceso').val('false');
-                        $('.js-loading-bar').modal('show');
-                        break;
-                    case "finalizar":
-                        $('#hdnProceso').val('true');
-                        modalGeneric('Confirmación', '¿Está seguro(a) que desea guardar y finalizar la determinación de la sanción del proceso sancionatorio ' + expedienteSancion + '?', '', "$('#frmDeterminarSancion').submit()");
-                        e.preventDefault();
-                        break;
-                    default:
-                        e.preventDefault();
-                        break;
+                if (valueButton === "guardar") {
+                    saveChanges(valueButton);
+                } else if (valueButton === "finalizar") {
+                    mostrarVentanaConfirmacion("¿Está seguro(a) que desea guardar y finalizar la determinación de la sanción del proceso sancionatorio " + expedienteSancion + "?", "saveChanges('" + valueButton + "')");
+                } else {
+                    mostrarVentanaError("Ha ocurrido un error. Contacte a DGI.")
                 }
-            } else
-                e.preventDefault();
-        });
-        $('#frmDeterminarSancion').submit(function (e) {
-            $('.js-loading-bar').modal('show');
-            $('button[type="submit"]').attr('disabled', true);
+            }
         });
         /***** Fin Resumen *****/
     });

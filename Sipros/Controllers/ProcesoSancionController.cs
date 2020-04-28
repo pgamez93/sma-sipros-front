@@ -31,12 +31,14 @@ namespace Sipros.Controllers
     public class ProcesoSancionController : Controller
     {
         #region Propiedades
+        private readonly ICommonService _commonService;
+        private readonly IModeloSancionService _modeloSancionService;
+        private readonly IProcesoSancionService _procesoSancionService;
+
         private ISpdc servicioSpdc = new RSpdc();
-        private ISancion sancionRepostory = new RSancion();
         private INotificacion notificacionRepository = new RNotificacion();
         private IModeloSancion modeloSancionRepository = new RModeloSancion();
         private IProcesoSancion procesoSancionRepository = new RProcesoSancion();
-        private ICategoriaAfectacion categoriaAfectacionRepository = new RCategoriaAfectacion();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IProcesoSancionHecho procesoSancionHechoRepository = new RProcesoSancionHecho();
         private IProcesoSancionFecha procesoSancionFechaRepository = new RProcesoSancionFecha();
@@ -44,18 +46,15 @@ namespace Sipros.Controllers
         private IProcesoSancionVersion procesoSancionVersionRepository = new RProcesoSancionVersion();
         private IProcesoSancionDocumento procesoSancionDocumentoRepository = new RProcesoSancionDocumento();
         private IProcesoSancionAntecedente procesoSancionAntecedenteRepository = new RProcesoSancionAntecedente();
-        private ICircunstanciaValorSeriedad circunstanciaValorSeriedadRepository = new RCircunstanciaValorSeriedad();
-        private IBeneficioEconomicoCategoria beneficioEconomicoCategoriaRepository = new RBeneficioEconomicoCategoria();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
         private IProcesoSancionTipoNotificacion procesoSancionTipoNotificacion = new RProcesoSancionTipoNotificacion();
-
         #endregion
 
-        private readonly IModeloSancionService _modeloSancionService;
-
-        public ProcesoSancionController(IModeloSancionService modeloSancionService)
+        public ProcesoSancionController(ICommonService commonService, IModeloSancionService modeloSancionService, IProcesoSancionService procesoSancionService)
         {
-            this._modeloSancionService = modeloSancionService;
+            _commonService = commonService;
+            _modeloSancionService = modeloSancionService;
+            _procesoSancionService = procesoSancionService;
         }
 
         #region ActionResult
@@ -148,9 +147,11 @@ namespace Sipros.Controllers
                 ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id); // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
+
                 var modeloSancion = modeloSancionRepository.Get(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
                 ViewBag.ModeloSancionEstadoId = (modeloSancion != null) ? modeloSancion.ModeloSancionEstadoId : (byte?)null; // Se asocia el estado del modelo sancionatorio.
-                ViewBag.ListadoAccionMeta = servicioSpdc.GetAccionMetaByProcesoSancionId(id);
+
+                ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 var fechaNotificacionFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha de notificación de formulación de cargos.
                 ViewBag.FechaNotificacionFdC = fechaNotificacionFdC; // Se asocia la fecha de notificación de formulación de cargos.
                 ViewBag.sltProcesoSancionTipoNotificacion = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
@@ -837,36 +838,32 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
-        public ActionResult DeterminarSancion(int id = 0)
+        public async Task<ActionResult> DeterminarSancion(int id = 0)
         {
             try
             {
-                var proceso = ValidarAccesoDeterminarSancion(id); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
+                var proceso = await ValidarAccesoDeterminarSancion(id);
+                if (!proceso.Respuesta)
                 {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
+                    TempData["Error"] = proceso.Mensaje;
+                    return View("Error");
                 }
-                IModeloSancionTipoIncumplimientoPdc modeloSancionTipoIncumplimientoPdcRepository = new RModeloSancionTipoIncumplimientoPdc();
-                ViewBag.ListadoTipoIncumplimientoPdc = new SelectList(modeloSancionTipoIncumplimientoPdcRepository.FetchAll(), "ModeloSancionTipoIncumplimientoPdcId", "GlosaTipoIncumplimientoPdc");
-                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(id); // Se obtiene la ultima versión del proceso sancionatorio.
-                ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
-                ViewBag.ListadoInfraccion = SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
-                ViewBag.ListadoClasificacion = SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
-                ViewBag.ListadoCategoriaBeneficioEconomico = beneficioEconomicoCategoriaRepository.FetchAll(); // Se obtiene un listado de las categorías del beneficio económico.
-                ViewBag.ListadoSancion = sancionRepostory.FetchAll(); // Se obtiene un listado de las sanciones de la SMA.
-                ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente); // Se genera un dropdownlist de materia ambiental receptor ambiente.
-                ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano); // Se genera un dropdownlist de materia ambiental receptor humano.
-                ViewBag.ListadoSectorPersona = new SelectList(LibreriaBaseSma.Servicios.Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre"); // Se genera un dropdownlist del sector de la persona.
-                ViewBag.ListadoCategoriaAfectacion = categoriaAfectacionRepository.FetchAll(); // Se obtiene un listado de las categorías de afectación.
-                ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica(); // Se genera un dropdownlist de la actividad económica.
-                ViewBag.ListadoTipoPersonaTamano = LibreriaBaseSma.Servicios.Persona.FetchAllTipoPersonaTamano(); // Se genera un dropdownlist del tamaño de persona.
-                ViewBag.ListadoCircunstanciaValorSeriedad = circunstanciaValorSeriedadRepository.FetchAll(); // Se obtiene un listado de las circunstancias que configuran el valor de seriedad.
-                ViewBag.ListadoAccionMeta = servicioSpdc.GetAccionMetaByProcesoSancionId(id);
-                if (modeloSancionRepository.Exists(id, procesoSancionVersion.ProcesoSancionVersionId)) // Existe modelo sancionatorio.
-                    return View(modeloSancionRepository.ResumenCompleto(id, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene un resumen del modelo sancionatorio.
-                else
-                    return View((ModeloSancion)procesoSancionRepository.ResumenCompleto(id)); // Se obtiene un resumen del modelo sancionatorio.
+                var procesoSancionVersion = await _procesoSancionService.GetProcesoSancionVersionByProcesoSancionId(id);
+                ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month);
+                ViewBag.ListadoInfraccion = await SmaHelper.ObtenerInfracciones();
+                ViewBag.ListadoClasificacion = await SmaHelper.ObtenerClasificacionInfraccion();
+                ViewBag.ListadoCategoriaBeneficioEconomico = await _modeloSancionService.BeneficioEconomicoCategoriaFetchAll();
+                ViewBag.ListadoSancion = await _commonService.SancionFetchAll();
+                ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente);
+                ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano);
+                ViewBag.ListadoSectorPersona = new SelectList(LibreriaBaseSma.Servicios.Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre");
+                ViewBag.ListadoCategoriaAfectacion = await _modeloSancionService.CategoriaAfectacionFetchAll();
+                ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica();
+                ViewBag.ListadoTipoPersonaTamano = LibreriaBaseSma.Servicios.Persona.FetchAllTipoPersonaTamano();
+                ViewBag.ListadoCircunstanciaValorSeriedad = await _modeloSancionService.CircunstanciaValorSeriedadFetchAll();
+                ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
+                ViewBag.ListadoTipoIncumplimientoPdc = new SelectList(await _modeloSancionService.ModeloSancionTipoIncumplimientoPdcFetchAll(), "ModeloSancionTipoIncumplimientoPdcId", "GlosaTipoIncumplimientoPdc");
+                return View(await _modeloSancionService.GetResumenModeloSancion(id, procesoSancionVersion.ProcesoSancionVersionId));
             }
             catch (Exception ex)
             {
@@ -5033,47 +5030,39 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
-        private Proceso ValidarAccesoDeterminarSancion(int procesoSancionId)
+        private async Task<Proceso> ValidarAccesoDeterminarSancion(int procesoSancionId)
         {
             try
             {
-                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                if (!procesoSancionRepository.Exists(procesoSancionId)) // No existe el proceso sancionatorio.
+                var proceso = new Proceso { Respuesta = true };
+                if (!procesoSancionRepository.Exists(procesoSancionId))
                 {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Respuesta = false;
                     proceso.Mensaje = "No existen registros de la Proceso Sancionatorio en el sistema.";
                     return proceso;
                 }
-                if (!SmaHelper.ValidarAccesoProcesoSancion(procesoSancionId)) // Se valida que el usuario este asociado al caso.
+                if (!SmaHelper.ValidarAccesoProcesoSancion(procesoSancionId))
                 {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Respuesta = false;
                     proceso.Mensaje = "El usuario no está asignado como encargado del Proceso Sancionatorio, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                var procesoSancion = procesoSancionRepository.GetById(procesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
-                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
-                var modeloSancion = modeloSancionRepository.Get(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
-                if (modeloSancion != null && modeloSancion.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Terminado) // Se valida el estado de termino del modelo sancionatorio.
+                var procesoSancion = procesoSancionRepository.GetById(procesoSancionId);
+                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId);
+                var modeloSancion = await _modeloSancionService.GetResumenModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
+                if (modeloSancion != null && modeloSancion.Estado.EstadoId == (byte)EnumModeloSancionEstado.Terminado)
                 {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Respuesta = false;
                     proceso.Mensaje = "El estado del modelo sancionatorio no es válido para ejecutar la funcionalidad (ya que se encuentra terminado), por lo que no es posible visualizar la página.";
                     return proceso;
                 }
                 var listadoEstadoPosible = new List<byte>() { (byte)EnumProcesoSancionEstado.DictamenPendiente, (byte)EnumProcesoSancionEstado.DictamenProceso, (byte)EnumProcesoSancionEstado.TérminoInvestigación, (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido }; // Se genera un listado de estados que permiten ejecutar dicha funcionalidad.
-                if (modeloSancion == null && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId)) // Se valida el estado del proceso sancionatorio. // TODO: se añaden los estados de fiscalía para los casos viejos que pasaron a fiscalía sin el modelo.
+                if (modeloSancion == null && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId)) // Se valida el estado del proceso sancionatorio.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "El estado del procedimiento sancionatorio no es válido para ejecutar la funcionalidad, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                // TODO: se añade la siguiente condición de la resolución sancionatoria para los casos viejos que pasaron a fiscalía sin el modelo.
-                /*var procesoSancionFecha = procesoSancionFechaRepository.Get(procesoSancionId, (byte) EnumProcesoSancionTipoFecha.Dictamen, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha del dictamen.
-                if (!SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId) && (procesoSancionFecha != null && Convert.ToDateTime(procesoSancionFecha.FechaRegistro) >= new DateTime(2018, 03, 22)))
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El estado del procedimiento sancionatorio no es válido para ejecutar la funcionalidad, por lo que no es posible visualizar la página.";
-                    return proceso;
-                }*/
 
                 /******************************************** Eliminar proximamente ************************************************************/
                 IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona();
