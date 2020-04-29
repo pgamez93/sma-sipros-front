@@ -1230,7 +1230,7 @@ namespace Sipros.Controllers
                 var denunciasId = formCollection["hdnDenunciaId"].Trim();
                 List<int> denuncias = string.IsNullOrEmpty(denunciasId) ? new List<int>() : denunciasId.Split(',').Select(int.Parse).ToList();
                 List<int> listaProcesosAsociadosPreInstruccion = new List<int>();
-
+                
                 var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
                 if (!proceso.Respuesta)
                 {
@@ -1283,8 +1283,26 @@ namespace Sipros.Controllers
                     }
 
                 }
+                
+                // Evaluar estado preinstruccion
+                var preInstruccionValidacion = ValidacionEstadoPreInstruccion(hdnPreInstruccion);
+                byte preInstruccionEstadoId = 0;
+                bool procesoPublico = false;
+                if (preInstruccionValidacion)
+                {
+                    // En curso 
+                    preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso;
+                    procesoPublico = false;
+                }
+                else
+                {
+                    // publicado en snifa
+                    preInstruccionEstadoId = (byte)EnumPreInstruccionEstado.PublicadoEnSnifa;
+                    procesoPublico = true;
+                }
+                _preInstruccionService.ActualizarPreInstruccion(hdnPreInstruccion, preInstruccionEstadoId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId, procesoPublico);
 
-                var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
+            var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
                     _preInstruccionService.PublicarDocumentosPreInstruccion(documentoId.ToList(), SmaSeguridad.UserId);
                 GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
@@ -1296,6 +1314,33 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+
+        /// <summary>
+        /// Metodo que valida si una preInstruccion tiene una denuncia en curso.
+        /// </summary>
+        /// <param name="preInstruccionId"></param>
+        /// <returns></returns>
+        private Boolean ValidacionEstadoPreInstruccion(int preInstruccionId)
+        {
+            try
+            {
+                var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+                var antecedentesEnCurso = false;
+                foreach (var item in resumen.Antecedentes)
+                {
+                    if ( (item.Tipo.Equals("DEN") && (int) EnumAntecedenteEstado.Disponible  == item.EstadoId ) || (item.Tipo.Equals("DFZ") &&(int)EnumEstadoProcesoFiscalizacion.DerivadoSancion == item.EstadoId))
+                    {
+                        antecedentesEnCurso = true;
+                    }
+                }
+                return antecedentesEnCurso;
+            }catch(Exception ex)
+            {
+                throw;
+            }
+        }
+            
 
         /// <summary>
         /// Metodo que copia un documento en Expediente de Denuncia Siden.
