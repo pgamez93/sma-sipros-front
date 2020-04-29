@@ -237,7 +237,14 @@
                                                                 @Html.DropDownList("ddlTipoPersonaTamano", new SelectList(ViewBag.ListadoTipoPersonaTamano, "TipoPersonaTamanoId", "Tamano", item.TipoPersonaTamano.TipoPersonaTamanoId), "-", new { @class = "form-control" })
                                                             </td>
                                                             <td data-label="Actividad Económica">
-                                                                @Html.DropDownGroupList("ddlActividadEconomica_" + contadorTitular, listadoActividadEconomica.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName, Selected = (item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.ActividadEconomicaSubCategoriaId.ToString()).ToList().Contains(m.Value)) }), null, new Dictionary<string, object> { { "class", "selectpicker" }, { "data-live-search", "true" }, { "data-width", "auto" }, { "data-size", "10" }, { "multiple", "multiple" }, { "data-actions-box", "true" }, { "data-selected-text-format", "count > 2" } })
+                                                                @if (item.PersonaActividadEconomica != null)
+                                                                {
+                                                                    @Html.DropDownGroupList("ddlActividadEconomica_" + contadorTitular, listadoActividadEconomica.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName, Selected = (item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.ActividadEconomicaSubCategoriaId.ToString()).ToList().Contains(m.Value)) }), null, new Dictionary<string, object> { { "class", "selectpicker" }, { "data-live-search", "true" }, { "data-width", "auto" }, { "data-size", "10" }, { "multiple", "multiple" }, { "data-actions-box", "true" }, { "data-selected-text-format", "count > 2" } })
+                                                                }
+                                                                else
+                                                                {
+                                                                    @Html.DropDownGroupList("ddlActividadEconomica_" + contadorTitular, listadoActividadEconomica.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName }), null, new Dictionary<string, object> { { "class", "selectpicker" }, { "data-live-search", "true" }, { "data-width", "auto" }, { "data-size", "10" }, { "multiple", "multiple" }, { "data-actions-box", "true" }, { "data-selected-text-format", "count > 2" } })
+                                                                }
                                                             </td>
                                                             <td data-label="Tipología del Infractor">
                                                                 @Html.DropDownList("ddlSectorPersona", new SelectList(ViewBag.ListadoSectorPersona, "Value", "Text", item.SectorPersona.SectorPersonaId), "-", new { @class = "form-control" })
@@ -1765,7 +1772,7 @@
                                                                     <td data-label="Nombre Titular">@item.Nombre</td>
                                                                     <td data-label="Tipo Persona">@item.TipoPersona</td>
                                                                     <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                    <td data-label="Actividad Económica">@((item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
+                                                                    <td data-label="Actividad Económica">@((item.PersonaActividadEconomica != null && item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
                                                                     <td data-label="Tipología del Infractor">@item.SectorPersona.Nombre</td>
                                                                 </tr>
                                                             }
