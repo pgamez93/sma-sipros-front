@@ -1048,8 +1048,8 @@
                                                                                 else
                                                                                 {
                                                                                     <td data-label="Ganancia Ilicita Adicional">
-                                                                                        <div class="checkbox disabled">
-                                                                                            <label><input type="checkbox" name="chbGananciaIlicitaAdicional_@item.Numero" value="1" disabled /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
+                                                                                        <div class="checkbox">
+                                                                                            <label><input type="checkbox" name="chbGananciaIlicitaAdicional_@item.Numero" value="1" /><span class="cr"><i class="cr-icon fa fa-check"></i></span></label>
                                                                                         </div>
                                                                                     </td>
                                                                                 }
@@ -2616,25 +2616,35 @@
         }
         return data;
     }
+    function buildJsonAccionProgramaCumplimiento($row){
+        var data = [], accionMetaCantidad = $row.find("input[name='hdnAccionMetaCantidad']").val();
+        data.push({
+            'accionMetaId': $row.find("input[name='hdnAccionMetaId']").val(),
+            'pctCumplimientoAccion': $row.find("input[name='txtPctCumplimientoAccion']").val().replace(',', '.'),
+            'pesoRelativo': $row.find("input[name='txtPesoRelativo']").val().replace(',', '.')
+        });
+        if (parseInt(accionMetaCantidad) > 1) {
+            var $row = $row.next('tr');
+            for (var j = 1; j < accionMetaCantidad; j++) {
+                data.push({
+                    'accionMetaId': $row.find("input[name='hdnAccionMetaId']").val(),
+                    'pctCumplimientoAccion': $row.find("input[name='txtPctCumplimientoAccion']").val().replace(',', '.'),
+                    'pesoRelativo': $row.find("input[name='txtPesoRelativo']").val().replace(',', '.')
+                });
+                $row = $row.next('tr');
+            }
+        }
+        return data;
+    }
     function buildJsonProgramaCumplimiento(numHecho, $ddlSancion){
-        var data = {};
+        var data = {}, dataMeta = [];
         if (sancionAplicable($ddlSancion) && $('#tblIncumplimientoPdc tbody tr').length){
-            console.log('tiene incumplimiento');
-            /*$row = $('#tblIncumplimientoPdc tbody tr#' + );
-                data = {
+            var $row = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+            data = {
                 'tipoIncumplimientoPdcId': $row.find('#ddlIncumplimientoPdc option:selected').val(),
-                'pctNivelCumplimiento': $row.,
-                'accionMetaPdc': []
-            }; */
-            /*
-            "accionMetaPdc": [
-                {
-                    "accionMetaId": 0,
-                    "pctCumplimientoAccion": 0,
-                    "pesoRelativo": 0
-                }
-                ]
-            */
+                'pctNivelCumplimiento': $row.find('#txtPctCumplimientoPdc').val().replace(',', '.'),
+                'accionMetaPdc': buildJsonAccionProgramaCumplimiento($row)
+            };
         }
         return data;
     }
@@ -2675,8 +2685,7 @@
                 'personas': buildJsonPersona(),
                 'hechos': buildJsonHecho()
             });
-        console.log(dataForm);
-        @*$.ajax({
+        $.ajax({
             type: "POST",
             url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostModeloSancion"))'.replace("{id}", $('#hdnProcesoSancion').val()),
             data: dataForm,
@@ -2707,7 +2716,7 @@
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
             }
-        });*@
+        });
     }
     $(document).ready(function () {
         var $template = $(".template");
