@@ -716,7 +716,6 @@ namespace Sipros.Controllers
                 IngresarProcesoSancionFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.Suspensión, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId).ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se ingresa la fecha de la suspensión del proceso sancionatorio.
                 IngresarBitacoraProcesoSancion(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), "Suspensión de Proceso Sancionatorio", formCollection["txtObservacion"].Trim(), true); // Se genera una bitácora en el proceso sancionatorio.
                 GenerarNotificacionProcesoSancionSuspendido(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se genera una notificación a jefatura de la suspensión del proceso sancionatorio.
-                modeloSancionRepository.DesactivarModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId).ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el modelo sancionatorio en caso de existir.
                 procesoSancion.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.Suspendido; // Se cambia el estado del proceso sancionatorio.
                 procesoSancion.FechaRegistro = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()); // Se asocia la fecha de la suspensión del proceso sancionatorio.
                 procesoSancion.ProgramaCumplimiento = false; // Se desmarca el sancionatorio como programa de cumplimiento.
@@ -4992,52 +4991,45 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private async Task<Proceso> ValidarAccesoDeterminarSancion(int procesoSancionId)
         {
-            try
+            var proceso = new Proceso { Respuesta = true };
+            if (!procesoSancionRepository.Exists(procesoSancionId))
             {
-                var proceso = new Proceso { Respuesta = true };
-                if (!procesoSancionRepository.Exists(procesoSancionId))
-                {
-                    proceso.Respuesta = false;
-                    proceso.Mensaje = "No existen registros de la Proceso Sancionatorio en el sistema.";
-                    return proceso;
-                }
-                if (!SmaHelper.ValidarAccesoProcesoSancion(procesoSancionId))
-                {
-                    proceso.Respuesta = false;
-                    proceso.Mensaje = "El usuario no está asignado como encargado del Proceso Sancionatorio, por lo que no es posible visualizar la página.";
-                    return proceso;
-                }
-                var procesoSancion = procesoSancionRepository.GetById(procesoSancionId);
-                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId);
-                var modeloSancion = await _modeloSancionService.GetResumenModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
-                if (modeloSancion != null && modeloSancion.Estado.EstadoId == (byte)EnumModeloSancionEstado.Terminado)
-                {
-                    proceso.Respuesta = false;
-                    proceso.Mensaje = "El estado del modelo sancionatorio no es válido para ejecutar la funcionalidad (ya que se encuentra terminado), por lo que no es posible visualizar la página.";
-                    return proceso;
-                }
-                var listadoEstadoPosible = new List<byte>() { (byte)EnumProcesoSancionEstado.DictamenPendiente, (byte)EnumProcesoSancionEstado.DictamenProceso, (byte)EnumProcesoSancionEstado.TérminoInvestigación, (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido }; // Se genera un listado de estados que permiten ejecutar dicha funcionalidad.
-                if (modeloSancion == null && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId)) // Se valida el estado del proceso sancionatorio.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El estado del procedimiento sancionatorio no es válido para ejecutar la funcionalidad, por lo que no es posible visualizar la página.";
-                    return proceso;
-                }
-
-                /******************************************** Eliminar proximamente ************************************************************/
-                IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona();
-                if (procesoSancionPersonaRepository.FetchAll(procesoSancionId).Count > 1)
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Ha ocurrido un error al cargar la página. Si el problema persiste, contacte a DGI.";
-                    return proceso;
-                }
+                proceso.Respuesta = false;
+                proceso.Mensaje = "No existen registros de la Proceso Sancionatorio en el sistema.";
                 return proceso;
             }
-            catch (Exception)
+            if (!SmaHelper.ValidarAccesoProcesoSancion(procesoSancionId))
             {
-                throw;
+                proceso.Respuesta = false;
+                proceso.Mensaje = "El usuario no está asignado como encargado del Proceso Sancionatorio, por lo que no es posible visualizar la página.";
+                return proceso;
             }
+            var procesoSancion = procesoSancionRepository.GetById(procesoSancionId);
+            var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId);
+            var modeloSancion = await _modeloSancionService.GetResumenModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
+            if (modeloSancion != null && modeloSancion.Estado.EstadoId == (byte)EnumModeloSancionEstado.Terminado)
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "El estado del modelo sancionatorio no es válido para ejecutar la funcionalidad (ya que se encuentra terminado), por lo que no es posible visualizar la página.";
+                return proceso;
+            }
+            var listadoEstadoPosible = new List<byte>() { (byte)EnumProcesoSancionEstado.DictamenPendiente, (byte)EnumProcesoSancionEstado.DictamenProceso, (byte)EnumProcesoSancionEstado.TérminoInvestigación, (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido };
+            if (modeloSancion == null && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "El estado del procedimiento sancionatorio no es válido para ejecutar la funcionalidad, por lo que no es posible visualizar la página.";
+                return proceso;
+            }
+
+            /******************************************** Eliminar proximamente ************************************************************/
+            IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona();
+            if (procesoSancionPersonaRepository.FetchAll(procesoSancionId).Count > 1)
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Ha ocurrido un error al cargar la página. Si el problema persiste, contacte a DGI.";
+                return proceso;
+            }
+            return proceso;
         }
 
         /// <summary>
