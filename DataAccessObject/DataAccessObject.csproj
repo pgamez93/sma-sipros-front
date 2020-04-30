@@ -77,19 +77,7 @@
     <Compile Include="AntecedenteReporteSeguimiento.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
-    <Compile Include="BeneficioEconomicoCategoria.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="BeneficioEconomicoTipo.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="CategoriaAfectacion.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
     <Compile Include="CategoriaClasificacionInfraccion.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="CircunstanciaValorSeriedad.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ClasificacionInfraccion.cs">
@@ -132,51 +120,6 @@
       <DependentUpon>Sif.tt</DependentUpon>
     </Compile>
     <Compile Include="ModeloSancion.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionBeneficioEconomico.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionBeneficioEconomicoDetalle.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionComponenteAfectacion.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionComponenteAfectacionCircunstancia.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionEstado.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionFactorDisminucion.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionFactorIncremento.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionHecho.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionHechoInstrumento.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionHechoMateriaReceptor.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionPersona.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionPersonaActividadEconomica.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionProgramaCumplimiento.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionProgramaCumplimientoAccionMeta.cs">
-      <DependentUpon>Sipros.tt</DependentUpon>
-    </Compile>
-    <Compile Include="ModeloSancionTipoIncumplimientoPdc.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ModuloTipoDocumento.cs">
