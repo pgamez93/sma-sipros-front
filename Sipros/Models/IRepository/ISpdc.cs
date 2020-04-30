@@ -1,4 +1,5 @@
-﻿using DataTransferObject.Model;
+﻿using System.Threading.Tasks;
+using DataTransferObject.Model;
 using System.Collections.Generic;
 
 namespace Sipros.Models.IRepository
@@ -13,6 +14,6 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador del procedimiento sancionatorio.</param>
         /// <returns></returns>
-        List<AccionMeta> GetAccionMetaByProcesoSancionId(int id);
+        Task<List<AccionMeta>> GetAccionMetaByProcesoSancionId(int id);
     }
 }

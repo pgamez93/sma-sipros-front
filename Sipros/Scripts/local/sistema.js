@@ -49,6 +49,10 @@ function mostrarVentanaInformacion(mensaje) {
     modalGeneric('Información', mensaje, 'info');
 }
 
+function mostrarVentanaConfirmacion(mensaje, funcion) {
+    modalGeneric('Confirmación', mensaje, '', funcion);
+}
+
 function mensajeErrorTooltipInput($input, mensaje, error) {
 
     if (error) {
@@ -116,6 +120,7 @@ function validarEmailGenerico($input) {
         return true;
     }
 }
+
 function validarTamanoDocumento($input) {
     var respuesta = true;
     var size = $input[0].files[0].size;

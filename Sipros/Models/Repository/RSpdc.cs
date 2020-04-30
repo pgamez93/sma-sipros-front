@@ -1,10 +1,6 @@
 ﻿using System;
-using System.IO;
-using System.Net;
-using System.Text;
-using Newtonsoft.Json;
-using System.Diagnostics;
 using LibreriaBaseSma.Base;
+using System.Threading.Tasks;
 using DataTransferObject.Model;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
@@ -17,76 +13,49 @@ namespace Sipros.Models.Repository
     /// </summary>
     public class RSpdc : ISpdc
     {
-        private readonly string _urlServicio = Functions.ObtenerValorAppSettings("UrlServicioSpdc");
-
-        #region Métodos
-        private Token GetToken()
+        #region Methods
+        private async Task<Token> GetToken()
         {
-            var myUri = new Uri($"{_urlServicio}/api/v1/Token");
-            var myWebRequest = WebRequest.Create(myUri);
-            var myHttpWebRequest = (HttpWebRequest)myWebRequest;
-            myHttpWebRequest.PreAuthenticate = true;
-            myHttpWebRequest.Accept = "application/json";
-            var myWebResponse = myWebRequest.GetResponse();
-            var responseStream = myWebResponse.GetResponseStream();
-            var myStreamReader = new StreamReader(responseStream, Encoding.UTF8);
-            var str = myStreamReader.ReadToEnd();
-            Token token = JsonConvert.DeserializeObject<Token>(str);
-            responseStream.Close();
-            myWebResponse.Close();
-            return token;
+            return await SmaHelper.ConsumeGetRestService<Token>(Functions.ObtenerValorAppSettings("GetTokenServicioSpdc"));
         }
 
-        private List<AccionMeta> ConsumirServicioSpdc(string url, Dictionary<string, string> keyValue = null)
+        public async Task<List<AccionMeta>> GetAccionMetaByProcesoSancionId(int id)
         {
             try
             {
-                var token = GetToken();
+                var token = await GetToken();
+                var uri = Functions.ObtenerValorAppSettings("GetAccionMetaByProcesoSancionId") + id.ToString();
+                //var accionMetaList = await SmaHelper.ConsumeGetRestService<List<AccionMeta>>(uri, token.token);
+                var accionMetaList = ConsumirServicioSpdc(uri, token.token);
+                return accionMetaList ?? new List<AccionMeta>();
+            }
+            catch (Exception e)
+            {
+                throw;
+            }
+        }
+
+        private List<AccionMeta> ConsumirServicioSpdc(string url, string token)
+        {
+            try
+            {
                 var myUri = new Uri(url);
-                var myWebRequest = WebRequest.Create(myUri);
-                var myHttpWebRequest = (HttpWebRequest)myWebRequest;
+                var myWebRequest = System.Net.WebRequest.Create(myUri);
+                var myHttpWebRequest = (System.Net.HttpWebRequest)myWebRequest;
                 myHttpWebRequest.PreAuthenticate = true;
-                if (!string.IsNullOrEmpty(token.token))
-                    myHttpWebRequest.Headers.Add("Authorization", "Bearer " + token.token);
-                if (keyValue != null)
-                    foreach (var item in keyValue)
-                        myHttpWebRequest.Headers.Add(item.Key, System.Web.HttpUtility.UrlEncode(item.Value));
+                if (!string.IsNullOrEmpty(token))
+                    myHttpWebRequest.Headers.Add("Authorization", "Bearer " + token);
                 myHttpWebRequest.Accept = "application/json";
                 var myWebResponse = myWebRequest.GetResponse();
                 var responseStream = myWebResponse.GetResponseStream();
-                var myStreamReader = new StreamReader(responseStream, Encoding.UTF8);
+                var myStreamReader = new System.IO.StreamReader(responseStream, System.Text.Encoding.UTF8);
                 var json = myStreamReader.ReadToEnd();
-                var ams = JsonConvert.DeserializeObject<List<AccionMeta>>(json);
+                var ams = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AccionMeta>>(json);
                 responseStream.Close();
                 myWebResponse.Close();
                 return ams;
             }
             catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-
-        public List<AccionMeta> GetAccionMetaByProcesoSancionId(int id)
-        {
-            try
-            {
-                return ConsumirServicioSpdc($"{_urlServicio}/api/v1/AccionMetas/ProcesoSancionIdV1={id}");
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        public List<AccionMeta> GetAccionMetas()
-        {
-            try
-            {
-                return ConsumirServicioSpdc($"{_urlServicio}/api/v1/AccionMetas/");
-            }
-            catch (Exception)
             {
                 throw;
             }
