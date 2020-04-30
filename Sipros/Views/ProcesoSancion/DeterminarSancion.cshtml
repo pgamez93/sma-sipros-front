@@ -2675,8 +2675,8 @@
                 'personas': buildJsonPersona(),
                 'hechos': buildJsonHecho()
             });
-        //console.log(dataForm);
-        $.ajax({
+        console.log(dataForm);
+        @*$.ajax({
             type: "POST",
             url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostModeloSancion"))'.replace("{id}", $('#hdnProcesoSancion').val()),
             data: dataForm,
@@ -2707,7 +2707,7 @@
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
             }
-        });
+        });*@
     }
     $(document).ready(function () {
         var $template = $(".template");
@@ -2824,34 +2824,38 @@
         function actualizarResumenIncumplimientoPdc() {
             var html = "";
             $('#tblResumenIncumplimientoPdc tbody').empty();
-            $('#tblIncumplimientoPdc tbody tr').each(function (i, row) {
-                if ($(row).attr('id') !== undefined && $('#tab-' + (i + 1)).find('select[name="ddlSancion"] option:selected').val() === "2") {
-                    var accionMetaCantidad = $(row).find("input[name='hdnAccionMetaCantidad']").val();
-                    html += "<tr>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Hecho #'>" + (i + 1) + "</td>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Autodenuncia'>" + $(row).find('#ddlIncumplimientoPdc option:selected').text() + "</td>";
-                    html += "<td data-label='ID Acción'>" + $(row).find('td:eq(3)').text() + "</td>";
-                    html += "<td data-label='Acciones'>" + $(row).find('td:eq(4)').text() + "</td>";
-                    html += "<td data-label='% Cumplimiento por Acción'>" + $(row).find('#txtPctCumplimientoAccion').val() + "</td>";
-                    html += "<td data-label='Peso Relativo'>" + $(row).find('#txtPesoRelativo').val() + "</td>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Nivel de Cumplimiento del Programa'>" + $(row).find('#txtPctCumplimientoPdc').val() + "</td>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + $(row).find('td:eq(8)').text() + "</td>";
-                    html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Final'>" + $(row).find('td:eq(9)').text() + "</td>";
-                    html += "</tr>";
-                    if (parseInt(accionMetaCantidad) > 1) {
-                        var $fila = $(row).next('tr');
-                        for (var j = 1; j < accionMetaCantidad; j++) {
-                            html += "<tr>";
-                            html += "<td data-label='ID Acción'>" + $fila.find('td:eq(0)').text() + "</td>";
-                            html += "<td data-label='Acciones'>" + $fila.find('td:eq(1)').text() + "</td>";
-                            html += "<td data-label='% Cumplimiento por Acción'>" + $fila.find('#txtPctCumplimientoAccion').val() + "</td>";
-                            html += "<td data-label='Peso Relativo'>" + $fila.find('#txtPesoRelativo').val() + "</td>";
-                            html += "</tr>";
-                            $fila = $fila.next('tr');
+            if ($('#tblIncumplimientoPdc tbody tr').length) {
+                $('#accordion .panel.panel-default').each(function (i, row) {
+                    if ($(row).find('#ddlSancion option:selected').val() === "2") {
+                        var numHecho = $(row).find("input[name='hdnNumero']").val();
+                        var $filaTblIncumplimiento = $('#tblIncumplimientoPdc tbody tr#row_' + numHecho);
+                        var accionMetaCantidad = $filaTblIncumplimiento.find("input[name='hdnAccionMetaCantidad']").val();
+                        html += "<tr>";
+                        html += "<td rowspan='" + accionMetaCantidad + "' data-label='Hecho #'>" + numHecho + "</td>";
+                        html += "<td rowspan='" + accionMetaCantidad + "' data-label='Autodenuncia'>" + $filaTblIncumplimiento.find('#ddlIncumplimientoPdc option:selected').text() + "</td>";
+                        html += "<td data-label='ID Acción'>" + $filaTblIncumplimiento.find('td:eq(3)').text() + "</td>";
+                        html += "<td data-label='Acciones'>" + $filaTblIncumplimiento.find('td:eq(4)').text() + "</td>";
+                        html += "<td data-label='% Cumplimiento por Acción'>" + $filaTblIncumplimiento.find('#txtPctCumplimientoAccion').val() + "</td>";
+                        html += "<td data-label='Peso Relativo'>" + $filaTblIncumplimiento.find('#txtPesoRelativo').val() + "</td>";
+                        html += "<td rowspan='" + accionMetaCantidad + "' data-label='Nivel de Cumplimiento del Programa'>" + $filaTblIncumplimiento.find('#txtPctCumplimientoPdc').val() + "</td>";
+                        html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Original'>" + $filaTblIncumplimiento.find('td:eq(8)').text() + "</td>";
+                        html += "<td rowspan='" + accionMetaCantidad + "' data-label='Sanción Final'>" + $filaTblIncumplimiento.find('td:eq(9)').text() + "</td>";
+                        html += "</tr>";
+                        if (parseInt(accionMetaCantidad) > 1) {
+                            var $fila = $filaTblIncumplimiento.next('tr');
+                            for (var j = 1; j < accionMetaCantidad; j++) {
+                                html += "<tr>";
+                                html += "<td data-label='ID Acción'>" + $fila.find('td:eq(0)').text() + "</td>";
+                                html += "<td data-label='Acciones'>" + $fila.find('td:eq(1)').text() + "</td>";
+                                html += "<td data-label='% Cumplimiento por Acción'>" + $fila.find('#txtPctCumplimientoAccion').val() + "</td>";
+                                html += "<td data-label='Peso Relativo'>" + $fila.find('#txtPesoRelativo').val() + "</td>";
+                                html += "</tr>";
+                                $fila = $fila.next('tr');
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
             if (html.length === 0) {
                 html += "<tr>";
                 html += "<td colspan='9' class='text-center'>No Aplica</td>";
