@@ -25,16 +25,6 @@ namespace Sipros.Models.Repository
             return modeloSancionDal.Get(procesoSancionId, procesoSancionVersionId);
         }
 
-        public ModeloSancionDto Update(ModeloSancionDto modeloSancionDto)
-        {
-            return modeloSancionDal.Update(modeloSancionDto);
-        }
-
-        public DataTransferObject.Model.ModeloSancion ResumenCompleto(int procesoSancionId, int procesoSancionVersionId)
-        {
-            return modeloSancionDal.ResumenCompleto(procesoSancionId, procesoSancionVersionId);
-        }
-
         public void DesactivarModeloSancion(int procesoSancionId, int procesoSancionVersionId, int usuarioId)
         {
             modeloSancionDal.DesactivarModeloSancion(procesoSancionId, procesoSancionVersionId, usuarioId);

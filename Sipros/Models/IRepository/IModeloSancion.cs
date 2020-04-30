@@ -25,21 +25,6 @@ namespace Sipros.Models.IRepository
         ModeloSancionDto Get(int procesoSancionId, int procesoSancionVersionId);
 
         /// <summary>
-        /// Función que permite modificar un registro de la tabla ModeloSancion.
-        /// </summary>
-        /// <param name="modeloSancionDto">Objeto ModeloSancionDto.</param>
-        /// <returns></returns>
-        ModeloSancionDto Update(ModeloSancionDto modeloSancionDto);
-
-        /// <summary>
-        /// Función que retorna el resumen completo de un modelo sancionatorio determinado.
-        /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
-        /// <returns></returns>
-        DataTransferObject.Model.ModeloSancion ResumenCompleto(int procesoSancionId, int procesoSancionVersionId);
-
-        /// <summary>
         /// Método que permite desactivar la versión activa de un modelo sancionatorio.
         /// </summary>
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>

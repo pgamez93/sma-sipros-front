@@ -1,12 +1,10 @@
 ﻿using System;
-using System.IO;
 using System.Linq;
 using DataAccessObject;
 using System.Data.Entity;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
-using System.Xml.Serialization;
 using DataTransferObject.Assembler;
 
 namespace DataAccessLayer
@@ -76,32 +74,6 @@ namespace DataAccessLayer
                     ctx.SaveChanges();
                     return modeloSancionDto;
                 }
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-        
-        /// <summary>
-        /// Función que retorna el resumen completo de un modelo sancionatorio determinado.
-        /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
-        /// <returns></returns>
-        public DataTransferObject.Model.ModeloSancion ResumenCompleto(int procesoSancionId, int procesoSancionVersionId)
-        {
-            var resultado = string.Empty;
-            try
-            {
-                XmlSerializer serializer = new XmlSerializer(typeof(DataTransferObject.Model.ModeloSancion));
-                using (var ctx = new SiprosEntities())
-                    resultado = ctx.SPS_ModeloSancion(procesoSancionId, procesoSancionVersionId).SingleOrDefault();
-                if (string.IsNullOrEmpty(resultado))
-                    return null;
-                using (TextReader reader = new StringReader(resultado))
-                    return (DataTransferObject.Model.ModeloSancion)serializer.Deserialize(reader);
             }
             catch (Exception ex)
             {
