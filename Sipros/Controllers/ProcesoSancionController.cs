@@ -3512,7 +3512,6 @@ namespace Sipros.Controllers
             var sb = new StringBuilder();
             try
             {
-                IEliminar eliminarRepository = new REliminar(); // Se crea una instancia al repositorio de funciones próximas a eliminar.
                 IAntecedente antecedenteRepository = new RAntecedente();
                 sb.Append("<p>Se añaden los siguientes antecedentes al procedimiento sancionatorio:</p>");
                 if (denunciaId != null && denunciaId.Count > 0) // Existen denuncias que se agregaron.
@@ -3520,7 +3519,7 @@ namespace Sipros.Controllers
                     var stringDenuncia = string.Empty; // Se declara variable de las denuncias.
                     foreach (var item in denunciaId) // Se recorre el listado.
                     {
-                        var denuncia = eliminarRepository.GetDenunciaById(item); // Se obtiene la información de la denuncia.
+                        var denuncia = antecedenteRepository.GetDenunciaById(item); // Se obtiene la información de la denuncia.
                         stringDenuncia += String.Format("{0},", denuncia.Expediente);
                     }
                     sb.Append(String.Format("<p>- Denuncias: {0}.</p>", stringDenuncia.Substring(0, stringDenuncia.Length - 1))); // Se añade el listado de denuncias.
@@ -3530,7 +3529,7 @@ namespace Sipros.Controllers
                     var stringProcesoFiscalizacion = string.Empty; // Se declara variable de los procesos de fiscalización.
                     foreach (var item in fiscalizacionId) // Se recorre el listado.
                     {
-                        var procesoFiscalizacion = eliminarRepository.GetProcesoFiscalizacionById(item); // Se obtiene la información del proceso de fiscalización.
+                        var procesoFiscalizacion = antecedenteRepository.GetProcesoFiscalizacionById(item); // Se obtiene la información del proceso de fiscalización.
                         stringProcesoFiscalizacion += String.Format("{0},", procesoFiscalizacion.Expediente);
                     }
                     sb.Append(String.Format("<p>- Procesos de Fiscalización: {0}.</p>", stringProcesoFiscalizacion.Substring(0, stringProcesoFiscalizacion.Length - 1))); // Se añade el listado de los procesos de fiscalización.
@@ -3540,7 +3539,7 @@ namespace Sipros.Controllers
                     var stringMedidaProvisional = string.Empty; // Se declara variable de las medidas provisionales.
                     foreach (var item in medidaProvisionalId) // Se recorre el listado.
                     {
-                        var medidaProvisional = eliminarRepository.GetMedidaProvisionalById(item); // Se obtiene la información de la medida provisional.
+                        var medidaProvisional = antecedenteRepository.GetMedidaProvisionalById(item); // Se obtiene la información de la medida provisional.
                         stringMedidaProvisional += String.Format("{0},", medidaProvisional.Expediente);
                     }
                     sb.Append(String.Format("<p>- Medidas Provisionales: {0}.</p>", stringMedidaProvisional.Substring(0, stringMedidaProvisional.Length - 1))); // Se añade el listado de las medidas provisionales.
