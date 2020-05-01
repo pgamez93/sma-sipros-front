@@ -81,7 +81,6 @@
     <Compile Include="ExcepcionLogDal.cs" />
     <Compile Include="CategoriaClasificacionInfraccionDal.cs" />
     <Compile Include="ClasificacionInfraccionDal.cs" />
-    <Compile Include="EliminarDal.cs" />
     <Compile Include="GenericRepository.cs" />
     <Compile Include="HistorialDescargaDocumentoDal.cs" />
     <Compile Include="ICrud.cs" />
