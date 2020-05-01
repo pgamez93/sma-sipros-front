@@ -254,6 +254,8 @@
     <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
     <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\Enum\EnumDenunciaEstado.cs" />
+    <Compile Include="Models\Enum\EnumDenunciaTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumDenunciaTipologia.cs" />
     <Compile Include="Models\Enum\EnumDestino.cs" />
     <Compile Include="Models\Enum\EnumDevolucionMotivo.cs" />
@@ -316,7 +318,6 @@
     <Compile Include="Models\IRepository\IRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\IRepository\ISancion.cs" />
     <Compile Include="Models\IRepository\ISiden.cs" />
-    <Compile Include="Models\IRepository\IEliminar.cs" />
     <Compile Include="Models\IRepository\IHistorialDescargaDocumento.cs" />
     <Compile Include="Models\IRepository\IInfraccion.cs" />
     <Compile Include="Models\IRepository\INotificacion.cs" />
@@ -397,7 +398,6 @@
     <Compile Include="Models\Repository\RRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\Repository\RSancion.cs" />
     <Compile Include="Models\Repository\RSiden.cs" />
-    <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RHistorialDescargaDocumento.cs" />
     <Compile Include="Models\Repository\RInfraccion.cs" />
     <Compile Include="Models\Repository\RNotificacionTipo.cs" />
@@ -447,7 +447,9 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Services\CommonService.cs" />
+    <Compile Include="Services\DenunciaService.cs" />
     <Compile Include="Services\ICommonService.cs" />
+    <Compile Include="Services\IDenunciaService.cs" />
     <Compile Include="Services\IModeloSancionService.cs" />
     <Compile Include="Services\IProcesoSancionService.cs" />
     <Compile Include="Services\ModeloSancionService.cs" />
