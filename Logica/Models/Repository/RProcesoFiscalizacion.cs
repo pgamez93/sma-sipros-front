@@ -11,20 +11,13 @@ namespace Logica.Models.Repository
     public class RProcesoFiscalizacion : IProcesoFiscalizacion
     {
         #region Propiedades
-        private EliminarDal eliminarDal = new EliminarDal();
+        AntecedenteDal antecedenteDal = new AntecedenteDal();
         #endregion
 
         #region Métodos
         public Antecedente GetById(int id)
         {
-            try
-            {
-                return eliminarDal.GetProcesoFiscalizacionById(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return antecedenteDal.GetProcesoFiscalizacionById(id);
         }
         #endregion
     }

@@ -531,86 +531,99 @@
         </div>
     </div>
 
-    <div class="modal fade" id="mEstaciones" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
-        <div class="modal-dialog" style="width: 50%" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
-                    <h4 class="modal-title">Estaciones </h4>
-                </div>
-                <div class="modal-body">
-                    <div id="mapaEstacion" style="height: 221px; padding-bottom: 10px;"></div>
-                </div>
+@* PREINSTRUCCION DOCUMENTOS*@
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Documentos PreInstrucción<i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+            <div id="dDocumento" class="collapse in">
+                <table id="tablaDocumentosPreInstruccion" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                    <thead>
+                        <tr>
+                            <th>Tipo </th>
+                            <th>Fecha Documento</th>
+                            <th>Nombre </th>
+                            <th>N°/Año</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (Documento item in Model.PreInstruccionDocumento)
+                        {
+                        <tr>
+                            <td>@item.TipoDocumento</td>
+                            <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                            <td nowrap>@item.FileName </td>
+                            <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
+                            <td>                                
+                                <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
+</div>
+<div class="modal fade" id="mEstaciones" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 50%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Estaciones </h4>
+            </div>
+            <div class="modal-body">
+                <div id="mapaEstacion" style="height: 221px; padding-bottom: 10px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
     <script>
 
-        initMap();
+        //initMap();
+
         var marker;
         var map;
         var infowindow;
         var activeInfoWindow;
         var bounds;
-
+        searchMarker(bounds);
         function levantarEstacion(id, tipoBusqueda) {
             $('#mEstaciones').on('shown.bs.modal', function (e) {
-                setTimeout(function () { initMapEstacion(id, tipoBusqueda); }, 50);
+                setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
                 //RedimensionarColumnas();
             });
-
             //initMapEstacion(id, tipoBusqueda);
             mostrarModal("mEstaciones");
         }
 
         $('#dInformacion').on('shown.bs.collapse', function (e) {
-            initMap();
+            searchMarker();
         });
 
-
         function initMap() {
-
-            var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
-            var mapOptions = {
-                zoom: 8, center: punto //,mapTypeId: 'satellite'
-            }
-            bounds = new google.maps.LatLngBounds();
-
-            map = new google.maps.Map(document.getElementById('mapa'), mapOptions);
-
-            searchMarker(bounds);
-
-            google.maps.event.trigger(map, 'resize');
-            google.maps.event.addDomListener(window, 'load', initMap);
-            google.maps.event.addDomListener(window, 'resize', function () {
-                map.fitBounds(bounds);
-                map.setCenter(bounds.getCenter());
+            map = new Microsoft.Maps.Map(document.getElementById("mapa"), {
+                center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+                showLocateMeButton: false,
+                showMapTypeSelector: false,
+                enableClickableLogo: false,
             });
         }
 
         function initMapEstacion(id, tipo) {
-            var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
-            var mapOptions = {
-                zoom: 8, center: punto //,mapTypeId: 'satellite'
-            }
-            bounds = new google.maps.LatLngBounds();
-
-            map = new google.maps.Map(document.getElementById('mapaEstacion'), mapOptions);
-
-            ObtenerCoordenadas(bounds, id, tipo);
-
-            google.maps.event.trigger(map, 'resize');
-            google.maps.event.addDomListener(window, 'load', initMap);
-            google.maps.event.addDomListener(window, 'resize', function () {
-                map.fitBounds(bounds);
-                map.setCenter(bounds.getCenter());
+            map = new Microsoft.Maps.Map(document.getElementById("mapaEstacion"), {
+                center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+                showLocateMeButton: false,
+                showMapTypeSelector: false,
+                enableClickableLogo: false,
             });
         }
 
 
 
-        function ObtenerCoordenadas(bounds, id, tipo) {
+        function ObtenerCoordenadas( id, tipo) {
             $.ajax({
                 type: "POST",
                 url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
@@ -622,45 +635,15 @@
                         var image;
 
                         if (item.EstacionTipoId == null) { //UF
-                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
-                                new google.maps.Size(58, 45),
-                                new google.maps.Point(0, 0),
-                                new google.maps.Point(15, 45)
-                            );
-                            infowindow = new google.maps.InfoWindow({
-                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b>"
 
-                            });
+                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapDefault"]', item.UnidadFiscalizableId);
                         } else {
-                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapEstacion"]",
-                                new google.maps.Size(58, 45),
-                                new google.maps.Point(0, 0),
-                                new google.maps.Point(15, 45)
-                            );
-                            infowindow = new google.maps.InfoWindow({
-                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b><br/>Nombre: <b>" + item.NombreEstacion + "</b><br/>Tipo: <b>" + item.GlosaEstacionTipo + "</b>"
-                            });
+
+                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
                         }
-
-                        var marker = new google.maps.Marker({
-                            position: new google.maps.LatLng(item.Latitud, item.Longitud),
-                            map: map,
-                            icon: image,
-                            draggable: false
-                        });
-
-                        bounds.extend(marker.position);
-
-                        marker.addListener('click', function () {
-                            activeInfoWindow && activeInfoWindow.close();
-                            infowindow.open(map, marker);
-                            activeInfoWindow = infowindow;
-                        });
 
                     });
 
-                    map.fitBounds(bounds);
-                    map.setCenter(bounds.getCenter());
                 },
                 beforeSend: function () {
                     abrirCargando();
@@ -676,57 +659,24 @@
         }
 
 
-        function searchMarker(bounds) {
+        function searchMarker() {
             $.ajax({
                 type: "POST",
                 url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
                 data: { id: '@Model.ProcesoFiscalizacionId', tipoBusqueda: 1 },
                 success: function (data) {
-
                     $.each(data, function (i, item) {
                         var infowindow;
                         var image;
 
                         if (item.EstacionTipoId == null) { //UF
-                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapDefault"]",
-                                new google.maps.Size(58, 45),
-                                new google.maps.Point(0, 0),
-                                new google.maps.Point(15, 45)
-                            );
-                            infowindow = new google.maps.InfoWindow({
-                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b>"
+                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
 
-                            });
                         } else {
-                            image = new google.maps.MarkerImage("@WebConfigurationManager.AppSettings["makerMapEstacion"]",
-                                new google.maps.Size(58, 45),
-                                new google.maps.Point(0, 0),
-                                new google.maps.Point(15, 45)
-                            );
-                            infowindow = new google.maps.InfoWindow({
-                                content: "Unidad Fiscalizable: <b>" + item.UnidadFiscalizableNombre + "</b><br/>Nombre: <b>" + item.NombreEstacion + "</b><br/>Tipo: <b>" + item.GlosaEstacionTipo + "</b>"
-                            });
+                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
                         }
 
-                        var marker = new google.maps.Marker({
-                            position: new google.maps.LatLng(item.Latitud, item.Longitud),
-                            map: map,
-                            icon: image,
-                            draggable: false
-                        });
-
-                        bounds.extend(marker.position);
-
-                        marker.addListener('click', function () {
-                            activeInfoWindow && activeInfoWindow.close();
-                            infowindow.open(map, marker);
-                            activeInfoWindow = infowindow;
-                        });
-
                     });
-
-                    map.fitBounds(bounds);
-                    map.setCenter(bounds.getCenter());
                 },
                 beforeSend: function () {
                     abrirCargando();

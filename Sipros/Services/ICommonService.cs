@@ -1,4 +1,5 @@
-﻿using DataTransferObject.Dto;
+﻿using System;
+using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 
@@ -20,6 +21,13 @@ namespace Sipros.Services
         /// </summary>
         /// <returns></returns>
         Task<List<ClasificacionInfraccionDto>> ClasificacionInfraccionFetchAll();
+
+        /// <summary>
+        /// Función que se encarga de copiar un documento de un bucket de minio a otro.
+        /// </summary>
+        /// <param name="objBucket">Objeto que contiene el bucket de origen y el bucket de destino.</param>
+        /// <returns></returns>
+        Task<Boolean> CopiarArchivoMinio(dynamic objBucket);
 
         /// <summary>
         /// Función que retorna una lista de las infracciones de competencias de la SMA.

@@ -60,6 +60,7 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+        var urlFichaMedidaProvisional = '@Url.Action("MedidaProvisional", "Ficha")';
         var urlBuscarMedidaProvisional = '@Url.Action("BuscarMedidaProvisional", "MedidaProvisional")';
         $('#btnLimpiarMedidaProvisional').click(function () {
             $('#txtBuscadorMedidaProvisional').val('');
@@ -84,7 +85,7 @@
                                     html += "<td>" + ((medidaProvisional.Persona != null) ? medidaProvisional.Persona.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
                                     html += "<td>" + ((medidaProvisional.UnidadFiscalizable != null) ? medidaProvisional.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
                                     html += "<td>" + medidaProvisional.Estado + "</td>";
-                                    html += "<td><a class='verDetalleMedida cursor-pointer' medidaProvisionalId='" + medidaProvisional.MedidaProvisionalId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><a href='" + urlFichaMedidaProvisional + "/" + medidaProvisional.MedidaProvisionalId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
                                     html += "<td><div class='checkbox'><label><input type='checkbox' name='chbMedidaProvisional' value='" + medidaProvisional.MedidaProvisionalId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
                                     html += "</tr>";
                                     cont++;

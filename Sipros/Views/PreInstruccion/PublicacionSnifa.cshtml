@@ -5,9 +5,7 @@
 
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
-
     var contadorDocumento = 1;
-    var tieneDenuncia = ViewBag.TieneDenuncia;
     var denunciasEnCurso = Model.Antecedentes?.Where(a => a.Tipo.Equals("DEN") && a.EstadoId == (int) EnumDenunciaEstado.EnCurso).ToList() ?? new List<Antecedente>();
     var denunciasId = string.Join(",", denunciasEnCurso.Select(d => d.AntecedenteId).ToList());
 }
@@ -60,7 +58,7 @@
                                     <div class="panel panel-default">
                                         <div class="panel-body">
                                             <div class="padding-10">
-                                                @if (tieneDenuncia)
+                                                @if (denunciasEnCurso.Any())
                                                 {
                                                     <h4>Resolución de archivo</h4>
                                                     <div class="form-group">
@@ -199,6 +197,16 @@
 @{ Html.RenderAction("_Denuncias", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId, denunciaEstadoId = (int)EnumDenunciaEstado.EnCurso }); }
 
 <script type="text/javascript">
+    function publicar() {
+        var denunciasEnCurso = @(denunciasEnCurso.Count());
+
+        if (denunciasEnCurso > 1) {
+            $('#mSeleccionDenuncias').modal();
+
+        } else {
+            $('#frmPublicacionSnifa').submit();
+        }
+    }
     $(document).ready(function () {
         $('#datetimepicker').datetimepicker({
             format: 'DD/MM/YYYY',
@@ -275,17 +283,6 @@
                 }
             }
         });
-
-        function publicar() {
-            var denunciasEnCurso = @(denunciasEnCurso.Count());
-
-            if (denunciasEnCurso > 1) {
-                $('#mSeleccionDenuncias').modal();
-
-            } else {
-                $('#frmPublicacionSnifa').submit();
-            }
-        }
 
         $("#flDocumento").fileinput({
             showUpload: false,
