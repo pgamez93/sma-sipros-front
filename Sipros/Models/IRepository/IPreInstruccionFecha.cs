@@ -5,7 +5,7 @@ namespace Sipros.Models.IRepository
     /// <summary>
     /// Interfaz que contiene las funciones de acceso a datos de la tabla PreInstruccionFecha.
     /// </summary>
-    interface IPreInstruccionFecha
+    public interface IPreInstruccionFecha
     {
         /// <summary>
         /// Función que permite agregar un registro en la tabla PreInstruccionFecha.

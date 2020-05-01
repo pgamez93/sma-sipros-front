@@ -7,7 +7,7 @@ namespace Sipros.Models.IRepository
     /// <summary>
     /// Interfaz que contiene las funciones de acceso a datos de la tabla PreInstruccionAccion.
     /// </summary>
-    interface IPreInstruccionAccion
+    public interface IPreInstruccionAccion
     {
         /// <summary>
         /// Función que retorna un registro de la tabla PreInstruccionAccion.
