@@ -60,6 +60,7 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+        var urlFichaDenuncia = '@Url.Action("Denuncia", "Ficha")';
         var urlBuscarDenuncia = '@Url.Action("BuscarDenuncia", "Denuncia")';
         $('#btnLimpiar').click(function() {
             $('#txtBuscador').val('');
@@ -85,7 +86,7 @@
                                     html += "<td>" + date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear() + "</td>";
                                     html += "<td>" + denuncia.Estado + "</td>";
                                     html += "<td>" + ((denuncia.UnidadFiscalizable != null) ? denuncia.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
-                                    html += "<td><a class='verDetalleDenuncia cursor-pointer' denunciaId='" + denuncia.DenunciaId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><a href='" + urlFichaDenuncia + "/" + denuncia.DenunciaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
                                     html += "<td><div class='checkbox'><label><input type='checkbox' name='chbDenuncia' value='" + denuncia.DenunciaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
                                     html += "</tr>";
                                     cont++;

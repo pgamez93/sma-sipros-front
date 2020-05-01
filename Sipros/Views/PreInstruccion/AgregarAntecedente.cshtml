@@ -83,7 +83,7 @@
                                                             <td data-label="Acción">
                                                                 <ul class="fa-ul">
                                                                     <li>
-                                                                        <a class="verDetalleDenuncia cursor-pointer" denunciaId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                        <a href="@Url.Action("Denuncia", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                     </li>
                                                                 </ul>
                                                             </td>
@@ -139,7 +139,7 @@
                                                             <td data-label="Acción">
                                                                 <ul class="fa-ul">
                                                                     <li>
-                                                                        <a class="verDetalleFiscalizacion cursor-pointer" fiscalizacionId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                        <a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                     </li>
                                                                 </ul>
                                                             </td>
@@ -194,7 +194,7 @@
                                                             <td data-label="Acción">
                                                                 <ul class="fa-ul">
                                                                     <li>
-                                                                        <a class="verDetalleMedida cursor-pointer" medidaId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                        <a href="@Url.Action("MedidaProvisional", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                     </li>
                                                                 </ul>
                                                             </td>
@@ -255,7 +255,7 @@
                                                             <td data-label="Acción">
                                                                 <ul class="fa-ul">
                                                                     <li>
-                                                                        <a class="verDetalleReporte cursor-pointer" reporteId="@item.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                        <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                     </li>
                                                                 </ul>
                                                             </td>
