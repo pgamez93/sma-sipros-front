@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Linq;
 using DataAccessLayer;
+using System.Diagnostics;
+using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
 using DataTransferObject.Model;
 using Sipros.Models.IRepository;
@@ -17,28 +20,46 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public IList<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> GetAntecedenteByUnidadFiscalizableId(int id)
+        public Antecedente GetDenunciaById(int id)
+        {
+            return antecedenteDal.GetDenunciaById(id);
+        }
+
+        public Antecedente GetProcesoFiscalizacionById(int id)
+        {
+            return antecedenteDal.GetProcesoFiscalizacionById(id);
+        }
+
+        public IList<Antecedente> GetProcesoFiscalizacionById(IList<int> listadoId)
         {
             try
             {
-                return antecedenteDal.GetAntecedenteByUnidadFiscalizableId(id);
+                var listadoAntecedente = new List<Antecedente>();
+                if (listadoId.Any())
+                    foreach (var id in listadoId)
+                        listadoAntecedente.Add(GetProcesoFiscalizacionById(id));
+                return listadoAntecedente;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
         }
 
+        public Antecedente GetMedidaProvisionalById(int id)
+        {
+            return antecedenteDal.GetMedidaProvisionalById(id);
+        }
+
+        public IList<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> GetAntecedenteByUnidadFiscalizableId(int id)
+        {
+            return antecedenteDal.GetAntecedenteByUnidadFiscalizableId(id);
+        }
+
         public Antecedente GetReporteSeguimientoById(int id)
         {
-            try
-            {
-                return antecedenteDal.GetReporteSeguimientoById(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return antecedenteDal.GetReporteSeguimientoById(id);
         }
         #endregion
     }
