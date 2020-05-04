@@ -689,6 +689,21 @@ function recorrerTabla(tabla, tipo, replace) {
 
     return arreglo.join(',');
 }
+function desmarcarTabla(tabla) {
+    $("#" + tabla + " tbody tr td input[type=radio]").each(function () {
+
+        if ($(this).is(":checked")) {
+            $(this).attr("checked", false);
+        }
+    });
+
+    $("#" + tabla + " tbody tr td input[type=checkbox]").each(function () {
+
+        if ($(this).is(":checked")) {
+            $(this).attr("checked", false);
+        }
+    });
+}
 /****************FIN RECORRER TABLA****************/
 
 

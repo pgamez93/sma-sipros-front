@@ -59,6 +59,7 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+        var urlFichaProcesoFiscalizacion = '@Url.Action("ProcesoFiscalizacion", "Ficha")';
         var urlBuscarProcesoFiscalizacion = '@Url.Action("BuscarProcesoFiscalizacion", "ProcesoFiscalizacion")';
         $('#btnLimpiarProcesoFiscalizacion').click(function () {
             $('#txtBuscadorProcesoFiscalizacion').val('');
@@ -83,7 +84,7 @@
                                     html += "<td nowrap>" + date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear() + "</td>";
                                     html += "<td>" + ((procesoFiscalizacion.UnidadFiscalizable != null) ? procesoFiscalizacion.UnidadFiscalizable.replace(/;/g, "<br>") : 'Sin Información') + "</td>";
                                     html += "<td>" + procesoFiscalizacion.Estado + "</td>";
-                                    html += "<td><a class='verDetalleFiscalizacion cursor-pointer' procesoFiscalizacionId='" + procesoFiscalizacion.ProcesoFiscalizacionId + "'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                    html += "<td><a href='" + urlFichaProcesoFiscalizacion + "/" + procesoFiscalizacion.ProcesoFiscalizacionId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
                                     html += "<td><div class='checkbox'><label><input type='checkbox' name='chbProcesoFiscalizacion' value='" + procesoFiscalizacion.ProcesoFiscalizacionId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
                                     html += "</tr>";
                                     cont++;

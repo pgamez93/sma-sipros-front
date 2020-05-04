@@ -27,7 +27,7 @@ namespace Sipros.Controllers
     {
         #region Propiedades
         private ISiden sidenRepository = new RSiden();
-        private IEliminar eliminarRepository = new REliminar();
+        private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
@@ -76,7 +76,7 @@ namespace Sipros.Controllers
             {
                 ViewBag.ddlAño = new SelectList(SmaHelper.ObtenerFechaHistoricoDropDownList().OrderByDescending(r => r)); // Se genera un dropdownlist con los años de existencia de la SMA.
                 ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
-                ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
+                ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.Publicacion, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
                 ViewBag.DenunciaRespondida = sidenRepository.ListarPropuestaPreInstruccion(ddlAño); // Se obtiene un listado de propuestas respondidas de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas(ddlAño));
             }
@@ -96,8 +96,6 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
-                ViewBag.DevolucionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva); // Se obtiene un listado de propuestas de devolución de pre-instrucción pendientes.
-                ViewBag.DenunciaPendiente = sidenRepository.ListarPropuestaPendientePreInstruccion(); // Se obtiene un listado de propuestas pendientes de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -132,6 +130,14 @@ namespace Sipros.Controllers
                     case (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente:
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
+                        break;
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                        var preInstruccionPropuestaPublicacion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
+                        if (preInstruccionPropuestaPublicacion != null) // Existe registro.
+                        {
+                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                        }
                         break;
                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
@@ -210,7 +216,7 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaAntecedente = preInstruccionPropuestaAntecedenteRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaAntecedente.
                         ViewBag.Antecedente = ObtenerAntecedentePropuesta(preInstruccionPropuestaAntecedente.PropuestaXml); // Se obtienen los antecedentes de la propuesta de antecedentes.
                         break;
-                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
@@ -345,75 +351,6 @@ namespace Sipros.Controllers
                 GenerarNotificacionPropuestaAntecedenteRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, preInstruccionPropuestaAntecedente.Asociar, rdoResolucion); // Se genera notificación de la respuesta de la propuesta.
                 EnviarEmailPropuestaAntecedenteRespuesta(preInstruccionPropuesta, listadoAntecedente, true); // Se envía un correo electrónico comunicando la respuesta de la propuesta.
                 return RedirectToAction("Ficha", "PreInstruccion", new { id = relPropuestaPreInstruccionRepository.ObtenerPreInstruccionId(preInstruccionPropuesta.PreInstruccionPropuestaId) }); // Redirecciona a la ficha de la pre-instrucción.
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return View("Error");
-            }
-        }
-
-        /// <summary>
-        /// Función que retorna un formulario con la información de una propuesta para darle respuesta.
-        /// </summary>
-        /// <param name="id">Identificador de la propuesta de la denuncia.</param>
-        /// <returns></returns>
-        public ActionResult RespuestaPropuestaDenuncia(int id = 0)
-        {
-            try
-            {
-                var denunciaPropuesta = sidenRepository.GetPropuestaById(id); // Se obtiene un registro de la tabla DenunciaPropuesta.
-                if (denunciaPropuesta == null) // No existe el registro.
-                {
-                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
-                    return View("Error");
-                }
-                if (denunciaPropuesta.Resolucion != null) // La propuesta ya tiene una respuesta.
-                {
-                    TempData["Error"] = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
-                    return View("Error");
-                }
-                if (denunciaPropuesta.ResponsableId == SmaSeguridad.UserId) // La propuesta la está aprobando el mismo usuario que la realizó.
-                {
-                    TempData["Error"] = "La propuesta no puede ser aprobada o rechazada por el mismo usuario que la generó.";
-                    return View("Error");
-                }
-                return View(denunciaPropuesta);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return View("Error");
-            }
-        }
-
-        /// <summary>
-        /// Función que procesa las variables enviadas por 'post' desde el formulario.
-        /// Función que se encarga de aprobar o rechazar una propuesta determinada.
-        /// </summary>
-        /// <param name="hdnPropuesta">Identificador de la propuesta de la denuncia.</param>
-        /// <param name="rdoResolucion">Flag que indica si se aprobo o rechazó la propuesta.</param>
-        /// <param name="txtDetalle">Detalle de la resolución de la propuesta.</param>
-        /// <returns></returns>
-        [HttpPost]
-        public ActionResult RespuestaPropuestaDenuncia(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
-        {
-            try
-            {
-                var proceso = ValidarFormularioRespuestaDenuncia(hdnPropuesta, txtDetalle); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
-                {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
-                }
-                var respuesta = sidenRepository.RespuestaPropuestaPreInstruccion(hdnPropuesta, rdoResolucion, txtDetalle, SmaSeguridad.UserId); // Se responde la propuesta de pre-instrucción.
-                if (!respuesta.Respuesta) // Ocurrió un error al consumir el webservice.
-                {
-                    TempData["Error"] = respuesta.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
-                }
-                EnviarEmailDenunciaPropuestaRespuesta(sidenRepository.GetPropuestaById(hdnPropuesta)); // Se envía un correo electrónico a la jefatura comunicando la respuesta.
-                return View("Success"); // Redirecciona a una página que muestra la ejecución satisfactoria de la acción.
             }
             catch (Exception ex)
             {
@@ -615,67 +552,6 @@ namespace Sipros.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
-
-        /// <summary>
-        /// Función JsonResult que aprobará/rechazará propuestas de derivación de denuncias a pre-instrucción.
-        /// </summary>
-        /// <param name="propuestaAprobada">Lista que contiene las propuestas que se aprobaran.</param>
-        /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
-        /// <returns></returns>
-        [HttpPost]
-        public JsonResult DenunciaRespuestaMasiva(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
-        {
-            var usuarioAprobado = new List<int>();
-            var usuarioRechazado = new List<int>();
-            var listadoDenunciaPropuesta = new List<DenunciaPropuesta>();
-            try
-            {
-                if (propuestaAprobada != null && propuestaAprobada.Count > 0) // Existen denuncias que se aprobaron.
-                {
-                    foreach (int item in propuestaAprobada) // Se recorre el listado de las propuestas aprobadas.
-                    {
-                        var denunciaPropuesta = sidenRepository.GetPropuestaById(item); // Se obtiene un registro de la tabla DenunciaPropuesta.
-                        if (denunciaPropuesta != null) // Existe el registro.
-                        {
-                            var respuesta = sidenRepository.RespuestaPropuestaPreInstruccion(item, true, "Aprobado masivamente.", SmaSeguridad.UserId); // Se responde la propuesta de la denuncia.
-                            if (!respuesta.Respuesta) // Ocurrió un error al consumir el webservice.
-                                throw new Exception(respuesta.Mensaje);
-                            listadoDenunciaPropuesta.Add(denunciaPropuesta); // Se ingresa la propuesta al listado.
-                            usuarioAprobado.Add(denunciaPropuesta.ResponsableId); // Se ingresa el identificador del usuario solicitante.
-                        }
-                        else // No existe el registro.
-                            throw new Exception("La Propuesta no existe en el sistema.");
-                    }
-                    EnviarEmailDenunciaPropuestaRespuestaMasiva(ObtenerUsuarioPropuesta(usuarioAprobado.Distinct()), listadoDenunciaPropuesta.Where(l => propuestaAprobada.Contains(l.DenunciaPropuestaId)), true); // Se envía un correo masivo informando lo realizado.
-                }
-                if (propuestaRechazada != null && propuestaRechazada.Count > 0) // Existen denuncias que se rechazaron.
-                {
-                    foreach (int item in propuestaRechazada) // Se recorre el listado de las propuestas rechazadas.
-                    {
-                        var denunciaPropuesta = sidenRepository.GetPropuestaById(item); // Se obtiene un registro de la tabla DenunciaPropuesta.
-                        if (denunciaPropuesta != null) // Existe el registro.
-                        {
-                            var respuesta = sidenRepository.RespuestaPropuestaPreInstruccion(item, false, "Rechazado masivamente.", SmaSeguridad.UserId); // Se responde la propuesta de la denuncia.
-                            if (!respuesta.Respuesta) // Ocurrió un error al consumir el webservice.
-                                throw new Exception(respuesta.Mensaje);
-                            listadoDenunciaPropuesta.Add(denunciaPropuesta); // Se ingresa la propuesta al listado.
-                            usuarioRechazado.Add(denunciaPropuesta.ResponsableId); // Se ingresa el identificador del usuario solicitante.
-                        }
-                        else // No existe el registro.
-                            throw new Exception("La Propuesta no existe en el sistema.");
-                    }
-                    EnviarEmailDenunciaPropuestaRespuestaMasiva(ObtenerUsuarioPropuesta(usuarioRechazado.Distinct()), listadoDenunciaPropuesta.Where(l => propuestaRechazada.Contains(l.DenunciaPropuestaId)), false); // Se envía un correo masivo informando lo realizado.
-                }
-                var result = new { Success = "True" };
-                return Json(result, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
-                return Json(result, JsonRequestBehavior.AllowGet);
-            }
-        }
         #endregion
 
         #region Métodos
@@ -734,14 +610,14 @@ namespace Sipros.Controllers
             {
                 IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio de la tabla RelPropuestaPreInstruccionTipo.
                 var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                switch (relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
+                switch (relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()) // Se valida el tipo de propuesta.
                 {
-                    case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.PreInstruccionTipoPropuestaId); // Se obtiene el identificador del tipo de devolución.
-                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.PreInstruccionSubTipoPropuestaId)); // Se obtiene el identificador del tipo de devolución.
+                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
+                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
                             var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
                             var encabezadoDocumento = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
                             var parrafoDocumento = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
@@ -1343,7 +1219,7 @@ namespace Sipros.Controllers
                 var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa }; // Se declaran los estados no disponibles para filtrarlos.
                 IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente(); // Se crea una instancia al repositorio de la tabla PreInstruccionAntecedente.
                 var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización); // Se obtienen los procesos de fiscalización asociados a la pre-instrucción.
-                var listadoProcesoFiscalizacionId = eliminarRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.ToList()).Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).Select(e => e.AntecedenteId); // Se obtienen los proceso de fiscalización que no esten devueltos ni publicados en SNIFA.
+                var listadoProcesoFiscalizacionId = antecedenteRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.ToList()).Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).Select(e => e.AntecedenteId); // Se obtienen los proceso de fiscalización que no esten devueltos ni publicados en SNIFA.
                 return listadoProcesoFiscalizacionId.ToList();
             }
             catch (Exception)
@@ -1747,8 +1623,10 @@ namespace Sipros.Controllers
             var doc = new XmlDocument();
             try
             {
-                doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
-                return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
+                if (!string.IsNullOrEmpty(antecedenteXml))
+                {
+                    doc.LoadXml(antecedenteXml); // Se lee el xml de los antecedentes de la propuesta de agrupación de pre-instrucción.
+                    return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
                         select
                             new Models.Xml.Antecedente
                             {
@@ -1761,6 +1639,9 @@ namespace Sipros.Controllers
                                 PreInstruccionId = Functions.GetValorString(Xml.GetValorElemento(x, "PreInstruccionId")), // Se obtiene el identificador de la pre-instrucción que pertenece.
                                 Agrupada = Functions.GetValorString(Xml.GetValorElemento(x, "Agrupada")), // Se obtiene el flag que indica si la pre-instrucción se encuentra agrupada.
                             }).ToList();
+                }
+                
+                return new List<Antecedente>();
             }
             catch (Exception)
             {
@@ -2619,143 +2500,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-
-        /// <summary>
-        /// Función que válida las condiciones mínimos para responder una propuesta determinada.
-        /// </summary>
-        /// <param name="hdnPropuesta">Identificador de la propuesta de la denuncia.</param>
-        /// <param name="txtDetalle">Detalle de la propuesta.</param>
-        /// <returns></returns>
-        private DataTransferObject.General.Proceso ValidarFormularioRespuestaDenuncia(int hdnPropuesta, string txtDetalle)
-        {
-            try
-            {
-                var proceso = new DataTransferObject.General.Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                var denunciaPropuesta = sidenRepository.GetPropuestaById(hdnPropuesta); // Se obtiene un registro de la tabla DenunciaPropuesta.
-                if (denunciaPropuesta == null) // No existe el registro.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "No existen registros de la propuesta en el sistema.";
-                    return proceso;
-                }
-                if (denunciaPropuesta.Resolucion != null) // La propuesta ya tiene una respuesta.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
-                    return proceso;
-                }
-                if (denunciaPropuesta.ResponsableId == SmaSeguridad.UserId) // La propuesta la está aprobando el mismo usuario que la realizó.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "La propuesta no puede ser aprobada o rechazada por el mismo usuario que la generó.";
-                    return proceso;
-                }
-                if (string.IsNullOrEmpty(txtDetalle)) // Se valida el detalle de la propuesta.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe incorporar el detalle de la resolución.";
-                    return proceso;
-                }
-                if (txtDetalle.Trim().Length > 2500) // Se valida el largo de la cadena de texto 'Detalle'.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El detalle de la resolución ha superado los caracteres máximos permitidos (2500 caracteres).";
-                    return proceso;
-                }
-                return proceso;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Método que se encarga de enviar un correo electrónico a la jefatura, informando la respuesta de la propuesta de la(s) denuncia(s) a pre-instrucción.
-        /// </summary>
-        /// <param name="denunciaPropuesta">Objeto DenunciaPropuesta.</param>
-        private void EnviarEmailDenunciaPropuestaRespuesta(DenunciaPropuesta denunciaPropuesta)
-        {
-            const string subject = "Respuesta a Propuesta de Denuncia derivada a Pre-Instrucción - SIPROS";
-            var sb = new StringBuilder();
-            try
-            {
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS ha sido respondida una propuesta de derivación de las siguientes denuncias a pre-instrucción:</p>");
-                sb.Append("<ol>");
-                foreach (var denuncia in denunciaPropuesta.Denuncia) // Se recorre el listado.
-                    sb.Append("<li>" + denuncia.Expediente + " | " + denuncia.Nombre  + "</li>");
-                sb.Append("</ol>");
-                sb.Append("<p>La respuesta fue realizada por: <b>" + SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Convert.ToInt32(denunciaPropuesta.ResponsableResolucionId) })).FirstOrDefault().NombreUsuario + "</b>, indicando lo siguiente:</p>");
-                sb.Append("<p>Respuesta: <b>" + (Convert.ToBoolean(denunciaPropuesta.Resolucion) ? "Aprobada" : "Rechazada") + "</b><br />");
-                sb.Append("Fecha Respuesta: <b>" + Convert.ToDateTime(denunciaPropuesta.FechaResolucion).ToShortDateString() + "</b><br />");
-                sb.Append("Detalle Respuesta: <b>" + denunciaPropuesta.DetalleResolucion + "</b></p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Convert.ToInt32(denunciaPropuesta.ResponsableId) })).FirstOrDefault().Email; // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Método que se encarga de enviar un correo electrónico informando la respuesta de las propuestas de derivación de denuncias a pre-instrucción.
-        /// </summary>
-        /// <param name="usuarioDictionary">Listado que contiene los correo electrónicos de los usuarios.</param>
-        /// <param name="listadoPropuesta">Listado de propuestas de denuncias.</param>
-        /// <param name="aprobacionPropuesta">Flag que indica la respuesta.</param>
-        private void EnviarEmailDenunciaPropuestaRespuestaMasiva(IDictionary<int, string> usuarioDictionary, IEnumerable<DenunciaPropuesta> listadoPropuesta, bool aprobacionPropuesta)
-        {
-            const string subject = "Respuesta Masiva a Propuesta de Denuncias Derivadas a Pre-Instrucción - SIPROS";
-            var sb = new StringBuilder();
-            var contador = 1;
-            try
-            {
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS ha sido respondida una(s) propuesta(s) de derivación de las siguientes denuncias a pre-instrucción:</p>");
-                foreach (var item in usuarioDictionary) // Se recorre el listado de los usuarios.
-                {
-                    sb.Append(String.Format("<p><b>- {0}</b></p>", @"SMA\" + item.Value.Split('@')[0])); // Se añade el nombre de usuario.
-                    var listadoPropuestaUsuario = listadoPropuesta.Where(l => l.ResponsableId == item.Key); // Se obtiene el listado de las propuestas asociadas al usuario.
-                    sb.Append("<ol>");
-                    foreach (var propuesta in listadoPropuestaUsuario) // Se recorre el listado.
-                    {
-                        sb.Append(String.Format("<li>Propuesta N°{0}: <ul>", contador));
-                        foreach (var denuncia in propuesta.Denuncia) // Se recorre el listado.
-                            sb.Append("<li>" + denuncia.Expediente + " | " + denuncia.Nombre + "</li>"); // Se describe la denuncia.
-                        sb.Append("</ul></li>");
-                        contador++;
-                    }
-                    sb.Append("</ol>");
-                }
-                sb.Append("<p>La respuesta fue realizada por: <b>" + SmaSeguridad.UserName + "</b>, indicando lo siguiente:</p>");
-                sb.Append("<p>Respuesta: <b>" + ((aprobacionPropuesta) ? "Aprobada" : "Rechazada") + "</b><br />");
-                sb.Append("Fecha Respuesta: <b>" + DateTime.Today.ToShortDateString() + "</b><br />");
-                sb.Append("Detalle Respuesta: <b>" + ((aprobacionPropuesta) ? "Aprobada masivamente" : "Rechazada masivamente") + "</b></p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = string.Join(", ", usuarioDictionary.Values.ToList()); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
+        
         /// <summary>
         /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
         /// </summary>

@@ -11,7 +11,7 @@
     DatoPreInstruccion preInstruccion = ViewBag.PreInstruccion;
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
     var noMostrarSancion = (new List<byte>(new byte[] { (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, (byte)EnumProcesoSancionEstado.PdcAnálisis, (byte)EnumProcesoSancionEstado.PdcEjecución, (byte)EnumProcesoSancionEstado.PdcEjecutado })).Contains(Model.ProcesoSancion.Estado.EstadoId);
-    ModeloSancion modeloSancion = ViewBag.ModeloSancionatorio;
+    ModelosSancionatorios modeloSancionList = ViewBag.ModeloSancionatorio;
     var valorUta = (int)ViewBag.ValorUta;
     var mostrarArchivoConsolidado = true;
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
@@ -69,6 +69,28 @@
     public string GenerarFechaDateTimePicker(DateTime fecha)
     {
         return String.Format("{0}/{1}/{2}", fecha.Day.ToString().PadLeft(2, '0'), fecha.Month.ToString().PadLeft(2, '0'), fecha.Year);
+    }
+    public Decimal RedondearMultaHaciaAbajo(decimal montoUta)
+    {
+        try
+        {
+            decimal montoFinal = 0;
+            if (montoUta > 1)
+            {
+                double b = Convert.ToDouble(montoUta % 1);
+                if (b < 0.5)
+                    montoFinal = Math.Round(montoUta);
+                else if (b >= 0.5)
+                    montoFinal = Convert.ToDecimal((long)montoUta + 0.5);
+            }
+            else
+                montoFinal = 1;
+            return montoFinal;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
     }
 }
 
@@ -300,7 +322,7 @@
                                         <i class="fa fa-handshake-o"></i> <a data-toggle="modal" data-target="#modalActivarCargaPdc" class="cursor-pointer">Activar Carga de PDC</a>
                                     </div>
                                 }
-                                if ((modeloSancion == null && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
+                                if (((modeloSancionList.ModeloSancion == null || !modeloSancionList.ModeloSancion.Any()) && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
@@ -345,7 +367,7 @@
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-file-o"></i> Antecedentes (@Model.Antecedentes.Count())</a></li>
                                 <li><a data-toggle="tab" href="#infraccion"><i class="fa fa-clipboard"></i> Infracciones (@Model.Hechos.Count())</a></li>
                                 <li><a data-toggle="tab" href="#bitacora"><i class="fa fa-pencil-square-o"></i> Bitácora (@Model.Bitacoras.Count(r => r.Hito == false))</a></li>
-                                @if (modeloSancion != null)
+                                @if (modeloSancionList.ModeloSancion != null && modeloSancionList.ModeloSancion.Any())
                                 {
                                     <li><a data-toggle="tab" href="#modelo-sancion"><i class="fa fa fa-calculator"></i> Modelo Sancionatorio</a></li>
                                 }
@@ -786,476 +808,967 @@
                                         </div>
                                     }
                                 </div>
-                                @if (modeloSancion != null)
+                                @if (modeloSancionList.ModeloSancion != null && modeloSancionList.ModeloSancion.Any())
                                 {
                                     <div id="modelo-sancion" class="tab-pane fade in">
-                                        <div class="top-buffer">
-                                            <fieldset class="panel-accion-ficha">
-                                                <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Resumen</legend>
-                                                <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                    <thead>
-                                                        <tr>
-                                                            <th nowrap>Hecho #</th>
-                                                            <th class="col-sm-2">Clasificación Infracción</th>
-                                                            <th class="col-sm-2">Tipo de Sanción</th>
-                                                            <th class="col-sm-2">Componente de Afectación</th>
-                                                            <th class="col-sm-2">Beneficio Económico</th>
-                                                            <th class="col-sm-2">Incumplimiento de PDC</th>
-                                                            <th class="col-sm-2">Detalle/Multa Final</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
-                                                    {
-                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                        {
-                                                            <tr>
-                                                                <td data-label="Hecho #">@item.Numero</td>
-                                                                <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
-                                                                <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
-                                                                <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
-                                                                <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte) EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
-                                                                <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
-                                                                <td data-label="Detalle/Multa">
-                                                                    @{
-                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
-                                                                        {
-                                                                            var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                            if (item.ProgramaCumplimiento != null)
-                                                                            {
-                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
-                                                                            }
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            @item.Sancion.DetalleSancion
-                                                                        }
-                                                                    }
-                                                                </td>
-                                                            </tr>
-                                                        }
-                                                    }
-                                                    </tbody>
-                                                </table>
-                                            </fieldset>
-                                            <h4 data-toggle="collapse" data-target="#dDetalleModeloSancion"><i class="fa fa-file-text-o" aria-hidden="true"></i> Mostrar Información Adicional <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
-                                            <div id="dDetalleModeloSancion" class="collapse">
-                                                <div class="top-buffer"></div>
-                                                <fieldset class="panel-accion-ficha">
-                                                    <legend class="panel-accion-ficha"><i class="fa fa-user"></i> Información del Titular </legend>
-                                                    <table id="tblResumenTitular" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>RUT</th>
-                                                                <th>Nombre Titular</th>
-                                                                <th>Tipo Persona</th>
-                                                                <th>Tamaño Empresa</th>
-                                                                <th>Actividad Económica</th>
-                                                                <th>Tipología del Infractor</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
-                                                            {
-                                                                foreach (Persona item in modeloSancion.Personas.Persona)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="RUT" nowrap>@item.Rut</td>
-                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
-                                                                        <td data-label="Tipo Persona">@item.TipoPersona</td>
-                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                        <td data-label="Actividad Económica">@((item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
-                                                                        <td data-label="Tipología del Infractor">@item.SectorPersona.Nombre</td>
-                                                                    </tr>
-                                                                }
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                </fieldset>
-                                                <fieldset class="panel-accion-ficha">
-                                                    <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Componente de Afectación</legend>
-                                                    <h4>Valor de Seriedad</h4>
-                                                    <table id="tblResumenValorSeriedad" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="width: 10%;">Hecho #</th>
-                                                                <th style="width: 15%;">Categoría</th>
-                                                                <th style="width: 20%;">Puntaje de Seriedad</th>
-                                                                <th style="width: 20%;">Valor de Seriedad (VS)</th>
-                                                                <th style="width: 20%;">Circunstancia(s) del Valor de Seriedad</th>
-                                                                <th style="width: 15%;">Fundamentación</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
-                                                            {
-                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                        <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
-                                                                        <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
-                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
-                                                                        <td data-label="Circunstancia(s) del Valor de Seriedad">
-                                                                            @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
-                                                                            {
-                                                                                <ul class="fa-ul">
-                                                                                    @foreach (CircunstanciaValorSeriedad cvs in item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad)
-                                                                                    {
-                                                                                        <li>
-                                                                                            <i class="fa-li fa fa-angle-right"></i> @cvs.Nombre
-                                                                                        </li>
-                                                                                    }
-                                                                                </ul>
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                @:No Aplica
-										                                    }
-                                                                        </td>
-                                                                        <td data-label="Fundamentación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.Fundamentacion : "") : "No Aplica")</td>
-                                                                    </tr>
-                                                                }
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                    <h4>Factor de Disminución</h4>
-                                                    <table id="tblResumenFactorDisminucion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="width: 5%;">Hecho #</th>
-                                                                <th style="width: 15%;">Cooperación Eficaz</th>
-                                                                <th style="width: 15%;">Medidas Correctivas</th>
-                                                                <th style="width: 10%;">Autodenuncia</th>
-                                                                <th style="width: 15%;">Irrep. Conducta Anterior</th>
-                                                                <th style="width: 15%;">Grado de Participación</th>
-                                                                <th style="width: 15%;">Otros Disminución</th>
-                                                                <th style="width: 10%;">Total</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
-                                                            {
-                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                        <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                    </tr>
-                                                                }
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                    <h4>Factor de Incremento</h4>
-                                                    <table id="tblResumenFactorIncremento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="width: 10%;">Hecho #</th>
-                                                                <th style="width: 20%;">Conducta Anterior Negativa</th>
-                                                                <th style="width: 25%;">Falta de Cooperación</th>
-                                                                <th style="width: 15%;">Intencionalidad</th>
-                                                                <th style="width: 15%;">Otros Incrementos</th>
-                                                                <th style="width: 15%;">Total</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
-                                                            {
-                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                        <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                    </tr>
-                                                                }
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                    <h4>Factor de Tamaño Económico</h4>
-                                                    <table id="tblResumenTamanoEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>RUT Titular</th>
-                                                                <th>Nombre Titular</th>
-                                                                <th>Tamaño Empresa</th>
-                                                                <th>Factor de Tamaño Económico</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
-                                                            {
-                                                                foreach (Persona item in modeloSancion.Personas.Persona)
-                                                                {
-                                                                    <tr>
-                                                                        <td data-label="RUT Titular">@item.Rut</td>
-                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
-                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                        <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("##.###") %</td>
-                                                                    </tr>
-                                                                }
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                </fieldset>
-                                                <fieldset class="panel-accion-ficha">
-                                                    <legend class="panel-accion-ficha"><i class="fa fa-line-chart"></i> Beneficio Económico</legend>
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="row">
-                                                                <h4>Costo Evitado</h4>
-                                                                <table id="tblResumenCostoEvitado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                        @if (modeloSancionList.ModeloSancion.Count > 1)
+                                        {
+                                            <ul class="nav nav-tabs responsive top-buffer">
+                                                @foreach (var modeloSancion in modeloSancionList.ModeloSancion)
+                                                {
+                                                    var claseListado = modeloSancion == modeloSancionList.ModeloSancion.First() ? "active" : "";
+                                                    <li class="@claseListado"><a data-toggle="tab" href="#version_@modeloSancion.Version"><i class="fa fa-file-text-o"></i> Versión @modeloSancion.Version</a></li>
+                                                }
+                                            </ul>
+                                            <div class="tab-content responsive">
+                                                @foreach (var modeloSancion in modeloSancionList.ModeloSancion)
+                                                {
+                                                    var claseActiva = modeloSancion == modeloSancionList.ModeloSancion.First() ? "active" : "";
+                                                    <div id="version_@modeloSancion.Version" class="tab-pane fade in @claseActiva">
+                                                        <div class="top-buffer">
+                                                            <fieldset class="panel-accion-ficha">
+                                                                <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Resumen</legend>
+                                                                <legend class="panel-accion-ficha">
+                                                                    <i class="fa fa-user"></i> Propuesto por:  @SmaHelper.ObtenerInformacionUsuario(modeloSancion.UsuarioId).NombreCompleto
+                                                                </legend>
+                                                                <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                                     <thead>
-                                                                    <tr>
-                                                                        <th class="col-xs-1">Hecho #</th>
-                                                                        <th class="col-xs-9">Motivo</th>
-                                                                        <th class="col-xs-2">Costo Evitado (UTA)</th>
-                                                                    </tr>
+                                                                        <tr>
+                                                                            <th nowrap>Hecho #</th>
+                                                                            <th class="col-sm-2">Clasificación Infracción</th>
+                                                                            <th class="col-sm-2">Tipo de Sanción</th>
+                                                                            <th class="col-sm-2">Componente de Afectación</th>
+                                                                            <th class="col-sm-2">Beneficio Económico</th>
+                                                                            <th class="col-sm-2">Incumplimiento de PDC</th>
+                                                                            <th class="col-sm-2">Detalle/Multa Final</th>
+                                                                        </tr>
                                                                     </thead>
                                                                     <tbody>
-                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)))
-                                                                    {
-                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
                                                                         {
-                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                            foreach (Hecho item in modeloSancion.Infracciones.Hecho)
                                                                             {
-                                                                                var costoEvitado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado) : null;
-                                                                                if (costoEvitado != null)
-                                                                                {
-                                                                                    <tr>
-                                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(costoEvitado.Motivo) ? costoEvitado.Motivo : "-")</td>
-                                                                                        <td data-label="Beneficio Económico (UTA)">@(costoEvitado.MontoUta != null ? costoEvitado.MontoUta.ToString() : "-")</td>
-                                                                                    </tr>
-                                                                                }
+                                                                                <tr>
+                                                                                    <td data-label="Hecho #">@item.Numero</td>
+                                                                                    <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
+                                                                                    <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
+                                                                                    <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
+                                                                                    <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                                    <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
+                                                                                    <td data-label="Detalle/Multa">
+                                                                                        @{
+                                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                            {
+                                                                                                var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                                if (item.ProgramaCumplimiento != null)
+                                                                                                {
+                                                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
+                                                                                                }
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                @item.Sancion.DetalleSancion
+                                                                                            }
+                                                                                        }
+                                                                                    </td>
+                                                                                </tr>
                                                                             }
                                                                         }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <tr>
-                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
-                                                                        </tr>
-                                                                    }
                                                                     </tbody>
                                                                 </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="row">
-                                                                <h4>Costo Retrasado</h4>
-                                                                <table id="tblResumenCostoRetrasado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th class="col-xs-1">Hecho #</th>
-                                                                            <th class="col-xs-9">Motivo</th>
-                                                                            <th class="col-xs-2">Costo Retrasado (UTA)</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)))
-                                                                    {
-                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                        {
-                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                            </fieldset>
+                                                            <h4 data-toggle="collapse" data-target="#dDetalleModeloSancion_@modeloSancion.Version"><i class="fa fa-file-text-o" aria-hidden="true"></i> Mostrar Información Adicional <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                            <div id="dDetalleModeloSancion_@modeloSancion.Version" class="collapse">
+                                                                <div class="top-buffer"></div>
+                                                                <fieldset class="panel-accion-ficha">
+                                                                    <legend class="panel-accion-ficha"><i class="fa fa-user"></i> Información del Titular </legend>
+                                                                    <table id="tblResumenTitular" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>RUT</th>
+                                                                                <th>Nombre Titular</th>
+                                                                                <th>Tipo Persona</th>
+                                                                                <th>Tamaño Empresa</th>
+                                                                                <th>Actividad Económica</th>
+                                                                                <th>Tipología del Infractor</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
                                                                             {
-                                                                                var costoRetrasado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado) : null;
-                                                                                if (costoRetrasado != null)
+                                                                                foreach (Persona item in modeloSancion.Personas.Persona)
                                                                                 {
                                                                                     <tr>
-                                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(costoRetrasado.Motivo) ? costoRetrasado.Motivo : "-")</td>
-                                                                                        <td data-label="Beneficio Económico (UTA)">@(costoRetrasado.MontoUta != null ? costoRetrasado.MontoUta.ToString() : "-")</td>
+                                                                                        <td data-label="RUT" nowrap>@item.Rut</td>
+                                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                                        <td data-label="Tipo Persona">@item.TipoPersona</td>
+                                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                                        <td data-label="Actividad Económica">@((item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
+                                                                                        <td data-label="Tipología del Infractor">@item.SectorPersona.Nombre</td>
                                                                                     </tr>
                                                                                 }
                                                                             }
-                                                                        }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <tr>
-                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
-                                                                        </tr>
-                                                                    }
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="row">
-                                                                <h4>Ganancia Ilicita Anticipada</h4>
-                                                                <table id="tblResumenGananciaAnticipada" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th class="col-xs-1">Hecho #</th>
-                                                                            <th class="col-xs-9">Motivo</th>
-                                                                            <th class="col-xs-2">Ganancia Ilicita Anticipada (UTA)</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)))
-                                                                    {
-                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                        {
-                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                        </tbody>
+                                                                    </table>
+                                                                </fieldset>
+                                                                <fieldset class="panel-accion-ficha">
+                                                                    <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Componente de Afectación</legend>
+                                                                    <h4>Valor de Seriedad</h4>
+                                                                    <table id="tblResumenValorSeriedad" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th style="width: 10%;">Hecho #</th>
+                                                                                <th style="width: 15%;">Categoría</th>
+                                                                                <th style="width: 20%;">Puntaje de Seriedad</th>
+                                                                                <th style="width: 20%;">Valor de Seriedad (VS)</th>
+                                                                                <th style="width: 20%;">Circunstancia(s) del Valor de Seriedad</th>
+                                                                                <th style="width: 15%;">Fundamentación</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
                                                                             {
-                                                                                var gananciaIlicitaAnticipada = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada) : null;
-                                                                                if (gananciaIlicitaAnticipada != null)
+                                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
                                                                                 {
                                                                                     <tr>
                                                                                         <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAnticipada.Motivo) ? gananciaIlicitaAnticipada.Motivo : "-")</td>
-                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAnticipada.MontoUta != null ? gananciaIlicitaAnticipada.MontoUta.ToString() : "-")</td>
+                                                                                        <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
+                                                                                        <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
+                                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
+                                                                                        <td data-label="Circunstancia(s) del Valor de Seriedad">
+                                                                                            @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
+                                                                                            {
+                                                                                                <ul class="fa-ul">
+                                                                                                    @foreach (CircunstanciaValorSeriedad cvs in item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad)
+                                                                                                    {
+                                                                                                        <li>
+                                                                                                            <i class="fa-li fa fa-angle-right"></i> @cvs.Nombre
+                                                                                                        </li>
+                                                                                                    }
+                                                                                                </ul>
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                @:No Aplica
+                                                                                            }
+                                                                                        </td>
+                                                                                        <td data-label="Fundamentación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.Fundamentacion : "") : "No Aplica")</td>
                                                                                     </tr>
                                                                                 }
                                                                             }
-                                                                        }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <tr>
-                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
-                                                                        </tr>
-                                                                    }
-                                                                </table>
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <h4>Factor de Disminución</h4>
+                                                                    <table id="tblResumenFactorDisminucion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th style="width: 5%;">Hecho #</th>
+                                                                                <th style="width: 15%;">Cooperación Eficaz</th>
+                                                                                <th style="width: 15%;">Medidas Correctivas</th>
+                                                                                <th style="width: 10%;">Autodenuncia</th>
+                                                                                <th style="width: 15%;">Irrep. Conducta Anterior</th>
+                                                                                <th style="width: 15%;">Grado de Participación</th>
+                                                                                <th style="width: 15%;">Otros Disminución</th>
+                                                                                <th style="width: 10%;">Total</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                            {
+                                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <h4>Factor de Incremento</h4>
+                                                                    <table id="tblResumenFactorIncremento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th style="width: 10%;">Hecho #</th>
+                                                                                <th style="width: 20%;">Conducta Anterior Negativa</th>
+                                                                                <th style="width: 25%;">Falta de Cooperación</th>
+                                                                                <th style="width: 15%;">Intencionalidad</th>
+                                                                                <th style="width: 15%;">Otros Incrementos</th>
+                                                                                <th style="width: 15%;">Total</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                            {
+                                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                        <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <h4>Factor de Tamaño Económico</h4>
+                                                                    <table id="tblResumenTamanoEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>RUT Titular</th>
+                                                                                <th>Nombre Titular</th>
+                                                                                <th>Tamaño Empresa</th>
+                                                                                <th>Factor de Tamaño Económico</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
+                                                                            {
+                                                                                foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="RUT Titular">@item.Rut</td>
+                                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                                        <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("##.###") %</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </fieldset>
+                                                                <fieldset class="panel-accion-ficha">
+                                                                    <legend class="panel-accion-ficha"><i class="fa fa-line-chart"></i> Beneficio Económico</legend>
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="row">
+                                                                                <h4>Costo Evitado</h4>
+                                                                                <table id="tblResumenCostoEvitado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                                    <thead>
+                                                                                        <tr>
+                                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                                            <th class="col-xs-9">Motivo</th>
+                                                                                            <th class="col-xs-2">Costo Evitado (UTA)</th>
+                                                                                        </tr>
+                                                                                    </thead>
+                                                                                    <tbody>
+                                                                                        @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)))
+                                                                                        {
+                                                                                            foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                            {
+                                                                                                if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                                {
+                                                                                                    var costoEvitado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado) : null;
+                                                                                                    if (costoEvitado != null)
+                                                                                                    {
+                                                                                                        <tr>
+                                                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                                                            <td data-label="Motivo">@(!string.IsNullOrEmpty(costoEvitado.Motivo) ? costoEvitado.Motivo : "-")</td>
+                                                                                                            <td data-label="Beneficio Económico (UTA)">@(costoEvitado.MontoUta != null ? costoEvitado.MontoUta.ToString() : "-")</td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <tr>
+                                                                                                <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                                            </tr>
+                                                                                        }
+                                                                                    </tbody>
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="row">
+                                                                                <h4>Costo Retrasado</h4>
+                                                                                <table id="tblResumenCostoRetrasado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                                    <thead>
+                                                                                        <tr>
+                                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                                            <th class="col-xs-9">Motivo</th>
+                                                                                            <th class="col-xs-2">Costo Retrasado (UTA)</th>
+                                                                                        </tr>
+                                                                                    </thead>
+                                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)))
+                                                                                    {
+                                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                        {
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                            {
+                                                                                                var costoRetrasado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado) : null;
+                                                                                                if (costoRetrasado != null)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(costoRetrasado.Motivo) ? costoRetrasado.Motivo : "-")</td>
+                                                                                                        <td data-label="Beneficio Económico (UTA)">@(costoRetrasado.MontoUta != null ? costoRetrasado.MontoUta.ToString() : "-")</td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="row">
+                                                                                <h4>Ganancia Ilicita Anticipada</h4>
+                                                                                <table id="tblResumenGananciaAnticipada" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                                    <thead>
+                                                                                        <tr>
+                                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                                            <th class="col-xs-9">Motivo</th>
+                                                                                            <th class="col-xs-2">Ganancia Ilicita Anticipada (UTA)</th>
+                                                                                        </tr>
+                                                                                    </thead>
+                                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)))
+                                                                                    {
+                                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                        {
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                            {
+                                                                                                var gananciaIlicitaAnticipada = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada) : null;
+                                                                                                if (gananciaIlicitaAnticipada != null)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAnticipada.Motivo) ? gananciaIlicitaAnticipada.Motivo : "-")</td>
+                                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAnticipada.MontoUta != null ? gananciaIlicitaAnticipada.MontoUta.ToString() : "-")</td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="row">
+                                                                                <h4>Ganancia Ilicita Adicional</h4>
+                                                                                <table id="tblResumenGananciaAdicional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                                    <thead>
+                                                                                        <tr>
+                                                                                            <th class="col-xs-1">Hecho #</th>
+                                                                                            <th class="col-xs-9">Motivo</th>
+                                                                                            <th class="col-xs-2">Ganancia Ilicita Adicional (UTA)</th>
+                                                                                        </tr>
+                                                                                    </thead>
+                                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)))
+                                                                                    {
+                                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                        {
+                                                                                            if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                            {
+                                                                                                var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
+                                                                                                if (gananciaIlicitaAdicional != null)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAdicional.Motivo) ? gananciaIlicitaAdicional.Motivo : "-")</td>
+                                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAdicional.MontoUta != null ? gananciaIlicitaAdicional.MontoUta.ToString() : "-")</td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td style="text-align: center;" colspan="3">No Aplica</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                </fieldset>
+                                                                @if (listadoAccionMeta.Any() && modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                                {
+                                                                    <fieldset class="panel-accion-ficha">
+                                                                        <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento PDC</legend>
+                                                                        <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>Hecho #</th>
+                                                                                    <th>Autodenuncia</th>
+                                                                                    <th>ID Acción</th>
+                                                                                    <th class="col-md-3">Acciones</th>
+                                                                                    <th>% Cumplimiento por Acción</th>
+                                                                                    <th>Peso Relativo</th>
+                                                                                    <th>Nivel Cumplimiento del Programa</th>
+                                                                                    <th>Sanción Original</th>
+                                                                                    <th>Sanción Final</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                                                {
+                                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                    {
+                                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                        {
+                                                                                            int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
+                                                                                            <tr>
+                                                                                                <td rowspan="@accionMetaCount" data-label="Hecho #">@item.Numero</td>
+                                                                                                <td rowspan="@accionMetaCount" data-label="Autodenuncia">@(item.ProgramaCumplimiento.TipoIncumplimientoPdc != null ? item.ProgramaCumplimiento.TipoIncumplimientoPdc.Nombre : "")</td>
+                                                                                                <td data-label="ID Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.numeroIdentificador).FirstOrDefault().ToString() : "")</td>
+                                                                                                <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
+                                                                                                <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                                <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") %</td>
+                                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original">
+                                                                                                    @{
+                                                                                                        var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
+                                                                                                        var beneficioEconomico = item.BeneficioEconomico.MontoUta;
+                                                                                                        var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
+                                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
+                                                                                                    }
+                                                                                                </td>
+                                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">
+                                                                                                    @{
+                                                                                                        var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                                    }
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                            if (accionMetaCount > 1 && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                                            {
+                                                                                                var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+                                                                                                for (var i = 1; i < accionMetaCount; i++)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td data-label="ID Acción">
+                                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                                                        </td>
+                                                                                                        <td data-label="Acciones">
+                                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                                                        </td>
+                                                                                                        <td data-label="% Cumplimiento por acción">
+                                                                                                            @lam[i].PctCumplimientoAccion.ToString("0.#####")
+                                                                                                        </td>
+                                                                                                        <td data-label="Peso Relativo">
+                                                                                                            @lam[i].PesoRelativo.ToString("0.#####")
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </fieldset>
+                                                                }
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="row">
-                                                                <h4>Ganancia Ilicita Adicional</h4>
-                                                                <table id="tblResumenGananciaAdicional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                                    <thead>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            var modeloSancion = modeloSancionList.ModeloSancion.FirstOrDefault();
+                                            <div class="top-buffer">
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Resumen</legend>
+                                                    <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th nowrap>Hecho #</th>
+                                                                <th class="col-sm-2">Clasificación Infracción</th>
+                                                                <th class="col-sm-2">Tipo de Sanción</th>
+                                                                <th class="col-sm-2">Componente de Afectación</th>
+                                                                <th class="col-sm-2">Beneficio Económico</th>
+                                                                <th class="col-sm-2">Incumplimiento de PDC</th>
+                                                                <th class="col-sm-2">Detalle/Multa Final</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                            {
+                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                {
                                                                     <tr>
-                                                                        <th class="col-xs-1">Hecho #</th>
-                                                                        <th class="col-xs-9">Motivo</th>
-                                                                        <th class="col-xs-2">Ganancia Ilicita Adicional (UTA)</th>
-                                                                    </tr>
-                                                                    </thead>
-                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte) EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)))
-                                                                    {
-                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
-                                                                        {
-                                                                            if (item.Sancion.SancionId != (byte) EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte) EnumBeneficioEconomicoCategoria.SiConfigura)
-                                                                            {
-                                                                                var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte) EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
-                                                                                if (gananciaIlicitaAdicional != null)
+                                                                        <td data-label="Hecho #">@item.Numero</td>
+                                                                        <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
+                                                                        <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
+                                                                        <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
+                                                                        <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                        <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
+                                                                        <td data-label="Detalle/Multa">
+                                                                            @{
+                                                                                if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                 {
-                                                                                    <tr>
-                                                                                        <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAdicional.Motivo) ? gananciaIlicitaAdicional.Motivo : "-")</td>
-                                                                                        <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAdicional.MontoUta != null ? gananciaIlicitaAdicional.MontoUta.ToString() : "-")</td>
-                                                                                    </tr>
+                                                                                    var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                    if (item.ProgramaCumplimiento != null)
+                                                                                    {
+                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
+                                                                                    }
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    @item.Sancion.DetalleSancion
                                                                                 }
                                                                             }
-                                                                        }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <tr>
-                                                                            <td style="text-align: center;" colspan="3">No Aplica</td>
-                                                                        </tr>
-                                                                    }
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
                                                 </fieldset>
-                                                @if (listadoAccionMeta.Any() && modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
-                                                {
+                                                <h4 data-toggle="collapse" data-target="#dDetalleModeloSancion"><i class="fa fa-file-text-o" aria-hidden="true"></i> Mostrar Información Adicional <i class="fa fa-chevron-circle-down fa-pull-right" aria-hidden="true"></i></h4>
+                                                <div id="dDetalleModeloSancion" class="collapse">
+                                                    <div class="top-buffer"></div>
                                                     <fieldset class="panel-accion-ficha">
-                                                        <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento PDC</legend>
-                                                        <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-user"></i> Información del Titular </legend>
+                                                        <table id="tblResumenTitular" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                             <thead>
                                                                 <tr>
-                                                                    <th>Hecho #</th>
-                                                                    <th>Autodenuncia</th>
-                                                                    <th>ID Acción</th>
-                                                                    <th class="col-md-3">Acciones</th>
-                                                                    <th>% Cumplimiento por Acción</th>
-                                                                    <th>Peso Relativo</th>
-                                                                    <th>Nivel Cumplimiento del Programa</th>
-                                                                    <th>Sanción Original</th>
-                                                                    <th>Sanción Final</th>
+                                                                    <th>RUT</th>
+                                                                    <th>Nombre Titular</th>
+                                                                    <th>Tipo Persona</th>
+                                                                    <th>Tamaño Empresa</th>
+                                                                    <th>Actividad Económica</th>
+                                                                    <th>Tipología del Infractor</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                                @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
                                                                 {
-                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    foreach (Persona item in modeloSancion.Personas.Persona)
                                                                     {
-                                                                        if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
-                                                                        {
-                                                                            int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
-                                                                            <tr>
-                                                                                <td rowspan="@accionMetaCount" data-label="Hecho #">@item.Numero</td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Autodenuncia">@(item.ProgramaCumplimiento.TipoIncumplimientoPdc != null ? item.ProgramaCumplimiento.TipoIncumplimientoPdc.Nombre : "")</td>
-                                                                                <td data-label="ID Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.numeroIdentificador).FirstOrDefault().ToString() : "")</td>
-                                                                                <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
-                                                                                <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
-                                                                                <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") %</td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Original">
-                                                                                    @{
-                                                                                        var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
-                                                                                        var beneficioEconomico = item.BeneficioEconomico.MontoUta;
-                                                                                        var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(Sipros.Controllers.ProcesoSancionController.RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
-                                                                                    }
-                                                                                </td>
-                                                                                <td rowspan="@accionMetaCount" data-label="Sanción Final">
-                                                                                    @{
-                                                                                        var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
-                                                                                    }
-                                                                                </td>
-                                                                            </tr>
-                                                                            if (accionMetaCount > 1 && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
-                                                                            {
-                                                                                var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
-                                                                                for (var i = 1; i < accionMetaCount; i++)
-                                                                                {
-                                                                                    <tr>
-                                                                                        <td data-label="ID Acción">
-                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
-                                                                                        </td>
-                                                                                        <td data-label="Acciones">
-                                                                                            @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
-                                                                                        </td>
-                                                                                        <td data-label="% Cumplimiento por acción">
-                                                                                            @lam[i].PctCumplimientoAccion.ToString("0.#####")
-                                                                                        </td>
-                                                                                        <td data-label="Peso Relativo">
-                                                                                            @lam[i].PesoRelativo.ToString("0.#####")
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                }
-                                                                            }
-                                                                        }
+                                                                        <tr>
+                                                                            <td data-label="RUT" nowrap>@item.Rut</td>
+                                                                            <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                            <td data-label="Tipo Persona">@item.TipoPersona</td>
+                                                                            <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                            <td data-label="Actividad Económica">@((item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Any()) ? string.Join(",", item.PersonaActividadEconomica.ActividadEconomicaSubCategoria.Select(r => r.Nombre).ToList()) : "")</td>
+                                                                            <td data-label="Tipología del Infractor">@item.SectorPersona.Nombre</td>
+                                                                        </tr>
                                                                     }
                                                                 }
                                                             </tbody>
                                                         </table>
                                                     </fieldset>
-                                                }
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Componente de Afectación</legend>
+                                                        <h4>Valor de Seriedad</h4>
+                                                        <table id="tblResumenValorSeriedad" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 10%;">Hecho #</th>
+                                                                    <th style="width: 15%;">Categoría</th>
+                                                                    <th style="width: 20%;">Puntaje de Seriedad</th>
+                                                                    <th style="width: 20%;">Valor de Seriedad (VS)</th>
+                                                                    <th style="width: 20%;">Circunstancia(s) del Valor de Seriedad</th>
+                                                                    <th style="width: 15%;">Fundamentación</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                {
+                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                            <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
+                                                                            <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
+                                                                            <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
+                                                                            <td data-label="Circunstancia(s) del Valor de Seriedad">
+                                                                                @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
+                                                                                {
+                                                                                    <ul class="fa-ul">
+                                                                                        @foreach (CircunstanciaValorSeriedad cvs in item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad)
+                                                                                        {
+                                                                                            <li>
+                                                                                                <i class="fa-li fa fa-angle-right"></i> @cvs.Nombre
+                                                                                            </li>
+                                                                                        }
+                                                                                    </ul>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    @:No Aplica
+                                                                                }
+                                                                            </td>
+                                                                            <td data-label="Fundamentación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.Fundamentacion : "") : "No Aplica")</td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                        <h4>Factor de Disminución</h4>
+                                                        <table id="tblResumenFactorDisminucion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 5%;">Hecho #</th>
+                                                                    <th style="width: 15%;">Cooperación Eficaz</th>
+                                                                    <th style="width: 15%;">Medidas Correctivas</th>
+                                                                    <th style="width: 10%;">Autodenuncia</th>
+                                                                    <th style="width: 15%;">Irrep. Conducta Anterior</th>
+                                                                    <th style="width: 15%;">Grado de Participación</th>
+                                                                    <th style="width: 15%;">Otros Disminución</th>
+                                                                    <th style="width: 10%;">Total</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                {
+                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                            <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                        <h4>Factor de Incremento</h4>
+                                                        <table id="tblResumenFactorIncremento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 10%;">Hecho #</th>
+                                                                    <th style="width: 20%;">Conducta Anterior Negativa</th>
+                                                                    <th style="width: 25%;">Falta de Cooperación</th>
+                                                                    <th style="width: 15%;">Intencionalidad</th>
+                                                                    <th style="width: 15%;">Otros Incrementos</th>
+                                                                    <th style="width: 15%;">Total</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any())
+                                                                {
+                                                                    foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                            <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                        <h4>Factor de Tamaño Económico</h4>
+                                                        <table id="tblResumenTamanoEconomico" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>RUT Titular</th>
+                                                                    <th>Nombre Titular</th>
+                                                                    <th>Tamaño Empresa</th>
+                                                                    <th>Factor de Tamaño Económico</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any())
+                                                                {
+                                                                    foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="RUT Titular">@item.Rut</td>
+                                                                            <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                            <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                            <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("##.###") %</td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </fieldset>
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-line-chart"></i> Beneficio Económico</legend>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <h4>Costo Evitado</h4>
+                                                                    <table id="tblResumenCostoEvitado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="col-xs-1">Hecho #</th>
+                                                                                <th class="col-xs-9">Motivo</th>
+                                                                                <th class="col-xs-2">Costo Evitado (UTA)</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)))
+                                                                            {
+                                                                                foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                {
+                                                                                    if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                    {
+                                                                                        var costoEvitado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoEvitado) : null;
+                                                                                        if (costoEvitado != null)
+                                                                                        {
+                                                                                            <tr>
+                                                                                                <td data-label="Hecho #">@item.Numero</td>
+                                                                                                <td data-label="Motivo">@(!string.IsNullOrEmpty(costoEvitado.Motivo) ? costoEvitado.Motivo : "-")</td>
+                                                                                                <td data-label="Beneficio Económico (UTA)">@(costoEvitado.MontoUta != null ? costoEvitado.MontoUta.ToString() : "-")</td>
+                                                                                            </tr>
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <tr>
+                                                                                    <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                                </tr>
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <h4>Costo Retrasado</h4>
+                                                                    <table id="tblResumenCostoRetrasado" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="col-xs-1">Hecho #</th>
+                                                                                <th class="col-xs-9">Motivo</th>
+                                                                                <th class="col-xs-2">Costo Retrasado (UTA)</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)))
+                                                                        {
+                                                                            foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                            {
+                                                                                if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                {
+                                                                                    var costoRetrasado = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.CostoRetrasado) : null;
+                                                                                    if (costoRetrasado != null)
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                                            <td data-label="Motivo">@(!string.IsNullOrEmpty(costoRetrasado.Motivo) ? costoRetrasado.Motivo : "-")</td>
+                                                                                            <td data-label="Beneficio Económico (UTA)">@(costoRetrasado.MontoUta != null ? costoRetrasado.MontoUta.ToString() : "-")</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <tr>
+                                                                                <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                            </tr>
+                                                                        }
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <h4>Ganancia Ilicita Anticipada</h4>
+                                                                    <table id="tblResumenGananciaAnticipada" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="col-xs-1">Hecho #</th>
+                                                                                <th class="col-xs-9">Motivo</th>
+                                                                                <th class="col-xs-2">Ganancia Ilicita Anticipada (UTA)</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)))
+                                                                        {
+                                                                            foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                            {
+                                                                                if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                {
+                                                                                    var gananciaIlicitaAnticipada = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAnticipada) : null;
+                                                                                    if (gananciaIlicitaAnticipada != null)
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                                            <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAnticipada.Motivo) ? gananciaIlicitaAnticipada.Motivo : "-")</td>
+                                                                                            <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAnticipada.MontoUta != null ? gananciaIlicitaAnticipada.MontoUta.ToString() : "-")</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <tr>
+                                                                                <td style="text-align:center;" colspan="3">No Aplica</td>
+                                                                            </tr>
+                                                                        }
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="row">
+                                                                    <h4>Ganancia Ilicita Adicional</h4>
+                                                                    <table id="tblResumenGananciaAdicional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="col-xs-1">Hecho #</th>
+                                                                                <th class="col-xs-9">Motivo</th>
+                                                                                <th class="col-xs-2">Ganancia Ilicita Adicional (UTA)</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any() && modeloSancion.Infracciones.Hecho.Any(h => h.Sancion.SancionId != (byte)EnumSancion.Absolución && h.BeneficioEconomico != null && h.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura && h.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)))
+                                                                        {
+                                                                            foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                            {
+                                                                                if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura)
+                                                                                {
+                                                                                    var gananciaIlicitaAdicional = (item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.Any(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional)) ? item.BeneficioEconomico.BeneficioEconomicoDetalles.BeneficioEconomicoDetalle.SingleOrDefault(b => b.BeneficioEconomicoTipo.BeneficioEconomicoTipoId == (byte)EnumBeneficioEconomicoTipo.GananciaIlicitaAdicional) : null;
+                                                                                    if (gananciaIlicitaAdicional != null)
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td data-label="Hecho #">@item.Numero</td>
+                                                                                            <td data-label="Motivo">@(!string.IsNullOrEmpty(gananciaIlicitaAdicional.Motivo) ? gananciaIlicitaAdicional.Motivo : "-")</td>
+                                                                                            <td data-label="Beneficio Económico (UTA)">@(gananciaIlicitaAdicional.MontoUta != null ? gananciaIlicitaAdicional.MontoUta.ToString() : "-")</td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <tr>
+                                                                                <td style="text-align: center;" colspan="3">No Aplica</td>
+                                                                            </tr>
+                                                                        }
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                    @if (listadoAccionMeta.Any() && modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                    {
+                                                        <fieldset class="panel-accion-ficha">
+                                                            <legend class="panel-accion-ficha"><i class="fa fa-fire"></i> Incumplimiento PDC</legend>
+                                                            <table id="tblResumenIncumplimientoPdc" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Hecho #</th>
+                                                                        <th>Autodenuncia</th>
+                                                                        <th>ID Acción</th>
+                                                                        <th class="col-md-3">Acciones</th>
+                                                                        <th>% Cumplimiento por Acción</th>
+                                                                        <th>Peso Relativo</th>
+                                                                        <th>Nivel Cumplimiento del Programa</th>
+                                                                        <th>Sanción Original</th>
+                                                                        <th>Sanción Final</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @if (modeloSancion.Infracciones != null && modeloSancion.Infracciones.Hecho.Any(h => h.ProgramaCumplimiento != null))
+                                                                    {
+                                                                        foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                        {
+                                                                            if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                            {
+                                                                                int accionMetaCount = listadoAccionMeta.Count(l => l.hechoId == item.ProcesoSancionHechoId);
+                                                                                <tr>
+                                                                                    <td rowspan="@accionMetaCount" data-label="Hecho #">@item.Numero</td>
+                                                                                    <td rowspan="@accionMetaCount" data-label="Autodenuncia">@(item.ProgramaCumplimiento.TipoIncumplimientoPdc != null ? item.ProgramaCumplimiento.TipoIncumplimientoPdc.Nombre : "")</td>
+                                                                                    <td data-label="ID Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.numeroIdentificador).FirstOrDefault().ToString() : "")</td>
+                                                                                    <td data-label="Acciones">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? listadoAccionMeta.Where(l => l.accionMetaId == item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.AccionMetaId).FirstOrDefault()).Select(l => l.accionYmeta).FirstOrDefault() : "")</td>
+                                                                                    <td data-label="% Cumplimiento por Acción">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PctCumplimientoAccion).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                    <td data-label="Peso Relativo">@(item.ProgramaCumplimiento.AccionesMetas != null && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any() ? item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Select(a => a.PesoRelativo).FirstOrDefault().ToString("0.#####") : "")</td>
+                                                                                    <td rowspan="@accionMetaCount" data-label="Nivel Cumplimiento del Programa">@item.ProgramaCumplimiento.PctNivelCumplimiento.ToString("0.#####") %</td>
+                                                                                    <td rowspan="@accionMetaCount" data-label="Sanción Original">
+                                                                                        @{
+                                                                                            var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
+                                                                                            var beneficioEconomico = item.BeneficioEconomico.MontoUta;
+                                                                                            var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
+                                                                                            @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
+                                                                                        }
+                                                                                    </td>
+                                                                                    <td rowspan="@accionMetaCount" data-label="Sanción Final">
+                                                                                        @{
+                                                                                            var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                        }
+                                                                                    </td>
+                                                                                </tr>
+                                                                                if (accionMetaCount > 1 && item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.Any())
+                                                                                {
+                                                                                    var lam = item.ProgramaCumplimiento.AccionesMetas.AccionMetaPdc.ToList();
+                                                                                    for (var i = 1; i < accionMetaCount; i++)
+                                                                                    {
+                                                                                        <tr>
+                                                                                            <td data-label="ID Acción">
+                                                                                                @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.numeroIdentificador).FirstOrDefault()
+                                                                                            </td>
+                                                                                            <td data-label="Acciones">
+                                                                                                @listadoAccionMeta.Where(l => l.accionMetaId == lam[i].AccionMetaId).Select(l => l.accionYmeta).FirstOrDefault()
+                                                                                            </td>
+                                                                                            <td data-label="% Cumplimiento por acción">
+                                                                                                @lam[i].PctCumplimientoAccion.ToString("0.#####")
+                                                                                            </td>
+                                                                                            <td data-label="Peso Relativo">
+                                                                                                @lam[i].PesoRelativo.ToString("0.#####")
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </fieldset>
+                                                    }
+                                                </div>
                                             </div>
-                                        </div>
+                                        }
                                     </div>
                                 }
                                 <div id="preinstruccion" class="tab-pane fade in">

@@ -1,29 +1,38 @@
 ﻿using System;
 using System.IO;
+using System.Web;
 using System.Linq;
 using System.Web.Mvc;
+using System.Net.Http;
+using Newtonsoft.Json;
+using Sipros.Services;
 using AutenticacionSma;
 using System.Diagnostics;
 using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
 using System.Configuration;
 using System.Globalization;
+using Newtonsoft.Json.Linq;
 using DataTransferObject.Dto;
+using System.Threading.Tasks;
+using System.Net.Http.Headers;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using System.Web;
-using AutenticacionSma.Models.ViewModel;
 using DataTransferObject.General;
+using System.Text.RegularExpressions;
+using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
 
 namespace Sipros
 {
     public class SmaHelper
     {
-        #region Métodos
+        private static readonly HttpClient client = new HttpClient();
+        private static readonly ICommonService _commonService = new CommonService();
+
+        #region Methods
         /// <summary>
         /// Función que valida si el usuario posee un perfil determinado.
         /// </summary>
@@ -51,7 +60,6 @@ namespace Sipros
         public static bool ValidarListadoPerfiles(int identificador)
         {
             List<int> perfiles = SmaSeguridad.GetPerfilByUsuarioId(SmaSeguridad.UserId, Functions.ObtenerSistemaId()).ToList();
-
             return perfiles.Contains(identificador);
         }
 
@@ -229,7 +237,7 @@ namespace Sipros
                 var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
-                return tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionTipoPropuestaId; // Se obtiene el tipo de la propuesta.
+                return tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
             }
             catch (Exception)
             {
@@ -252,10 +260,10 @@ namespace Sipros
                 var ultimaPropuesta = repository.ObtenerUltimaPropuestaAprobada(id); // Se obtiene la última propuesta aprobada de la pre-instrucción.
                 if (ultimaPropuesta == null) // No existe el registro.
                     return null;
-                var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).PreInstruccionSubTipoPropuestaId; // Se obtiene el tipo de la propuesta.
-                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId).GlosaSubTipoPropuesta : null;
+                var subTipoPropuestaId = tipoRepository.GetByPropuestaId(ultimaPropuesta.PreInstruccionPropuestaId).Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(); // Se obtiene el tipo de la propuesta.
+                return (subTipoPropuestaId != null) ? subtipoRepository.GetById((byte)subTipoPropuestaId)?.GlosaSubTipoPropuesta : null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw;
             }
@@ -267,23 +275,16 @@ namespace Sipros
         /// <returns></returns>
         public static IList<InstrumentoTipo> FetchAllInstrumentoTipo(IList<InstrumentoTipo> listadoInstrumento)
         {
-            try
+            var instrumentoDisponible = new int[]
             {
-                var instrumentoDisponible = new int[]
-                {
                     (int) EnumTipoInstrumento.ResoluciónCalificaciónAmbiental, (int) EnumTipoInstrumento.NormaEmisión,
                     (int) EnumTipoInstrumento.NormaCalidad,
                     (int) EnumTipoInstrumento.PlanPrevenciónDescontaminaciónAmbiental, (int) EnumTipoInstrumento.Elusión,
                     (int) EnumTipoInstrumento.ProgramaCumplimiento, (int) EnumTipoInstrumento.Otro,
                     (int) EnumTipoInstrumento.NormasInstruccionesCarácterGeneral,
                     (int) EnumTipoInstrumento.RequerimientoInformación
-                };
-                return listadoInstrumento.Where(i => instrumentoDisponible.Contains(i.InstrumentoTipoId)).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            };
+            return listadoInstrumento.Where(i => instrumentoDisponible.Contains(i.InstrumentoTipoId)).ToList();
         }
         
         /// <summary>
@@ -292,17 +293,10 @@ namespace Sipros
         /// <returns></returns>
         public static IEnumerable<Int32> ObtenerFechaHistoricoDropDownList()
         {
-            try
-            {
-                List<int> añoDropDownList = new List<int>();
-                for (var i = 2013; i <= DateTime.Now.Year; i++)
-                    añoDropDownList.Add(i);
-                return añoDropDownList;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            List<int> añoDropDownList = new List<int>();
+            for (var i = 2013; i <= DateTime.Now.Year; i++)
+                añoDropDownList.Add(i);
+            return añoDropDownList;
         }
 
         /// <summary>
@@ -311,70 +305,47 @@ namespace Sipros
         /// <returns></returns>
         public static IEnumerable<Int32> ObtenerRangoFechaDropDownList()
         {
-            try
-            {
-                List<int> añoExpediente = new List<int>();
-                añoExpediente.Add(DateTime.Today.Year - 1);
-                añoExpediente.Add(DateTime.Today.Year);
-                añoExpediente.Add(DateTime.Today.Year + 1);
-                return añoExpediente;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            List<int> añoExpediente = new List<int>();
+            añoExpediente.Add(DateTime.Today.Year - 1);
+            añoExpediente.Add(DateTime.Today.Year);
+            añoExpediente.Add(DateTime.Today.Year + 1);
+            return añoExpediente;
         }
 
         /// <summary>
         /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
         /// </summary>
         /// <returns></returns>
-        public static IList<SelectListItem> ObtenerInfracciones()
+        public static async Task<List<SelectListItem>> ObtenerInfracciones()
         {
-            try
+            var infraccionList = await _commonService.InfraccionFetchAll();
+            return infraccionList.Select(i => new SelectListItem
             {
-                IInfraccion infraccionRepository = new RInfraccion();
-                return infraccionRepository.FetchAll().Select(i => new SelectListItem
-                {
-                    Value = i.InfraccionId.ToString(CultureInfo.InvariantCulture),
-                    Text = i.GlosaInfraccion.Substring(0, 60) + " ..."
-                }).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                Value = i.InfraccionId.ToString(CultureInfo.InvariantCulture),
+                Text = i.GlosaInfraccion.Substring(0, 60) + " ..."
+            }).ToList();
         }
 
         /// <summary>
         /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
         /// </summary>
         /// <returns></returns>
-        public static IList<GroupedSelectListItem> ObtenerClasificacionInfraccion()
+        public static async Task<List<GroupedSelectListItem>> ObtenerClasificacionInfraccion()
         {
-            try
-            {
-                ICategoriaClasificacionInfraccion categoriaClasificacionInfraccionRepository = new RCategoriaClasificacionInfraccion();
-                IClasificacionInfraccion clasificacionInfraccionRepository = new RClasificacionInfraccion();
-                var listadoClasificacion = clasificacionInfraccionRepository.FetchAll(); // Se obtiene un listado de las clasificaciones de las infracciones.
-                var listadoCategoriaClasificacion = categoriaClasificacionInfraccionRepository.FetchAll(); // Se obtiene un listado de las categorías de las clasificación de una infracción.
-                return (from m in listadoClasificacion
-                        select new GroupedSelectListItem
-                        {
-                            GroupKey = m.CategoriaClasificacionInfraccionId.ToString(),
-                            GroupName =
-                                listadoCategoriaClasificacion.Where(
-                                    c => c.CategoriaClasificacionInfraccionId == m.CategoriaClasificacionInfraccionId)
-                                    .Select(c => c.GlosaCategoria)
-                                    .FirstOrDefault(),
-                            Text = m.GlosaClasificacionInfraccion.Substring(0, 50) + " ...",
-                            Value = m.ClasificacionInfraccionId.ToString()
-                        }).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            var listadoClasificacion = await _commonService.ClasificacionInfraccionFetchAll();
+            var listadoCategoriaClasificacion = await _commonService.CategoriaClasificacionInfraccionFetchAll();
+            return (from m in listadoClasificacion
+                    select new GroupedSelectListItem
+                    {
+                        GroupKey = m.CategoriaClasificacionInfraccionId.ToString(),
+                        GroupName =
+                            listadoCategoriaClasificacion.Where(
+                                c => c.CategoriaClasificacionInfraccionId == m.CategoriaClasificacionInfraccionId)
+                                .Select(c => c.GlosaCategoria)
+                                .FirstOrDefault(),
+                        Text = m.GlosaClasificacionInfraccion.Substring(0, 50) + " ...",
+                        Value = m.ClasificacionInfraccionId.ToString()
+                    }).ToList();
         }
 
         /// <summary>
@@ -488,14 +459,7 @@ namespace Sipros
         /// <returns></returns>
         public static Boolean ValidarAccesoMedidaProvisional(DataTransferObject.Model.Encargado encargadoSancion)
         {
-            try
-            {
-                return ((encargadoSancion.TitularId == SmaSeguridad.UserId || encargadoSancion.SuplenteId == SmaSeguridad.UserId || encargadoSancion.TecnicoId == SmaSeguridad.UserId) || SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })));
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return ((encargadoSancion.TitularId == SmaSeguridad.UserId || encargadoSancion.SuplenteId == SmaSeguridad.UserId || encargadoSancion.TecnicoId == SmaSeguridad.UserId) || SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })));
         }
 
         /// <summary>
@@ -537,23 +501,16 @@ namespace Sipros
         /// <returns></returns>
         public static NotificacionDto GenerarNotificacion(byte notificaciontipoId, string titulo, string descripcion, int origenId)
         {
-            try
+            return new NotificacionDto // Se crea una instancia del objeto NotificacionDto.
             {
-                return new NotificacionDto // Se crea una instancia del objeto NotificacionDto.
-                {
-                    NotificacionTipoId = notificaciontipoId, // Se asocia el tipo de notificación.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual.
-                    Titulo = titulo, // Se asocia el título de la notificación.
-                    Descripcion = descripcion, // Se asocia la descripción de la notificación.
-                    OrigenId = origenId, // Se asocia el identificador del origen de la notificación.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la creación.
-                };
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                NotificacionTipoId = notificaciontipoId, // Se asocia el tipo de notificación.
+                FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual.
+                Titulo = titulo, // Se asocia el título de la notificación.
+                Descripcion = descripcion, // Se asocia la descripción de la notificación.
+                OrigenId = origenId, // Se asocia el identificador del origen de la notificación.
+                EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la creación.
+            };
         }
 
         /// <summary>
@@ -564,19 +521,12 @@ namespace Sipros
         /// <returns></returns>
         public static NotificacionPersonaDto GenerarNotificacionPersona(int notificacionId, int usuarioId)
         {
-            try
+            return new NotificacionPersonaDto // Se crea una instancia del objeto NotificacionPersonaDto.
             {
-                return new NotificacionPersonaDto // Se crea una instancia del objeto NotificacionPersonaDto.
-                {
-                    NotificacionId = notificacionId, // Se asocia el identificador de la notificación.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = usuarioId // Se asocia el identificador del usuario.
-                };
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                NotificacionId = notificacionId, // Se asocia el identificador de la notificación.
+                EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                UsuarioId = usuarioId // Se asocia el identificador del usuario.
+            };
         }
 
         /// <summary>
@@ -738,9 +688,11 @@ namespace Sipros
             switch (preInstruccionTipoPropuestaId) // Se valida el tipo de propuesta.
             {
                 case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                    return (int)EnumTipoDevolucion.DerivaciónParcial;
+                case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                    return (int)EnumTipoDevolucion.Derivacion;
                 case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
-                    return (int)EnumTipoDevolucion.DerivaciónDefinitiva;
+                case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                    return (int)EnumTipoDevolucion.Publicacion;
                 default:
                     return 0;
             }
@@ -760,13 +712,31 @@ namespace Sipros
                 case (byte)EnumPreInstruccionSubTipoPropuesta.ComplementarContenidoInforme:
                     return (int)EnumDevolucionMotivo.ComplementarContenidoInforme;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfracciones:
-                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfraccionesOriginal;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.ObservacionesRespectoFiscalización:
                     return (int)EnumDevolucionMotivo.ObservacionesRespectoFiscalización;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.AsistenciaCorrecciónTempranaConcluida:
                     return (int)EnumDevolucionMotivo.AsistenciaCorrecciónTempranaConcluida;
                 case (byte)EnumPreInstruccionSubTipoPropuesta.CartaAdvertenciaConcluida:
                     return (int)EnumDevolucionMotivo.CartaAdvertenciaConcluida;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.IfaPresentaInformacionIncompletaONoConcluyente:
+                    return (int)EnumDevolucionMotivo.IfaPresentaInformacionIncompletaONoConcluyente;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfraccionesDerivacion:
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoConstituyenInfraccionesPublicacion:
+                    return (int)EnumDevolucionMotivo.HallazgosNoConstituyenInfracciones;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoReunenMeritoParaIniciarSancionatorio:
+                    return (int)EnumDevolucionMotivo.HallazgosNoReunenMeritoParaIniciarSancionatorio;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosNoSonCompetenciaDeLaSma:
+                    return (int)EnumDevolucionMotivo.HallazgosNoSonCompetenciaDeLaSma;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosPresentanErroresDeficienciasTecnicas:
+                    return (int)EnumDevolucionMotivo.HallazgosPresentanErroresDeficienciasTecnicas;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.HallazgosSubsanados:
+                    return (int)EnumDevolucionMotivo.HallazgosSubsanados;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.SeEnvioCartaAdvertenciaHallazgosMenorEntidad:
+                    return (int)EnumDevolucionMotivo.SeEnvioCartaAdvertenciaHallazgosMenorEntidad;
+                case (byte)EnumPreInstruccionSubTipoPropuesta.SeRequirioCorreccionPreProcedimental:
+                    return (int)EnumDevolucionMotivo.SeRequirioCorreccionPreProcedimental;
                 default:
                     return 0;
             }
@@ -805,6 +775,42 @@ namespace Sipros
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que se encarga de publicar un listado de procesos de fiscalización en SNIFA.
+        /// </summary>
+        /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
+        /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
+        public static async Task PublicacionProcesoFiscalizacion(IEnumerable<int> listadoProcesoFiscalizacionId, int usuarioId)
+        {
+            string uri = Functions.ObtenerValorAppSettings("PublicacionProcesoFiscalizacion");
+            foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId)
+            {
+                try
+                {
+                    var sendObj = new
+                    {
+                        sistemaId = (int)EnumSistema.Sipros,
+                        procesoFiscalizacionId = procesoFiscalizacionId,
+                        usuarioId = usuarioId
+                    };
+                    var respuesta = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
+                    if (respuesta is bool)
+                    {
+                        if (!respuesta)
+                            throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                    }
+                    else
+                    {
+                        throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                }
             }
         }
 
@@ -936,14 +942,7 @@ namespace Sipros
         /// <returns></returns>
         public static byte[] ConvertirArchivoEnBytes(string pathFile)
         {
-            try
-            {
-                return File.ReadAllBytes(pathFile);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return File.ReadAllBytes(pathFile);
         }
 
         /// <summary>
@@ -975,6 +974,66 @@ namespace Sipros
                 return resultado;
             }
             catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo GET.
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme.</param>
+        /// /// <param name="token">Token del servicio (opcional).</param>
+        /// <returns></returns>
+        public static async Task<dynamic> ConsumeGetRestService<T>(string uri, string token = "")
+        {
+            try
+            {
+                client.DefaultRequestHeaders.Accept.Clear();
+                if (!string.IsNullOrEmpty(token))
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var strGet = client.GetStringAsync(uri);
+                var msgGet = await strGet;
+                if (string.IsNullOrEmpty(msgGet))
+                    return null;
+                dynamic data = JObject.Parse(msgGet);
+                if (data.data != null)
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                else
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+            }
+            catch (HttpRequestException ex)
+            {
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo POST.
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme.</param>
+        /// <param name="requestBody">Parámetros del servicio.</param>
+        /// <returns></returns>
+        public static async Task<dynamic> ConsumePostRestService<T>(string uri, object requestBody)
+        {
+            try
+            {
+                client.DefaultRequestHeaders.Accept.Clear();
+                var response = await client.PostAsJsonAsync(uri, requestBody);
+                var content = await response.Content.ReadAsStringAsync();
+                dynamic data = JObject.Parse(content);
+                if (data.data != null)
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                else
+                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+            }
+            catch (Exception e)
             {
                 throw;
             }

@@ -21,7 +21,7 @@ namespace Sipros.Models.Repository
         {
             try
             {
-                return preInstruccionPropuestaAntecedenteDal.GetByPreInstruccionPropuestaId(id);
+                return preInstruccionPropuestaAntecedenteDal.GetByPreInstruccionPropuestaId(id) ?? new PreInstruccionPropuestaAntecedenteDto();
             }
             catch (Exception ex)
             {

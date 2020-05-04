@@ -18,7 +18,7 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public PreInstruccionTipoPropuestaDto GetById(byte id)
+        public PreInstruccionTipoPropuestaDto GetById(int id)
         {
             try
             {

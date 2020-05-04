@@ -463,7 +463,7 @@ namespace DataAccessLayer
                             EncargadoSancion = ObtenerEncargadoSancion(x.Descendants("EncargadosSancion").FirstOrDefault()), // Se obtienen los encargados de sacnión del proceso sancionatorio.
                             EncargadoFiscalia = ObtenerEncargadoFiscalia(x.Descendants("EncargadosFiscalia").FirstOrDefault()), // Se obtienen los encargados de fiscalía del proceso sancionatorio.
                             Personas = ObtenerPersonas(x.Descendants("Personas").FirstOrDefault()), // Se obtienen los titulares asociados al proceso sancionatorio.
-                            UnidadesFiscalizables = ObtenerUnidadesFiscalizables(x.Descendants("UnidadFiscalizable").FirstOrDefault()), // Se obtienen las unidades fiscalizables asociadas al proceso sancionatorio.
+                            UnidadesFiscalizables = ObtenerUnidadesFiscalizables(x.Descendants("UnidadesFiscalizables").FirstOrDefault()), // Se obtienen las unidades fiscalizables asociadas al proceso sancionatorio.
                             Documentos = ObtenerDocumentos(x.Descendants("Documentos").FirstOrDefault()), // Se obtienen los documentos del proceso sancionatorio.
                             Hechos = ObtenerHechos(x.Descendants("Infracciones").FirstOrDefault()), // Se obtienen las infracciones descritas del proceso sancionatorio.
                             Bitacoras = ObtenerBitacoras(x.Descendants("Bitacora").FirstOrDefault()), // Se obtienen las unidades fiscalizables asociadas al proceso sancionatorio.

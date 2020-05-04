@@ -1,11 +1,12 @@
 ﻿@using Sipros.Models.Enum;
 @using DataTransferObject.Dto;
 @using DataTransferObject.Model;
+@using LibreriaBaseSma.Base;
 @model DatoPreInstruccion
 
 @{
     ViewBag.Title = "Pre-Instrucción";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorPublicacionSnifa = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<SPS_PreInstruccionHistorialEstado_ResultDto> historialEstados = ViewBag.HistorialEstados;
@@ -14,10 +15,11 @@
     IList<PreInstruccionAccionDto> listadoArchivoProvisional = ViewBag.ArchivoProvisional;
     IList<PreInstruccionAccion> listadoCorreccionTemprana = ViewBag.CorreccionTemprana;
     IList<DevolucionDefinitiva> listadoDevolucionDefinitiva = ViewBag.DevolucionDefinitiva;
+    IList<DevolucionDefinitiva> listadoPublicacionSnifa = ViewBag.PublicacionSnifa;
     IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
     IList<SPS_PreInstruccionDevolucion_ResultDto> listadoDevolucion = ViewBag.DevolucionProcesoFiscalizacion;
     var cantidadDevolucion = ObtenerCantidadDevoluciones(listadoDevolucion);
-    var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count;
+    var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count + listadoPublicacionSnifa.Count;
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
 }
 
@@ -48,8 +50,8 @@
                     break;
                 case (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional:
                 case (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación:
-                case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
+                case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
                 case (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana:
                     tamaño++;
                     break;
@@ -72,13 +74,13 @@
         var cantidadDevolucion = 0;
         if (listadoDevolucion != null && listadoDevolucion.Select(d => d.PreInstruccionDevolucionId).Distinct().Any() == false)
             return cantidadDevolucion;
-        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónParcial))
+        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion))
         {
-            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónParcial).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
+            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Derivacion).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
         }
-        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva))
+        if (listadoDevolucion.Any(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion))
         {
-            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva && d.Respuesta != null).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
+            cantidadDevolucion += listadoDevolucion.Where(d => d.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion && d.Respuesta != null).Select(d => d.PreInstruccionDevolucionId).Distinct().Count();
         }
         return cantidadDevolucion;
     }
@@ -247,7 +249,7 @@
             </div>
         </div>
     </div>
-    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
     {
         <div class="row">
             <div class="col-md-12">
@@ -299,21 +301,28 @@
                                         </div>
                                         break;
                                     case (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión:
-                                        
-
-                                        
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-retweet"></i> @Html.ActionLink("Solicitud de Revisión", "SolicitudRevision", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
                                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                                         <div class="col-md-@mdTamaño">
-                                            <i class="fa fa-share-square-o"></i> @Html.ActionLink("Devolución Definitiva", "DevolucionDefinitiva", new { id = Model.PreInstruccion.PreInstruccionId })
+                                            <i class="fa fa-upload"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
                                     case (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana:
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-thumbs-o-up"></i> @Html.ActionLink("Asistencia Corrección Temprana", "AsistenciaCorreccionTemprana", new { id = Model.PreInstruccion.PreInstruccionId })
+                                        </div>
+                                        break;
+                                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                                        <div class="col-md-@mdTamaño">
+                                            <i class="fa fa-retweet"></i> @Html.ActionLink("Solicitud de Revisión", "SolicitudRevision", new { id = Model.PreInstruccion.PreInstruccionId })
+                                        </div>
+                                        break;
+                                    case (byte)EnumPreInstruccionTipoPropuesta.Publicacion:
+                                        <div class="col-md-@mdTamaño">
+                                            <i class="fa fa-upload"></i> @Html.ActionLink("Publicación en SNIFA", "PublicacionSnifa", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
                                         break;
                                 }
@@ -345,7 +354,7 @@
                             <div class="tab-content responsive">
                                 <div id="antecedente" class="tab-pane fade in active">
                                     <div class="top-buffer"></div>
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <div class="btn-group" role="group" aria-label="...">
                                             <div class="btn-group" role="group">
@@ -526,7 +535,7 @@
 
                                 </div>
                                 <div id="infraccion" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("Infraccion", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar/Modificar Infracciones</a>
                                         <div class="top-buffer"></div>
@@ -716,7 +725,16 @@
                                                         <tr>
                                                             <td data-label="#">@contadorDevolucionDefinitiva</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
-                                                            <td data-label="Tipo">@item.Subtipo</td>
+                                                            <td data-label="Tipo">
+                                                                <ul class="fa-ul">
+                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa-li fa fa-angle-right"></i> @subtipo
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                             <td data-label="Link">
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
@@ -728,7 +746,48 @@
                                             </table>
                                         </fieldset>
                                     }
-                                    @if (listadoRequerimientoInformacion.Any() == false && listadoArchivoProvisional.Any() == false && listadoCorreccionTemprana.Any() == false && listadoDevolucionDefinitiva.Any() == false)
+                                    @if (listadoPublicacionSnifa.Any())
+                                    {
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha">Publicación en SNIFA</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="col-md-1">#</th>
+                                                        <th class="col-md-2">Fecha</th>
+                                                        <th class="col-md-3">Tipo</th>
+                                                        <th class="col-md-5">Detalle</th>
+                                                        <th class="col-md-1">Link</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (DevolucionDefinitiva item in listadoPublicacionSnifa)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="#">@contadorPublicacionSnifa</td>
+                                                            <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                            <td data-label="Tipo">
+                                                                <ul class="fa-ul">
+                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    {
+                                                                        <li>
+                                                                            <i class="fa-li fa fa-angle-right"></i> @subtipo
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </td>
+                                                            <td data-label="Detalle">@item.Detalle</td>
+                                                            <td data-label="Link" nowrap>
+                                                                <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
+                                                            </td>
+                                                        </tr>
+                                                        contadorPublicacionSnifa++;
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
+                                    }
+                                    @if (listadoRequerimientoInformacion.Any() == false && listadoArchivoProvisional.Any() == false && listadoCorreccionTemprana.Any() == false && listadoDevolucionDefinitiva.Any() == false && listadoPublicacionSnifa.Any() == false)
                                     {
                                         <div class="alert alert-info top-buffer" role="alert">
                                             La pre-instrucción no cuenta con ninguna acción por el momento.
@@ -743,7 +802,7 @@
                                         {
                                             var cabecera = listadoDevolucion.FirstOrDefault(d => d.PreInstruccionDevolucionId == devolucionId);
                                             var contadorTabla = 1;
-                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.DerivaciónDefinitiva)
+                                            if (cabecera.TipoDevolucionId == (byte)EnumTipoDevolucion.Publicacion)
                                             {
                                                 if (listadoDevolucion.Any(d => d.PreInstruccionDevolucionId == devolucionId && d.Respuesta != null))
                                                 {
@@ -814,14 +873,14 @@
                                     </div>
                                 }
                                 <div id="documento" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("AgregarDocumento", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
                                         <div class="top-buffer"></div>
                                     }
                                     @if (Model.Documentos.Any())
                                     {
-                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <table id="tblDocumento" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
                                                     <th style="width: 10%;">#</th>
@@ -829,6 +888,7 @@
                                                     <th style="width: 30%;">Tipo Documento</th>
                                                     <th style="width: 30%;">Nombre Documento</th>
                                                     <th style="width: 10%;">Creación</th>
+                                                    <th style="width: 10%;">Publicado</th>
                                                     <th style="width: 10%;">Acciones</th>
                                                 </tr>
                                             </thead>
@@ -841,6 +901,9 @@
                                                         <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                         <td data-label="Nombre Documento">@item.Nombre</td>
                                                         <td data-label="Creación">@item.Usuario</td>
+                                                        <td data-label="Publicado" class="@(item.ProcesoPublico ? "publicado" : "no-publicado")">
+                                                            <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                        </td>
                                                         <td data-label="Acciones" nowrap="nowrap">
                                                             <ul class="fa-ul" style="margin-left: 0;">
                                                                 <li>
@@ -852,6 +915,21 @@
                                                                     {
                                                                         <li>
                                                                             <a class="cursor-pointer linkEliminarDocumento"><i class="fa fa-trash"></i> Eliminar</a>
+                                                                        </li>
+                                                                    }
+                                                                }
+                                                                @if (Model.PreInstruccion.ProcesoPublico)
+                                                                {
+                                                                    if (item.ProcesoPublico == false)
+                                                                    {
+                                                                        <li>
+                                                                            <a class="cursor-pointer linkPublicarDocumento"><i class="fa fa-cloud-upload"></i> Publicar</a>
+                                                                        </li>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <li>
+                                                                            <a class="cursor-pointer linkDespublicarDocumento"><i class="fa fa-cloud-download"></i> Despublicar</a>
                                                                         </li>
                                                                     }
                                                                 }
@@ -871,7 +949,7 @@
                                     }
                                 </div>
                                 <div id="bitacora" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("IngresarBitacora", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar Bitácora</a>
                                         <div class="top-buffer"></div>
@@ -1116,6 +1194,26 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDocumentoSnifa" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @Html.Hidden("hdnSnifaDocumentoId")
+            @Html.Hidden("hdnPublicar")
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="lblSnifaDocumento"></h4>
+            </div>
+            <div class="modal-body">
+                <p id="pDetalle"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
+                <button type="button" id="btnSnifaDocumento" class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Si</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
     $(document).ready(function () {
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
@@ -1130,7 +1228,7 @@
             }
             if (dibujarMapa)
             {
-                //@:cargarMapa("map-simple-desktop");
+                //@:cargarMapa();
             }
         }
         $('a.btn.btn-default').click(function () {
@@ -1162,5 +1260,80 @@
                 }
             });
         });
+
+
+        var urlDespublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
+        var urlPublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
+
+       $('#tblDocumento tbody').on("click", ".linkDespublicarDocumento", function () {
+           $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
+           urlDespublicarDocumento += $(this).closest("tr").attr("id")+'/despublicar'
+           $('#lblSnifaDocumento').text('Despublicar Documento de SNIFA');
+           $('#hdnPublicar').val('False');
+           $('#pDetalle').html('¿Desea realmente despublicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
+           $('#modalDocumentoSnifa').modal('show');
+       });
+
+       $('#tblDocumento tbody').on("click", ".linkPublicarDocumento", function () {
+           $('#hdnSnifaDocumentoId').val($(this).closest("tr").attr("id"));
+           urlPublicarDocumento += $(this).closest("tr").attr("id")+'/publicar'
+           $('#lblSnifaDocumento').text('Publicar Documento en SNIFA');
+           $('#hdnPublicar').val('True');
+           $('#pDetalle').html('¿Desea realmente publicar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
+           $('#modalDocumentoSnifa').modal('show');
+       });
+
+        $('#btnSnifaDocumento').click(function() {
+            if ($('#hdnPublicar').val() === "True") {
+                $.ajax({
+                    url: urlPublicarDocumento,
+                    type: 'PATCH',
+                    data: $('#hdnSnifaDocumentoId').val(),
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            $td = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(5)');
+                            $td.removeClass('no-publicado').addClass('publicado');
+                            $td.find('i').removeClass('fa-times').addClass('fa-check');
+
+                            $li = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(6)').find('li:last');
+                            $li.find('a').removeClass('linkPublicarDocumento').addClass('linkDespublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-upload'></i> Despublicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error.");
+                    }
+                });
+            } else if ($('#hdnPublicar').val() === "False") {
+                $.ajax({
+                    url: urlDespublicarDocumento,
+                    type: 'PATCH',
+                    data: $('#hdnSnifaDocumentoId').val(),
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            $td = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(5)');
+                            $td.removeClass('publicado').addClass('no-publicado');
+                            $td.find('i').removeClass('fa-check').addClass('fa-times');
+
+                            $li = $('#tblDocumento tbody tr#' + $('#hdnSnifaDocumentoId').val()).find('td:eq(6)').find('li:last');
+                            $li.find('a').removeClass('linkDespublicarDocumento').addClass('linkPublicarDocumento');
+                            $li.find('a').html("<i class='fa fa-cloud-upload'></i> Publicar");
+                        } else {
+                            mostrarVentanaError(data.Mensaje);
+                        }
+                    },
+                    error: function (e) {
+                        mostrarVentanaError("Ha ocurrido un error al despublicar el documento. Si el problema persiste, contactar a DGI.");
+                    }
+                });
+            }
+        });
+
     });
 </script>

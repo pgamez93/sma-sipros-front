@@ -7,7 +7,7 @@ namespace Sipros.Models.IRepository
     /// <summary>
     /// Interfaz que contiene las funciones de acceso a datos de la tabla PreInstruccionDocumento.
     /// </summary>
-    interface IPreInstruccionDocumento
+    public interface IPreInstruccionDocumento
     {
         /// <summary>
         /// Función que valida si existe un registro en la tabla PreInstruccionDocumento.

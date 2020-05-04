@@ -1,17 +1,14 @@
 ﻿@using AutenticacionSma;
 @using Sipros.Models.Enum;
 @using DataTransferObject.Dto;
-@using LibreriaBaseSma.SidenService;
 @model IList<VWS_ListadoPropuestaDto>
 
 @{
     ViewBag.Title = "Listado de Propuestas Pendientes";
-    int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1, contadorDenuncia = 1;
-    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
+    int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1;
+    var listadoPropuestaAccion = new List<byte>( new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.Derivacion, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana, (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva, (byte)EnumPreInstruccionTipoPropuesta.Publicacion });
     var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
     IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionPendiente;
-    IList<DenunciaPropuesta> listadoDenunciaPendiente = ViewBag.DenunciaPendiente;
-    IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoDevolucionPendiente = ViewBag.DevolucionPendiente;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
@@ -39,11 +36,10 @@
                                 <li class="active"><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-o"></i> Acciones de Pre-Instrucción (@Model.Count(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
-                                <li><a data-toggle="tab" href="#denuncia"><i class="fa fa-file-text-o"></i> Denuncias (@listadoDenunciaPendiente.Count)</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="preinstruccion" class="tab-pane fade in active">
-                                    @if (Model.Any(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)) || listadoDevolucionPendiente.Any())
+                                    @if (Model.Any(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))
                                     {
                                         if (esJefatura)
                                         {
@@ -95,57 +91,6 @@
                                                                 <div class="radio">
                                                                     <label>
                                                                         <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId"/>
-                                                                        <span class="cr">
-                                                                            <i class="cr-icon fa fa-check"></i>
-                                                                        </span>
-                                                                    </label>
-                                                                </div>
-                                                            </td>
-                                                        }
-                                                    </tr>
-                                                    contadorPreInstruccion++;
-                                                }
-                                                @foreach (SPS_ListadoPropuestaPreInstruccion_ResultDto item in listadoDevolucionPendiente)
-                                                {
-                                                    <tr>
-                                                        <td data-label="#">@contadorPreInstruccion</td>
-                                                        <td data-label="Pre-Instrucción">
-                                                            @if (item.PreInstruccionId.Contains(","))
-                                                            {
-                                                                <ul class="fa-ul">
-                                                                    @foreach (string id in item.PreInstruccionId.Split(','))
-                                                                    {
-                                                                        <li><a href="@Url.Action("Ficha", "PreInstruccion", new {id = id})" target="_blank"><i class="fa-li fa fa-book"></i> @id</a></li>
-                                                                    }
-                                                                </ul>
-                                                            }
-                                                            else
-                                                            {
-                                                                <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PreInstruccionId})" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
-                                                            }
-                                                        </td>
-                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
-                                                        <td data-label="Propuesta">@item.TipoPropuesta</td>
-                                                        <td data-label="Responsable">@item.Responsable</td>
-                                                        @if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">
-                                                                <div class="radio">
-                                                                    <label>
-                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
-                                                                        <span class="cr">
-                                                                            <i class="cr-icon fa fa-check"></i>
-                                                                        </span>
-                                                                    </label>
-                                                                </div>
-                                                            </td>
-                                                            <td data-label="Rechazar">
-                                                                <div class="radio">
-                                                                    <label>
-                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
                                                                         <span class="cr">
                                                                             <i class="cr-icon fa fa-check"></i>
                                                                         </span>
@@ -334,103 +279,6 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="denuncia" class="tab-pane fade in">
-                                    @if (listadoDenunciaPendiente.Any())
-                                    {
-                                        if (esJefatura)
-                                        {
-                                            <button type="button" id="btnResponderDenuncia" style="margin-bottom: 5px;" class="btn btn-default top-buffer pull-right">Responder Masivamente</button>
-                                        }
-                                        <table id="tblDenuncia" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Fecha</th>
-                                                    <th>Expediente</th>
-                                                    <th>Detalle</th>
-                                                    <th>Responsable</th>
-                                                    @if (esJefatura)
-                                                    {
-                                                        <th>Acción</th>
-                                                        <th><i class="fa fa-check"></i> Aprobar</th>
-                                                        <th><i class="fa fa-times"></i> Rechazar</th>
-                                                    }
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (DenunciaPropuesta item in listadoDenunciaPendiente)
-                                                {
-                                                    <tr>
-                                                        <td data-label="#">@contadorDenuncia</td>
-                                                        <td data-label="Fecha" nowrap="nowrap">@item.FechaIngreso.ToShortDateString()</td>
-                                                        <td data-label="Expediente" nowrap="nowrap">
-                                                            @if (item.Denuncia.Any())
-                                                            {
-                                                                <ul class="sin-orden">
-                                                                    @foreach (var denuncia in item.Denuncia)
-                                                                    {
-                                                                        <ul class="sin-orden">
-                                                                            <li>@denuncia.Expediente</li>
-                                                                        </ul>
-                                                                    }
-                                                                </ul>
-                                                            }
-                                                            else
-                                                            {
-                                                                @:Sin Información
-                                                            }
-                                                        </td>
-                                                        <td data-label="Detalle">
-                                                            @if (item.Detalle.Length > 40)
-                                                            {
-                                                                @item.Detalle.Substring(0, 40)
-                                                                @: <span title="@item.Detalle">...</span>
-                                                            }
-                                                            else
-                                                            {
-                                                                @item.Detalle
-                                                            }
-                                                        </td>
-                                                        <td data-label="Responsable">@item.Responsable</td>
-                                                        @if (esJefatura)
-                                                        {
-                                                            <td data-label="Acción">
-                                                                <a href="@Url.Action("RespuestaPropuestaDenuncia", "Propuesta", new {id = item.DenunciaPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
-                                                            </td>
-                                                            <td data-label="Aprobar">
-                                                                <div class="radio">
-                                                                    <label>
-                                                                        <input type="radio" name="rdo_@item.DenunciaPropuestaId" value="@item.DenunciaPropuestaId" />
-                                                                        <span class="cr">
-                                                                            <i class="cr-icon fa fa-check"></i>
-                                                                        </span>
-                                                                    </label>
-                                                                </div>
-                                                            </td>
-                                                            <td data-label="Rechazar">
-                                                                <div class="radio">
-                                                                    <label>
-                                                                        <input type="radio" name="rdo_@item.DenunciaPropuestaId" value="@item.DenunciaPropuestaId" />
-                                                                        <span class="cr">
-                                                                            <i class="cr-icon fa fa-check"></i>
-                                                                        </span>
-                                                                    </label>
-                                                                </div>
-                                                            </td>
-                                                        }
-                                                    </tr>
-                                                    contadorDenuncia++;
-                                                }
-                                            </tbody>
-                                        </table>
-                                    }
-                                    else
-                                    {
-                                        <div class="alert alert-info top-buffer" role="alert">
-                                            No existen propuestas pendientes por el momento.
-                                        </div>
-                                    }
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -445,7 +293,6 @@
         var urlRespuestaMasiva = '@Url.Action("RespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAntecedente = '@Url.Action("AntecedenteRespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAgrupacion = '@Url.Action("AgrupacionRespuestaMasiva", "Propuesta")';
-        var urlRespuestaMasivaDenuncia = '@Url.Action("DenunciaRespuestaMasiva", "Propuesta")';
         $('#btnResponderAccion').click(function () {
             var aprobar = [], rechazar = [];
             $("#tblPreInstruccion tbody tr").each(function (i, row) {
@@ -543,42 +390,6 @@
                     },
                     success: function (data) {
                         if (data.Success === "True") {
-                            location.reload();
-                        } else {
-                            mostrarVentanaError(data.Mensaje);
-                        }
-                    },
-                    error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al realizar la respuesta masiva.");
-                    }
-                });
-            }
-        });
-        $('#btnResponderDenuncia').click(function() {
-            var aprobar = [], rechazar = [];
-            $("#tblDenuncia tbody tr").each(function (i, row) {
-                var radioAprobar = $(row).find('td').eq(6).find("input[type='radio']");
-                var radioRechazar = $(row).find('td').eq(7).find("input[type='radio']");
-                if (radioAprobar.is(':checked')) {
-                    aprobar.push(radioAprobar.val());
-                }
-                if (radioRechazar.is(':checked')) {
-                    rechazar.push(radioRechazar.val());
-                }
-            });
-            if (aprobar.length == 0 && rechazar.length == 0) {
-                mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
-            } else {
-                $.ajax({
-                    url: urlRespuestaMasivaDenuncia,
-                    contentType: 'application/json',
-                    type: 'POST',
-                    data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar }),
-                    beforeSend: function (x) {
-                        $('.js-loading-bar').modal('show');
-                    },
-                    success: function (data) {
-                        if (data.Success == "True") {
                             location.reload();
                         } else {
                             mostrarVentanaError(data.Mensaje);

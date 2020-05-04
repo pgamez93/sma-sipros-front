@@ -376,13 +376,20 @@
                                             <div class="form-group">
                                                 <b class="col-sm-4 control-label">Subtipo de Propuesta</b>
                                                 <div class="col-sm-8">
-                                                    @Model.SubtipoPropuesta
+                                                    @if (Model.SubtipoPropuesta.Any(x => x != null))
+                                                    {
+                                                        @Html.Raw(string.Join("</br>", Model.SubtipoPropuesta.ToList()))
+                                                    }
+                                                    else
+                                                    {
+                                                        @:No Aplica
+                                                    }
                                                 </div>
                                             </div>
                                             <div class="form-group">
                                                 <b class="col-sm-4 control-label">Responsable</b>
                                                 <div class="col-sm-8">
-                                                    @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault().NombreUsuario
+                                                    @(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault()?.NombreUsuario ?? string.Empty)
                                                 </div>
                                             </div>
                                             <div class="form-group">

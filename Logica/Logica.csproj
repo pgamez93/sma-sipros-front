@@ -60,6 +60,7 @@
     <Compile Include="Models\Enum\EnumPreInstruccionEstado.cs" />
     <Compile Include="Models\Enum\EnumProcesoFiscalizacionEstado.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
+    <Compile Include="Models\Enum\EnumDenunciaEstado.cs" />
     <Compile Include="Models\Enum\EnumTipoDevolucion.cs" />
     <Compile Include="Models\Estado.cs" />
     <Compile Include="Models\EstadoProcesoFiscalizacionSancion.cs" />

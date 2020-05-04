@@ -86,8 +86,9 @@ namespace DataAccessLayer
         /// Función que retorna un listado de las devoluciones definitivas de informe de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="preInstruccionTipoAccionId">Identificador del tipo de acción.</param>
         /// <returns></returns>
-        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId)
+        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId, byte preInstruccionTipoAccionId)
         {
             try
             {
@@ -96,24 +97,24 @@ namespace DataAccessLayer
                     return (from pia in ctx.PreInstruccionAccion
                         join rpp in ctx.RelPropuestaPreInstruccion on pia.RelPropuestaPreInstruccionId equals
                             rpp.RelPropuestaPreInstruccionId
-
                         join doc in ctx.PreInstruccionDocumento on pia.PreInstruccionAccionId equals
                             doc.PreInstruccionAccionId
                         join pid in ctx.PreInstruccionDevolucion on pia.PreInstruccionAccionId equals
                             pid.PreInstruccionAccionId
-                        join rel in ctx.RelPropuestaPreInstruccionTipo on rpp.PreInstruccionPropuestaId equals
-                            rel.PreInstruccionPropuestaId
-                        join pisp in ctx.PreInstruccionSubTipoPropuesta on rel.PreInstruccionSubTipoPropuestaId equals
-                            pisp.PreInstruccionSubTipoPropuestaId
                         where
                             rpp.PreInstruccionId == preInstruccionId && rpp.EstadoRegistroId &&
-                            pia.PreInstruccionTipoAccionId == 3
+                            pia.PreInstruccionTipoAccionId == preInstruccionTipoAccionId
                             && pia.EstadoRegistroId && pid.EstadoRegistroId
                         select new DevolucionDefinitiva
                         {
                             Id = pia.PreInstruccionAccionId,
                             Fecha = (DateTime) pia.Fecha,
-                            Subtipo = pisp.GlosaSubTipoPropuesta,
+                            Subtipo = (from rel in ctx.RelPropuestaPreInstruccionTipo
+                                join pisp in ctx.PreInstruccionSubTipoPropuesta on rel.PreInstruccionSubTipoPropuestaId
+                                    equals
+                                    pisp.PreInstruccionSubTipoPropuestaId
+                                where rel.PreInstruccionPropuestaId == rpp.PreInstruccionPropuestaId
+                                select pisp.GlosaSubTipoPropuesta).ToList(),
                             Detalle = pia.Detalle,
                             DocumentoId = doc.PreInstruccionDocumentoId
                         }).ToList();

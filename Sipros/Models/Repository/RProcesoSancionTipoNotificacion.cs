@@ -21,7 +21,7 @@ namespace Sipros.Models.Repository
             {
                 return objDal.GetById(id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
                
@@ -35,7 +35,7 @@ namespace Sipros.Models.Repository
             {
                 return objDal.GetAllActive();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
 

@@ -19,38 +19,17 @@ namespace Sipros.Models.Repository
         #region Métodos
         public PreInstruccionDevolucionDto GetByPreInstruccionAccionId(int id)
         {
-            try
-            {
-                return preInstruccionDevolucionDal.GetByPreInstruccionAccionId(id);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDevolucionDal.GetByPreInstruccionAccionId(id);
         }
 
         public PreInstruccionDevolucionDto Add(PreInstruccionDevolucionDto preInstruccionDevolucionDto)
         {
-            try
-            {
-                return preInstruccionDevolucionDal.Add(preInstruccionDevolucionDto);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDevolucionDal.Add(preInstruccionDevolucionDto);
         }
 
-        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId)
+        public IList<DevolucionDefinitiva> FetchAll(int preInstruccionId, byte preInstruccionTipoAccionId)
         {
-            try
-            {
-                return preInstruccionDevolucionDal.FetchAll(preInstruccionId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return preInstruccionDevolucionDal.FetchAll(preInstruccionId, preInstruccionTipoAccionId);
         }
         #endregion
     }
