@@ -168,7 +168,7 @@ namespace Sipros.Services
             var preInstruccionAccion = RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), usuarioId);
             RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, usuarioId);
             RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), usuarioId);
-            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, usuarioId);
+            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, usuarioId, true);
         }
 
         public PreInstruccionAccionDto RegistrarPreInstruccionAccion(byte preInstruccionTipoAccionId, int relPropuestaPreInstruccionId, DateTime fecha, string detalle, int usuarioId)
@@ -214,7 +214,7 @@ namespace Sipros.Services
             return preInstruccionDevolucionRepository.Add(preInstruccionDevolucion).PreInstruccionDevolucionId;
         }
 
-        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
+        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false)
         {
             var preInstruccionDocumento = new PreInstruccionDocumentoDto
             {
@@ -233,8 +233,8 @@ namespace Sipros.Services
                 Comprimido = true,
                 UsuarioIdEdicion = usuarioId,
                 FechaRegistroEdicion = DateTime.Now,
-                Reservado = true,
-                ProcesoPublico = false,
+                Reservado = procesoPublico,
+                ProcesoPublico = procesoPublico,
                 EstadoRegistroId = true,
                 UsuarioId = usuarioId
             };

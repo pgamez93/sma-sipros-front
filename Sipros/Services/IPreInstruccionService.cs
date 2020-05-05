@@ -116,8 +116,9 @@ namespace Sipros.Services
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
+        /// <param name="procesoPublico">Indica si el documento se encuentra público en SNIFA</param>
         /// <returns></returns>
-        PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId);
+        PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false);
 
         /// <summary>
         /// Función que ingresa un nuevo registro en la tabla PreInstruccionBitacora
