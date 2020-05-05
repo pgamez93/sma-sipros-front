@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Web.Mvc;
 using AutenticacionSma;
 using System.Diagnostics;
@@ -11,7 +12,6 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Sipros.Controllers.General
 {
@@ -23,7 +23,12 @@ namespace Sipros.Controllers.General
     {
         #region Propiedades
         private IProcesoSancionDocumento procesoSancionDocumentoRepository = new RProcesoSancionDocumento();
-        private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();
+        private readonly IPreInstruccionDocumento _preInstruccionDocumento;
+
+        public DocumentoController(IPreInstruccionDocumento preInstruccionDocumento)
+        {
+            _preInstruccionDocumento = preInstruccionDocumento;
+        }
         #endregion
 
         #region PARTIAL
@@ -96,13 +101,25 @@ namespace Sipros.Controllers.General
         {
             try
             {
-                IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento(); // Se crea una instancia al repositorio de la tabla PreInstruccionDocumento.
-                if (!preInstruccionDocumentoRepository.Exists(id)) // No existe el documento.
+                PreInstruccionDocumentoDto preInstruccionDocumento;
+                if (!_preInstruccionDocumento.Exists(id)) // No existe el documento.
                 {
                     TempData["Error"] = "No existe el registro del documento de pre-instrucción."; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                var preInstruccionDocumento = preInstruccionDocumentoRepository.GetById(id); // Se obtiene un registro de la tabla PreInstruccionDocumento.
+                if (SmaSeguridad.IsAuthenticated)
+                {
+                    preInstruccionDocumento = _preInstruccionDocumento.GetById(id);
+                    if (preInstruccionDocumento.Reservado && !SmaHelper.ValidarAccesoPreInstruccion(preInstruccionDocumento.PreInstruccionId))
+                    {
+                        TempData["Error"] = "El usuario no está asignado como encargado de la pre-instrucción, por lo que no es posible visualizar el documento.";
+                        return View("Error");
+                    }
+                }
+                else
+                    preInstruccionDocumento = _preInstruccionDocumento.ObtenerDocumentoPublico(id);
+                if (preInstruccionDocumento == null)
+                    return View("Error");
                 var downloadFileName = ObtenerNombreDocumento(preInstruccionDocumento); // Se obtiene el nombre completo del archivo.
                 var preInstruccionDirectory = SmaHelper.ObtenerDirectorioDocumentoPreInstruccion(preInstruccionDocumento.PreInstruccionId); // Se genera el path donde se aloja el documento.
                 var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se descomprimirá el archivo temporalmente.
@@ -447,12 +464,12 @@ namespace Sipros.Controllers.General
         {
             try
             {
-                var preInstruccionDocumento = preInstruccionDocumentoRepository.GetById(preInstruccionDocumentoId); // Se obtiene un registro de la tabla PreInstruccionDocumento.
+                var preInstruccionDocumento = _preInstruccionDocumento.GetById(preInstruccionDocumentoId); // Se obtiene un registro de la tabla PreInstruccionDocumento.
                 if (preInstruccionDocumento == null) // No existe el registro.
                     return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet); // Se envía el mensaje del error.
                 preInstruccionDocumento.EstadoRegistroId = false; // Se desactiva el flag de registro activo.
                 preInstruccionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
-                preInstruccionDocumentoRepository.Update(preInstruccionDocumento); // Se actualiza un registro de la tabla PreInstruccionDocumento.
+                _preInstruccionDocumento.Update(preInstruccionDocumento); // Se actualiza un registro de la tabla PreInstruccionDocumento.
                 ReordenarDocumentoPreInstruccion(preInstruccionDocumento.PreInstruccionId); // Se reordenan los documentos de la pre-instrucción.
                 return Json(new { Success = "True" }, JsonRequestBehavior.AllowGet); // Se envía el acuso recibo de la acción.
             }
@@ -653,14 +670,14 @@ namespace Sipros.Controllers.General
             try
             {
                 var numeroDocumento = 1; // Se declara variable del número del documento.
-                var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos de una pre-instrucción determinada.
+                var listadoDocumentoPreInstruccion = _preInstruccionDocumento.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos de una pre-instrucción determinada.
                 foreach (var documento in listadoDocumentoPreInstruccion) // Se recorre el listado.
                 {
                     if (documento.Orden != numeroDocumento) // El número es diferente.
                     {
                         documento.Orden = Convert.ToByte(numeroDocumento); // Se asocia el número del documento.
                         documento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
-                        preInstruccionDocumentoRepository.Update(documento); // Se actualiza un registro de la tabla PreInstruccionDocumento.
+                        _preInstruccionDocumento.Update(documento); // Se actualiza un registro de la tabla PreInstruccionDocumento.
                     }
                     numeroDocumento++; // Se incrementa el número del documento.
                 }
