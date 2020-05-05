@@ -1257,12 +1257,12 @@ namespace Sipros.Controllers
                         PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
                     }
                     await PublicarProcesoFiscalizacion(hdnPreInstruccion);
+                    GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 }
                 _preInstruccionService.CambiarEstadoPreInstruccionEnBaseAntecedente(hdnPreInstruccion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
                 var documentoId = !string.IsNullOrEmpty(formCollection["chbPublicarDocumento"]) ? (int[])formCollection.GetValue("chbPublicarDocumento").ConvertTo(typeof(int[])) : null;
                 if (documentoId != null)
                     _preInstruccionService.PublicarDocumentosPreInstruccion(documentoId.ToList(), SmaSeguridad.UserId);
-                GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 return RedirectToAction("Ficha", new { id = hdnPreInstruccion });
             }
             catch (Exception ex)
@@ -5309,7 +5309,7 @@ namespace Sipros.Controllers
             var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
             _preInstruccionService.RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, SmaSeguridad.UserId);
             _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
-            return _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.InformeAnalisisPublicacion, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId);
+            return _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.InformeAnalisisPublicacion, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId, true);
         }
         
         /// <summary>

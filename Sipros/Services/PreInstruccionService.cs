@@ -214,7 +214,7 @@ namespace Sipros.Services
             return preInstruccionDevolucionRepository.Add(preInstruccionDevolucion).PreInstruccionDevolucionId;
         }
 
-        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
+        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false)
         {
             var preInstruccionDocumento = new PreInstruccionDocumentoDto
             {
@@ -233,8 +233,8 @@ namespace Sipros.Services
                 Comprimido = true,
                 UsuarioIdEdicion = usuarioId,
                 FechaRegistroEdicion = DateTime.Now,
-                Reservado = true,
-                ProcesoPublico = false,
+                Reservado = procesoPublico,
+                ProcesoPublico = procesoPublico,
                 EstadoRegistroId = true,
                 UsuarioId = usuarioId
             };
