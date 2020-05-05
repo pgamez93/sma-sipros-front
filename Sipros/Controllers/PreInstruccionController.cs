@@ -808,7 +808,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult FormularCargos(int id = 0)
+        public async Task<ActionResult> FormularCargos(int id = 0)
         {
             try
             {
@@ -830,9 +830,9 @@ namespace Sipros.Controllers
                     tipoSancionatorioId = ObtenerTipoExpedienteId(preInstruccionReservaExpediente.Expediente); // Se obtiene el tipo de sancionatorio.
                 ViewBag.ReservaRol = (preInstruccionReservaExpediente != null) ? preInstruccionReservaExpediente.Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.ddlTipoSancionatorio = new SelectList(procesoSancionTipoRepository.FetchAll(), "ProcesoSancionTipoId", "GlosaTipo", tipoSancionatorioId); // Se genera un dropdownlist de los tipos de sancionatorios.
-                ViewBag.ListadoInfraccion = SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
+                ViewBag.ListadoInfraccion = await SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
                 ViewBag.ddlTipoDocumento = new SelectList(procesoSancionTipoDocumentoRepository.FetchAll(new List<Byte> { (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.Otros }), "ProcesoSancionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documentos.
-                ViewBag.ListadoClasificacion = SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
+                ViewBag.ListadoClasificacion = await SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
                 ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente); // Se genera un dropdownlist de materia ambiental receptor ambiente.
                 ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano); // Se genera un dropdownlist de materia ambiental receptor humano.
                 ViewBag.ddlSectorPersona = new SelectList(Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre"); // Se genera un dropdownlist del sector de la persona.
@@ -1492,7 +1492,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult Infraccion(int id = 0)
+        public async Task<ActionResult> Infraccion(int id = 0)
         {
             try
             {
@@ -1506,8 +1506,8 @@ namespace Sipros.Controllers
                     TempData["Error"] = "El usuario no está asignado como encargado de la pre-Instrucción, por lo que no es posible visualizar la página.";
                     return View("Error");
                 }
-                ViewBag.ListadoInfraccion = SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
-                ViewBag.ListadoClasificacion = SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
+                ViewBag.ListadoInfraccion = await SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
+                ViewBag.ListadoClasificacion = await SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
                 ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente); // Se genera un dropdownlist de materia ambiental receptor ambiente.
                 ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano); // Se genera un dropdownlist de materia ambiental receptor humano.
                 return View(preInstruccionRepository.ResumenCompleto(id)); // Se obtiene un resumen de la pre-instrucción.
