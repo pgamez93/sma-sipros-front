@@ -472,7 +472,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
-        public ActionResult ReformularCargos(int id = 0)
+        public async Task<ActionResult> ReformularCargos(int id = 0)
         {
             try
             {
@@ -491,9 +491,9 @@ namespace Sipros.Controllers
                 ViewBag.ddlInstructor = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancion.EncargadoSancion.TitularId); // Se genera un dropdownlist del instructores.
                 ViewBag.ddlSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancion.EncargadoSancion.SuplenteId); // Se genera un dropdownlist del instructores suplentes.
                 ViewBag.ddlTecnico = new SelectList(SmaHelper.ObtenerTecnicos(), "UsuarioId", "NombreCompleto", procesoSancion.EncargadoSancion.TecnicoId); // Se genera un dropdownlist del instructores que son técnicos.
-                ViewBag.ListadoInfraccion = SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
+                ViewBag.ListadoInfraccion = await SmaHelper.ObtenerInfracciones(); // Se genera un dropdownlist de los tipos de sancionatorios.
                 ViewBag.ddlTipoDocumento = new SelectList(procesoSancionTipoDocumentoRepository.FetchAll(new List<Byte> { (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.Otros }), "ProcesoSancionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documentos.
-                ViewBag.ListadoClasificacion = SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
+                ViewBag.ListadoClasificacion = await SmaHelper.ObtenerClasificacionInfraccion(); // Se genera un dropdownlist de la clasificación de la infracción.
                 ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente); // Se genera un dropdownlist de materia ambiental receptor ambiente.
                 ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano); // Se genera un dropdownlist de materia ambiental receptor humano.
                 ViewBag.ListadoSectorPersona = new SelectList(LibreriaBaseSma.Servicios.Persona.FetchAllSectorPersona(), "SectorPersonaId", "Nombre"); // Se genera un dropdownlist del sector de la persona.
