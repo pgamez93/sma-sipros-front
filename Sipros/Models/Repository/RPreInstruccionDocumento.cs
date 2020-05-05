@@ -55,6 +55,11 @@ namespace Sipros.Models.Repository
         {
             return preInstruccionDocumentoDal.ObtenerProximoNumeroDocumento(añoActual, tipoDocumentoId);
         }
+
+        public PreInstruccionDocumentoDto ObtenerDocumentoPublico(int id)
+        {
+            return preInstruccionDocumentoDal.ObtenerDocumentoPublico(id);
+        }
         #endregion
     }
 }

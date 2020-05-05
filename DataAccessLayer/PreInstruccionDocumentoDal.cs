@@ -196,6 +196,27 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que retorna un registro de un documento que se encuentra publicado en snifa.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla PreInstruccion.</param>
+        /// <returns></returns>
+        public PreInstruccionDocumentoDto ObtenerDocumentoPublico(int id)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PreInstruccionDocumento.SingleOrDefault(d => d.PreInstruccionDocumentoId == id && d.ProcesoPublico && !d.Reservado && d.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }
