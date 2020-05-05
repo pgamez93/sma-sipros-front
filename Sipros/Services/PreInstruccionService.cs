@@ -168,7 +168,7 @@ namespace Sipros.Services
             var preInstruccionAccion = RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), usuarioId);
             RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, usuarioId);
             RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), usuarioId);
-            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, usuarioId);
+            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, usuarioId, true);
         }
 
         public PreInstruccionAccionDto RegistrarPreInstruccionAccion(byte preInstruccionTipoAccionId, int relPropuestaPreInstruccionId, DateTime fecha, string detalle, int usuarioId)
