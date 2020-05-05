@@ -66,5 +66,12 @@ namespace Sipros.Models.IRepository
         /// <param name="tipoDocumentoId">Identificador del tipo de documento.</param>
         /// <returns></returns>
         Int32 ObtenerProximoNumeroDocumento(int añoActual, byte tipoDocumentoId);
+
+        /// <summary>
+        /// Función que retorna un registro de un documento que se encuentra publicado en snifa.
+        /// </summary>
+        /// <param name="id">Identificador de la tabla PreInstruccion.</param>
+        /// <returns></returns>
+        PreInstruccionDocumentoDto ObtenerDocumentoPublico(int id);
     }
 }
