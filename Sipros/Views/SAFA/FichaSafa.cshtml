@@ -28,6 +28,7 @@
     List<LibreriaBaseSma.SafaService.DocumentoDto> listadoDocumentosAntecedentes = ViewBag.listadoDocumentosAntecedentes;
     List<LibreriaBaseSma.SiprosService.ProcesoSancion> listadoResoluciones = ViewBag.listadoResoluciones;
 
+    int sistemaSmaId = ViewBag.sistemaSmaId;
     string etapaCod = ViewBag.etapaCod;
 }
 
@@ -149,7 +150,14 @@
                                                 <ul class="fa-ul">
                                                     @foreach (var PFSAFA in safaRepositorioDto.ProcesoFiscalizacionSafa)
                                                     {
-                                                        <li><a href="@Url.Action("Expediente", "Fiscalizacion", new {id = PFSAFA.ProcesoFiscalizacionId})" target="_blank"><i class="fa-li fa fa-sign-in"></i> @PFSAFA.ProcesoFiscalizacionId</a></li>
+                                                        if (sistemaSmaId == LibreriaBaseSma.Base.Sistemas.SISFA)
+                                                        {
+                                                            <li><a href="@Url.Action("Expediente", "Fiscalizacion", new {id = PFSAFA.ProcesoFiscalizacionId})" target="_blank"><i class="fa-li fa fa-sign-in"></i> @PFSAFA.ProcesoFiscalizacionId</a></li>
+                                                        }
+                                                        else
+                                                        {
+                                                            <li><a href="@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = PFSAFA.ProcesoFiscalizacionId})" target="_blank"><i class="fa-li fa fa-sign-in"></i> @PFSAFA.ProcesoFiscalizacionId</a></li>
+                                                        }
                                                     }
                                                 </ul>
                                             </div>
