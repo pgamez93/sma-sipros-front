@@ -1630,6 +1630,8 @@ namespace Sipros.Controllers.Universal
             ViewBag.UF = listadoUnidadFiscalizable != null ? string.Join(",", listadoUnidadFiscalizable.Where(uf => uf != null).Select(uf => uf.UnidadFiscalizableId)) : string.Empty;
             ViewBag.listaUF = listadoUnidadFiscalizable != null ? string.Join(",", listadoUnidadFiscalizable.Where(uf => uf != null).Select(uf => uf.UnidadFiscalizableId + "|" + uf.Nombre)) : string.Empty;
             ViewBag.listaUFRegionId = listadoUnidadFiscalizable != null ? string.Join(",", listadoUnidadFiscalizable.Where(uf => uf != null).Select(uf => uf.RegionId)) : string.Empty;
+
+            ViewBag.sistemaSmaId = sistemaSmaId;
             #endregion
 
             return safaRepositorioDto;
