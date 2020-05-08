@@ -694,7 +694,7 @@ namespace DataAccessLayer
                 var instrumentoSma = new InstrumentosSma() { Instrumento = new List<DataTransferObject.Model.Instrumento>() };
                 if (xElement == null)
                     return instrumentoSma;
-                instrumentoSma.Instrumento.AddRange((from i in xElement.Elements("Instrumento")
+                instrumentoSma.Instrumento.AddRange((from i in xElement.Elements("Instrumentos")
                     select new DataTransferObject.Model.Instrumento
                     {
                         InstrumentoSmaId = Convert.ToInt32(Xml.GetValorElemento(i, "InstrumentoSmaId")), // Se obtiene el identificador del instrumento.
@@ -707,7 +707,6 @@ namespace DataAccessLayer
                         Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del instumento.
                     }
                     ).ToList());
-
                 return instrumentoSma;
             }
             catch (Exception)
