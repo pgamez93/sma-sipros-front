@@ -656,7 +656,7 @@ namespace DataAccessLayer
                             Detalle = Xml.GetValorElemento(i, "Detalle"), // Se obtiene el detalle del hecho.
                             UsuarioId = Convert.ToInt32(Xml.GetValorElemento(i, "UsuarioId")), // Se obtiene el identificador del usuario.
                             CuerposReceptores = ObtenerCuerposReceptores(i.Descendants("CuerpoReceptor").FirstOrDefault()), // Se obtienen los cuerpos receptores asociados al hecho infraccional.
-                            InstrumentosSma = ObtenerInstrumentos(i) // Se obtienen los instrumentos asociados al hecho infraccional.
+                            InstrumentosSma = ObtenerInstrumentos(i.Descendants("Instrumentos").FirstOrDefault()) // Se obtienen los instrumentos asociados al hecho infraccional.
                         }
                        ).ToList();
             }
@@ -689,30 +689,23 @@ namespace DataAccessLayer
 
         private InstrumentosSma ObtenerInstrumentos(XElement xElement)
         {
-            try
-            {
-                var instrumentoSma = new InstrumentosSma() { Instrumento = new List<DataTransferObject.Model.Instrumento>() };
-                if (xElement == null)
-                    return instrumentoSma;
-                instrumentoSma.Instrumento.AddRange((from i in xElement.Elements("Instrumentos")
-                    select new DataTransferObject.Model.Instrumento
-                    {
-                        InstrumentoSmaId = Convert.ToInt32(Xml.GetValorElemento(i, "InstrumentoSmaId")), // Se obtiene el identificador del instrumento.
-                        SiglaInstrumento = Xml.GetValorElemento(i, "SiglaInstrumento"), // Se obtiene la sigla del tipo de instrumento.
-                        TipoInstrumentoId = Convert.ToInt32(Xml.GetValorElemento(i, "TipoInstrumentoId")), // Se obtiene el identificador del tipo de instrumento.
-                        TipoInstrumento = Xml.GetValorElemento(i, "TipoInstrumento"), // Se obtiene el nombre del tipo de instrumento.
-                        IdSea = Functions.GetValorInt(Xml.GetValorElemento(i, "IdSea")), // Se obtiene el identificador del sea.
-                        Numero = Xml.GetValorElemento(i, "Numero"), // Se obtiene el número del instrumento.
-                        Año = Functions.GetValorInt(Xml.GetValorElemento(i, "Año")), // Se obtiene el año del instrumento.
-                        Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del instumento.
-                    }
-                    ).ToList());
+            var instrumentoSma = new InstrumentosSma() { Instrumento = new List<DataTransferObject.Model.Instrumento>() };
+            if (xElement == null)
                 return instrumentoSma;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            instrumentoSma.Instrumento.AddRange((from i in xElement.Elements("Item")
+                                                 select new DataTransferObject.Model.Instrumento
+                                                 {
+                                                     InstrumentoSmaId = Convert.ToInt32(Xml.GetValorElemento(i, "InstrumentoSmaId")),
+                                                     SiglaInstrumento = Xml.GetValorElemento(i, "SiglaInstrumento"),
+                                                     TipoInstrumentoId = Convert.ToInt32(Xml.GetValorElemento(i, "TipoInstrumentoId")),
+                                                     TipoInstrumento = Xml.GetValorElemento(i, "TipoInstrumento"),
+                                                     IdSea = Functions.GetValorInt(Xml.GetValorElemento(i, "IdSea")),
+                                                     Numero = Xml.GetValorElemento(i, "Numero"),
+                                                     Año = Functions.GetValorInt(Xml.GetValorElemento(i, "Año")),
+                                                     Nombre = Xml.GetValorElemento(i, "Nombre")
+                                                 }
+                ).ToList());
+            return instrumentoSma;
         }
 
         private List<DataTransferObject.Model.Persona> ObtenerPersonas(XElement xElement)
