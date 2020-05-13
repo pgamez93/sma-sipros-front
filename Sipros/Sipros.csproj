@@ -32,6 +32,7 @@
     <SccProvider>SAK</SccProvider>
     <TargetFrameworkProfile />
     <TypeScriptToolsVersion>1.8</TypeScriptToolsVersion>
+    <Use64BitIISExpress />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -253,6 +254,7 @@
     <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
+    <Compile Include="Models\Enum\EnumCargo.cs" />
     <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
     <Compile Include="Models\Enum\EnumDenunciaEstado.cs" />
     <Compile Include="Models\Enum\EnumDenunciaTipoDocumento.cs" />
@@ -1155,6 +1157,7 @@
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.woff" />
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
+    <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
