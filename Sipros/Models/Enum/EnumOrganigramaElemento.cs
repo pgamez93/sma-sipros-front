@@ -5,6 +5,7 @@ namespace Sipros.Models.Enum
     public enum EnumOrganigramaElemento
     {
         DivisiónFiscalización = 2,
-        DivisiónSanciónCumplimiento = 25
+        DivisiónSanciónCumplimiento = 26,
+        DivisiónFiscalía = 30
     }
 }
