@@ -16,6 +16,8 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using LibreriaBaseSma.SidenService;
+using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
+
 
 namespace Sipros.Controllers
 {
@@ -2553,6 +2555,89 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+        #endregion
+
+        #region MetodosDevolucion
+        [AnonimoSma]
+        public PartialViewResult _PropuestaMasiva(int id)
+        {
+            try
+            {
+                var listadoSistemaDestino = new List<SelectListItem>();
+                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
+                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);              
+                var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+                var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
+                               
+                listadoSistemaDestino.Add(new SelectListItem()
+                {
+                    Value = EnumSistema.Sisfa.ToString(), Text = "DFZ"
+                });
+                listadoSistemaDestino.Add(new SelectListItem()
+                {
+                    Value = EnumSistema.Sif.ToString(), Text = "FCL"
+                });
+
+                ViewBag.PreInstruccionId = id;
+                ViewBag.PropuestaOrigen = 1;//(int)EnumPropuestaOrigen.PreInstruccion;
+                ViewBag.PropuestaTipo = 1;// (int)EnumPropuestaTipo.PropuestaDerivacion;
+
+                ViewBag.ddlSistemaDestino = listadoSistemaDestino;
+                ViewBag.ddlDestinatario = new MultiSelectList(listadoDestinatarios, "Value", "Text", "Group.Name");
+                ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
+
+                ViewBag.SistemaId = Functions.ObtenerSistemaId();
+
+                return PartialView();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
+
+
+
+        #endregion
+
+        #region FuncionesMetodosDevolucion   
+
+        /// <summary>
+        /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
+        /// </summary>
+        /// <param name="elementoId"></param>
+        /// <param name="cargos"></param>
+        /// <returns></returns>
+        private List<SelectListItem> ObtenerOrganigramaPorElementoYCargo(int elementoId, List<int> cargos)
+        {
+            var listadoCargos = new List<SelectListItem>();
+
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
+
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+
+            return listadoCargos;
         }
         #endregion
     }
