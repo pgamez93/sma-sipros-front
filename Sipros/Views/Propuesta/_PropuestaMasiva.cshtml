@@ -20,13 +20,13 @@
         text-align: justify;
     }
 
-        .parrafo-documento:hover, .parrafo-encabezado:hover, #destinatario-devolucion:hover, #remitente-devolucion:hover {
-            background-color: #1e90ff;
-            border: 5px;
-            border-color: #808080;
-            color: #fff;
-            cursor: pointer;
-        }
+    .parrafo-documento:hover, .parrafo-encabezado:hover, #destinatario-devolucion:hover, #remitente-devolucion:hover {
+        background-color: #1e90ff;
+        border: 5px;
+        border-color: #808080;
+        color: #fff;
+        cursor: pointer;
+    }
 </style>
 
 <div class="modal fade" id="modalPropuestaMasiva" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
@@ -125,7 +125,7 @@
                                                         <div class="row">
                                                             <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
                                                                 <div class="row">
-                                                                    @*      @{ Html.RenderAction("_DocumentoDevolucion", "Propuesta", new { id = 0, textoPorDefecto = textoPorDefecto }); }*@
+                                                                    @{ Html.RenderAction("_DocumentoDevolucion", "Propuesta", new { id = 0, textoPorDefecto = textoPorDefecto }); }
                                                                 </div>
                                                             </div>
                                                         </div>

@@ -1,0 +1,229 @@
+﻿@using Sipros.Models.Xml
+@using DataTransferObject.Model
+@model Propuesta
+@{
+    EncabezadoMemorandum encabezadoMemorandum = ViewBag.Encabezado;
+    List<ParrafoMemorandum> parrafoMemorandum = ViewBag.Parrafo;
+    List<MotivoMemorandum> motivoMemorandum = ViewBag.Motivo;
+}
+
+<div id="documento-devolucion">
+    <div id="cabecera-devolucion">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6">
+                        <img width="100" height="100" src="~/Images/LogoGobierno.jpg">
+                    </div>
+                    <div class="col-md-6">
+                        <img class="pull-right" width="347" height="80" src="~/Images/logoCompobante.png">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="titulo-devolucion">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12 top-buffer text-center">
+                        <b style="font-size: 25px;">MEMORANDUM DEVOLUCIÓN N° XXX/ @(Model.PropuestaId != 0 ? $"{Model.FechaResolucion}" : $"{DateTime.Today.Year}" )</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="encabezado-devolucion" style="font-size: 14px;">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row" style="margin-top: 35px;">
+                    <div class="col-md-1" style="text-align: left;">
+                        <b>A:</b>
+                    </div>
+                    <div id="destinatario-devolucion" class="col-md-11" style="text-align: left; font-weight: bold;">
+                        @if (Model.PropuestaId != 0)
+                        {
+                            <span>@encabezadoMemorandum.Destinatario<br />@encabezadoMemorandum.CargoDestinatario<br />Superintendencia del Medio Ambiente</span>
+                        }
+                        else
+                        {
+                            <span>NOMBRE DESTINATARIO<br />CARGO DESTINATARIO<br />Superintendencia del Medio Ambiente</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row top-buffer">
+                    <div class="col-md-1" style="text-align: left;">
+                        <b>DE:</b>
+                    </div>
+                    <div id="remitente-devolucion" class="col-md-11" style="text-align: left; font-weight: bold;">
+                        @if (Model.PropuestaId != 0)
+                        {
+                            <span>@encabezadoMemorandum.Remitente<br />@encabezadoMemorandum.CargoRemitente<br />Superintendencia del Medio Ambiente</span>
+                        }
+                        else
+                        {
+                            <span>NOMBRE REMITENTE<br />CARGO REMITENTE<br />Superintendencia del Medio Ambiente</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row top-buffer">
+                    <div class="col-md-1" style="text-align: left;">
+                        <b>MAT.:</b>
+                    </div>
+                    <div id="materia-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">
+                        @if (Model.PropuestaId != 0)
+                        {
+                            <span>@encabezadoMemorandum.Materia</span>
+                        }
+                        else
+                        {
+                            @ViewBag.TextoPorDefecto
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (motivoMemorandum.Any())
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row top-buffer">
+                        <div class="col-md-1" style="text-align: left;">
+                            &nbsp;
+                        </div>
+                        <div id="motivo-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">
+                            <ul style='padding-left: 2em;'>
+                                @foreach (var motivo in motivoMemorandum)
+                                {
+                                    <li>@motivo.Texto</li>
+                                }
+                            </ul>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @*<div class="row">
+            <div class="col-md-12">
+                <div class="row top-buffer">
+                    <div class="col-md-1" style="text-align: left;">
+                        <b>ANT.:</b>
+                    </div>
+                    <div id="antecedente-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">
+                        @if (Model.PropuestaId != 0)
+                        {
+                            <span>@encabezadoMemorandum.Antecedente</span>
+                        }
+                        else
+                        {
+                            @ViewBag.TextoPorDefecto
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row top-buffer">
+                    <div class="col-md-1" style="text-align: left;">
+                        <b>FECHA:</b>
+                    </div>
+                    <div class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">
+                            @if (Model.PropuestaId != 0)
+                            {
+                                <span>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(Model.Fecha).ToUpper()</span>
+                            }
+                            else
+                            {
+                                <span>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper()</span>
+                            }
+                        </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12">
+                        <hr />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="parrafo-devolucion">
+        <div class="row">
+            <div class="col-md-12">
+                @if (Model.PropuestaId != 0)
+                {
+                    foreach (var parrafo in parrafoMemorandum)
+                    {
+                        var textoHtmlString = new HtmlString(parrafo.Texto);
+
+                        <p class="top-buffer text-justify parrafo-documento">@textoHtmlString</p>
+                    }
+                }
+                else
+                {
+                    <div id="divParrafos"></div>
+                    <br /><button type="button" class="btn btn-default btn-sm" onclick="agregarParrafo()"><i class="fa fa-plus"></i> Agregar párrafo</button>
+                }
+            </div>
+        </div>
+    </div>
+    <div id="firma-devolucion">
+        @*<div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12 top-buffer">
+                        <p style="text-align: justify; text-indent: 5em;">
+                            En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12 top-buffer">
+                        <p style="text-align: justify; text-indent: 5em;">
+                            Sin otro particular, le saluda atentamente,
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12 text-center" style="margin-top: 50px;">
+                        <img width="130" src="~/Images/sello-9.png"><br /><br />
+                        <b style="font-size: 14px;">
+                            @if (Model.PropuestaId != 0)
+                            {
+                                <span>@encabezadoMemorandum.Remitente</span>
+                                <br /><span>@encabezadoMemorandum.CargoRemitente</span>
+                            }
+                            else
+                            {
+                                <span id="nombre-jefe-firma">NOMBRE JEFE FIRMA</span>
+                                <br /><span id="cargo-jefe-firma">NOMBRE CARGO</span><span id="subrogante-firma"></span>
+                            }
+                            <br />SUPERINTENDENCIA DEL MEDIO AMBIENTE
+                        </b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -17,7 +17,8 @@ using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using LibreriaBaseSma.SidenService;
 using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
-
+using System.Threading.Tasks;
+using DataTransferObject.Model;
 
 namespace Sipros.Controllers
 {
@@ -1643,7 +1644,7 @@ namespace Sipros.Controllers
                             }).ToList();
                 }
                 
-                return new List<Antecedente>();
+                return new List<Models.Xml.Antecedente>();
             }
             catch (Exception)
             {
@@ -2559,20 +2560,41 @@ namespace Sipros.Controllers
         #endregion
 
         #region MetodosDevolucion
+
+        public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
+        {
+            try
+            {
+               // IPropuesta rPropuesta = new RPropuesta();
+
+                //var propuesta = rPropuesta.Resumen(id) ?? new Propuesta();
+                //var propuesta = new Propuesta();
+                ViewBag.TextoPorDefecto = textoPorDefecto;
+                ViewBag.Encabezado = new EncabezadoMemorandum();
+                ViewBag.Parrafo = new List<ParrafoMemorandum>();
+                ViewBag.Motivo = new List<MotivoMemorandum>();
+
+                return PartialView(new Propuesta());
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
+
         [AnonimoSma]
         public PartialViewResult _PropuestaMasiva(int id)
         {
             try
             {
-                var listadoSistemaDestino = new List<SelectListItem>();
-                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
-                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);      
-                        
                 var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
                 var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
 
+                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
+                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);
 
-                
+                var listadoSistemaDestino = new List<SelectListItem>();
                 listadoSistemaDestino.Add(new SelectListItem()
                 {
                     Value = ((int)EnumSistema.Sisfa).ToString(), Text = "DFZ"
@@ -2642,6 +2664,31 @@ namespace Sipros.Controllers
             }
 
             return listadoCargos;
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de los motivos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="motivoXml">String que contiene el xml de los motivos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.MotivoMemorandum> ObtenerMotivoPropuestaDevolucion(string motivoXml)
+        {
+            if (!string.IsNullOrEmpty(motivoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(motivoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("MotivoMemorandumCollection").Elements("MotivoMemorandum")
+                        select
+                            new Models.Xml.MotivoMemorandum
+                            {
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del motivo.
+                            }).ToList();
+            }
+            else
+            {
+                return new List<MotivoMemorandum>();
+            }
         }
         #endregion
     }
