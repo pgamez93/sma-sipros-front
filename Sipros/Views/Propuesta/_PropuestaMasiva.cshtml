@@ -5,7 +5,6 @@
     int propuestaOrigen = ViewBag.PropuestaOrigen;
     int propuestaTipo = ViewBag.PropuestaTipo;
     int sistemaId = ViewBag.SistemaId;
-
     var textoPorDefecto = "Lorem ipsum dolor sit amet, consectetur adipiscing elit pharetra, turpis suscipit enim.";
 }
 
@@ -71,13 +70,13 @@
                                                                         <div class="form-group top-buffer">
                                                                             @Html.Label("lblSistemaDestino", "Derivado a", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
-                                                                                @Html.DropDownList("ddlSistemaDestino", null, new { @class = "selectpicker", @data_width = "100%", @data_size = "10" })
+                                                                                @Html.DropDownList("ddlSistemaDestino", null, "Seleccione" , new { @onchange = "cargarMotivosDevolucionFiltrado(this.value)", @class = "selectpicker", @data_width = "100%", @data_size = "10"})
                                                                             </div>
                                                                         </div>
                                                                         <div class="form-group top-buffer">
                                                                             @Html.Label("ddlMotivoDevolucion", "Tipo de Propuesta", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
-                                                                                <select name="ddlMotivoDevolucion" id="ddlMotivoDevolucion" class="selectpicker show-tick justified-selection" @*data-live-search="true"*@ data-width="100%" data-size="10" multiple="multiple" data-actions-box="true"></select>
+                                                                                <select name="ddlMotivoDevolucion" id="ddlMotivoDevolucion" class="selectpicker show-tick justified-selection" @*data-live-search="true"*@ data-width="100%" data-size="10" data-actions-box="true"></select>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -165,7 +164,7 @@
                                     <div class="form-group">
                                         @Html.Label("ddlDestinatario", "Destinatario", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "form-control" })
+                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "form-control"})
                                         </div>
                                     </div>
                                     <div class="form-group">
@@ -266,9 +265,8 @@
 </div>
 
 <script type="text/javascript">
-    $(document).ready(function () { 
-        cargarMotivosDevolucion();
-      
+    $(document).ready(function () {
+
         activateTab('#myTab a:first');
         function activateTab(selector) {
             $(selector).on('click.twbstab', function () { $(this).tab('show'); })
@@ -291,7 +289,7 @@
             }
         });
 
-        $('#btnTabDocumentoPropuesta').click(function () {           
+        $('#btnTabDocumentoPropuesta').click(function () {
             if (validarMotivoDevolucion() && validarPropuestaDetalle() && validarMotivoDerivacion()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
             }
@@ -595,22 +593,25 @@
         });
     }
 
-    function cargarMotivosDevolucion() {     
-
-        var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetMotivosDevolucion"))/' + @sistemaId;
-
+    function cargarMotivosDevolucionFiltrado(sistemaDestinoId){
+        var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"))';
         $.ajax({
-            type: "get",
+            type: "post",
             url: url,
-            data: {},
+            data: JSON.stringify({
+                "sistemaOrigenId": @sistemaId,
+                "sistemaDestinoId": sistemaDestinoId, 
+                "tipoPublicacion": 1 // parametrizar
+            }),
             async: true,
             global: true,
             dataType: "json",
+            contentType: "application/json",
             success: function (data) {
                 if (data.status == 200) {
 
                     var info = "";
-
+                    info = "<option>Seleccione</option>";
                     $.each(data.data, function (i, item) {
 
                         info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";

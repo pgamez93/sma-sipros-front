@@ -2566,17 +2566,21 @@ namespace Sipros.Controllers
             {
                 var listadoSistemaDestino = new List<SelectListItem>();
                 var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
-                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);              
+                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);      
+                        
                 var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
                 var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
-                               
+
+
+                
                 listadoSistemaDestino.Add(new SelectListItem()
                 {
-                    Value = EnumSistema.Sisfa.ToString(), Text = "DFZ"
+                    Value = ((int)EnumSistema.Sisfa).ToString(), Text = "DFZ"
                 });
+
                 listadoSistemaDestino.Add(new SelectListItem()
                 {
-                    Value = EnumSistema.Sif.ToString(), Text = "FCL"
+                    Value = ((int)EnumSistema.Sif).ToString(), Text = "FCL"
                 });
 
                 ViewBag.PreInstruccionId = id;
