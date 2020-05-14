@@ -54,10 +54,10 @@
   <ItemGroup>
     <Reference Include="AutenticacionSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\AutenticacionSma.dll</HintPath>
+      <HintPath>C:\sma\libreriasDLL\AutenticacionSma.dll</HintPath>
     </Reference>
     <Reference Include="DocX">
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\DocX.dll</HintPath>
+      <HintPath>C:\sma\libreriasDLL\DocX.dll</HintPath>
     </Reference>
     <Reference Include="dotless.Core, Version=1.5.2.0, Culture=neutral, PublicKeyToken=96b446c9e63eae34, processorArchitecture=MSIL">
       <HintPath>..\packages\dotless.1.5.2\lib\dotless.Core.dll</HintPath>
@@ -68,11 +68,11 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="itextsharp">
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\itextsharp.dll</HintPath>
+      <HintPath>C:\sma\libreriasDLL\itextsharp.dll</HintPath>
     </Reference>
     <Reference Include="LibreriaBaseSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
+      <HintPath>C:\sma\libreriasDLL\LibreriaBaseSma.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>

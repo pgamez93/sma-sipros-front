@@ -57,7 +57,7 @@
     </Reference>
     <Reference Include="LibreriaBaseSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
+      <HintPath>C:\sma\libreriasDLL\LibreriaBaseSma.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
