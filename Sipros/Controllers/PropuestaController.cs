@@ -2614,6 +2614,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
 
                 ViewBag.SistemaId = Functions.ObtenerSistemaId();
+                ViewBag.SistemaDestinoId = (int)EnumSistema.Sisfa;
 
                 return PartialView();
             }
