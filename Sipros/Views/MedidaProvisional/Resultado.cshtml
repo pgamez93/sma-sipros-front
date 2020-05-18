@@ -273,8 +273,7 @@
                         success: function (data) {
                             $('#ddlComuna').empty();
                             var inicio = true;
-                            $.each(data.listadoComuna, function (i, item) {
-                                debugger;
+                            $.each(data.listadoComuna, function (i, item) {                               
                                 var grupo = "";
                                 if (!inicio && i === 0) {
                                     grupo += '</optgroup>';
