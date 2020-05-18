@@ -128,6 +128,7 @@ namespace DataAccessObject
         public virtual DbSet<PropuestaMotivo> PropuestaMotivo { get; set; }
         public virtual DbSet<PropuestaOrigen> PropuestaOrigen { get; set; }
         public virtual DbSet<PropuestaTipo> PropuestaTipo { get; set; }
+        public virtual DbSet<Propuesta> Propuesta { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {

@@ -14,8 +14,17 @@ namespace DataAccessObject
     
     public partial class PropuestaTipo
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public PropuestaTipo()
+        {
+            this.Propuesta = new HashSet<Propuesta>();
+        }
+    
         public int PropuestaTipoId { get; set; }
         public string GlosaPropuestaTipo { get; set; }
         public bool EstadoRegistroId { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Propuesta> Propuesta { get; set; }
     }
 }

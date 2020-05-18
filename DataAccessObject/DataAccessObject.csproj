@@ -315,6 +315,9 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Propuesta.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PropuestaAntecedente.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
