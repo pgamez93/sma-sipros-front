@@ -123,7 +123,6 @@ namespace DataAccessObject
         public virtual DbSet<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
         public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
         public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
-        public virtual DbSet<Propuesta> Propuesta { get; set; }
         public virtual DbSet<PropuestaAntecedente> PropuestaAntecedente { get; set; }
         public virtual DbSet<PropuestaDerivacion> PropuestaDerivacion { get; set; }
         public virtual DbSet<PropuestaMotivo> PropuestaMotivo { get; set; }

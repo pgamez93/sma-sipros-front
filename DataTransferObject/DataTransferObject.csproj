@@ -134,7 +134,6 @@
     <Compile Include="Assembler\ProgramaCumplimientoPersonaAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoUnidadFiscalizableAssembler.cs" />
     <Compile Include="Assembler\PropuestaAntecedenteAssembler.cs" />
-    <Compile Include="Assembler\PropuestaAssembler.cs" />
     <Compile Include="Assembler\PropuestaDerivacionAssembler.cs" />
     <Compile Include="Assembler\PropuestaMotivoAssembler.cs" />
     <Compile Include="Assembler\PropuestaOrigenAssembler.cs" />
@@ -279,7 +278,6 @@
     <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
     <Compile Include="Dto\PropuestaAntecedenteDto.cs" />
     <Compile Include="Dto\PropuestaDerivacionDto.cs" />
-    <Compile Include="Dto\PropuestaDto.cs" />
     <Compile Include="Dto\PropuestaMotivoDto.cs" />
     <Compile Include="Dto\PropuestaOrigenDto.cs" />
     <Compile Include="Dto\PropuestaTipoDto.cs" />

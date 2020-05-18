@@ -23,7 +23,5 @@ namespace DataAccessObject
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistroId { get; set; }
         public int UsuarioId { get; set; }
-    
-        public virtual Propuesta Propuesta { get; set; }
     }
 }

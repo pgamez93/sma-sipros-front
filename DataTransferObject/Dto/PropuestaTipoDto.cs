@@ -25,19 +25,15 @@ namespace DataTransferObject.Dto
         [DataMember()]
         public bool EstadoRegistroId { get; set; }
 
-        [DataMember()]
-        public List<PropuestaDto> Propuesta { get; set; }
-
         public PropuestaTipoDto()
         {
         }
 
-        public PropuestaTipoDto(int propuestaTipoId, string glosaPropuestaTipo, bool estadoRegistroId, List<PropuestaDto> propuesta)
+        public PropuestaTipoDto(int propuestaTipoId, string glosaPropuestaTipo, bool estadoRegistroId)
         {
 			this.PropuestaTipoId = propuestaTipoId;
 			this.GlosaPropuestaTipo = glosaPropuestaTipo;
 			this.EstadoRegistroId = estadoRegistroId;
-			this.Propuesta = propuesta;
         }
     }
 }

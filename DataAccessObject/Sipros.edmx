@@ -917,22 +917,6 @@
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
         </EntityType>
-        <EntityType Name="Propuesta">
-          <Key>
-            <PropertyRef Name="PropuestaId" />
-          </Key>
-          <Property Name="PropuestaId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PropuestaTipoId" Type="int" Nullable="false" />
-          <Property Name="PropuestaOrigenId" Type="int" Nullable="false" />
-          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
-          <Property Name="PropuestaDetalle" Type="varchar" MaxLength="2500" Nullable="false" />
-          <Property Name="ResponsableUsuarioId" Type="int" Nullable="false" />
-          <Property Name="FechaResolucion" Type="datetime" />
-          <Property Name="DetalleResolucion" Type="varchar" MaxLength="2500" />
-          <Property Name="ResolucionUsuarioId" Type="int" />
-          <Property Name="Resolucion" Type="bit" />
-          <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
-        </EntityType>
         <EntityType Name="PropuestaAntecedente">
           <Key>
             <PropertyRef Name="PropuestaAntecedenteId" />
@@ -1298,18 +1282,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_ANTECEDEN_REFERENCE_PROPUESTA">
-          <End Role="Propuesta" Type="Self.Propuesta" Multiplicity="1" />
-          <End Role="PropuestaAntecedente" Type="Self.PropuestaAntecedente" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaAntecedente">
-              <PropertyRef Name="PropuestaId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_CLASIFIC_REFERENCE_CATEGORI">
           <End Role="CategoriaClasificacionInfraccion" Type="Self.CategoriaClasificacionInfraccion" Multiplicity="1" />
           <End Role="ClasificacionInfraccion" Type="Self.ClasificacionInfraccion" Multiplicity="*" />
@@ -1319,18 +1291,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="ClasificacionInfraccion">
               <PropertyRef Name="CategoriaClasificacionInfraccionId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_DERIVACION_REFERENCE_PROPUESTA">
-          <End Role="Propuesta" Type="Self.Propuesta" Multiplicity="1" />
-          <End Role="PropuestaDerivacion" Type="Self.PropuestaDerivacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaDerivacion">
-              <PropertyRef Name="PropuestaId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1379,18 +1339,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="ModeloSancion">
               <PropertyRef Name="ProcesoSancionVersionId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_MOTIVO_REFERENCE_PROPUESTA">
-          <End Role="Propuesta" Type="Self.Propuesta" Multiplicity="1" />
-          <End Role="PropuestaMotivo" Type="Self.PropuestaMotivo" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaMotivo">
-              <PropertyRef Name="PropuestaId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -2222,30 +2170,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_PROPUES_REFERENCE_PROPORIGE">
-          <End Role="PropuestaOrigen" Type="Self.PropuestaOrigen" Multiplicity="1" />
-          <End Role="Propuesta" Type="Self.Propuesta" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="PropuestaOrigen">
-              <PropertyRef Name="PropuestaOrigenId" />
-            </Principal>
-            <Dependent Role="Propuesta">
-              <PropertyRef Name="PropuestaOrigenId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_PROPUES_REFERENCE_PROPTIPO">
-          <End Role="PropuestaTipo" Type="Self.PropuestaTipo" Multiplicity="1" />
-          <End Role="Propuesta" Type="Self.Propuesta" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="PropuestaTipo">
-              <PropertyRef Name="PropuestaTipoId" />
-            </Principal>
-            <Dependent Role="Propuesta">
-              <PropertyRef Name="PropuestaTipoId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_RELPREIN_REFERENCE_PREINSTR_40">
           <End Role="PreInstruccion" Type="Self.PreInstruccion" Multiplicity="1" />
           <End Role="RelPreInstruccionUnidadFiscalizable" Type="Self.RelPreInstruccionUnidadFiscalizable" Multiplicity="*" />
@@ -2622,7 +2546,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="ProgramaCumplimientoHistorialPublico" EntityType="Self.ProgramaCumplimientoHistorialPublico" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProgramaCumplimientoPersona" EntityType="Self.ProgramaCumplimientoPersona" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProgramaCumplimientoUnidadFiscalizable" EntityType="Self.ProgramaCumplimientoUnidadFiscalizable" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="Propuesta" EntityType="Self.Propuesta" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PropuestaAntecedente" EntityType="Self.PropuestaAntecedente" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PropuestaDerivacion" EntityType="Self.PropuestaDerivacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PropuestaMotivo" EntityType="Self.PropuestaMotivo" Schema="dbo" store:Type="Tables" />
@@ -2736,17 +2659,9 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="ReporteSeguimientoTipo" EntitySet="ReporteSeguimientoTipo" />
             <End Role="AntecedenteReporteSeguimiento" EntitySet="AntecedenteReporteSeguimiento" />
           </AssociationSet>
-          <AssociationSet Name="FK_ANTECEDEN_REFERENCE_PROPUESTA" Association="Self.FK_ANTECEDEN_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
-          </AssociationSet>
           <AssociationSet Name="FK_CLASIFIC_REFERENCE_CATEGORI" Association="Self.FK_CLASIFIC_REFERENCE_CATEGORI">
             <End Role="CategoriaClasificacionInfraccion" EntitySet="CategoriaClasificacionInfraccion" />
             <End Role="ClasificacionInfraccion" EntitySet="ClasificacionInfraccion" />
-          </AssociationSet>
-          <AssociationSet Name="FK_DERIVACION_REFERENCE_PROPUESTA" Association="Self.FK_DERIVACION_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaDerivacion" EntitySet="PropuestaDerivacion" />
           </AssociationSet>
           <AssociationSet Name="FK_HISTORIA_REFERENCE_MODULOTI" Association="Self.FK_HISTORIA_REFERENCE_MODULOTI">
             <End Role="ModuloTipoDocumento" EntitySet="ModuloTipoDocumento" />
@@ -2763,10 +2678,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_MODELOSA_REFERENCE_PROCESOS_14" Association="Self.FK_MODELOSA_REFERENCE_PROCESOS_14">
             <End Role="ProcesoSancionVersion" EntitySet="ProcesoSancionVersion" />
             <End Role="ModeloSancion" EntitySet="ModeloSancion" />
-          </AssociationSet>
-          <AssociationSet Name="FK_MOTIVO_REFERENCE_PROPUESTA" Association="Self.FK_MOTIVO_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaMotivo" EntitySet="PropuestaMotivo" />
           </AssociationSet>
           <AssociationSet Name="FK_NOTIFICA_REFERENCE_NOTIFICA" Association="Self.FK_NOTIFICA_REFERENCE_NOTIFICA">
             <End Role="Notificacion" EntitySet="Notificacion" />
@@ -3043,14 +2954,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_PROGRAMA_REFERENCE_PROCESOS_49" Association="Self.FK_PROGRAMA_REFERENCE_PROCESOS_49">
             <End Role="ProcesoSancionProgramaCumplimiento" EntitySet="ProcesoSancionProgramaCumplimiento" />
             <End Role="ProgramaCumplimientoUnidadFiscalizable" EntitySet="ProgramaCumplimientoUnidadFiscalizable" />
-          </AssociationSet>
-          <AssociationSet Name="FK_PROPUES_REFERENCE_PROPORIGE" Association="Self.FK_PROPUES_REFERENCE_PROPORIGE">
-            <End Role="PropuestaOrigen" EntitySet="PropuestaOrigen" />
-            <End Role="Propuesta" EntitySet="Propuesta" />
-          </AssociationSet>
-          <AssociationSet Name="FK_PROPUES_REFERENCE_PROPTIPO" Association="Self.FK_PROPUES_REFERENCE_PROPTIPO">
-            <End Role="PropuestaTipo" EntitySet="PropuestaTipo" />
-            <End Role="Propuesta" EntitySet="Propuesta" />
           </AssociationSet>
           <AssociationSet Name="FK_RELPREIN_REFERENCE_PREINSTR_40" Association="Self.FK_RELPREIN_REFERENCE_PREINSTR_40">
             <End Role="PreInstruccion" EntitySet="PreInstruccion" />
@@ -4562,32 +4465,11 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPS_PreInstruccionLiviano" ReturnType="Collection(String)">
           <Parameter Name="PreInstruccionId" Mode="In" Type="Int32" />
           </FunctionImport>
-          <EntitySet Name="Propuesta" EntityType="SiprosModel.Propuesta" />
           <EntitySet Name="PropuestaAntecedente" EntityType="SiprosModel.PropuestaAntecedente" />
           <EntitySet Name="PropuestaDerivacion" EntityType="SiprosModel.PropuestaDerivacion" />
           <EntitySet Name="PropuestaMotivo" EntityType="SiprosModel.PropuestaMotivo" />
           <EntitySet Name="PropuestaOrigen" EntityType="SiprosModel.PropuestaOrigen" />
           <EntitySet Name="PropuestaTipo" EntityType="SiprosModel.PropuestaTipo" />
-          <AssociationSet Name="FK_ANTECEDEN_REFERENCE_PROPUESTA" Association="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
-          </AssociationSet>
-          <AssociationSet Name="FK_DERIVACION_REFERENCE_PROPUESTA" Association="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaDerivacion" EntitySet="PropuestaDerivacion" />
-          </AssociationSet>
-          <AssociationSet Name="FK_MOTIVO_REFERENCE_PROPUESTA" Association="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaMotivo" EntitySet="PropuestaMotivo" />
-          </AssociationSet>
-          <AssociationSet Name="FK_PROPUES_REFERENCE_PROPORIGE" Association="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE">
-            <End Role="PropuestaOrigen" EntitySet="PropuestaOrigen" />
-            <End Role="Propuesta" EntitySet="Propuesta" />
-          </AssociationSet>
-          <AssociationSet Name="FK_PROPUES_REFERENCE_PROPTIPO" Association="SiprosModel.FK_PROPUES_REFERENCE_PROPTIPO">
-            <End Role="PropuestaTipo" EntitySet="PropuestaTipo" />
-            <End Role="Propuesta" EntitySet="Propuesta" />
-          </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -6384,27 +6266,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityType Name="Propuesta">
-          <Key>
-            <PropertyRef Name="PropuestaId" />
-          </Key>
-          <Property Name="PropuestaId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PropuestaTipoId" Type="Int32" Nullable="false" />
-          <Property Name="PropuestaOrigenId" Type="Int32" Nullable="false" />
-          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="PropuestaDetalle" Type="String" Nullable="false" MaxLength="2500" FixedLength="false" Unicode="false" />
-          <Property Name="ResponsableUsuarioId" Type="Int32" Nullable="false" />
-          <Property Name="FechaResolucion" Type="DateTime" Precision="3" />
-          <Property Name="DetalleResolucion" Type="String" MaxLength="2500" FixedLength="false" Unicode="false" />
-          <Property Name="ResolucionUsuarioId" Type="Int32" />
-          <Property Name="Resolucion" Type="Boolean" />
-          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="PropuestaAntecedente" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaAntecedente" />
-          <NavigationProperty Name="PropuestaDerivacion" Relationship="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaDerivacion" />
-          <NavigationProperty Name="PropuestaMotivo" Relationship="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaMotivo" />
-          <NavigationProperty Name="PropuestaOrigen" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE" FromRole="Propuesta" ToRole="PropuestaOrigen" />
-          <NavigationProperty Name="PropuestaTipo" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPTIPO" FromRole="Propuesta" ToRole="PropuestaTipo" />
-        </EntityType>
         <EntityType Name="PropuestaAntecedente">
           <Key>
             <PropertyRef Name="PropuestaAntecedenteId" />
@@ -6417,7 +6278,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="PropuestaAntecedente" ToRole="Propuesta" />
         </EntityType>
         <EntityType Name="PropuestaDerivacion">
           <Key>
@@ -6432,7 +6292,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" FromRole="PropuestaDerivacion" ToRole="Propuesta" />
         </EntityType>
         <EntityType Name="PropuestaMotivo">
           <Key>
@@ -6444,7 +6303,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA" FromRole="PropuestaMotivo" ToRole="Propuesta" />
         </EntityType>
         <EntityType Name="PropuestaOrigen">
           <Key>
@@ -6453,7 +6311,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="PropuestaOrigenId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="GlosaPropuestaOrigen" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE" FromRole="PropuestaOrigen" ToRole="Propuesta" />
         </EntityType>
         <EntityType Name="PropuestaTipo">
           <Key>
@@ -6462,68 +6319,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="PropuestaTipoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="GlosaPropuestaTipo" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPTIPO" FromRole="PropuestaTipo" ToRole="Propuesta" />
         </EntityType>
-        <Association Name="FK_ANTECEDEN_REFERENCE_PROPUESTA">
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
-          <End Type="SiprosModel.PropuestaAntecedente" Role="PropuestaAntecedente" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaAntecedente">
-              <PropertyRef Name="PropuestaId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_DERIVACION_REFERENCE_PROPUESTA">
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
-          <End Type="SiprosModel.PropuestaDerivacion" Role="PropuestaDerivacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaDerivacion">
-              <PropertyRef Name="PropuestaId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_MOTIVO_REFERENCE_PROPUESTA">
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
-          <End Type="SiprosModel.PropuestaMotivo" Role="PropuestaMotivo" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaMotivo">
-              <PropertyRef Name="PropuestaId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_PROPUES_REFERENCE_PROPORIGE">
-          <End Type="SiprosModel.PropuestaOrigen" Role="PropuestaOrigen" Multiplicity="1" />
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="PropuestaOrigen">
-              <PropertyRef Name="PropuestaOrigenId" />
-            </Principal>
-            <Dependent Role="Propuesta">
-              <PropertyRef Name="PropuestaOrigenId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_PROPUES_REFERENCE_PROPTIPO">
-          <End Type="SiprosModel.PropuestaTipo" Role="PropuestaTipo" Multiplicity="1" />
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="PropuestaTipo">
-              <PropertyRef Name="PropuestaTipoId" />
-            </Principal>
-            <Dependent Role="Propuesta">
-              <PropertyRef Name="PropuestaTipoId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8035,23 +7831,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="SPS_PreInstruccion" FunctionName="SiprosModel.Store.SPS_PreInstruccion" />
           <FunctionImportMapping FunctionImportName="SPS_PreInstruccionLiviano" FunctionName="SiprosModel.Store.SPS_PreInstruccionLiviano" />
-          <EntitySetMapping Name="Propuesta">
-            <EntityTypeMapping TypeName="SiprosModel.Propuesta">
-              <MappingFragment StoreEntitySet="Propuesta">
-                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
-                <ScalarProperty Name="Resolucion" ColumnName="Resolucion" />
-                <ScalarProperty Name="ResolucionUsuarioId" ColumnName="ResolucionUsuarioId" />
-                <ScalarProperty Name="DetalleResolucion" ColumnName="DetalleResolucion" />
-                <ScalarProperty Name="FechaResolucion" ColumnName="FechaResolucion" />
-                <ScalarProperty Name="ResponsableUsuarioId" ColumnName="ResponsableUsuarioId" />
-                <ScalarProperty Name="PropuestaDetalle" ColumnName="PropuestaDetalle" />
-                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
-                <ScalarProperty Name="PropuestaOrigenId" ColumnName="PropuestaOrigenId" />
-                <ScalarProperty Name="PropuestaTipoId" ColumnName="PropuestaTipoId" />
-                <ScalarProperty Name="PropuestaId" ColumnName="PropuestaId" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="PropuestaAntecedente">
             <EntityTypeMapping TypeName="SiprosModel.PropuestaAntecedente">
               <MappingFragment StoreEntitySet="PropuestaAntecedente">
