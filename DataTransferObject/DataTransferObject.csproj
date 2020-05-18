@@ -133,6 +133,12 @@
     <Compile Include="Assembler\ProgramaCumplimientoHistorialPublicoAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoPersonaAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoUnidadFiscalizableAssembler.cs" />
+    <Compile Include="Assembler\PropuestaAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\PropuestaAssembler.cs" />
+    <Compile Include="Assembler\PropuestaDerivacionAssembler.cs" />
+    <Compile Include="Assembler\PropuestaMotivoAssembler.cs" />
+    <Compile Include="Assembler\PropuestaOrigenAssembler.cs" />
+    <Compile Include="Assembler\PropuestaTipoAssembler.cs" />
     <Compile Include="Assembler\RecursoImpugnacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionAgrupacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionPersonaAssembler.cs" />
@@ -271,6 +277,12 @@
     <Compile Include="Dto\ProgramaCumplimientoHistorialPublicoDto.cs" />
     <Compile Include="Dto\ProgramaCumplimientoPersonaDto.cs" />
     <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
+    <Compile Include="Dto\PropuestaAntecedenteDto.cs" />
+    <Compile Include="Dto\PropuestaDerivacionDto.cs" />
+    <Compile Include="Dto\PropuestaDto.cs" />
+    <Compile Include="Dto\PropuestaMotivoDto.cs" />
+    <Compile Include="Dto\PropuestaOrigenDto.cs" />
+    <Compile Include="Dto\PropuestaTipoDto.cs" />
     <Compile Include="Dto\RecursoImpugnacionDto.cs" />
     <Compile Include="Dto\RelPreInstruccionAgrupacionDto.cs" />
     <Compile Include="Dto\RelPreInstruccionPersonaDto.cs" />
