@@ -16,7 +16,7 @@
     IList<PreInstruccionAccion> listadoCorreccionTemprana = ViewBag.CorreccionTemprana;
     IList<DevolucionDefinitiva> listadoDevolucionDefinitiva = ViewBag.DevolucionDefinitiva;
     IList<DevolucionDefinitiva> listadoPublicacionSnifa = ViewBag.PublicacionSnifa;
-    IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
+    IList<PreInstruccionPropuesta> historialPropuestas = ViewBag.HistorialPropuestas;
     IList<SPS_PreInstruccionDevolucion_ResultDto> listadoDevolucion = ViewBag.DevolucionProcesoFiscalizacion;
     var cantidadDevolucion = ObtenerCantidadDevoluciones(listadoDevolucion);
     var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count + listadoPublicacionSnifa.Count;

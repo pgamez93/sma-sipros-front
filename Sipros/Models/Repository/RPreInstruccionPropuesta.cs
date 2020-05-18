@@ -65,7 +65,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<Propuesta> FetchAllByPreInstruccionId(int id)
+        public IList<PreInstruccionPropuesta> FetchAllByPreInstruccionId(int id)
         {
             try
             {
@@ -197,7 +197,7 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public Propuesta Resumen(int id)
+        public PreInstruccionPropuesta Resumen(int id)
         {
             try
             {
