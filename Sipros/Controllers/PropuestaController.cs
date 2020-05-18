@@ -2590,9 +2590,9 @@ namespace Sipros.Controllers
             {
                 var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
                 var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
-
-                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
-                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalía, cargosSancion);
+                  
+                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, cargosSancion);
 
                 var listadoSistemaDestino = new List<SelectListItem>();
                 listadoSistemaDestino.Add(new SelectListItem()
@@ -2614,6 +2614,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
 
                 ViewBag.SistemaId = Functions.ObtenerSistemaId();
+                ViewBag.SistemaDestinoId = (int)EnumSistema.Sisfa;
 
                 return PartialView();
             }
@@ -2664,6 +2665,59 @@ namespace Sipros.Controllers
             }
 
             return listadoCargos;
+        }
+
+       
+        [AnonimoSma,HttpPost]
+        public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
+        {
+            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
+            var cargos = new List<int>();
+            switch (sistemaId) 
+            {
+                case (int)EnumSistema.Sisfa:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };               
+                    break;
+                case (int)EnumSistema.Sif:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
+                    break;
+                case (int)EnumSistema.Sipros:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                    break;
+                default:
+                    break;
+            }
+
+            var listadoCargos = new List<SelectListItem>();
+
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
+
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+            var data = new { Success = "True",  listadoCargos };
+            return Json(data, JsonRequestBehavior.AllowGet);
+                       
         }
 
         /// <summary>

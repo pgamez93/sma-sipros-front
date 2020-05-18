@@ -1,6 +1,6 @@
 ﻿@{
     ViewBag.Title = "Propuesta Masiva";
-
+    int sistemaDestinoId = ViewBag.SistemaDestinoId;
     int preInstruccionId = ViewBag.PreInstruccionId;
     int propuestaOrigen = ViewBag.PropuestaOrigen;
     int propuestaTipo = ViewBag.PropuestaTipo;
@@ -45,6 +45,7 @@
                                     <div class="row">
                                         @using (Html.BeginForm("PropuestaMasiva", "Propuesta", FormMethod.Post, new { id = "frmPropuestaMasiva", @class = "form-horizontal", @autocomplete = "off" }))
                                         {
+
                                             @Html.Hidden("hdnDestinatario")
                                             @Html.Hidden("hdnRemitente")
                                             @Html.Hidden("hdnMateriaDevolucion")
@@ -54,6 +55,7 @@
                                             @Html.Hidden("hdnPreInstruccionId", preInstruccionId)
                                             @Html.Hidden("hdnPropuestaOrigenId", propuestaOrigen)
                                             @Html.Hidden("hdnPropuestaTipoId", propuestaTipo)
+                                            @Html.Hidden("hdnSistemaDestino", sistemaDestinoId)
 
                                             <ul id="myTab" class="nav nav-tabs responsive">
                                                 <li class="disabled active"><a data-toggle="tab" href="#general"><i class="fa fa-file-o"></i> Paso 1: General</a></li>
@@ -70,7 +72,8 @@
                                                                         <div class="form-group top-buffer">
                                                                             @Html.Label("lblSistemaDestino", "Derivado a", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
-                                                                                @Html.DropDownList("ddlSistemaDestino", null, "Seleccione" , new { @onchange = "cargarMotivosDevolucionFiltrado(this.value)", @class = "selectpicker", @data_width = "100%", @data_size = "10"})
+                                                                                @*@Html.DropDownList("ddlSistemaDestino", null, "Seleccione", new { @onchange = "cargarMotivosDevolucionFiltrado(this.value)", @class = "selectpicker", @data_width = "100%", @data_size = "10" })*@
+                                                                                @Html.DropDownList("ddlSistemaDestino", null, null, new { @onchange = "cargarMotivosDevolucionFiltrado(this.value)", @class = "selectpicker", @data_width = "100%", @data_size = "10" })
                                                                             </div>
                                                                         </div>
                                                                         <div class="form-group top-buffer">
@@ -265,8 +268,8 @@
 </div>
 
 <script type="text/javascript">
-    $(document).ready(function () {
-
+    $(document).ready(function () {       
+        cargarMotivosDevolucionFiltrado($("#hdnSistemaDestino").val());
         activateTab('#myTab a:first');
         function activateTab(selector) {
             $(selector).on('click.twbstab', function () { $(this).tab('show'); })
@@ -593,14 +596,14 @@
         });
     }
 
-    function cargarMotivosDevolucionFiltrado(sistemaDestinoId){
+    function cargarMotivosDevolucionFiltrado(sistemaDestinoId) {
         var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"))';
         $.ajax({
             type: "post",
             url: url,
             data: JSON.stringify({
                 "sistemaOrigenId": @sistemaId,
-                "sistemaDestinoId": sistemaDestinoId, 
+                "sistemaDestinoId": sistemaDestinoId,
                 "tipoPublicacion": 1 // parametrizar
             }),
             async: true,
@@ -609,17 +612,58 @@
             contentType: "application/json",
             success: function (data) {
                 if (data.status == 200) {
-
-                    var info = "";
-                    info = "<option>Seleccione</option>";
+                     var info = "";
+                     info = "<option>Seleccione</option>";
                     $.each(data.data, function (i, item) {
-
                         info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";
                     });
 
                     if (info != "") {
                         $('#ddlMotivoDevolucion').html(info);
                         $('#ddlMotivoDevolucion').selectpicker('refresh');
+                    }
+                    if (sistemaDestinoId != $("#hdnSistemaDestino").val()) {
+                        cargarDestinatarioSegunSistema(sistemaDestinoId);
+                    }
+                    
+                } else {
+                    mostrarVentanaError('response ' + data.status);
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+        }
+
+    function cargarDestinatarioSegunSistema(sistemaDestinoId) {
+        var url = '@Url.Action("ObtenerOrganigramaPorElementoYCargo", "Propuesta")';
+        $.ajax({
+            type: "post",
+            url: url,
+            data: JSON.stringify({
+                "sistemaId": sistemaDestinoId
+            }),
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                if (data.Success) { 
+                    var info = "";
+                    $.each(data.listadoCargos, function (i, item) {                        
+                        info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
+                    });                   
+                    if (info != "") {
+                        $('')
+                        $('#ddlDestinatario').html(info);
+                        $('#ddlDestinatario').selectpicker('refresh');
                     }
 
                 } else {
@@ -637,5 +681,8 @@
             }
         });
     }
+
+
+
 
 </script>
