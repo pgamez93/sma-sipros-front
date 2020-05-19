@@ -2630,6 +2630,22 @@ namespace Sipros.Controllers
             }
         }
 
+        [HttpPost, ValidateInput(false), AnonimoSma]
+        public async Task<JsonResult> PropuestaMasiva(FormCollection formCollection)
+        {
+            try
+            {
+                var preInstruccionId = await GenerarPropuestaDevolucion(formCollection);
+                return Json(preInstruccionId, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
 
         /// <summary>
         /// Método que se encarga de realizar una propuesta de devolución de procesos de fiscalización.
@@ -2666,13 +2682,12 @@ namespace Sipros.Controllers
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
 
             var preInstruccionId = int.Parse(formCollection["hdnPreInstruccionId"]);
-            var propuestaOrigen = int.Parse(formCollection["hdnPropuestaOrigenId"]);
-            var propuestaTipo = int.Parse(formCollection["hdnPropuestaTipoId"]);
+            var propuestaOrigen = (int)EnumSistema.Sipros;
+            var propuestaTipo = (int)EnumPropuestaTipo.PropuestaDerivacion;
 
             var materia = formCollection["hdnMateriaDevolucion"].Trim();
             var antecedente = formCollection["hdnAntecedenteDevolucion"].Trim();
             var parrafos = formCollection["hdnContenidoParrafos"].Trim();
-
             var motivoDevolucion = formCollection["ddlMotivoDevolucion"].ToString().Split(',').Select(int.Parse).ToList();
             var propuestaDetalle = formCollection["txtPropuestaDetalle"].Trim();
             var motivoDerivacion = formCollection["txtMotivoDerivacion"].Trim();
@@ -2702,7 +2717,7 @@ namespace Sipros.Controllers
             foreach (var item in antecedentes.Where(a => a.Tipo == "DFZ").Select(a => a.AntecedenteId).ToList())
                 IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
 
-           // EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
+           EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
 
             return preInstruccionId;
         }
