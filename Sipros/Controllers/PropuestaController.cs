@@ -2936,20 +2936,20 @@ namespace Sipros.Controllers
         /// <param name="propuestaId"></param>
         private void EnviarCorreoElectronicoNuevaPropuesta(int propuestaId)
         {
-            const string subject = "Propuesta de Devolución Masiva - SIF";
+            const string subject = "Propuesta de Devolución Masiva - SIPROS";
             var sb = new StringBuilder();
 
             IPropuesta rPropuesta = new RPropuesta();
             IEliminar eliminarRepository = new REliminar();
 
-            var propuesta = rPropuesta.Resumen(propuestaId) ?? new Propuesta();
+            var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
             var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(a => !a.Origen && a.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(a => a.AntecedenteId).FirstOrDefault();
             var procesoFiscalizacion = eliminarRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
 
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
 
-            sb.Append("<p>Desde SIF ha sido generada un propuesta con la siguiente información:</p>");
+            sb.Append("<p>Desde SIPROS ha sido generada un propuesta con la siguiente información:</p>");
             if (propuesta.PropuestaTipo != null)
                 sb.Append("<p>Tipo de Propuesta: <b>" + propuesta.PropuestaTipo.GlosaPropuestaTipo + "</b></p>");
             if (procesoFiscalizacion != null)
