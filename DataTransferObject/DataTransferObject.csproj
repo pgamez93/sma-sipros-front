@@ -344,6 +344,12 @@
     <Compile Include="Model\ProcesoSancionatorio.cs" />
     <Compile Include="General\Proceso.cs" />
     <Compile Include="Model\ProcesoSancionPdC.cs" />
+    <Compile Include="Model\Propuesta.cs" />
+    <Compile Include="Model\PropuestaAntecedente.cs" />
+    <Compile Include="Model\PropuestaDerivacion.cs" />
+    <Compile Include="Model\PropuestaMotivo.cs" />
+    <Compile Include="Model\PropuestaOrigen.cs" />
+    <Compile Include="Model\PropuestaTipo.cs" />
     <Compile Include="Model\Sancion.cs" />
     <Compile Include="Model\SectorPersona.cs" />
     <Compile Include="Model\TipoPersonaTamano.cs" />

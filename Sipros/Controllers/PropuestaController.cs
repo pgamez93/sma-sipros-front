@@ -19,6 +19,8 @@ using LibreriaBaseSma.SidenService;
 using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
 using System.Threading.Tasks;
 using DataTransferObject.Model;
+using DataAccessObject;
+using AutenticacionSma.Models.ViewModel;
 
 namespace Sipros.Controllers
 {
@@ -2574,7 +2576,7 @@ namespace Sipros.Controllers
                 ViewBag.Parrafo = new List<ParrafoMemorandum>();
                 ViewBag.Motivo = new List<MotivoMemorandum>();
 
-                return PartialView(new PreInstruccionPropuesta());
+                return PartialView(new DataAccessObject.Propuesta());
             }
             catch (Exception ex)
             {
@@ -2626,6 +2628,287 @@ namespace Sipros.Controllers
         }
 
 
+        /// <summary>
+        /// Método que se encarga de realizar una propuesta de devolución de procesos de fiscalización.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        private async Task<int> GenerarPropuestaDevolucion(FormCollection formCollection)
+        {
+            IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
+
+            var sistemaId = Functions.ObtenerSistemaId();
+            var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
+
+            var actividadAdministrativaId = int.Parse(formCollection["hdnActividadAdministrativaId"]);
+            var propuestaOrigen = int.Parse(formCollection["hdnPropuestaOrigenId"]);
+            var propuestaTipo = int.Parse(formCollection["hdnPropuestaTipoId"]);
+
+            var materia = formCollection["hdnMateriaDevolucion"].Trim();
+            var antecedente = formCollection["hdnAntecedenteDevolucion"].Trim();
+            var parrafos = formCollection["hdnContenidoParrafos"].Trim();
+
+            var motivoDevolucion = formCollection["ddlMotivoDevolucion"].ToString().Split(',').Select(int.Parse).ToList();
+            var propuestaDetalle = formCollection["txtPropuestaDetalle"].Trim();
+            var motivoDerivacion = formCollection["txtMotivoDerivacion"].Trim();
+
+            var encabezadoXml = new EncabezadoMemorandum();
+            var parrafosXml = new ParrafoMemorandumCollection();
+            var motivosXml = new MotivoMemorandumCollection();
+
+            var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim());
+            var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalía, formCollection["hdnRemitente"].Trim());
+
+            var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId);
+            var motivos = motivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md => md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
+
+            GenerarXmlEncabezadoMemorandum(encabezadoXml, materia, antecedente, destinatario, remitente);
+            GenerarXmlParrafoMemorandum(parrafosXml, parrafos);
+            GenerarXmlMotivoMemorandum(motivosXml, motivos);
+
+            var propuesta = IngresarPropuesta(propuestaDetalle, propuestaOrigen, propuestaTipo);
+            IngresarMotivoDevolucion(propuesta.PropuestaId, motivoDevolucion);
+            IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml);
+            IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, actividadAdministrativaId, true);
+
+            IActividadAdministrativa actividadAdministrativaRepository = new RActividadAdministrativa();
+            var antecedentes = await actividadAdministrativaRepository.GetAntecedente(actividadAdministrativaId); // REsumen ficha preintruccion resumen completo
+            foreach (var item in antecedentes.Where(a => a.Tipo == "DFZ").Select(a => a.AntecedenteId).ToList())
+                IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
+
+            EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
+
+            return actividadAdministrativaId;
+        }
+
+
+        /// <summary>
+        /// Función que genera un objeto PersonaMemorandum con información del titular o subrogante de una división determinada.
+        /// </summary>
+        /// <param name="elementoId">Identificador elemento del organigrama.</param>
+        /// <param name="idPersona">Identificador de la persona</param>
+        /// <returns></returns>
+        private PersonaMemorandum ObtenerPersonaMemorandum(int elementoId, string idPersona)
+        {
+            var personaMemorandum = new PersonaMemorandum();
+
+            int personaId;
+            if (int.TryParse(idPersona, out personaId))
+            {
+                var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+                var elementosFiltrados = elementos.Where(e => e.PersonaId == personaId || e.SubrogantePersonaId == personaId).ToList();
+
+                foreach (var funcionario in elementosFiltrados)
+                {
+                    if (funcionario.PersonaId == personaId)
+                    {
+                        personaMemorandum.Nombre = funcionario.NombreCompleto2.ToUpper();
+                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper();
+                        personaMemorandum.PersonaId = funcionario.PersonaId;
+                    }
+                    else if (funcionario.SubrogantePersonaId == personaId)
+                    {
+                        personaMemorandum.Nombre = funcionario.SubroganteNombreCompleto2.ToUpper();
+                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper() + " (S)";
+                        personaMemorandum.PersonaId = funcionario.PersonaId;
+                    }
+                }
+            }
+
+            return personaMemorandum;
+        }
+
+        /// <summary>
+        /// Método que genera un xml con el encabezado de un memorándum.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="materiaMemoranum">Materia del memorándum.</param>
+        /// <param name="antecedenteMemorandum">Antecedente del memorándum</param>
+        /// <param name="destinatarioMemorandum">Objeto PersonaMemorandum.</param>
+        /// <param name="remitenteDestinatario">Objeto PersonaMemorandum.</param>
+        private void GenerarXmlEncabezadoMemorandum(EncabezadoMemorandum encabezadoMemorandum, string materiaMemoranum, string antecedenteMemorandum, PersonaMemorandum destinatarioMemorandum, PersonaMemorandum remitenteDestinatario)
+        {
+            try
+            {
+                encabezadoMemorandum.Destinatario = destinatarioMemorandum.Nombre;
+                encabezadoMemorandum.CargoDestinatario = destinatarioMemorandum.Cargo;
+                SmaUsuario usuarioDestinatario = AutenticacionSma.SmaSeguridad.ObtenerUsuarioPorPersonaId(destinatarioMemorandum.PersonaId);
+                if (usuarioDestinatario != null)
+                {
+                    encabezadoMemorandum.DestinatarioId = usuarioDestinatario.UsuarioId;
+                }
+                else
+                {
+                    throw new Exception("Destinatario no encontrado.");
+                }
+
+                encabezadoMemorandum.Remitente = remitenteDestinatario.Nombre;
+                encabezadoMemorandum.CargoRemitente = remitenteDestinatario.Cargo;
+                SmaUsuario usuarioRemitente = AutenticacionSma.SmaSeguridad.ObtenerUsuarioPorPersonaId(remitenteDestinatario.PersonaId);
+                if (usuarioRemitente != null)
+                {
+                    encabezadoMemorandum.RemitenteId = usuarioRemitente.UsuarioId;
+                }
+                else
+                {
+                    throw new Exception("Remintente no encontrado.");
+                }
+                encabezadoMemorandum.Materia = materiaMemoranum;
+                encabezadoMemorandum.Antecedente = antecedenteMemorandum;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con los parrafos del memorándum.
+        /// </summary>
+        /// <param name="parrafoMemorandumCollection">Colección que contiene los parrafos del documento de memorándum.</param>
+        /// <param name="parrafos">Contiene todos los valores enviados por el formulario</param>
+        private void GenerarXmlParrafoMemorandum(ParrafoMemorandumCollection parrafoMemorandumCollection, string parrafos)
+        {
+            var i = 1;
+            var parrafoSplit = parrafos.Split('|');
+
+            foreach (var parrafo in parrafoSplit)
+            {
+
+                var parrafoMemorandum = new ParrafoMemorandum
+                {
+                    Numero = i.ToString(),
+                    Texto = parrafo.Trim(),
+                    Tipo = parrafo.Contains("<li>") ? "L" : "P"
+                };
+
+                parrafoMemorandumCollection.Add(parrafoMemorandum);
+
+                i++;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con los motivos de devolución del memorándum.
+        /// </summary>
+        /// <param name="motivosXml">Colección que contiene los motivos del documento de memorándum.</param>
+        /// <param name="motivos">Contiene todos los valores enviados por el formulario</param>
+        private void GenerarXmlMotivoMemorandum(MotivoMemorandumCollection motivoMemorandumCollection, List<string> motivos)
+        {
+            foreach (var motivo in motivos)
+            {
+                var motivoMemorandum = new MotivoMemorandum
+                {
+                    Texto = motivo.Trim()
+                };
+
+                motivoMemorandumCollection.Add(motivoMemorandum);
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla Propuesta.
+        /// </summary>
+        /// <param name="propuestaDetalle"></param>
+        /// <param name="propuestaOrigen"></param>
+        /// <param name="propuestaTipo"></param>
+        /// <returns></returns>
+        private PropuestaDto IngresarPropuesta(string propuestaDetalle, int propuestaOrigen, int propuestaTipo)
+        {
+            IPropuesta rPropuesta = new RPropuesta();
+
+            var propuesta = new PropuestaDto
+            {
+                PropuestaTipoId = propuestaTipo,
+                PropuestaOrigenId = propuestaOrigen,
+                FechaRegistro = DateTime.Now,
+                PropuestaDetalle = propuestaDetalle,
+                ResponsableUsuarioId = SmaSeguridad.UserId,
+                //FechaResolucion = DateTime.Now,
+                //DetalleResolucion = string.Empty,
+                //ResolucionUsuarioId = SmaSeguridad.UserId,
+                //Resolucion = true,
+                EstadoRegistroId = true
+            };
+
+            propuesta = rPropuesta.Add(propuesta);
+
+            return propuesta;
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaMotivo.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="motivosDevolucion">Motivo de devolución de la propuesta</param>
+        private void IngresarMotivoDevolucion(int propuestaId, List<int> motivosDevolucion)
+        {
+            IPropuestaMotivo rPropuestaMotivo = new RPropuestaMotivo();
+
+            foreach (var devolucionMotivoId in motivosDevolucion)
+            {
+                var propuestaMotivo = new PropuestaMotivoDto
+                {
+                    PropuestaId = propuestaId,
+                    DevolucionMotivoId = devolucionMotivoId,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistroId = true,
+                    UsuarioId = SmaSeguridad.UserId
+                };
+
+                rPropuestaMotivo.Add(propuestaMotivo);
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaDerivacion.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="motivoDerivacion">Motivo de la derivación de la propuesta.</param>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="parrafoMemorandumCollection">Objeto ParrafoMemorandumCollection.</param>
+        private void IngresarPropuestaDerivacion(int propuestaId, string motivoDerivacion, EncabezadoMemorandum encabezadoMemorandum, ParrafoMemorandumCollection parrafoMemorandumCollection, MotivoMemorandumCollection motivoMemorandumCollection)
+        {
+            IPropuestaDerivacion rPropuestaDerivacion = new RPropuestaDerivacion();
+
+            var propuestaDerivacion = new PropuestaDerivacionDto
+            {
+                PropuestaId = propuestaId,
+                MotivoDerivacion = motivoDerivacion,
+                EncabezadoXml = encabezadoMemorandum.GetXml().InnerXml,
+                ParrafoXml = parrafoMemorandumCollection.GetXml().InnerXml,
+                MotivoXml = motivoMemorandumCollection.GetXml().InnerXml,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+
+            rPropuestaDerivacion.Add(propuestaDerivacion);
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaAntecedente.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="antecedenteTipoId">Identificador del tipo de antecedente</param>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <param name="origen">Origen de la propuesta</param>
+        private void IngresarPropuestaAntecedente(int propuestaId, int antecedenteTipoId, int antecedenteId, bool origen = false)
+        {
+            IPropuestaAntecedente rPropuestaAntecedente = new RPropuestaAntecedente();
+
+            var propuestaAntecedente = new PropuestaAntecedenteDto()
+            {
+                PropuestaId = propuestaId,
+                AntecedenteTipoId = antecedenteTipoId,
+                AntecedenteId = antecedenteId,
+                Origen = origen,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+
+            rPropuestaAntecedente.Add(propuestaAntecedente);
+        }
 
         #endregion
 

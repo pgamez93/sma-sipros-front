@@ -1,0 +1,220 @@
+﻿using System;
+using System.Linq;
+using DataAccessObject;
+using System.Data.Entity;
+using System.Diagnostics;
+using LibreriaBaseSma.Base;
+using DataTransferObject.Dto;
+using System.Collections.Generic;
+using DataTransferObject.Assembler;
+using Propuesta = DataTransferObject.Model.Propuesta;
+
+namespace DataAccessLayer
+{
+    public class PropuestaDal
+    {
+        #region Métodos
+        public PropuestaDto GetById(int id)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.Propuesta.SingleOrDefault(p => p.PropuestaId == id && p.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public PropuestaDto Add(PropuestaDto propuestaDto)
+        {
+            try
+            {
+                var propuesta = propuestaDto.ToEntity();
+                using (var ctx = new SiprosEntities())
+                {
+                    ctx.Propuesta.Add(propuesta);
+                    ctx.SaveChanges();
+                }
+                return propuesta.ToDTO();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public PropuestaDto Update(PropuestaDto propuestaDto)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    ctx.Entry(propuestaDto.ToEntity()).State = EntityState.Modified;
+                    ctx.SaveChanges();
+                    return propuestaDto;
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int propuestaId = 0)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    var propuestas = new List<DataTransferObject.Model.Propuesta>();
+
+                    var result = (from p in ctx.Propuesta
+                                  join po in ctx.PropuestaOrigen on p.PropuestaOrigenId equals po.PropuestaOrigenId
+                                  join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
+                                  where p.EstadoRegistroId && p.PropuestaId == (propuestaId == 0 ? p.PropuestaId : propuestaId)
+                                  select new
+                                  {
+                                      propuesta = p,
+                                      propuestaOrigen = po,
+                                      propuestaTipo = pt,
+                                  }).ToList();
+
+                    foreach (var item in result)
+                    {
+                        var propuesta = new Propuesta
+                        {
+                            PropuestaId = item.propuesta.PropuestaId,
+                            PropuestaTipoId = item.propuesta.PropuestaTipoId,
+                            PropuestaOrigenId = item.propuesta.PropuestaOrigenId,
+                            FechaRegistro = item.propuesta.FechaRegistro,
+                            PropuestaDetalle = item.propuesta.PropuestaDetalle,
+                            ResponsableUsuarioId = item.propuesta.ResponsableUsuarioId,
+                            FechaResolucion = item.propuesta.FechaResolucion,
+                            DetalleResolucion = item.propuesta.DetalleResolucion,
+                            ResolucionUsuarioId = item.propuesta.ResolucionUsuarioId,
+                            Resolucion = item.propuesta.Resolucion,
+                            PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
+                            {
+                                PropuestaOrigenId = item.propuestaOrigen.PropuestaOrigenId,
+                                GlosaPropuestaOrigen = item.propuestaOrigen.GlosaPropuestaOrigen,
+                                EstadoRegistroId = item.propuestaOrigen.EstadoRegistroId
+                            },
+                            PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
+                            {
+                                PropuestaTipoId = item.propuestaTipo.PropuestaTipoId,
+                                GlosaPropuestaTipo = item.propuestaTipo.GlosaPropuestaTipo,
+                                EstadoRegistroId = item.propuestaTipo.EstadoRegistroId
+                            }
+                        };
+
+                        propuesta.PropuestaAntecedente = (from p in ctx.PropuestaAntecedente
+                                                          where p.PropuestaId == item.propuesta.PropuestaId && p.EstadoRegistroId
+                                                          select new DataTransferObject.Model.PropuestaAntecedente()
+                                                          {
+                                                              PropuestaAntecedenteId = p.PropuestaAntecedenteId,
+                                                              PropuestaId = p.PropuestaId,
+                                                              AntecedenteTipoId = p.AntecedenteTipoId,
+                                                              AntecedenteId = p.AntecedenteId,
+                                                              Origen = p.Origen,
+                                                              FechaRegistro = p.FechaRegistro,
+                                                              EstadoRegistroId = p.EstadoRegistroId,
+                                                              UsuarioId = p.UsuarioId
+                                                          }).ToList();
+
+                        propuesta.PropuestaDerivacion = (from p in ctx.PropuestaDerivacion
+                                                         where p.PropuestaId == item.propuesta.PropuestaId && p.EstadoRegistroId
+                                                         select new DataTransferObject.Model.PropuestaDerivacion()
+                                                         {
+                                                             PropuestaDerivacionId = p.PropuestaDerivacionId,
+                                                             PropuestaId = p.PropuestaId,
+                                                             MotivoDerivacion = p.MotivoDerivacion,
+                                                             EncabezadoXml = p.EncabezadoXml,
+                                                             ParrafoXml = p.ParrafoXml,
+                                                             MotivoXml = p.MotivoXml,
+                                                             FechaRegistro = p.FechaRegistro,
+                                                             EstadoRegistroId = p.EstadoRegistroId,
+                                                             UsuarioId = p.UsuarioId,
+                                                         }).ToList();
+
+                        propuesta.PropuestaMotivo = (from p in ctx.PropuestaMotivo
+                                                     where p.PropuestaId == item.propuesta.PropuestaId && p.EstadoRegistroId
+                                                     select new DataTransferObject.Model.PropuestaMotivo()
+                                                     {
+                                                         PropuestaMotivoId = p.PropuestaMotivoId,
+                                                         PropuestaId = p.PropuestaId,
+                                                         DevolucionMotivoId = p.DevolucionMotivoId,
+                                                         FechaRegistro = p.FechaRegistro,
+                                                         EstadoRegistroId = p.EstadoRegistroId,
+                                                         UsuarioId = p.UsuarioId,
+                                                     }).ToList();
+
+                        propuestas.Add(propuesta);
+                    }
+
+                    return propuestas;
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int antecedenteTipoId, int actividadAdministrativaId)
+        {
+            try
+            {
+                return ObtenerPropuestas().Where(p => p.PropuestaAntecedente.Any(pa => pa.AntecedenteTipoId == antecedenteTipoId && pa.AntecedenteId == actividadAdministrativaId)).ToList();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId, int actividadAdministrativaId)
+        {
+            try
+            {
+                var result = antecedenteTipoId == 0 && actividadAdministrativaId == 0 ? ObtenerPropuestas() : ObtenerPropuestas(antecedenteTipoId, actividadAdministrativaId);
+
+                return result.Where(p => p.Resolucion == null).ToList();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public DataTransferObject.Model.Propuesta Resumen(int id)
+        {
+            try
+            {
+                if (id == 0)
+                {
+                    return new Propuesta();
+                }
+                else
+                {
+                    return ObtenerPropuestas(id).FirstOrDefault();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+        #endregion
+    }
+}

@@ -317,6 +317,10 @@
     <Compile Include="Models\IRepository\IProcesoSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\IRepository\IProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\IRepository\IPropuesta.cs" />
+    <Compile Include="Models\IRepository\IPropuestaAntecedente.cs" />
+    <Compile Include="Models\IRepository\IPropuestaDerivacion.cs" />
+    <Compile Include="Models\IRepository\IPropuestaMotivo.cs" />
     <Compile Include="Models\IRepository\IRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\IRepository\ISancion.cs" />
     <Compile Include="Models\IRepository\ISiden.cs" />
@@ -397,6 +401,10 @@
     <Compile Include="Models\Repository\RProcesoSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\Repository\RProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\Repository\RProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\Repository\RPropuesta.cs" />
+    <Compile Include="Models\Repository\RPropuestaAntecedente.cs" />
+    <Compile Include="Models\Repository\RPropuestaDerivacion.cs" />
+    <Compile Include="Models\Repository\RPropuestaMotivo.cs" />
     <Compile Include="Models\Repository\RRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\Repository\RSancion.cs" />
     <Compile Include="Models\Repository\RSiden.cs" />
@@ -1185,6 +1193,10 @@
     <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj">
       <Project>{c90802a3-341b-45f2-bc3e-3357865b22ec}</Project>
       <Name>DataAccessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DataAccessObject\DataAccessObject.csproj">
+      <Project>{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}</Project>
+      <Name>DataAccessObject</Name>
     </ProjectReference>
     <ProjectReference Include="..\DataTransferObject\DataTransferObject.csproj">
       <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>
