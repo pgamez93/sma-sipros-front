@@ -1167,6 +1167,7 @@
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
+    <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

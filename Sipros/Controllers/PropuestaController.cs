@@ -21,6 +21,9 @@ using System.Threading.Tasks;
 using DataTransferObject.Model;
 using DataAccessObject;
 using AutenticacionSma.Models.ViewModel;
+using DataTransferObject.General;
+using System.Net.Http;
+using Newtonsoft.Json.Linq;
 
 namespace Sipros.Controllers
 {
@@ -2635,14 +2638,27 @@ namespace Sipros.Controllers
         private async Task<int> GenerarPropuestaDevolucion(FormCollection formCollection)
         {
             //IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
+            //*****************************************************************
+            // Lamada servicio rest motivos de devolucion.
+            var filtroMotivosDevolucion = new
+            {
+                sistemaOrigenId =  EnumSistema.Sipros,
+                sistemaDestinoId = EnumSistema.,
+                tipoPublicacion = 1
+            };
 
-           var listaMotivosDevolucion =  SmaHelper.ConsumePostRestService<List<MotivoDevolucion>>(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"), null);
-
+            HttpClient client = new HttpClient();
+            client.DefaultRequestHeaders.Accept.Clear();
+            var response = await client.PostAsJsonAsync(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"), filtroMotivosDevolucion);
+            var content = await response.Content.ReadAsStringAsync();
+            dynamic data = JObject.Parse(content);
+            List<MotivoDevolucion> motivosDevolucionRespuesta = data.Data;
+            //*****************************************************************
 
             var sistemaId = Functions.ObtenerSistemaId();
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
 
-            var actividadAdministrativaId = int.Parse(formCollection["hdnActividadAdministrativaId"]);
+            var preInstruccionId = int.Parse(formCollection["hdnPreInstruccionId"]);
             var propuestaOrigen = int.Parse(formCollection["hdnPropuestaOrigenId"]);
             var propuestaTipo = int.Parse(formCollection["hdnPropuestaTipoId"]);
 
@@ -2661,8 +2677,7 @@ namespace Sipros.Controllers
             var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim());
             var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalía, formCollection["hdnRemitente"].Trim());
 
-           // var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId);
-            var motivos = listaMotivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md => md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
+            var motivos = motivosDevolucionRespuesta.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md => md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
 
             GenerarXmlEncabezadoMemorandum(encabezadoXml, materia, antecedente, destinatario, remitente);
             GenerarXmlParrafoMemorandum(parrafosXml, parrafos);
@@ -2671,16 +2686,18 @@ namespace Sipros.Controllers
             var propuesta = IngresarPropuesta(propuestaDetalle, propuestaOrigen, propuestaTipo);
             IngresarMotivoDevolucion(propuesta.PropuestaId, motivoDevolucion);
             IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml);
-            IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, actividadAdministrativaId, true);
+            IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, preInstruccionId, true);
 
-            IActividadAdministrativa actividadAdministrativaRepository = new RActividadAdministrativa();
-            var antecedentes = await actividadAdministrativaRepository.GetAntecedente(actividadAdministrativaId); // REsumen ficha preintruccion resumen completo
+
+            var preInstruccionResumenCompleto = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+
+            var antecedentes = preInstruccionResumenCompleto.Antecedentes;
             foreach (var item in antecedentes.Where(a => a.Tipo == "DFZ").Select(a => a.AntecedenteId).ToList())
                 IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
 
-            EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
+           // EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
 
-            return actividadAdministrativaId;
+            return preInstruccionId;
         }
 
 

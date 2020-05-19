@@ -338,6 +338,7 @@
     <Compile Include="Model\Estado.cs" />
     <Compile Include="Model\MedidaProvisional.cs" />
     <Compile Include="Model\ModeloSancion.cs" />
+    <Compile Include="Model\MotivoDevolucion.cs" />
     <Compile Include="Model\Persona.cs" />
     <Compile Include="Model\PreInstruccion.cs" />
     <Compile Include="Model\ProcesoFiscalizacion.cs" />
