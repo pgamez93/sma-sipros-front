@@ -292,6 +292,7 @@
     <Compile Include="Models\Enum\EnumTipoInstrumento.cs" />
     <Compile Include="Models\Enum\EnumTipoReceptorAfectado.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionTipo.cs" />
+    <Compile Include="Models\IRepository\IEliminar.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionNotificacion.cs" />
     <Compile Include="Models\IRepository\IAntecedente.cs" />
@@ -376,6 +377,7 @@
     <Compile Include="Models\IRepository\ISisfa.cs" />
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
+    <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\Repository\RProcesoSancionNotificacion.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
