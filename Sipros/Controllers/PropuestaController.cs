@@ -2634,7 +2634,10 @@ namespace Sipros.Controllers
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         private async Task<int> GenerarPropuestaDevolucion(FormCollection formCollection)
         {
-            IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
+            //IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
+
+           var listaMotivosDevolucion =  SmaHelper.ConsumePostRestService<List<MotivoDevolucion>>(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"), null);
+
 
             var sistemaId = Functions.ObtenerSistemaId();
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
@@ -2658,8 +2661,8 @@ namespace Sipros.Controllers
             var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim());
             var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalía, formCollection["hdnRemitente"].Trim());
 
-            var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId);
-            var motivos = motivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md => md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
+           // var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId);
+            var motivos = listaMotivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md => md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
 
             GenerarXmlEncabezadoMemorandum(encabezadoXml, materia, antecedente, destinatario, remitente);
             GenerarXmlParrafoMemorandum(parrafosXml, parrafos);
@@ -2908,6 +2911,42 @@ namespace Sipros.Controllers
             };
 
             rPropuestaAntecedente.Add(propuestaAntecedente);
+        }
+
+        /// <summary>
+        /// Función que permite enviar un correo a jefatura por una nueva propuesta generada
+        /// </summary>
+        /// <param name="propuestaId"></param>
+        private void EnviarCorreoElectronicoNuevaPropuesta(int propuestaId)
+        {
+            const string subject = "Propuesta de Devolución Masiva - SIF";
+            var sb = new StringBuilder();
+
+            IPropuesta rPropuesta = new RPropuesta();
+            IEliminar eliminarRepository = new REliminar();
+
+            var propuesta = rPropuesta.Resumen(propuestaId) ?? new Propuesta();
+            var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(a => !a.Origen && a.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(a => a.AntecedenteId).FirstOrDefault();
+            var procesoFiscalizacion = eliminarRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
+
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+
+            sb.Append("<p>Desde SIF ha sido generada un propuesta con la siguiente información:</p>");
+            if (propuesta.PropuestaTipo != null)
+                sb.Append("<p>Tipo de Propuesta: <b>" + propuesta.PropuestaTipo.GlosaPropuestaTipo + "</b></p>");
+            if (procesoFiscalizacion != null)
+                sb.Append("<p>Proceso de Fiscalización: " + procesoFiscalizacion.Expediente + "</p>");
+            sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
+            sb.Append("<p>Detalle Propuesta: <b>" + propuesta.PropuestaDetalle + "</b></p>");
+            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Respuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p>");
+            sb.Append("</td></tr>");
+
+            var to = SmaHelper.ObtenerCorreoJefatura();
+            var cc = string.Empty;
+            var bcc = Functions.ObtenerCorreoDesarrolladorSistema();
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc);
         }
 
         #endregion
