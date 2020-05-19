@@ -2656,17 +2656,10 @@ namespace Sipros.Controllers
             //IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
             //*****************************************************************
             // Lamada servicio rest motivos de devolucion.
-            var SistemaDestino = formCollection["ddSistemaDestino"].ToString().Split(',').Select(int.Parse).ToList();
-            var SistemaDestinoId = 0; // DFZ defecto
-            if (true)// DFZ o FCL
-            {
-                SistemaDestinoId = 0; // FCL
-            }
-       
             var filtroMotivosDevolucion = new
             {
                 sistemaOrigenId =  EnumSistema.Sipros,
-                sistemaDestinoId = SistemaDestinoId,
+                sistemaDestinoId = int.Parse(formCollection["hdnSistemaDestinoId"]), // Select ddlSistemaDestino
                 tipoPublicacion = EnumPropuestaTipo.PropuestaDerivacion
             };
 
@@ -2714,7 +2707,7 @@ namespace Sipros.Controllers
             var preInstruccionResumenCompleto = preInstruccionRepository.ResumenCompleto(preInstruccionId);
 
             var antecedentes = preInstruccionResumenCompleto.Antecedentes;
-            foreach (var item in antecedentes.Where(a => a.Tipo == "DFZ").Select(a => a.AntecedenteId).ToList())
+            foreach (var item in antecedentes.Where(a => a.Tipo == formCollection["hdnSistemaDestinoText"]).Select(a => a.AntecedenteId).ToList())
                 IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
 
            EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
