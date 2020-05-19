@@ -2640,11 +2640,18 @@ namespace Sipros.Controllers
             //IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
             //*****************************************************************
             // Lamada servicio rest motivos de devolucion.
+            var SistemaDestino = formCollection["ddSistemaDestino"].ToString().Split(',').Select(int.Parse).ToList();
+            var SistemaDestinoId = 0; // DFZ defecto
+            if (true)// DFZ o FCL
+            {
+                SistemaDestinoId = 0; // FCL
+            }
+       
             var filtroMotivosDevolucion = new
             {
                 sistemaOrigenId =  EnumSistema.Sipros,
-                sistemaDestinoId = EnumSistema.,
-                tipoPublicacion = 1
+                sistemaDestinoId = SistemaDestinoId,
+                tipoPublicacion = EnumPropuestaTipo.PropuestaDerivacion
             };
 
             HttpClient client = new HttpClient();
