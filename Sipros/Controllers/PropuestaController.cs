@@ -2579,7 +2579,7 @@ namespace Sipros.Controllers
                 ViewBag.Parrafo = new List<ParrafoMemorandum>();
                 ViewBag.Motivo = new List<MotivoMemorandum>();
 
-                return PartialView(new DataAccessObject.Propuesta());
+                return PartialView(new DataTransferObject.Model.Propuesta());
             }
             catch (Exception ex)
             {
