@@ -440,7 +440,7 @@
             }
         })
         .done(function (data) {
-            window.location.replace('@Url.Action("Ficha", "ActividadAdministrativa")' + '/' + data);
+            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data);
         });
     };
 
@@ -597,8 +597,8 @@
     }
 
     function cargarMotivosDevolucionFiltrado(sistemaDestinoId) {
-        $("#ddlSistemaDestino").val($('#hdnSistemaDestinoId option:selected').val());
-        $("#ddlSistemaDestino").val($('#hdnSistemaDestinoText option:selected').text());
+        $("#hdnSistemaDestinoId").val($('#ddlSistemaDestino option:selected').val());
+        $("#hdnSistemaDestinoText").val($('#ddlSistemaDestino option:selected').text());
         var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"))';
         $.ajax({
             type: "post",

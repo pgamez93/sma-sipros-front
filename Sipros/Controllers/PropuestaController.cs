@@ -2570,16 +2570,15 @@ namespace Sipros.Controllers
         {
             try
             {
-               // IPropuesta rPropuesta = new RPropuesta();
-
-                //var propuesta = rPropuesta.Resumen(id) ?? new Propuesta();
-                //var propuesta = new Propuesta();
+               IPropuesta rPropuesta = new RPropuesta();
+                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
+               
                 ViewBag.TextoPorDefecto = textoPorDefecto;
                 ViewBag.Encabezado = new EncabezadoMemorandum();
                 ViewBag.Parrafo = new List<ParrafoMemorandum>();
                 ViewBag.Motivo = new List<MotivoMemorandum>();
 
-                return PartialView(new DataTransferObject.Model.Propuesta());
+                return PartialView(propuesta);
             }
             catch (Exception ex)
             {
@@ -2663,19 +2662,12 @@ namespace Sipros.Controllers
                 tipoPublicacion = EnumPropuestaTipo.PropuestaDerivacion
             };
 
-            HttpClient client = new HttpClient();
-            client.DefaultRequestHeaders.Accept.Clear();
-            var response = await client.PostAsJsonAsync(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"), filtroMotivosDevolucion);
-            var content = await response.Content.ReadAsStringAsync();
-            dynamic data = JObject.Parse(content);
-            List<MotivoDevolucion> motivosDevolucionRespuesta = data.Data;
-            //*****************************************************************
-
+            List<MotivoDevolucion> motivosDevolucionRespuesta  = await SmaHelper.ConsumePostRestService<List<MotivoDevolucion>>(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"), filtroMotivosDevolucion);
             var sistemaId = Functions.ObtenerSistemaId();
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
 
             var preInstruccionId = int.Parse(formCollection["hdnPreInstruccionId"]);
-            var propuestaOrigen = (int)EnumSistema.Sipros;
+            var propuestaOrigen = (int)EnumPropuestaOrigen.PreInstruccion;
             var propuestaTipo = (int)EnumPropuestaTipo.PropuestaDerivacion;
 
             var materia = formCollection["hdnMateriaDevolucion"].Trim();

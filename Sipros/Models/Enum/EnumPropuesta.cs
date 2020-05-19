@@ -14,7 +14,7 @@ namespace Sipros.Models.Enum
 
     public enum EnumPropuestaOrigen
     {
-        ActividadAdministrativa = 1,
+        PreInstruccion = 1,
     }
 
     public enum EnumPropuestaTipo
