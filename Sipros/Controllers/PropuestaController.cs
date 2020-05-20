@@ -2627,9 +2627,9 @@ namespace Sipros.Controllers
                 var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
 
                 ViewBag.TextoPorDefecto = textoPorDefecto;
-                ViewBag.Encabezado = new EncabezadoMemorandum(); //ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
-                ViewBag.Parrafo = new List<ParrafoMemorandum>(); //ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
-                ViewBag.Motivo = new List<MotivoMemorandum>(); //ObtenerMotivoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoXml);
+                ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
+                ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
+                ViewBag.Motivo = ObtenerMotivoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoXml);
 
                 return PartialView(propuesta);
             }
@@ -3020,6 +3020,63 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="encabezadoXml">String que contiene el xml del encabezado de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPropuestaDevolucion(string encabezadoXml)
+        {
+            if (!string.IsNullOrEmpty(encabezadoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(encabezadoXml);
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("EncabezadoMemorandum")
+                        select
+                            new Models.Xml.EncabezadoMemorandum
+                            {
+                                Destinatario = Functions.GetValorString(Xml.GetValorElemento(x, "Destinatario")),
+                                DestinatarioId = (int) Functions.GetValorInt(Xml.GetValorElemento(x, "DestinatarioId")),
+                                CargoDestinatario = Functions.GetValorString(Xml.GetValorElemento(x, "CargoDestinatario")),
+                                Remitente = Functions.GetValorString(Xml.GetValorElemento(x, "Remitente")),
+                                RemitenteId = (int)Functions.GetValorInt(Xml.GetValorElemento(x, "RemitenteId")),
+                                CargoRemitente = Functions.GetValorString(Xml.GetValorElemento(x, "CargoRemitente")),
+                                Materia = Functions.GetValorString(Xml.GetValorElemento(x, "Materia")),
+                                Antecedente = Functions.GetValorString(Xml.GetValorElemento(x, "Antecedente")),
+                            }).SingleOrDefault();
+            }
+
+            return new EncabezadoMemorandum();
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de los parrafos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="parrafoXml">String que contiene el xml de los parrafos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPropuestaDevolucion(string parrafoXml)
+        {
+            if (!string.IsNullOrEmpty(parrafoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(parrafoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("ParrafoMemorandumCollection").Elements("ParrafoMemorandum")
+                        select
+                            new Models.Xml.ParrafoMemorandum
+                            {
+                                Tipo = Functions.GetValorString(Xml.GetValorElemento(x, "Tipo")), // Se obtiene el tipo de de parrafo.
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del parrafo.
+                                Numero = Functions.GetValorString(Xml.GetValorElemento(x, "Numero")), // Se obtiene el número del parrafo.
+                            }).ToList();
+            }
+            else
+            {
+                return new List<ParrafoMemorandum>();
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un listado de los motivos asociados a la propuesta masiva de devolución.
         /// </summary>
         /// <param name="motivoXml">String que contiene el xml de los motivos de la propuesta masiva de devolución.</param>
@@ -3043,8 +3100,8 @@ namespace Sipros.Controllers
                 return new List<MotivoMemorandum>();
             }
         }
-		
-		/// <summary>
+
+        /// <summary>
         /// Función que permite enviar un correo a jefatura por una nueva propuesta generada
         /// </summary>
         /// <param name="propuestaId"></param>
