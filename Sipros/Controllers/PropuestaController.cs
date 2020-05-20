@@ -2570,33 +2570,27 @@ namespace Sipros.Controllers
         {
             try
             {
-                var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
-                var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
-                  
                 var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
                 var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, cargosSancion);
 
-                var listadoSistemaDestino = new List<SelectListItem>();
-                listadoSistemaDestino.Add(new SelectListItem()
-                {
-                    Value = ((int)EnumSistema.Sisfa).ToString(), Text = "DFZ"
-                });
+                var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+                var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
 
-                listadoSistemaDestino.Add(new SelectListItem()
+                var listadoSistemaDestino = new List<SelectListItem>
                 {
-                    Value = ((int)EnumSistema.Sif).ToString(), Text = "FCL"
-                });
+                    new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ"},
+                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "FCL"}
+                };
 
                 ViewBag.PreInstruccionId = id;
-                ViewBag.PropuestaOrigen = 1;//(int)EnumPropuestaOrigen.PreInstruccion;
-                ViewBag.PropuestaTipo = 1;// (int)EnumPropuestaTipo.PropuestaDerivacion;
+                ViewBag.PropuestaOrigen = (int)EnumPropuestaOrigen.PreInstruccion;
+                ViewBag.PropuestaTipo = (int)EnumPropuestaTipo.PropuestaDerivacion;
 
                 ViewBag.ddlSistemaDestino = listadoSistemaDestino;
                 ViewBag.ddlDestinatario = new MultiSelectList(listadoDestinatarios, "Value", "Text", "Group.Name");
                 ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
 
                 ViewBag.SistemaId = Functions.ObtenerSistemaId();
-                ViewBag.SistemaDestinoId = (int)EnumSistema.Sisfa;
 
                 return PartialView();
             }
@@ -2680,57 +2674,57 @@ namespace Sipros.Controllers
             return listadoCargos;
         }
 
-        //[AnonimoSma, HttpPost]
-        //public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
-        //{
-        //    var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
-        //    var cargos = new List<int>();
-        //    switch (sistemaId)
-        //    {
-        //        case (int)EnumSistema.Sisfa:
-        //            elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
-        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
-        //            break;
-        //        case (int)EnumSistema.Sif:
-        //            elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
-        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
-        //            break;
-        //        case (int)EnumSistema.Sipros:
-        //            elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
-        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
-        //            break;
-        //        default:
-        //            break;
-        //    }
+        [AnonimoSma, HttpPost]
+        public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
+        {
+            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
+            var cargos = new List<int>();
+            switch (sistemaId)
+            {
+                case (int)EnumSistema.Sisfa:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+                    break;
+                case (int)EnumSistema.Sif:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
+                    break;
+                case (int)EnumSistema.Sipros:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                    break;
+                default:
+                    break;
+            }
 
-        //    var listadoCargos = new List<SelectListItem>();
+            var listadoCargos = new List<SelectListItem>();
 
-        //    var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
-        //    var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
 
-        //    foreach (var organigrama in elementosFiltrados)
-        //    {
-        //        listadoCargos.Add(new SelectListItem()
-        //        {
-        //            Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
-        //            Text = organigrama.NombreCompleto2,
-        //            Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-        //        });
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
 
-        //        if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
-        //        {
-        //            listadoCargos.Add(new SelectListItem()
-        //            {
-        //                Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
-        //                Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
-        //                Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-        //            });
-        //        }
-        //    }
-        //    var data = new { Success = "True", listadoCargos };
-        //    return Json(data, JsonRequestBehavior.AllowGet);
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+            var data = new { Success = "True", listadoCargos };
+            return Json(data, JsonRequestBehavior.AllowGet);
 
-        //}
+        }
 
         /// <summary>
         /// Método que se encarga de realizar una propuesta de devolución de procesos de fiscalización.

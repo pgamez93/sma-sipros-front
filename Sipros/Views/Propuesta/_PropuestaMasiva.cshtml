@@ -1,10 +1,13 @@
-﻿@{
+﻿@using Sipros.Models.Enum
+@{
     ViewBag.Title = "Propuesta Masiva";
-    int sistemaDestinoId = ViewBag.SistemaDestinoId;
+
     int preInstruccionId = ViewBag.PreInstruccionId;
     int propuestaOrigen = ViewBag.PropuestaOrigen;
     int propuestaTipo = ViewBag.PropuestaTipo;
     int sistemaId = ViewBag.SistemaId;
+    int tipoPublicacionId = (int)EnumTipoDevolucion.Derivacion;
+
     var textoPorDefecto = "Lorem ipsum dolor sit amet, consectetur adipiscing elit pharetra, turpis suscipit enim.";
 }
 
@@ -20,13 +23,13 @@
         text-align: justify;
     }
 
-    .parrafo-documento:hover, .parrafo-encabezado:hover, #destinatario-devolucion:hover, #remitente-devolucion:hover {
-        background-color: #1e90ff;
-        border: 5px;
-        border-color: #808080;
-        color: #fff;
-        cursor: pointer;
-    }
+        .parrafo-documento:hover, .parrafo-encabezado:hover, #destinatario-devolucion:hover, #remitente-devolucion:hover {
+            background-color: #1e90ff;
+            border: 5px;
+            border-color: #808080;
+            color: #fff;
+            cursor: pointer;
+        }
 </style>
 
 <div class="modal fade" id="modalPropuestaMasiva" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
@@ -45,8 +48,6 @@
                                     <div class="row">
                                         @using (Html.BeginForm("PropuestaMasiva", "Propuesta", FormMethod.Post, new { id = "frmPropuestaMasiva", @class = "form-horizontal", @autocomplete = "off" }))
                                         {
-                                            @Html.Hidden("hdnSistemaDestinoId")
-                                            @Html.Hidden("hdnSistemaDestinoText")
                                             @Html.Hidden("hdnDestinatario")
                                             @Html.Hidden("hdnRemitente")
                                             @Html.Hidden("hdnMateriaDevolucion")
@@ -56,7 +57,9 @@
                                             @Html.Hidden("hdnPreInstruccionId", preInstruccionId)
                                             @Html.Hidden("hdnPropuestaOrigenId", propuestaOrigen)
                                             @Html.Hidden("hdnPropuestaTipoId", propuestaTipo)
-                                            @Html.Hidden("hdnSistemaDestino", sistemaDestinoId)
+                                            @Html.Hidden("hdnSistemaDestinoId")
+                                            @Html.Hidden("hdnSistemaDestinoText")
+                                            @Html.Hidden("hdnTipoPublicacionId", tipoPublicacionId)
 
                                             <ul id="myTab" class="nav nav-tabs responsive">
                                                 <li class="disabled active"><a data-toggle="tab" href="#general"><i class="fa fa-file-o"></i> Paso 1: General</a></li>
@@ -135,7 +138,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        }
+                                                                        }
                                     </div>
                                 </div>
                             </div>
@@ -167,7 +170,7 @@
                                     <div class="form-group">
                                         @Html.Label("ddlDestinatario", "Destinatario", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "form-control"})
+                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "form-control" })
                                         </div>
                                     </div>
                                     <div class="form-group">
@@ -268,7 +271,7 @@
 </div>
 
 <script type="text/javascript">
-    $(document).ready(function () {       
+    $(document).ready(function () {
         cargarMotivosDevolucionFiltrado($("#hdnSistemaDestino").val());
         activateTab('#myTab a:first');
         function activateTab(selector) {
@@ -614,8 +617,8 @@
             contentType: "application/json",
             success: function (data) {
                 if (data.status == 200) {
-                     var info = "";
-                     info = "<option>Seleccione</option>";
+                    var info = "";
+                    info = "<option>Seleccione</option>";
                     $.each(data.data, function (i, item) {
                         info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";
                     });
@@ -627,7 +630,7 @@
                     if (sistemaDestinoId != $("#hdnSistemaDestino").val()) {
                         cargarDestinatarioSegunSistema(sistemaDestinoId);
                     }
-                    
+
                 } else {
                     mostrarVentanaError('response ' + data.status);
                 }
@@ -642,7 +645,7 @@
                 mostrarError(xhr, status, error);
             }
         });
-        }
+    }
 
     function cargarDestinatarioSegunSistema(sistemaDestinoId) {
         var url = '@Url.Action("ObtenerOrganigramaPorElementoYCargo", "Propuesta")';
@@ -657,11 +660,11 @@
             dataType: "json",
             contentType: "application/json",
             success: function (data) {
-                if (data.Success) { 
+                if (data.Success) {
                     var info = "";
-                    $.each(data.listadoCargos, function (i, item) {                        
+                    $.each(data.listadoCargos, function (i, item) {
                         info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
-                    });                   
+                    });
                     if (info != "") {
                         $('')
                         $('#ddlDestinatario').html(info);
@@ -683,8 +686,5 @@
             }
         });
     }
-
-
-
 
 </script>
