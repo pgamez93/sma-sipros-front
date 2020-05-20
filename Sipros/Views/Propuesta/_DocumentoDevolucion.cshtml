@@ -27,7 +27,7 @@
             <div class="col-md-12">
                 <div class="row">
                     <div class="col-md-12 top-buffer text-center">
-                        <b style="font-size: 25px;">MEMORANDUM DEVOLUCIÓN N° XXX/ @(Model.PropuestaId != 0 ? $"{Model.FechaResolucion}" : $"{DateTime.Today.Year}" )</b>
+                        <b style="font-size: 25px;">MEMORANDUM DEVOLUCIÓN N° XXX/ @(Model.PropuestaId != 0 ? $"{Model.FechaRegistro.Year}" : $"{DateTime.Today.Year}" )</b>
                     </div>
                 </div>
             </div>
@@ -112,7 +112,7 @@
                 </div>
             </div>
         }
-        @*<div class="row">
+        <div class="row">
             <div class="col-md-12">
                 <div class="row top-buffer">
                     <div class="col-md-1" style="text-align: left;">
@@ -130,21 +130,6 @@
                     </div>
                 </div>
             </div>
-        </div>*@
-        <div class="row">
-            <div class="col-md-12">
-                <div class="row top-buffer">
-                    <div class="col-md-1" style="text-align: left;">
-                        <b>ANT.:</b>
-                    </div>
-                    <div id="antecedente-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">                    
-                            <span>@encabezadoMemorandum.Antecedente</span>               
-                   
-                            @ViewBag.TextoPorDefecto
-                     
-                    </div>
-                </div>
-            </div>
         </div>
         <div class="row">
             <div class="col-md-12">
@@ -152,7 +137,7 @@
                     <div class="col-md-1" style="text-align: left;">
                         <b>FECHA:</b>
                     </div>
-                    <div class="col-md-11 parrafo-encabezado" style="text-align: left; font-weight: bold; min-height: 20px;">
+                    <div class="col-md-11" style="text-align: left; font-weight: bold;">
                         @if (Model.PropuestaId != 0)
                         {
                             <span>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(Model.FechaRegistro).ToUpper()</span>
