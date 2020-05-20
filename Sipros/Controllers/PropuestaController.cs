@@ -143,16 +143,16 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaPublicacion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaPublicacion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     default:
@@ -228,8 +228,8 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     default:
@@ -627,8 +627,8 @@ namespace Sipros.Controllers
                             var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
                             var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
                             var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
-                            var encabezadoDocumento = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            var parrafoDocumento = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            var encabezadoDocumento = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            var parrafoDocumento = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                             var motivoDevolucion = parrafoDocumento.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(); // Se obtiene el motivo de la devolución.
                             var listadoPreInstruccionId = relPropuestaPreInstruccionRepository.ObtenerListadoPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene el listado de pre-instruccciones asociadas a la propuesta.
                             var procesoFiscalizacion = preInstruccionRepository.ListadoProcesoFiscalizacionUnidadFiscalizable(listadoPreInstruccionId); // Se obtiene un listado de procesos de fiscalización asociadas a las pre-instrucciones.
@@ -2508,13 +2508,13 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
         /// </summary>
         /// <param name="encabezadoXml">String que contiene el xml del encabezado de la propuesta masiva de devolución.</param>
         /// <returns></returns>
-        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPropuestaDevolucion(string encabezadoXml)
+        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPreInstruccionPropuestaDevolucion(string encabezadoXml)
         {
             var doc = new XmlDocument();
             try
@@ -2542,7 +2542,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="antecedenteXml">String que contiene el xml de los parrafos de la propuesta masiva de devolución.</param>
         /// <returns></returns>
-        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPropuestaDevolucion(string antecedenteXml)
+        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPreInstruccionPropuestaDevolucion(string antecedenteXml)
         {
             var doc = new XmlDocument();
             try
@@ -2617,17 +2617,19 @@ namespace Sipros.Controllers
             }
         }
 		
-		public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
+        [AnonimoSma]
+        public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
         {
             try
             {
-               IPropuesta rPropuesta = new RPropuesta();
+                IPropuesta rPropuesta = new RPropuesta();
+
                 var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
-               
+
                 ViewBag.TextoPorDefecto = textoPorDefecto;
-                ViewBag.Encabezado = new EncabezadoMemorandum();
-                ViewBag.Parrafo = new List<ParrafoMemorandum>();
-                ViewBag.Motivo = new List<MotivoMemorandum>();
+                ViewBag.Encabezado = new EncabezadoMemorandum(); //ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
+                ViewBag.Parrafo = new List<ParrafoMemorandum>(); //ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
+                ViewBag.Motivo = new List<MotivoMemorandum>(); //ObtenerMotivoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoXml);
 
                 return PartialView(propuesta);
             }
