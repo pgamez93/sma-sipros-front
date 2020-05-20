@@ -273,6 +273,7 @@
     $(document).ready(function () {
 
         cargarMotivosDevolucionFiltrado(@sistemaDefectoId);
+        cargarDestinatarioSegunSistema(@sistemaDefectoId);
 
         activateTab('#myTab a:first');
         function activateTab(selector) {
@@ -755,43 +756,50 @@
     }
 
     function cargarDestinatarioSegunSistema(sistemaDestinoId) {
-        var url = '@Url.Action("ObtenerOrganigramaPorElementoYCargo", "Propuesta")';
-        $.ajax({
-            type: "post",
-            url: url,
-            data: JSON.stringify({
-                "sistemaId": sistemaDestinoId
-            }),
-            async: true,
-            global: true,
-            dataType: "json",
-            contentType: "application/json",
-            success: function (data) {
-                if (data.Success) {
-                    var info = "";
-                    $.each(data.listadoCargos, function (i, item) {
-                        info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
-                    });
-                    if (info != "") {
-                        $('')
-                        $('#ddlDestinatario').html(info);
-                        $('#ddlDestinatario').selectpicker('refresh');
-                    }
 
-                } else {
-                    mostrarVentanaError('response ' + data.status);
+        if (sistemaDestinoId != null && sistemaDestinoId !== "") {
+            var url = '@Url.Action("ObtenerOrganigramaPorElementoYCargo", "Propuesta")';
+            $.ajax({
+                type: "post",
+                url: url,
+                data: JSON.stringify({
+                    "sistemaId": sistemaDestinoId
+                }),
+                async: true,
+                global: true,
+                dataType: "json",
+                contentType: "application/json",
+                success: function(data) {
+                    if (data.Success) {
+                        var info = "";
+                        $.each(data.listadoCargos,
+                            function(i, item) {
+                                info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
+                            });
+                        if (info != "") {
+                            $('')
+                            $('#ddlDestinatario').html(info);
+                            $('#ddlDestinatario').selectpicker('refresh');
+                        }
+
+                    } else {
+                        mostrarVentanaError('response ' + data.status);
+                    }
+                },
+                beforeSend: function() {
+                    abrirCargando();
+                },
+                complete: function() {
+                    cerrarCargando();
+                },
+                error: function(xhr, status, error) {
+                    mostrarError(xhr, status, error);
                 }
-            },
-            beforeSend: function () {
-                abrirCargando();
-            },
-            complete: function () {
-                cerrarCargando();
-            },
-            error: function (xhr, status, error) {
-                mostrarError(xhr, status, error);
-            }
-        });
+            });
+        } else {
+            $('#ddlDestinatario').empty();
+            $('#ddlDestinatario').selectpicker('refresh');
+        }
     }
 
 </script>
