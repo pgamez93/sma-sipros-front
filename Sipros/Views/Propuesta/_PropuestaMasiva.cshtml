@@ -169,13 +169,13 @@
                                     <div class="form-group">
                                         @Html.Label("ddlDestinatario", "Destinatario", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "form-control" })
+                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "selectpicker show-tick justified-selection", @data_width = "100%", @data_size = "5" })
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         @Html.Label("ddlRemitente", "Remitente", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlRemitente", null, new { @class = "form-control" })
+                                            @Html.DropDownList("ddlRemitente", null, new { @class = "selectpicker show-tick justified-selection", @data_width = "100%", @data_size = "5" })
                                         </div>
                                     </div>
                                 </div>
@@ -433,17 +433,12 @@
             cache: false,
             contentType: false,
             processData: false,
-            beforeSend: function () {
-                abrirCargando();
-            },
-            complete: function () {
-                cerrarCargando();
-            },
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
             }
         })
         .done(function (data) {
+            abrirCargando();
             window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data);
         });
     };
@@ -777,7 +772,6 @@
                                 info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
                             });
                         if (info != "") {
-                            $('')
                             $('#ddlDestinatario').html(info);
                             $('#ddlDestinatario').selectpicker('refresh');
                         }
