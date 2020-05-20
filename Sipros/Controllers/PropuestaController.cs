@@ -2766,8 +2766,10 @@ namespace Sipros.Controllers
             var parrafosXml = new ParrafoMemorandumCollection();
             var motivosXml = new MotivoMemorandumCollection();
 
-            var destinatario = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalización, formCollection["hdnDestinatario"].Trim());
-            var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónFiscalía, formCollection["hdnRemitente"].Trim());
+            var destinatarioElementoId = ObtenerElementoSegunSistemaId(sistemaDestinoId);
+
+            var destinatario = ObtenerPersonaMemorandum(destinatarioElementoId, formCollection["hdnDestinatario"].Trim());
+            var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim());
 
             var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId, sistemaDestinoId, tipoPublicacionId);
             var motivos = motivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md=>md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
@@ -3142,6 +3144,27 @@ namespace Sipros.Controllers
             var cc = string.Empty;
             var bcc = Functions.ObtenerCorreoDesarrolladorSistema();
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc);
+        }
+
+        private static int ObtenerElementoSegunSistemaId(int sistemaDestinoId)
+        {
+            int destinatarioElementoId = 0;
+            switch (sistemaDestinoId)
+            {
+                case (int)EnumSistema.Sisfa:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    break;
+                case (int)EnumSistema.Sif:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+                    break;
+                case (int)EnumSistema.Sipros:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+                    break;
+                default:
+                    break;
+            }
+
+            return destinatarioElementoId;
         }
         #endregion
     }
