@@ -294,7 +294,7 @@
         });
 
         $('#btnTabDocumentoPropuesta').click(function () {
-            if (validarMotivoDevolucion() && validarPropuestaDetalle() && validarMotivoDerivacion()) {
+            if (validarDestinoDerivacion() &&validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
             }
         });
@@ -400,8 +400,7 @@
         });
 
         $('#btnEnviarPropuesta').click(function () {
-
-            if (validarMotivoDevolucion() && validarPropuestaDetalle() && validarMotivoDerivacion() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
+            if(validarDestinoDerivacion() &&validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
                 abrirCargando();
                 agregarParrafosHidden();
                 GenerarPropuestaMasiva();
@@ -453,6 +452,15 @@
         $("#" + id).parent().remove();
     }
 
+    function validarDestinoDerivacion() {
+        if ($('#ddlSistemaDestino').val() == null || $('#ddlSistemaDestino option:selected').val() == "") {
+            mostrarVentanaInformacion("Seleccione una division para la derivación.");
+            return false;
+        } else {
+            return true;
+        }
+    }
+
     function validarMotivoDevolucion() {
         if ($('#ddlMotivoDevolucion').val() == null || $('#ddlMotivoDevolucion option:selected').val() == "") {
             mostrarVentanaInformacion("Seleccione un tipo de propuesta.");
@@ -473,7 +481,7 @@
 
     function validarMotivoDerivacion() {
         if ($('#txtMotivoDerivacion').val().length === 0) {
-            mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución a DFZ.");
+            mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución.");
             return false;
         } else {
             return true;
@@ -617,15 +625,11 @@
                     if (data.status == 200) {
 
                         var info = "";
-                        info = "<option>Seleccione</option>";
+                        info = "<option value=''>Seleccione</option>";
                         $.each(data.data,
                             function(i, item) {
 
-                                info += "<option value='" +
-                                    item.devolucionMotivoId +
-                                    "'>" +
-                                    item.glosaDevolucionMotivo +
-                                    "</option>";
+                                info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";
                             });
 
                         if (info != "") {
