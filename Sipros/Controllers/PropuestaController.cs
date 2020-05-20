@@ -2578,7 +2578,7 @@ namespace Sipros.Controllers
 
                 var listadoSistemaDestino = new List<SelectListItem>
                 {
-                    new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ"},
+                    new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ", Selected = true},
                     new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "FCL"}
                 };
 
@@ -2591,6 +2591,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
 
                 ViewBag.SistemaId = Functions.ObtenerSistemaId();
+                ViewBag.SistemaDefectoId = (int) EnumSistema.Sisfa;
 
                 return PartialView();
             }

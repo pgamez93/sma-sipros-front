@@ -6,6 +6,7 @@
     int propuestaOrigen = ViewBag.PropuestaOrigen;
     int propuestaTipo = ViewBag.PropuestaTipo;
     int sistemaId = ViewBag.SistemaId;
+    int sistemaDefectoId = ViewBag.SistemaDefectoId;
     int tipoPublicacionId = (int)EnumTipoDevolucion.Derivacion;
 
     var textoPorDefecto = "Lorem ipsum dolor sit amet, consectetur adipiscing elit pharetra, turpis suscipit enim.";
@@ -270,6 +271,8 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+
+        cargarMotivosDevolucionFiltrado(@sistemaDefectoId);
 
         activateTab('#myTab a:first');
         function activateTab(selector) {
@@ -699,7 +702,7 @@
 
     function cargarMotivosDevolucionFiltrado(sistemaDestinoId) {
 
-        if (sistemaDestinoId != null && sistemaDestinoId != "") {
+        if (sistemaDestinoId != null && sistemaDestinoId !== "") {
             var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("MotivosDevolucion"))';
             $.ajax({
                 type: "post",
