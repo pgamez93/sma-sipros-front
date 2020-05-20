@@ -99,7 +99,7 @@ namespace Sipros.Models.Repository
             var parrafosMemorandum = new List<dynamic>();
             foreach (var parrafo in parrafos)
             {
-                var isHtml = (parrafo.Tipo == "L");
+                var isHtml = (parrafo.Tipo == "H");
 
                 parrafosMemorandum.Add(new
                 {

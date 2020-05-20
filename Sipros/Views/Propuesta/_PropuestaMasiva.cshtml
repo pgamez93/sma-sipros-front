@@ -205,12 +205,12 @@
                                 <div class="row">
                                     <div class="form-group padding-left-right-25">
                                         @Html.Hidden("hdnParrafoId")
-                                        @Html.TextArea("txtParrafo", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeral(event)", maxlength = 10000 })
+                                        @Html.TextArea("txtParrafo", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
                                     </div>
                                 </div>
                                 <div id="nota-listado" class="row text-right">
                                     <span class="nota-buscador" style="font-size: 12px;">
-                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral o almohadilla) se convertirá en un elemento de tipo listado.
+                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado.
                                         <br /> Ejemplo: #Texto1#Texto2<br /><ul class="pull-right"><li>Texto1</li><li>Texto2</li></ul>
                                     </span>
                                 </div>
@@ -240,12 +240,12 @@
                             <div class="padding-left-right-25 margin-top-10">
                                 <div class="row">
                                     <div class="form-group padding-left-right-25">
-                                        @Html.TextArea("txtParrafoEditar", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeral(event)", maxlength = 10000 })
+                                        @Html.TextArea("txtParrafoEditar", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
                                     </div>
                                 </div>
                                 <div id="nota-listado" class="row text-right">
                                     <span class="nota-buscador" style="font-size: 12px;">
-                                        Todo texto que se encuentre despues de un <b>#</b> (signo numeral o almohadilla) se convertirá en un elemento de tipo listado.
+                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado.
                                         <br /> Ejemplo: #Texto1#Texto2<br /><ul class="pull-right"><li>Texto1</li><li>Texto2</li></ul>
                                     </span>
                                 </div>
@@ -311,7 +311,7 @@
         });
 
         $('#btnAceptarParrafo').click(function () {
-            var texto = transformarSignoNumeralListado($('#txtParrafo').val());
+            var texto = transformarTexto($('#txtParrafo').val());
             var nroParrafo = $("#hdnParrafos").val();
 
             if ($("#txtParrafo").val().trim().length <= 3) {
@@ -335,7 +335,7 @@
 
         $('#btnAceptarParrafoEditar').click(function () {
             var id = $("#hdnParrafoId").val();
-            var texto = transformarSignoNumeralListado($("#txtParrafoEditar").val());
+            var texto = transformarTexto($("#txtParrafoEditar").val());
 
             if ($("#txtParrafoEditar").val().trim().length <= 3) {
                 mostrarVentanaInformacion("Debe ingresar al menos 3 caracteres.");
@@ -509,11 +509,11 @@
     }
 
     function transformarSignoNumeralListado(texto) {
-        var i;
+
         var contador = 0;
         var separadorLista = "<ul style='padding-left: 5em;'><li>";
 
-        for (i = 0; i < texto.length; i++) {
+        for (var i = 0; i < texto.length; i++) {
             if (texto[i] === "#") {
 
                 if (i > 0 && contador > 0) {
@@ -533,12 +533,104 @@
         return texto;
     }
 
+    function transformarTexto(texto) {
+
+        texto = texto.replace(/\n/gi, "");
+
+        var i;
+        var regExp = /\*\*[^]+\*\*/gi;
+        var matchesHead = texto.match(regExp);
+
+        regExp = /\|[^]+\|/gi;
+        var textoSinHead = texto.replace(matchesHead, '');
+        var matchesBody = textoSinHead.match(regExp);
+
+        var textoSobrante = texto.replace(matchesHead, '').replace(matchesBody, '');
+        textoSobrante = transformarSignoNumeralListado(textoSobrante);
+
+        var shead = "";
+        var headSplit = [];
+        if(matchesHead!=null){
+            for (i = 0; i < matchesHead.length; i++) {
+                var strHead = matchesHead[i];
+                shead = shead + strHead.substring(0, strHead.length);
+            }
+            headSplit = shead.replace(/\*/gi,'').split('|').filter(Boolean);
+        }
+
+        var sbody = "";
+        var bodySplit = [];
+        if(matchesBody!=null){
+            for (i = 0; i < matchesBody.length; i++) {
+                var strBody = matchesBody[i];
+                sbody = sbody + strBody.substring(0, strBody.length);
+
+            }
+            bodySplit = sbody.replace(/\*/gi,'').split('|').filter(Boolean);
+        }
+
+        var thead = "";
+        var tbody = "";
+        var ttable = "";
+
+        var theadCount = headSplit.length;
+
+        if (theadCount > 0) {
+
+            thead = "<thead><tr><th><b>" + headSplit.join('</b></th><th><b>') + "</b></th></tr></thead>";
+
+            tbody = "<tbody><tr>";
+            bodySplit.forEach(function(text, index) {
+                tbody = tbody + "<td>" + text + "</td>";
+
+                if(index > 0 && ((index+1)%theadCount === 0) && (index+1) < bodySplit.length)
+                {
+                    tbody = tbody + "</tr><tr>";
+                }
+            });
+            tbody = tbody + "</tr></tbody>";
+            console.log(tbody);
+
+            ttable = "<table border=1 width=100%>" + thead + tbody + "</table>";
+        }
+
+        if (textoSobrante !== "") {
+            textoSobrante = textoSobrante + "<br />";
+        }
+
+        var resultado = textoSobrante + ttable;
+
+        return resultado;
+    }
+
     function eliminarFormatoListado(texto) {
         texto = texto.replace("<ul style='padding-left: 5em;'>", "");
         texto = texto.replace('<ul style="padding-left: 5em;">', "");
         texto = texto.replace('</ul>', "");
         texto = texto.replace(/<\/li>/g, "");
         texto = texto.replace(/<li>/g, "\n#");
+        
+        texto = texto.replace(/<thead>/gi, "");
+        texto = texto.replace(/<b>/gi, "");
+        texto = texto.replace(/<tr><th>/gi, "**");
+        texto = texto.replace(/<\/th><th>/gi, "|");
+        texto = texto.replace(/<\/th><\/tr>/gi, "**\n");
+        texto = texto.replace(/<\/b>/gi, "");
+        texto = texto.replace(/<\/thead>/gi, "");
+
+        texto = texto.replace(/<tbody>/gi, "");
+        texto = texto.replace(/<tr><td>/gi, "|");
+        texto = texto.replace(/<\/td><td>/gi, "|");
+        texto = texto.replace(/<\/td><\/tr>/gi, "|\n");
+        texto = texto.replace(/<\/tbody>/gi, "");
+
+        texto = texto.replace(/<table border=1 width=100%>/gi, "");
+        texto = texto.replace(/<table border='1' width='100%'>/gi, "");
+        texto = texto.replace(/<table border="1" width="100%">/gi, "");
+        texto = texto.replace(/<\/table>/gi, "\n");
+
+        texto = texto.replace(/<br>/gi, "\n");
+        texto = texto.replace(/<br \/>/gi, "\n");
 
         return texto;
     }

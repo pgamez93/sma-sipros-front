@@ -2882,12 +2882,18 @@ namespace Sipros.Controllers
 
             foreach (var parrafo in parrafoSplit)
             {
+                var isHtml = parrafo.Contains("<li>") || parrafo.Contains("<table");
+                var text = parrafo.Trim();
+                if (isHtml)
+                {
+                    text = text.Replace('"', '\'');
+                }
 
                 var parrafoMemorandum = new ParrafoMemorandum
                 {
                     Numero = i.ToString(),
-                    Texto = parrafo.Trim(),
-                    Tipo = parrafo.Contains("<li>") ? "L" : "P"
+                    Texto = text,
+                    Tipo = isHtml ? "H" : "P"
                 };
 
                 parrafoMemorandumCollection.Add(parrafoMemorandum);
