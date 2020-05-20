@@ -2565,28 +2565,6 @@ namespace Sipros.Controllers
         #endregion
 
         #region MetodosDevolucion
-
-        public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
-        {
-            try
-            {
-               IPropuesta rPropuesta = new RPropuesta();
-                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
-               
-                ViewBag.TextoPorDefecto = textoPorDefecto;
-                ViewBag.Encabezado = new EncabezadoMemorandum();
-                ViewBag.Parrafo = new List<ParrafoMemorandum>();
-                ViewBag.Motivo = new List<MotivoMemorandum>();
-
-                return PartialView(propuesta);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                return PartialView("Error");
-            }
-        }
-
         [AnonimoSma]
         public PartialViewResult _PropuestaMasiva(int id)
         {
@@ -2644,7 +2622,115 @@ namespace Sipros.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
+		
+		public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
+        {
+            try
+            {
+               IPropuesta rPropuesta = new RPropuesta();
+                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
+               
+                ViewBag.TextoPorDefecto = textoPorDefecto;
+                ViewBag.Encabezado = new EncabezadoMemorandum();
+                ViewBag.Parrafo = new List<ParrafoMemorandum>();
+                ViewBag.Motivo = new List<MotivoMemorandum>();
 
+                return PartialView(propuesta);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
+		
+		/// <summary>
+        /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
+        /// </summary>
+        /// <param name="elementoId"></param>
+        /// <param name="cargos"></param>
+        /// <returns></returns>
+        private List<SelectListItem> ObtenerOrganigramaPorElementoYCargo(int elementoId, List<int> cargos)
+        {
+            var listadoCargos = new List<SelectListItem>();
+
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
+
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+
+            return listadoCargos;
+        }
+
+        //[AnonimoSma, HttpPost]
+        //public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
+        //{
+        //    var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
+        //    var cargos = new List<int>();
+        //    switch (sistemaId)
+        //    {
+        //        case (int)EnumSistema.Sisfa:
+        //            elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+        //            break;
+        //        case (int)EnumSistema.Sif:
+        //            elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
+        //            break;
+        //        case (int)EnumSistema.Sipros:
+        //            elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+        //            cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+        //            break;
+        //        default:
+        //            break;
+        //    }
+
+        //    var listadoCargos = new List<SelectListItem>();
+
+        //    var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+        //    var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+        //    foreach (var organigrama in elementosFiltrados)
+        //    {
+        //        listadoCargos.Add(new SelectListItem()
+        //        {
+        //            Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+        //            Text = organigrama.NombreCompleto2,
+        //            Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+        //        });
+
+        //        if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+        //        {
+        //            listadoCargos.Add(new SelectListItem()
+        //            {
+        //                Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+        //                Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+        //                Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+        //            });
+        //        }
+        //    }
+        //    var data = new { Success = "True", listadoCargos };
+        //    return Json(data, JsonRequestBehavior.AllowGet);
+
+        //}
 
         /// <summary>
         /// Método que se encarga de realizar una propuesta de devolución de procesos de fiscalización.
@@ -2706,7 +2792,6 @@ namespace Sipros.Controllers
 
             return preInstruccionId;
         }
-
 
         /// <summary>
         /// Función que genera un objeto PersonaMemorandum con información del titular o subrogante de una división determinada.
@@ -2938,6 +3023,31 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Función que retorna un listado de los motivos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="motivoXml">String que contiene el xml de los motivos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.MotivoMemorandum> ObtenerMotivoPropuestaDevolucion(string motivoXml)
+        {
+            if (!string.IsNullOrEmpty(motivoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(motivoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("MotivoMemorandumCollection").Elements("MotivoMemorandum")
+                        select
+                            new Models.Xml.MotivoMemorandum
+                            {
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del motivo.
+                            }).ToList();
+            }
+            else
+            {
+                return new List<MotivoMemorandum>();
+            }
+        }
+		
+		/// <summary>
         /// Función que permite enviar un correo a jefatura por una nueva propuesta generada
         /// </summary>
         /// <param name="propuestaId"></param>
@@ -2971,124 +3081,6 @@ namespace Sipros.Controllers
             var cc = string.Empty;
             var bcc = Functions.ObtenerCorreoDesarrolladorSistema();
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc);
-        }
-
-        #endregion
-
-        #region FuncionesMetodosDevolucion   
-
-        /// <summary>
-        /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
-        /// </summary>
-        /// <param name="elementoId"></param>
-        /// <param name="cargos"></param>
-        /// <returns></returns>
-        private List<SelectListItem> ObtenerOrganigramaPorElementoYCargo(int elementoId, List<int> cargos)
-        {
-            var listadoCargos = new List<SelectListItem>();
-
-            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
-            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
-
-            foreach (var organigrama in elementosFiltrados)
-            {
-                listadoCargos.Add(new SelectListItem()
-                {
-                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
-                    Text = organigrama.NombreCompleto2,
-                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                });
-
-                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
-                {
-                    listadoCargos.Add(new SelectListItem()
-                    {
-                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
-                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
-                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                    });
-                }
-            }
-
-            return listadoCargos;
-        }
-
-       
-        [AnonimoSma,HttpPost]
-        public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
-        {
-            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
-            var cargos = new List<int>();
-            switch (sistemaId) 
-            {
-                case (int)EnumSistema.Sisfa:
-                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };               
-                    break;
-                case (int)EnumSistema.Sif:
-                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
-                    break;
-                case (int)EnumSistema.Sipros:
-                    elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
-                    break;
-                default:
-                    break;
-            }
-
-            var listadoCargos = new List<SelectListItem>();
-
-            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
-            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
-
-            foreach (var organigrama in elementosFiltrados)
-            {
-                listadoCargos.Add(new SelectListItem()
-                {
-                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
-                    Text = organigrama.NombreCompleto2,
-                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                });
-
-                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
-                {
-                    listadoCargos.Add(new SelectListItem()
-                    {
-                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
-                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
-                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                    });
-                }
-            }
-            var data = new { Success = "True",  listadoCargos };
-            return Json(data, JsonRequestBehavior.AllowGet);
-                       
-        }
-
-        /// <summary>
-        /// Función que retorna un listado de los motivos asociados a la propuesta masiva de devolución.
-        /// </summary>
-        /// <param name="motivoXml">String que contiene el xml de los motivos de la propuesta masiva de devolución.</param>
-        /// <returns></returns>
-        public static IList<Models.Xml.MotivoMemorandum> ObtenerMotivoPropuestaDevolucion(string motivoXml)
-        {
-            if (!string.IsNullOrEmpty(motivoXml))
-            {
-                var doc = new XmlDocument();
-
-                doc.LoadXml(motivoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
-                return (from x in XDocument.Parse(doc.OuterXml).Elements("MotivoMemorandumCollection").Elements("MotivoMemorandum")
-                        select
-                            new Models.Xml.MotivoMemorandum
-                            {
-                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del motivo.
-                            }).ToList();
-            }
-            else
-            {
-                return new List<MotivoMemorandum>();
-            }
         }
         #endregion
     }
