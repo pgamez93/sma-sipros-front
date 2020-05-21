@@ -164,18 +164,18 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="row">
-                            <div class="padding-left-right-25 margin-top-10">
+                            <div class="padding-left-right-25 margin-top-10" style="min-height: 25vh">
                                 <div class="row">
                                     <div class="form-group">
                                         @Html.Label("ddlDestinatario", "Destinatario", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "selectpicker show-tick justified-selection", @data_width = "100%", @data_size = "5" })
+                                            @Html.DropDownList("ddlDestinatario", null, new { @class = "selectpicker show-tick", @data_width = "100%", @data_size = "5" })
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         @Html.Label("ddlRemitente", "Remitente", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            @Html.DropDownList("ddlRemitente", null, new { @class = "selectpicker show-tick justified-selection", @data_width = "100%", @data_size = "5" })
+                                            @Html.DropDownList("ddlRemitente", null, new { @class = "selectpicker show-tick", @data_width = "100%", @data_size = "5" })
                                         </div>
                                     </div>
                                 </div>
@@ -765,13 +765,32 @@
                 dataType: "json",
                 contentType: "application/json",
                 success: function(data) {
+
                     if (data.Success) {
+
                         var info = "";
-                        $.each(data.listadoCargos,
-                            function(i, item) {
-                                info += "<option value='" + item.Value + "'>" + item.Text + "</option>";
-                            });
-                        if (info != "") {
+                        var agrupacion = "";
+
+                        $.each(data.listadoCargos, function (i, item) {
+
+                            var grupo = "";
+
+                            if (agrupacion !== item.Group.Name) {
+                                agrupacion = item.Group.Name;
+                                grupo += "<optgroup label='" + item.Group.Name + "'>";
+                            }
+
+                            if (i !== 0 && agrupacion !== item.Group.Name) {
+                                grupo += "</optgroup>";
+                            }
+
+                            grupo += "<option value='" + item.Value + "'>" + item.Text + "</option>";
+                            info = info + grupo;
+                        });
+
+                        if (info !== "") {
+                            info += "</optgroup>";
+
                             $('#ddlDestinatario').html(info);
                             $('#ddlDestinatario').selectpicker('refresh');
                         }
