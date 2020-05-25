@@ -2123,6 +2123,42 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
+                                                @if (Model.FactorCrisis)
+                                                {
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
+                                                        <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>RUT Titular</th>
+                                                                    <th>Nombre Titular</th>
+                                                                    <th>Tamaño Empresa</th>
+                                                                    <th>Factor de Ponderación (%)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                        <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th class="col-md-3">Hecho</th>
+                                                                    <th>Sin Ponderación (UTA)</th>
+                                                                    <th>Con Ponderación (UTA)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td data-label="#"></td>
+                                                                    <td data-label="Hecho"></td>
+                                                                    <td data-label="Sin Ponderación (UTA)"></td>
+                                                                    <td data-label="Con Ponderación (UTA)"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </fieldset>
+                                                }
                                                 <fieldset class="panel-accion-ficha">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-calculator"></i> Resumen Final</legend>
                                                     <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
@@ -2134,7 +2170,7 @@
                                                                 <th>Componente de Afectación</th>
                                                                 <th>Beneficio Económico</th>
                                                                 <th>Detalle/Multa</th>
-                                                                <th>Multa CLP</th>
+                                                                <th>Multa Aprox. CLP</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -2607,6 +2643,7 @@
                 'tipoPersonaTamanoId': $(row).find('#ddlTipoPersonaTamano option:selected').val(),
                 'factorTamanoEconomico': $('#tblTamanoEconomico tbody tr#' + personaId).find("input[name='txtFactorTamanoEconomico']").val().replace(",", "."),
                 'tasaDescuento': $('#tblTasaDescuento tbody tr#' + personaId).find("input[name='txtTasaDescuento']").val().replace(",", "."),
+                'factorPonderacion': $('#tblFactorCrisis tbody tr').length ? $('#tblFactorCrisis tbody tr#' + personaId).find("input[name='txtFactorCrisis']").val().replace(",", ".") : null,
                 'actividadEconomicaId': returnArrayValueMultiSelect($(row).find("select[name^='ddlActividadEconomica_']"))
             });
         });
@@ -2895,6 +2932,14 @@
             }
             return multaFinal;
         }
+        function calcularMultaFinalConPonderacion(numHecho){
+            var multaFinal = calcularMultaFinal(numHecho);
+            var factorPonderacion = parseFloat($('#tblFactorCrisis tbody').find('input[name="txtFactorCrisis"]').val().replace(',', '.')) / 100;
+            var multaFinal = multaFinal * factorPonderacion;
+            if (multaFinal < 1)
+                multaFinal = parseFloat(1);
+            return multaFinal;
+        }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);
         }
@@ -2940,6 +2985,31 @@
             }
             $('#tblResumenIncumplimientoPdc tbody').append(html);
         }
+        function actualizarResumenFactorPonderacion() {
+            if ($('#tblHechoFactorCrisis tbody tr').length) {
+                var html = "", html2 = "";
+                $('#tblResumenFactorPonderacion tbody').empty();
+                $('#tblTamanoEconomico tbody tr').each(function (i, row) {
+                    html += "<tr>";
+                    html += "<td data-label='RUT Titular'>" + $(row).find('td:eq(1)').text() + "</td>";
+                    html += "<td data-label='Nombre Titular'>" + $(row).find('td:eq(2)').text() + "</td>";
+                    html += "<td data-label='Tamaño Empresa'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html += "<td data-label='Factor de Ponderación (%)'>" + $('#tblFactorCrisis tbody tr#' + $(this).attr('id')).find('input[name="txtFactorCrisis"]').val() + " %</td>";
+                    html += "</tr>";
+                });
+                $('#tblResumenFactorPonderacion tbody').append(html);
+                $('#tblResumenHechoFactorPonderacion tbody').empty();
+                $('#tblHechoFactorCrisis tbody tr').each(function (i, row) {
+                    html2 += "<tr>";
+                    html2 += "<td data-label='#'>" + $(row).find('td:eq(0)').text() + "</td>";
+                    html2 += "<td data-label='Hecho'>" + $(row).find('td:eq(1)').text() + "</td>";
+                    html2 += "<td data-label='Sin Ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
+                    html2 += "<td data-label='Con Ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html2 += "</tr>";
+                });
+                $('#tblResumenHechoFactorPonderacion tbody').append(html2);
+            }
+        }
         function actualizarResumenFinal() {
             var html = "";
             $('#tblResumenFinal tbody').empty();
@@ -2954,8 +3024,8 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
-                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? ($('#tblFactorCrisis tbody tr').length ? parseFloat(calcularMultaFinalConPonderacion((i + 1))).toFixed(2).replace('.', ',') + " UTA" : parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Multa Aprox. CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
             $('#tblResumenFinal tbody').append(html);
@@ -3120,6 +3190,7 @@
             actualizarTamanoEconomico();
             actualizarPonderacionFactorCrisis();
             actualizarResumenTamanoEconomico();
+            actualizarResumenFactorPonderacion();
         });
         $(document).on('change', 'select[name^="ddlActividadEconomica_"]', function () {
             actualizarResumenTitular();
@@ -3187,6 +3258,7 @@
             if ($('#tblTitular tbody tr').length > 0) {
                 if (validarInputTitularMasivo()) {
                     actualizarResumenTamanoEconomico();
+                    actualizarResumenFactorPonderacion();
                     activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
                 }
             } else
@@ -3927,6 +3999,7 @@
             validarFactorTamanoEconomico($(this));
             actualizarResumenComponenteAfectacion();
             actualizarResumenTamanoEconomico();
+            actualizarResumenFactorPonderacion();
         });
         function validarValorSeriedadMasivo() {
             var resp = true;
@@ -4742,7 +4815,7 @@
         $(document).on('change', 'input[name="txtFactorCrisis"]', function () {
             validarFactorCrisis($(this));
             calcularFactorCrisis($(this));
-            //actualizarResumenFinal();
+            actualizarResumenFactorPonderacion();
         });
         function validarFactorCrisisMasivo() {
             var resp = true;
