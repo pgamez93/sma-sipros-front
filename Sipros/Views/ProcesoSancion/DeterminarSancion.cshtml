@@ -208,6 +208,10 @@
                                         <li class="disabled"><a href="#componente-afectacion"><i class="fa fa-area-chart"></i> Componente de Afectación</a></li>
                                         <li class="disabled"><a href="#beneficio-economico"><i class="fa fa-line-chart"></i> Beneficio Económico</a></li>
                                         <li class="disabled"><a href="#incumplimiento-pdc"><i class="fa fa-fire"></i> @(Model.ProcesoSancion.Expediente.Substring(0, 1).Equals("A") ? "Cumplimiento PDC con Autodenuncia" : "Incumplimiento de PDC")</a></li>
+                                        @if (Model.FactorCrisis)
+                                        {
+                                            <li class="disabled"><a href="#factor-crisis"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</a></li>
+                                        }
                                         <li class="disabled"><a href="#resumen"><i class="fa fa-check-circle"></i> Resumen y Confirmación</a></li>
                                     </ul>
                                     <div class="tab-content responsive">
@@ -1580,6 +1584,7 @@
                                                                         </tr>
                                                                         contadorTitular++;
                                                                     }
+                                                                    @{ contadorTitular = 1; }
                                                                 </tbody>
                                                             </table>
                                                         </div>
@@ -1744,11 +1749,73 @@
                                             }
                                             <div class="row">
                                                 <div class="col-sm-12">
-                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                    <button type="button" id="btnTabIncumplimiento" class="btn btn-default btn-tab pull-right" data-activate="@(Model.FactorCrisis ? "#factor-crisis" : "#resumen")"><i class="@(Model.FactorCrisis ? "fa fa-minus-circle" : "fa fa-check-circle")"></i> Siguiente</button>
                                                 </div>
                                             </div>
                                             <div class="top-buffer"></div>
                                         </div>
+                                        @if (Model.FactorCrisis)
+                                        {
+                                            <div id="factor-crisis" class="tab-pane fade in">
+                                                <div class="top-buffer"></div>
+                                                <table id="tblFactorCrisis" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>RUT Titular</th>
+                                                            <th>Nombre Titular</th>
+                                                            <th>Tamaño Empresa</th>
+                                                            <th>Factor de Ponderación (%)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (Persona item in Model.Personas.Persona)
+                                                        {
+                                                            <tr id="@item.PersonaId">
+                                                                <td data-label="#">@contadorTitular</td>
+                                                                <td data-label="RUT Titular">@item.Rut</td>
+                                                                <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                <td data-label="Tamaño Empresa">@(item.TipoPersonaTamano != null ? item.TipoPersonaTamano.Nombre : string.Empty)</td>
+                                                                <td data-label="Factor de Ponderación (%)">
+                                                                    <input type="text" class="form-control numerico" id="txtFactorCrisis" name="txtFactorCrisis" onkeypress="return vnrodecimalchile(event)" value="@(item.PctFactorPonderacion != null ? item.PctFactorPonderacion.Value.ToString("##.###") : "0")" readonly>
+                                                                </td>
+                                                            </tr>
+                                                            contadorTitular++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                        <table id="tblHechoFactorCrisis" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <th>#</th>
+                                                                <th>Hecho Infraccional</th>
+                                                                <th>Multa final sin ponderación (UTA)</th>
+                                                                <th>Con Ponderación (UTA)</th>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (Hecho item in Model.Infracciones.Hecho)
+                                                                {
+                                                                    <tr id="row_@item.Numero">
+                                                                        <td data-label="#">@item.Numero</td>
+                                                                        <td data-label="Hecho Infraccional">@item.Detalle</td>
+                                                                        <td data-label="Multa final sin ponderación (UTA)"></td>
+                                                                        <td data-label="Multa final con ponderación (UTA)"></td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-12">
+                                                        <button type="button" id="btnTabFactorCrisis" class="btn btn-default btn-tab pull-right" data-activate="#resumen"><i class="fa fa-check-circle"></i> Siguiente</button>
+                                                    </div>
+                                                </div>
+                                                <div class="top-buffer"></div>
+                                            </div>
+                                        }
                                         <div id="resumen" class="tab-pane fade in">
                                             <div class="top-buffer">
                                                 <fieldset class="panel-accion-ficha">
@@ -2067,7 +2134,7 @@
                                                                 <th>Componente de Afectación</th>
                                                                 <th>Beneficio Económico</th>
                                                                 <th>Detalle/Multa</th>
-                                                                <th>Multa CLP</th>
+                                                                <th>Multa Aprox. CLP</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -2083,6 +2150,42 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
+                                                @if (Model.FactorCrisis)
+                                                {
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
+                                                        <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>RUT Titular</th>
+                                                                    <th>Nombre Titular</th>
+                                                                    <th>Tamaño Empresa</th>
+                                                                    <th>Factor de Ponderación (%)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                        <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Hecho</th>
+                                                                    <th>Multa final sin ponderación (UTA)</th>
+                                                                    <th>Multa final con ponderación (UTA)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td data-label="#"></td>
+                                                                    <td data-label="Hecho"></td>
+                                                                    <td data-label="Multa final sin ponderación (UTA)"></td>
+                                                                    <td data-label="Multa final con ponderación (UTA)"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </fieldset>
+                                                }
                                                 <button class="btn btn-default pull-right" style="margin-left: 10px;" type="button" name="btnSubmit" value="finalizar"><i class="fa fa-check-circle"></i> Guardar y Finalizar</button>
                                                 <button class="btn btn-default pull-right" type="button" name="btnSubmit" value="guardar"><i class="fa fa-floppy-o"></i> Guardar</button>
                                                 <div class="top-buffer">&nbsp;</div>
@@ -2540,6 +2643,7 @@
                 'tipoPersonaTamanoId': $(row).find('#ddlTipoPersonaTamano option:selected').val(),
                 'factorTamanoEconomico': $('#tblTamanoEconomico tbody tr#' + personaId).find("input[name='txtFactorTamanoEconomico']").val().replace(",", "."),
                 'tasaDescuento': $('#tblTasaDescuento tbody tr#' + personaId).find("input[name='txtTasaDescuento']").val().replace(",", "."),
+                'factorPonderacion': $('#tblFactorCrisis tbody tr').length ? $('#tblFactorCrisis tbody tr#' + personaId).find("input[name='txtFactorCrisis']").val().replace(",", ".") : null,
                 'actividadEconomicaId': returnArrayValueMultiSelect($(row).find("select[name^='ddlActividadEconomica_']"))
             });
         });
@@ -2723,6 +2827,7 @@
         var urlMateriaReceptor = '@Url.Action("GetMateriaAmbientalReceptorByTipoReceptorId", "Home")';
         @if (Model.Estado.EstadoId == (byte)EnumModeloSancionEstado.Nuevo) {
             @:actualizarTamanoEconomico();
+            @:actualizarPonderacionFactorCrisis();
         }
         function validarInputPorcentaje($input, valMin, valMax) {
             if ($input.val().length == 0) {
@@ -2872,6 +2977,31 @@
             }
             $('#tblResumenIncumplimientoPdc tbody').append(html);
         }
+        function actualizarResumenFactorPonderacion() {
+            if ($('#tblHechoFactorCrisis tbody tr').length) {
+                var html = "", html2 = "";
+                $('#tblResumenFactorPonderacion tbody').empty();
+                $('#tblTamanoEconomico tbody tr').each(function (i, row) {
+                    html += "<tr>";
+                    html += "<td data-label='RUT Titular'>" + $(row).find('td:eq(1)').text() + "</td>";
+                    html += "<td data-label='Nombre Titular'>" + $(row).find('td:eq(2)').text() + "</td>";
+                    html += "<td data-label='Tamaño Empresa'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html += "<td data-label='Factor de Ponderación (%)'>" + $('#tblFactorCrisis tbody tr#' + $(this).attr('id')).find('input[name="txtFactorCrisis"]').val() + " %</td>";
+                    html += "</tr>";
+                });
+                $('#tblResumenFactorPonderacion tbody').append(html);
+                $('#tblResumenHechoFactorPonderacion tbody').empty();
+                $('#tblHechoFactorCrisis tbody tr').each(function (i, row) {
+                    html2 += "<tr>";
+                    html2 += "<td data-label='#'>" + $(row).find('td:eq(0)').text() + "</td>";
+                    html2 += "<td data-label='Hecho'>" + $(row).find('td:eq(1)').text() + "</td>";
+                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
+                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html2 += "</tr>";
+                });
+                $('#tblResumenHechoFactorPonderacion tbody').append(html2);
+            }
+        }
         function actualizarResumenFinal() {
             var html = "";
             $('#tblResumenFinal tbody').empty();
@@ -2886,8 +3016,8 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? (parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
-                html += "<td data-label='Multa CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA" : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Multa Aprox. CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
             $('#tblResumenFinal tbody').append(html);
@@ -2985,6 +3115,36 @@
                     return 100;
             }
         }
+        function calcularFactorPonderacionCrisis(tipoPersonaTamanoId) {
+            switch (tipoPersonaTamanoId) {
+                case "1": // SIN VENTAS
+                    return 0;
+                case "2": // MICRO 1
+                    return 20;
+                case "3": // MICRO 2
+                    return 25;
+                case "4": // MICRO 3
+                    return 30;
+                case "5": // PEQUEÑA 1
+                    return 35;
+                case "6": // PEQUEÑA 2
+                    return 40;
+                case "7": // PEQUEÑA 3
+                    return 45;
+                case "8": // MEDIANA 1
+                    return 50;
+                case "9": // MEDIANA 2
+                    return 55;
+                case "10": // GRANDE 1
+                    return 60;
+                case "11": // GRANDE 2
+                    return 80;
+                case "12": // GRANDE 3
+                    return 90;
+                case "13": // GRANDE 4
+                    return 100;
+            }
+        }
         function actualizarResumenTasaDescuento() {
             var html = "";
             $('#tblResumenTasaDescuento tbody').empty();
@@ -3006,11 +3166,23 @@
                 $txtFactorTamanoEconomico.val($txtFactorTamanoEconomico.val().replace('.', ','));
             });
         }
+        function actualizarPonderacionFactorCrisis() {
+            if ($('#tblFactorCrisis').length) {
+                $('#tblTitular tbody tr').each(function (i, row) {
+                    $('#tblFactorCrisis tbody tr#' + $(this).attr('id')).find('td:eq(3)').text($(row).find('#ddlTipoPersonaTamano option:selected').text());
+                    $txtFactorCrisis = $('#tblFactorCrisis tbody tr#' + $(this).attr('id')).find('#txtFactorCrisis');
+                    $txtFactorCrisis.val(calcularFactorPonderacionCrisis($(row).find('#ddlTipoPersonaTamano option:selected').val())).trigger('change');
+                    $txtFactorCrisis.val($txtFactorCrisis.val().replace('.', ','));
+                });
+            }
+        }
         $(document).on('change', 'select[name^="ddlTipoPersonaTamano"]', function () {
             actualizarResumenTitular();
             actualizarResumenFinal();
             actualizarTamanoEconomico();
+            actualizarPonderacionFactorCrisis();
             actualizarResumenTamanoEconomico();
+            actualizarResumenFactorPonderacion();
         });
         $(document).on('change', 'select[name^="ddlActividadEconomica_"]', function () {
             actualizarResumenTitular();
@@ -3078,6 +3250,7 @@
             if ($('#tblTitular tbody tr').length > 0) {
                 if (validarInputTitularMasivo()) {
                     actualizarResumenTamanoEconomico();
+                    actualizarResumenFactorPonderacion();
                     activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
                 }
             } else
@@ -3818,6 +3991,7 @@
             validarFactorTamanoEconomico($(this));
             actualizarResumenComponenteAfectacion();
             actualizarResumenTamanoEconomico();
+            actualizarResumenFactorPonderacion();
         });
         function validarValorSeriedadMasivo() {
             var resp = true;
@@ -4542,6 +4716,122 @@
         });
         /***** Fin Incumplimiento PDC *****/
 
+        /***** Inicio Factor Ponderación por Crisis *****/
+        function validarRangoFactorCrisis(tipoPersonaTamanoId, factorCrisis) {
+			var resp = false;
+			switch (tipoPersonaTamanoId) {
+				case "2": // MICRO 1
+					if (factorCrisis >= 20.00 && factorCrisis <= 25.00)
+						resp = true;
+					break;
+				case "3": // MICRO 2
+					if (factorCrisis >= 25.00 && factorCrisis <= 30.00)
+						resp = true;
+					break;
+				case "4": // MICRO 3
+					if (factorCrisis >= 30.00 && factorCrisis <= 35.00)
+						resp = true;
+					break;
+				case "5": // PEQUEÑA 1
+					if (factorCrisis >= 35.00 && factorCrisis <= 40.00)
+						resp = true;
+					break;
+				case "6": // PEQUEÑA 2
+					if (factorCrisis >= 40.00 && factorCrisis <= 45.00)
+						resp = true;
+					break;
+				case "7": // PEQUEÑA 3
+					if (factorCrisis >= 45.00 && factorCrisis <= 50.00)
+						resp = true;
+					break;
+				case "8": // MEDIANA 1
+					if (factorCrisis >= 50.00 && factorCrisis <= 55.00)
+						resp = true;
+					break;
+				case "9": // MEDIANA 2
+					if (factorCrisis >= 55.00 && factorCrisis <= 60.00)
+						resp = true;
+					break;
+				case "10": // GRANDE 1
+					if (factorCrisis >= 60.00 && factorCrisis <= 80.00)
+						resp = true;
+					break;
+				case "11": // GRANDE 2
+                    if (factorCrisis >= 80.00 && factorCrisis <= 90.00)
+						resp = true;
+					break;
+				case "12": // GRANDE 3
+                    if (factorCrisis >= 90.00 && factorCrisis <= 100.00)
+						resp = true;
+					break;
+				case "13": // GRANDE 4
+					if (factorCrisis >= 100.00 && factorCrisis <= 100.00)
+						resp = true;
+					break;
+				default:
+					resp = false;
+			}
+			return resp;
+		}
+        function validarFactorCrisis($txtFactorCrisis) {
+            var inputCorrecto = validarInputPorcentaje($txtFactorCrisis, 0, 100);
+            if (inputCorrecto) {
+                var inputValue = parseFloat($txtFactorCrisis.val().replace(',', '.'));
+                if (validarRangoFactorCrisis($('#tblTitular tbody tr#' + $txtFactorCrisis.closest('tr').attr('id')).find("select[name='ddlTipoPersonaTamano']").val(), inputValue)) {
+                    mensajeErrorTooltipInput($txtFactorCrisis, '', false);
+                    inputCorrecto = true;
+                } else {
+                    mensajeErrorTooltipInput($txtFactorCrisis, 'Porcentaje incorrecto', true);
+                    inputCorrecto = false;
+                }
+            }
+            return inputCorrecto;
+        }
+        function calcularFactorCrisis($txtFactorCrisis) {
+            var factorPonderacion = parseFloat($txtFactorCrisis.val().replace(',', '.')) / 100;
+            $('#accordion .panel.panel-default').each(function (i, row) {
+                var numHecho = $(row).find("input[name='hdnNumero']").val();
+                var $ddlSancion = $(row).find('#ddlSancion option:selected');
+                if ($ddlSancion.val() === "2") {
+                    var multaHecho = calcularMultaFinal(numHecho);
+                    var multaHechoPonderacion = multaHecho * factorPonderacion;
+                    if (multaHechoPonderacion > 1) {
+                        multaHechoPonderacion = multaHechoPonderacion.toFixed(2);
+                    } else
+                        multaHechoPonderacion = 1;
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(multaHechoPonderacion.toString().replace('.', ','));
+                } else {
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text("No Aplica");
+                }
+            });
+        }
+        $(document).on('change', 'input[name="txtFactorCrisis"]', function () {
+            validarFactorCrisis($(this));
+            calcularFactorCrisis($(this));
+            actualizarResumenFactorPonderacion();
+        });
+        function validarFactorCrisisMasivo() {
+            var resp = true;
+            $('#tblFactorCrisis tbody tr').each(function (i, row) {
+                resp = validarFactorCrisis($(row).find('input[name="txtFactorCrisis"]'));
+                if (!resp) {
+                    return false;
+                }
+            });
+            return resp;
+        }
+        $('#btnTabFactorCrisis').click(function () {
+            if ($('#accordion .panel.panel-default').length > 0) {
+                if (validarFactorCrisisMasivo())
+                    activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+            }
+            else
+                mostrarVentanaError("No se encuentra registrada correctamente la información del factor de ponderación por crisis.");
+        });
+        /***** Fin Factor Ponderación por Crisis *****/
+
         /***** Inicio Resumen *****/
         $('#myTab a').click(function () {
             if ($(this).attr('href') == "#incumplimiento-pdc") {
@@ -4555,6 +4845,9 @@
 						}
 					});
 				}
+            }
+            if ($(this).attr('href') == "#factor-crisis") {
+                actualizarPonderacionFactorCrisis();
             }
             if ($(this).attr('href') == "#resumen") {
                 actualizarResumenComponenteAfectacion();
