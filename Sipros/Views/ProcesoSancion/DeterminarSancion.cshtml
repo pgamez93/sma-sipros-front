@@ -1791,7 +1791,7 @@
                                                             <thead>
                                                                 <th>#</th>
                                                                 <th>Hecho Infraccional</th>
-                                                                <th>Sin Ponderación (UTA)</th>
+                                                                <th>Multa final sin ponderación (UTA)</th>
                                                                 <th>Con Ponderación (UTA)</th>
                                                             </thead>
                                                             <tbody>
@@ -1800,8 +1800,8 @@
                                                                     <tr id="row_@item.Numero">
                                                                         <td data-label="#">@item.Numero</td>
                                                                         <td data-label="Hecho Infraccional">@item.Detalle</td>
-                                                                        <td data-label="Sin Ponderación (UTA)"></td>
-                                                                        <td data-label="Con Ponderación (UTA)"></td>
+                                                                        <td data-label="Multa final sin ponderación (UTA)"></td>
+                                                                        <td data-label="Multa final con ponderación (UTA)"></td>
                                                                     </tr>
                                                                 }
                                                             </tbody>
@@ -2123,42 +2123,6 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
-                                                @if (Model.FactorCrisis)
-                                                {
-                                                    <fieldset class="panel-accion-ficha">
-                                                        <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
-                                                        <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>RUT Titular</th>
-                                                                    <th>Nombre Titular</th>
-                                                                    <th>Tamaño Empresa</th>
-                                                                    <th>Factor de Ponderación (%)</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody></tbody>
-                                                        </table>
-                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
-                                                        <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>#</th>
-                                                                    <th class="col-md-3">Hecho</th>
-                                                                    <th>Sin Ponderación (UTA)</th>
-                                                                    <th>Con Ponderación (UTA)</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td data-label="#"></td>
-                                                                    <td data-label="Hecho"></td>
-                                                                    <td data-label="Sin Ponderación (UTA)"></td>
-                                                                    <td data-label="Con Ponderación (UTA)"></td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </fieldset>
-                                                }
                                                 <fieldset class="panel-accion-ficha">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-calculator"></i> Resumen Final</legend>
                                                     <table id="tblResumenFinal" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
@@ -2186,6 +2150,42 @@
                                                         </tbody>
                                                     </table>
                                                 </fieldset>
+                                                @if (Model.FactorCrisis)
+                                                {
+                                                    <fieldset class="panel-accion-ficha">
+                                                        <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
+                                                        <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>RUT Titular</th>
+                                                                    <th>Nombre Titular</th>
+                                                                    <th>Tamaño Empresa</th>
+                                                                    <th>Factor de Ponderación (%)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                        <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Hecho</th>
+                                                                    <th>Multa final sin ponderación (UTA)</th>
+                                                                    <th>Multa final con ponderación (UTA)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td data-label="#"></td>
+                                                                    <td data-label="Hecho"></td>
+                                                                    <td data-label="Multa final sin ponderación (UTA)"></td>
+                                                                    <td data-label="Multa final con ponderación (UTA)"></td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </fieldset>
+                                                }
                                                 <button class="btn btn-default pull-right" style="margin-left: 10px;" type="button" name="btnSubmit" value="finalizar"><i class="fa fa-check-circle"></i> Guardar y Finalizar</button>
                                                 <button class="btn btn-default pull-right" type="button" name="btnSubmit" value="guardar"><i class="fa fa-floppy-o"></i> Guardar</button>
                                                 <div class="top-buffer">&nbsp;</div>
@@ -2932,14 +2932,6 @@
             }
             return multaFinal;
         }
-        function calcularMultaFinalConPonderacion(numHecho){
-            var multaFinal = calcularMultaFinal(numHecho);
-            var factorPonderacion = parseFloat($('#tblFactorCrisis tbody').find('input[name="txtFactorCrisis"]').val().replace(',', '.')) / 100;
-            var multaFinal = multaFinal * factorPonderacion;
-            if (multaFinal < 1)
-                multaFinal = parseFloat(1);
-            return multaFinal;
-        }
         function calcularUtaClp(montoUta) {
             return (parseInt($('#hdnValorUta').val()) * montoUta);
         }
@@ -3003,8 +2995,8 @@
                     html2 += "<tr>";
                     html2 += "<td data-label='#'>" + $(row).find('td:eq(0)').text() + "</td>";
                     html2 += "<td data-label='Hecho'>" + $(row).find('td:eq(1)').text() + "</td>";
-                    html2 += "<td data-label='Sin Ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
-                    html2 += "<td data-label='Con Ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
+                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
                     html2 += "</tr>";
                 });
                 $('#tblResumenHechoFactorPonderacion tbody').append(html2);
@@ -3024,7 +3016,7 @@
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
                 html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? ($('#tblFactorCrisis tbody tr').length ? parseFloat(calcularMultaFinalConPonderacion((i + 1))).toFixed(2).replace('.', ',') + " UTA" : parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA") : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA" : $(row).find('#txtDetalleSancion').val()) + "</td>";
                 html += "<td data-label='Multa Aprox. CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
@@ -4800,7 +4792,7 @@
             $('#accordion .panel.panel-default').each(function (i, row) {
                 var numHecho = $(row).find("input[name='hdnNumero']").val();
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
-                if (sancionAplicable($ddlSancion)) {
+                if ($ddlSancion.val() === "2") {
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
                     if (multaHechoPonderacion > 1) {
@@ -4809,6 +4801,9 @@
                         multaHechoPonderacion = 1;
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(multaHechoPonderacion.toString().replace('.', ','));
+                } else {
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text("No Aplica");
                 }
             });
         }
