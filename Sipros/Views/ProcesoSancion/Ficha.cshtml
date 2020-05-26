@@ -859,15 +859,7 @@
                                                                                         @{
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                                if (item.ProgramaCumplimiento != null)
-                                                                                                {
-                                                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
-                                                                                                }
-                                                                                                else
-                                                                                                {
-                                                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
-                                                                                                }
+                                                                                                @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("##.##") @:U.T.A.
                                                                                             }
                                                                                             else
                                                                                             {
@@ -1293,6 +1285,70 @@
                                                                         </table>
                                                                     </fieldset>
                                                                 }
+                                                                @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any(p => p.PctFactorPonderacion != null))
+                                                                {
+                                                                    <fieldset class="panel-accion-ficha">
+                                                                        <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
+                                                                        <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>RUT Titular</th>
+                                                                                    <th>Nombre Titular</th>
+                                                                                    <th>Tamaño Empresa</th>
+                                                                                    <th>Factor de Ponderación (%)</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="RUT Titular">@item.Rut</td>
+                                                                                        <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                                        <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                                        <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("##.###") %</td>
+                                                                                    </tr>
+                                                                                }
+                                                                            </tbody>
+                                                                        </table>
+                                                                        <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                                        <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>#</th>
+                                                                                    <th>Hecho</th>
+                                                                                    <th>Multa final sin ponderación (UTA)</th>
+                                                                                    <th>Multa final con ponderación (UTA)</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                                {
+                                                                                    <tr>
+                                                                                        <td data-label="#">@item.Numero</td>
+                                                                                        <td data-label="Hecho">@item.Detalle</td>
+                                                                                        @if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                                        {
+                                                                                            var factorPonderacion = modeloSancion.Personas.Persona.Where(p => p.PctFactorPonderacion != null).Select(p => p.PctFactorPonderacion).FirstOrDefault();
+                                                                                            var multaUtaConPonderacion = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                            var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
+                                                                                            <td data-label="Multa final sin ponderación (UTA)">
+                                                                                                @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString("##.##") : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                            </td>
+                                                                                            <td data-label="Multa final con ponderación (UTA)">
+                                                                                                @multaUtaConPonderacion.ToString("##.##")
+                                                                                            </td>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <td data-label="Multa final sin ponderación (UTA)">No Aplica</td>
+                                                                                            <td data-label="Multa final con ponderación (UTA)">No Aplica</td>
+                                                                                        }
+                                                                                    </tr>
+                                                                                }
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </fieldset>
+                                                                }
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1333,15 +1389,7 @@
                                                                             @{
                                                                                 if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                 {
-                                                                                    var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                    if (item.ProgramaCumplimiento != null)
-                                                                                    {
-                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
-                                                                                    }
-                                                                                    else
-                                                                                    {
-                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(multaUta), 1).ToString("##.#")) @:U.T.A.
-                                                                                    }
+                                                                                    @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("##.##") @:U.T.A.
                                                                                 }
                                                                                 else
                                                                                 {
@@ -1761,6 +1809,70 @@
                                                                                 }
                                                                             }
                                                                         }
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </fieldset>
+                                                    }
+                                                    @if (modeloSancion.Personas != null && modeloSancion.Personas.Persona.Any(p => p.PctFactorPonderacion != null))
+                                                    {
+                                                        <fieldset class="panel-accion-ficha">
+                                                            <legend class="panel-accion-ficha"><i class="fa fa-minus-circle"></i> Factor Ponderación por Crisis</legend>
+                                                            <table id="tblResumenFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>RUT Titular</th>
+                                                                        <th>Nombre Titular</th>
+                                                                        <th>Tamaño Empresa</th>
+                                                                        <th>Factor de Ponderación (%)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (Persona item in modeloSancion.Personas.Persona)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="RUT Titular">@item.Rut</td>
+                                                                            <td data-label="Nombre Titular">@item.Nombre</td>
+                                                                            <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
+                                                                            <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("##.###") %</td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                            <h4>Factor de Ponderación por Crisis Aplicado</h4>
+                                                            <table id="tblResumenHechoFactorPonderacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Hecho</th>
+                                                                        <th>Multa final sin ponderación (UTA)</th>
+                                                                        <th>Multa final con ponderación (UTA)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (Hecho item in modeloSancion.Infracciones.Hecho)
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@item.Numero</td>
+                                                                            <td data-label="Hecho">@item.Detalle</td>
+                                                                            @if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
+                                                                            {
+                                                                                var factorPonderacion = modeloSancion.Personas.Persona.Where(p => p.PctFactorPonderacion != null).Select(p => p.PctFactorPonderacion).FirstOrDefault();
+                                                                                var multaUtaConPonderacion = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
+                                                                                var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
+                                                                                <td data-label="Multa final sin ponderación (UTA)">
+                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString("##.##") : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                </td>
+                                                                                <td data-label="Multa final con ponderación (UTA)">
+                                                                                    @multaUtaConPonderacion.ToString("##.##")
+                                                                                </td>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <td data-label="Multa final sin ponderación (UTA)">No Aplica</td>
+                                                                                <td data-label="Multa final con ponderación (UTA)">No Aplica</td>
+                                                                            }
+                                                                        </tr>
                                                                     }
                                                                 </tbody>
                                                             </table>
