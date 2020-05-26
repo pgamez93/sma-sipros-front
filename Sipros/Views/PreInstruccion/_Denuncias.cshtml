@@ -2,6 +2,7 @@
 @{
     var contadorDenuncia = 1;
     var seleccionCheckbox = false;
+    var existePF = true; // logica de validacion.
 }
 
 <div class="modal fade" id="mSeleccionDenuncias" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
@@ -73,7 +74,20 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+
+                        @if (existePF)
+                        {
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="col-sm-7 control-label"> La resolución de archivo de la denuncia contiene información suficiente para publicar el proceso de fiscalización en SNIFA?</label>
+                                    <div class="col-sm-5">
+                                        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckNC" value="1" /> SI </label></div>
+                                        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckOR" value="0" /> NO </label></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        
                 </div>
             </div>
             <div class="modal-footer">
