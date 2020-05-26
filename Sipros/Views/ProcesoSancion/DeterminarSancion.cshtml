@@ -1789,10 +1789,12 @@
                                                         <h4>Factor de Ponderación por Crisis Aplicado</h4>
                                                         <table id="tblHechoFactorCrisis" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
                                                             <thead>
-                                                                <th>#</th>
-                                                                <th>Hecho Infraccional</th>
-                                                                <th>Multa final sin ponderación (UTA)</th>
-                                                                <th>Con Ponderación (UTA)</th>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Hecho Infraccional</th>
+                                                                    <th>Multa final sin ponderación (UTA)</th>
+                                                                    <th>Multa final con ponderación (UTA)</th>
+                                                                </tr>
                                                             </thead>
                                                             <tbody>
                                                                 @foreach (Hecho item in Model.Infracciones.Hecho)
