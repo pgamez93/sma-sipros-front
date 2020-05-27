@@ -1,4 +1,4 @@
-﻿@model List<DataTransferObject.Model.Antecedente>
+﻿  @model List<DataTransferObject.Model.Antecedente>
 @using LibreriaBaseSma.Base;
 @{
     var contadorDenuncia = 1;
@@ -79,8 +79,8 @@
                             <div class="form-group">
                                 <label class="col-sm-7 control-label"> La resolución de archivo de la denuncia contiene información suficiente para publicar el proceso de fiscalización en SNIFA?</label>
                                 <div class="col-sm-5">
-                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckNC" value="1" /> SI </label></div>
-                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckOR" value="0" /> NO </label></div>
+                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPublicaPF" id="ckSi" value="1" /> SI </label></div>
+                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPublicaPF" id="ckNo" value="0"  checked/> NO </label></div>
                                 </div>
                             </div>
                         </div>
@@ -149,6 +149,11 @@
         } else {
 
             $('[id*=hdnDenunciaId]').val(denuncias);
+           
+            if($("#ckSi").is(':checked')){
+                $('#hdnPublicaPF').val($("#ckSi").val());
+            }
+            
             $('#frmPublicacionSnifa').submit();
         }
     }

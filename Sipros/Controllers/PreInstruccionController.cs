@@ -1256,7 +1256,11 @@ namespace Sipros.Controllers
                     {
                         PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
                     }
-                    await PublicarProcesoFiscalizacion(hdnPreInstruccion);
+                    if (Convert.ToByte(formCollection["hdnPublicaPF"]) == 1)
+                    {
+                        await PublicarProcesoFiscalizacion(hdnPreInstruccion);
+                    }
+                    
                     GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 }
                 _preInstruccionService.CambiarEstadoPreInstruccionEnBaseAntecedente(hdnPreInstruccion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
