@@ -198,11 +198,10 @@
 
 <script type="text/javascript">
     function publicar() {
-        var denunciasEnCurso = @(denunciasEnCurso.Count());
         $('#mSeleccionDenuncias').modal();
         if($("#listaDenunciasAPublicar").length==1){
-            $("#listaDenunciasAPublicar tbody tr td input[type=checkbox]").each(function () {
-                $(this).attr("checked");
+            $("#listaDenunciasAPublicar tbody tr td input[type=radio]").each(function () {
+                $(this).attr("checked", true);
             });
         }
     }
