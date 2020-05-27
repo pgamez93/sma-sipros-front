@@ -1829,9 +1829,8 @@ namespace Sipros.Controllers
                     return PartialView("Error");
                 }
 
-                List<DataTransferObject.Model.Antecedente> antecedentes = 
+                List<DataTransferObject.Model.Antecedente> antecedentes =
                     preInstruccionRepository.ResumenCompleto(id)?.Antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
-
                 if (denunciaEstadoId != 0)
                     antecedentes = antecedentes.Where(d => d.EstadoId == denunciaEstadoId).ToList();
 

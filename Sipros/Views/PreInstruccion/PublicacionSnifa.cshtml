@@ -199,20 +199,12 @@
 <script type="text/javascript">
     function publicar() {
         var denunciasEnCurso = @(denunciasEnCurso.Count());
-
-        //if (denunciasEnCurso > 1) {
         $('#mSeleccionDenuncias').modal();
-
         if($("#listaDenunciasAPublicar").length==1){
             $("#listaDenunciasAPublicar tbody tr td input[type=checkbox]").each(function () {
                 $(this).attr("checked");
             });
         }
-        
-
-       // } else {
-        //    $('#frmPublicacionSnifa').submit();
-       // }
     }
     $(document).ready(function () {
         $('#datetimepicker').datetimepicker({

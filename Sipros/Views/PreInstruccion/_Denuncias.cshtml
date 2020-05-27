@@ -1,8 +1,8 @@
 ﻿@model List<DataTransferObject.Model.Antecedente>
+@using LibreriaBaseSma.Base;
 @{
     var contadorDenuncia = 1;
     var seleccionCheckbox = false;
-    var existePF = true; // logica de validacion.
 }
 
 <div class="modal fade" id="mSeleccionDenuncias" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
@@ -75,18 +75,15 @@
                             </div>
                         </div>
 
-                        @if (existePF)
-                        {
-                            <div class="row">
-                                <div class="form-group">
-                                    <label class="col-sm-7 control-label"> La resolución de archivo de la denuncia contiene información suficiente para publicar el proceso de fiscalización en SNIFA?</label>
-                                    <div class="col-sm-5">
-                                        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckNC" value="1" /> SI </label></div>
-                                        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckOR" value="0" /> NO </label></div>
-                                    </div>
+                        <div class="row" id="existePFRow">
+                            <div class="form-group">
+                                <label class="col-sm-7 control-label"> La resolución de archivo de la denuncia contiene información suficiente para publicar el proceso de fiscalización en SNIFA?</label>
+                                <div class="col-sm-5">
+                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckNC" value="1" /> SI </label></div>
+                                    <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="ckPertenecencor" id="ckOR" value="0" /> NO </label></div>
                                 </div>
                             </div>
-                        }
+                        </div>
                         
                 </div>
             </div>
@@ -100,8 +97,38 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
-        
+        @foreach (var item in Model)
+        {
+            @:validacionExistePF('@item.AntecedenteId.ToString()');
+        }
     });
+
+
+    function validacionExistePF(idDenuncia) {
+        var urlProcesoFiscalizacionIdByDenuncia = '@Functions.ObtenerValorAppSettings("ProcesoFiscalizacionIdByDenuncia")';
+        $.ajax({
+            url: urlProcesoFiscalizacionIdByDenuncia.replace("{id}", idDenuncia),
+            type: 'GET',
+            data: { },
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function(data) {
+                if (data.status == 200){
+                    if(data.data != null && data.data.length >= 1 ){
+                        $('#existePFRow').show();
+                    }else{
+                        $('#existePFRow').hide();
+                    }
+                }
+
+            },
+            error: function(e) {
+                mostrarVentanaError("Ha ocurrido un error al listar los tipos de archivos. Si el problema persiste, contactar a DGI.");
+            }
+        });
+    }
+
 
     function seleccionarDenunciasAPublicar() {
 
