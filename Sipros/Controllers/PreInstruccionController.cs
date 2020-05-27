@@ -1240,6 +1240,7 @@ namespace Sipros.Controllers
                         var preInstruccionDocumentoDto = _preInstruccionService.PublicarEnSnifaConDenuncia(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento, SmaSeguridad.UserId);
                         await _preInstruccionService.ArchivarDenuncia(denuncias, Convert.ToInt32(formCollection["ddlTipoArchivo"]), preInstruccionDocumentoDto, SmaSeguridad.UserId);
                     }
+
                     if (Convert.ToByte(formCollection["hdnPublicaPF"]) == 1)
                     {
                         List<int> listaProcesosAsociadosPreInstruccion = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
@@ -1260,11 +1261,8 @@ namespace Sipros.Controllers
                     {
                         PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
                     }
-                    if (Convert.ToByte(formCollection["hdnPublicaPF"]) == 1)
-                    {
-                        await PublicarProcesoFiscalizacion(hdnPreInstruccion);
-                    }
-                    
+
+                    await PublicarProcesoFiscalizacion(hdnPreInstruccion);
                     GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 }
                 _preInstruccionService.CambiarEstadoPreInstruccionEnBaseAntecedente(hdnPreInstruccion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
