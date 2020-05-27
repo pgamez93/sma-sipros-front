@@ -100,6 +100,7 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+        $('#existePFRow').hide();
         @foreach (var item in Model)
         {
             @:validacionExistePF('@item.AntecedenteId.ToString()');
@@ -120,8 +121,6 @@
                 if (data.status == 200){
                     if(data.data != null && data.data.length >= 1 ){
                         $('#existePFRow').show();
-                    }else{
-                        $('#existePFRow').hide();
                     }
                 }
 
