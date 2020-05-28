@@ -2902,7 +2902,7 @@
             return parseFloat(totalMulta).toFixed(0);
         }
         function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
-            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : parseFloat(multaUta).toFixed(2)));
+            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : parseFloat(multaUta).toFixed(1)));
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
@@ -4798,7 +4798,7 @@
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
                     if (multaHechoPonderacion > 1) {
-                        multaHechoPonderacion = multaHechoPonderacion.toFixed(2);
+                        multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, true);
                     } else
                         multaHechoPonderacion = 1;
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
