@@ -4798,7 +4798,7 @@
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
                     if (multaHechoPonderacion > 1) {
-                        multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, true);
+                        multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, false);
                     } else
                         multaHechoPonderacion = 1;
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
