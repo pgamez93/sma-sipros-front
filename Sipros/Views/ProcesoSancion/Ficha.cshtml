@@ -1330,9 +1330,19 @@
                                                                                         {
                                                                                             var factorPonderacion = modeloSancion.Personas.Persona.Where(p => p.PctFactorPonderacion != null).Select(p => p.PctFactorPonderacion).FirstOrDefault();
                                                                                             var multaUtaConPonderacion = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                            var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
                                                                                             <td data-label="Multa final sin ponderación (UTA)">
-                                                                                                @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString("##.##") : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                                @if (item.ProgramaCumplimiento != null)
+                                                                                                {
+                                                                                                    var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
+                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
+                                                                                                    var beneficioEconomico = item.BeneficioEconomico.MontoUta;
+                                                                                                    var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
+                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("##.#"))
+                                                                                                }
                                                                                             </td>
                                                                                             <td data-label="Multa final con ponderación (UTA)">
                                                                                                 @multaUtaConPonderacion.ToString("##.##")
@@ -1859,9 +1869,19 @@
                                                                             {
                                                                                 var factorPonderacion = modeloSancion.Personas.Persona.Where(p => p.PctFactorPonderacion != null).Select(p => p.PctFactorPonderacion).FirstOrDefault();
                                                                                 var multaUtaConPonderacion = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
                                                                                 <td data-label="Multa final sin ponderación (UTA)">
-                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString("##.##") : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                    @if (item.ProgramaCumplimiento != null)
+                                                                                    {
+                                                                                        var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
+                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
+                                                                                        var beneficioEconomico = item.BeneficioEconomico.MontoUta;
+                                                                                        var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
+                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("##.#"))
+                                                                                    }
                                                                                 </td>
                                                                                 <td data-label="Multa final con ponderación (UTA)">
                                                                                     @multaUtaConPonderacion.ToString("##.##")
