@@ -150,6 +150,7 @@ namespace Sipros.Services
                 {
                     var preInstruccionDocumento = _preInstruccionDocumento.GetById(item);
                     preInstruccionDocumento.ProcesoPublico = true;
+                    preInstruccionDocumento.Reservado = false;
                     preInstruccionDocumento.UsuarioId = usuarioId;
                     _preInstruccionDocumento.Update(preInstruccionDocumento);
                 }
@@ -233,7 +234,7 @@ namespace Sipros.Services
                 Comprimido = true,
                 UsuarioIdEdicion = usuarioId,
                 FechaRegistroEdicion = DateTime.Now,
-                Reservado = procesoPublico,
+                Reservado = !procesoPublico,
                 ProcesoPublico = procesoPublico,
                 EstadoRegistroId = true,
                 UsuarioId = usuarioId
