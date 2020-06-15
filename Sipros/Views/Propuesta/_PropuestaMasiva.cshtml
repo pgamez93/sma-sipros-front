@@ -34,7 +34,7 @@
 </style>
 
 <div class="modal fade" id="modalPropuestaMasiva" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
-    <div class="modal-dialog" style="width: 50%" role="document">
+    <div class="modal-dialog" style="width: 50%; min-height: 90vh" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -209,11 +209,33 @@
                                         @Html.TextArea("txtParrafo", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
                                     </div>
                                 </div>
-                                <div id="nota-listado" class="row text-right">
-                                    <span class="nota-buscador" style="font-size: 12px;">
-                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado.
-                                        <br /> Ejemplo: #Texto1#Texto2<br /><ul class="pull-right"><li>Texto1</li><li>Texto2</li></ul>
-                                    </span>
+                                <div id="nota-listado-crear" class="row">
+                                    <div class="nota-buscador col-md-4 text-left" style="font-size: 12px;">
+                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado. Ejemplo: 
+                                        <br/>#Texto1#Texto2
+                                        <br/>Se convertirá en:
+                                        <br/>
+                                        <ul class="pull-left"><li>Texto1</li><li>Texto2</li></ul>
+                                    </div>
+                                    <div class="nota-buscador col-md-7 text-right pull-right" style="font-size: 12px;">
+                                        Todo texto que se encuentre entre <b>**</b> (signo asterisco) y ademas esté separado por <b>|</b> (barra vertical) 
+                                        se convertirá en un elemento de tipo tabla. Para cada nueva fila se debe iniciar, separar y finalizar 
+                                        con <b>|</b> (barra vertical). Ejemplo: 
+                                        <br/>**Primera Columna|Segunda Columna**
+                                        <br/>|Texto A|Texto B|
+                                        <br/>|Texto C|Texto D|
+                                        <br/>Se convertirá en:
+                                        <br />
+                                        <table border="1" width="50%" class="pull-right text-left">
+                                            <thead>
+                                                <tr><th><b>Primera Columna</b></th><th><b>Segunda Columna</b></th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>Texto A</td><td>Texto B</td></tr>
+                                                <tr><td>Texto C</td><td>Texto D</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -244,11 +266,33 @@
                                         @Html.TextArea("txtParrafoEditar", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
                                     </div>
                                 </div>
-                                <div id="nota-listado" class="row text-right">
-                                    <span class="nota-buscador" style="font-size: 12px;">
-                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado.
-                                        <br /> Ejemplo: #Texto1#Texto2<br /><ul class="pull-right"><li>Texto1</li><li>Texto2</li></ul>
-                                    </span>
+                                <div id="nota-listado-editar" class="row">
+                                    <div class="nota-buscador col-md-4 text-left" style="font-size: 12px;">
+                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado. Ejemplo:
+                                        <br />#Texto1#Texto2
+                                        <br />Se convertirá en:
+                                        <br />
+                                        <ul class="pull-left"><li>Texto1</li><li>Texto2</li></ul>
+                                    </div>
+                                    <div class="nota-buscador col-md-7 text-right pull-right" style="font-size: 12px;">
+                                        Todo texto que se encuentre entre <b>**</b> (signo asterisco) y ademas esté separado por <b>|</b> (barra vertical)
+                                        se convertirá en un elemento de tipo tabla. Para cada nueva fila se debe iniciar, separar y finalizar
+                                        con <b>|</b> (barra vertical). Ejemplo:
+                                        <br />**Primera Columna|Segunda Columna**
+                                        <br />|Texto A|Texto B|
+                                        <br />|Texto C|Texto D|
+                                        <br />Se convertirá en:
+                                        <br />
+                                        <table border="1" width="50%" class="pull-right text-left">
+                                            <thead>
+                                                <tr><th><b>Primera Columna</b></th><th><b>Segunda Columna</b></th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>Texto A</td><td>Texto B</td></tr>
+                                                <tr><td>Texto C</td><td>Texto D</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -404,6 +448,7 @@
         });
 
         $('#btnEnviarPropuesta').click(function () {
+
             if(validarDestinoDerivacion() &&validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
                 abrirCargando();
                 agregarParrafosHidden();
