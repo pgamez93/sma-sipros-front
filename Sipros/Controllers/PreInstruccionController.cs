@@ -1649,7 +1649,8 @@ namespace Sipros.Controllers
                         // se cambia estado de la pre-instruccion
                         PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                         preInstruccion.EstadoRegistroId = false;
-                        preInstruccion = preInstruccionRepository.Update(preInstruccion);
+                        preInstruccion.UsuarioId = SmaSeguridad.UserId;
+                        preInstruccionRepository.Update(preInstruccion);
                     }
                 }
                 else
@@ -1657,8 +1658,8 @@ namespace Sipros.Controllers
                     // eliminar pre-instrucción
                     PreInstruccionDto preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                     preInstruccion.EstadoRegistroId = false;
-                    preInstruccion = preInstruccionRepository.Update(preInstruccion);
-
+                    preInstruccion.UsuarioId = SmaSeguridad.UserId;
+                    preInstruccionRepository.Update(preInstruccion);
                 }
 
                 // una vez se realiza el cambio de estado de la pre-instruccion, se agrega el motivo de la eliminacion a pre-instruccion-bitacora 
@@ -1822,24 +1823,15 @@ namespace Sipros.Controllers
         {
             return PartialView(preInstruccion);
         }
-
-        [AnonimoSma]
-        public PartialViewResult _Denuncias(int id, int denunciaEstadoId = 0)
+        
+        public PartialViewResult _Denuncias(List<DataTransferObject.Model.Antecedente> antecedentes, int denunciaEstadoId = 0)
         {
             try
             {
-                var proceso = ValidarFormularioPublicacionSnifa(id);
-                if (!proceso.Respuesta)
-                {
-                    TempData["Error"] = proceso.Mensaje;
-                    return PartialView("Error");
-                }
-
-                List<DataTransferObject.Model.Antecedente> antecedentes =
-                    preInstruccionRepository.ResumenCompleto(id)?.Antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
+                ViewBag.ProcesosFiscalizacion = antecedentes?.Where(a => a.Tipo.Equals("DFZ"))?.ToList();
+                antecedentes = antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
                 if (denunciaEstadoId != 0)
                     antecedentes = antecedentes.Where(d => d.EstadoId == denunciaEstadoId).ToList();
-
                 return PartialView(antecedentes);
             }
             catch (Exception ex)
