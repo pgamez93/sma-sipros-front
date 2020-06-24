@@ -158,7 +158,14 @@
                                                                 <td data-label="Publicar">
                                                                     <div class='checkbox'>
                                                                         <label>
-                                                                            <input type='checkbox' name='chbPublicarDocumento' value='@item.DocumentoId'/>
+                                                                            @if (item.ProcesoPublico)
+                                                                            {
+                                                                                <input type='checkbox' name='chbPublicarDocumento' value='@item.DocumentoId' checked disabled/>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <input type='checkbox' name='chbPublicarDocumento' value='@item.DocumentoId' />
+                                                                            }
                                                                             <span class='cr'><i class='cr-icon fa fa-check'></i></span>
                                                                         </label>
                                                                     </div>
@@ -195,7 +202,7 @@
     </div>
 </div>
 
-@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId, denunciaEstadoId = (int)EnumDenunciaEstado.EnCurso }); }
+@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { antecedentes = Model.Antecedentes, denunciaEstadoId = (int)EnumDenunciaEstado.EnCurso }); }
 
 <script type="text/javascript">
     function publicar() {
@@ -329,7 +336,5 @@
                 mostrarVentanaError("Ha ocurrido un error al listar los tipos de archivos. Si el problema persiste, contactar a DGI.");
             }
         });
-
-
     }
 </script>
