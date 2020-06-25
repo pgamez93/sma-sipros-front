@@ -1828,7 +1828,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                ViewBag.ProcesosFiscalizacion = antecedentes?.Where(a => a.Tipo.Equals("DFZ"))?.ToList();
+                ViewBag.ProcesosFiscalizacion = antecedentes?.Where(a => a.Tipo.Equals("DFZ") && a.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion)?.ToList();
                 antecedentes = antecedentes?.Where(a => a.Tipo.Equals("DEN"))?.ToList() ?? new List<DataTransferObject.Model.Antecedente>();
                 if (denunciaEstadoId != 0)
                     antecedentes = antecedentes.Where(d => d.EstadoId == denunciaEstadoId).ToList();
