@@ -207,9 +207,18 @@
 <script type="text/javascript">
     function publicar() {
         var denunciasEnCurso = @(denunciasEnCurso.Count());
-        if (denunciasEnCurso >= 1) {
-            $('#mSeleccionDenuncias').modal();
-
+        if (denunciasEnCurso > 0) {
+            if (denunciasEnCurso == 1) {
+                if (infoProcesoFiscalizacion.length == 0) {
+                    $('#frmPublicacionSnifa').submit();
+                } else if (infoProcesoFiscalizacion.length > 0 && !$('#existePFRow').is(':visible')) {
+                    $('#frmPublicacionSnifa').submit();
+                } else {
+                    $('#mSeleccionDenuncias').modal();
+                }
+            } else {
+                $('#mSeleccionDenuncias').modal();
+            }
         } else {
             $('#frmPublicacionSnifa').submit();
         }
@@ -279,7 +288,7 @@
         $('#btnEnviar').click(function () {
             if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
                 if ($('#tblDocumento').length) {
-                    if ($('#tblDocumento tbody input[name=chbPublicarDocumento]').is(':checked') === false) {
+                    if ($('#tblDocumento tbody input[name=chbPublicarDocumento]:not([disabled])').length > 0 && $('#tblDocumento tbody input[name=chbPublicarDocumento]:not([disabled])').is(':checked') === false) {
                         modalGeneric('Confirmación',
                             '¿Está seguro(a) que no desea publicar ningún documento de la pre-instrucción en SNIFA?', '', "publicar();");
                     } else {
