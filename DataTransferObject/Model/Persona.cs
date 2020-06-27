@@ -17,6 +17,8 @@ namespace DataTransferObject.Model
         public decimal? TamañoEconomico { get; set; }
         [XmlElement("PctTasaDescuento")]
         public decimal? TasaDescuento { get; set; }
+        [XmlElement("PctFactorPonderacion")]
+        public decimal? PctFactorPonderacion { get; set; }
         [XmlElement("TipoPersonaTamano")]
         public TipoPersonaTamano TipoPersonaTamano { get; set; }
         [XmlElement("SectorPersona")]
