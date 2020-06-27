@@ -315,6 +315,24 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Propuesta.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PropuestaAntecedente.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PropuestaDerivacion.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PropuestaMotivo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PropuestaOrigen.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PropuestaTipo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="RecursoImpugnacion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

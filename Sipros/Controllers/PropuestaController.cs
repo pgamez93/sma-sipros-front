@@ -16,6 +16,14 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using LibreriaBaseSma.SidenService;
+using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
+using System.Threading.Tasks;
+using DataTransferObject.Model;
+using DataAccessObject;
+using AutenticacionSma.Models.ViewModel;
+using DataTransferObject.General;
+using System.Net.Http;
+using Newtonsoft.Json.Linq;
 
 namespace Sipros.Controllers
 {
@@ -135,16 +143,16 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaPublicacion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaPublicacion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaPublicacion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaPublicacion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     case (byte)EnumPreInstruccionTipoPropuesta.DevoluciónDefinitiva:
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     default:
@@ -220,8 +228,8 @@ namespace Sipros.Controllers
                         var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuesta.PropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
                         if (preInstruccionPropuestaDevolucion != null) // Existe registro.
                         {
-                            ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            ViewBag.Encabezado = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            ViewBag.Parrafo = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                         }
                         break;
                     default:
@@ -619,8 +627,8 @@ namespace Sipros.Controllers
                             var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
                             var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
                             var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
-                            var encabezadoDocumento = ObtenerEncabezadoPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            var parrafoDocumento = ObtenerParrafoPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                            var encabezadoDocumento = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                            var parrafoDocumento = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
                             var motivoDevolucion = parrafoDocumento.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(); // Se obtiene el motivo de la devolución.
                             var listadoPreInstruccionId = relPropuestaPreInstruccionRepository.ObtenerListadoPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene el listado de pre-instruccciones asociadas a la propuesta.
                             var procesoFiscalizacion = preInstruccionRepository.ListadoProcesoFiscalizacionUnidadFiscalizable(listadoPreInstruccionId); // Se obtiene un listado de procesos de fiscalización asociadas a las pre-instrucciones.
@@ -1641,7 +1649,7 @@ namespace Sipros.Controllers
                             }).ToList();
                 }
                 
-                return new List<Antecedente>();
+                return new List<Models.Xml.Antecedente>();
             }
             catch (Exception)
             {
@@ -2500,13 +2508,13 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
         /// </summary>
         /// <param name="encabezadoXml">String que contiene el xml del encabezado de la propuesta masiva de devolución.</param>
         /// <returns></returns>
-        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPropuestaDevolucion(string encabezadoXml)
+        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPreInstruccionPropuestaDevolucion(string encabezadoXml)
         {
             var doc = new XmlDocument();
             try
@@ -2534,7 +2542,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="antecedenteXml">String que contiene el xml de los parrafos de la propuesta masiva de devolución.</param>
         /// <returns></returns>
-        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPropuestaDevolucion(string antecedenteXml)
+        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPreInstruccionPropuestaDevolucion(string antecedenteXml)
         {
             var doc = new XmlDocument();
             try
@@ -2553,6 +2561,610 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+        #endregion
+
+        #region MetodosDevolucion
+        [AnonimoSma]
+        public PartialViewResult _PropuestaMasiva(int id)
+        {
+            try
+            {
+                var cargosSancion = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                var listadoRemitentes = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, cargosSancion);
+
+                var cargosFiscalizacion = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+                var listadoDestinatarios = ObtenerOrganigramaPorElementoYCargo((int)EnumOrganigramaElemento.DivisiónFiscalización, cargosFiscalizacion);
+
+                var listadoSistemaDestino = new List<SelectListItem>
+                {
+                    new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ", Selected = true},
+                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "FCL"}
+                };
+
+                ViewBag.PreInstruccionId = id;
+                ViewBag.PropuestaOrigen = (int)EnumPropuestaOrigen.PreInstruccion;
+                ViewBag.PropuestaTipo = (int)EnumPropuestaTipo.PropuestaDerivacion;
+
+                ViewBag.ddlSistemaDestino = listadoSistemaDestino;
+                ViewBag.ddlDestinatario = new MultiSelectList(listadoDestinatarios, "Value", "Text", "Group.Name");
+                ViewBag.ddlRemitente = new MultiSelectList(listadoRemitentes, "Value", "Text");
+
+                ViewBag.SistemaId = Functions.ObtenerSistemaId();
+                ViewBag.SistemaDefectoId = (int) EnumSistema.Sisfa;
+
+                return PartialView();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
+
+        [HttpPost, ValidateInput(false), AnonimoSma]
+        public async Task<JsonResult> PropuestaMasiva(FormCollection formCollection)
+        {
+            try
+            {
+                var preInstruccionId = await GenerarPropuestaDevolucion(formCollection);
+                return Json(preInstruccionId, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+		
+        [AnonimoSma]
+        public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+
+                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
+
+                ViewBag.TextoPorDefecto = textoPorDefecto;
+                ViewBag.Encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
+                ViewBag.Parrafo = ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
+                ViewBag.Motivo = ObtenerMotivoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoXml);
+
+                return PartialView(propuesta);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return PartialView("Error");
+            }
+        }
+		
+		/// <summary>
+        /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
+        /// </summary>
+        /// <param name="elementoId"></param>
+        /// <param name="cargos"></param>
+        /// <returns></returns>
+        private List<SelectListItem> ObtenerOrganigramaPorElementoYCargo(int elementoId, List<int> cargos)
+        {
+            var listadoCargos = new List<SelectListItem>();
+
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
+
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+
+            return listadoCargos;
+        }
+
+        [AnonimoSma, HttpPost]
+        public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
+        {
+            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
+            var cargos = new List<int>();
+            switch (sistemaId)
+            {
+                case (int)EnumSistema.Sisfa:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
+                    break;
+                case (int)EnumSistema.Sif:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
+                    break;
+                case (int)EnumSistema.Sipros:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                    break;
+                default:
+                    break;
+            }
+
+            var listadoCargos = new List<SelectListItem>();
+
+            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
+
+            foreach (var organigrama in elementosFiltrados)
+            {
+                listadoCargos.Add(new SelectListItem()
+                {
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Text = organigrama.NombreCompleto2,
+                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                });
+
+                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
+                {
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
+                }
+            }
+            var data = new { Success = "True", listadoCargos };
+            return Json(data, JsonRequestBehavior.AllowGet);
+
+        }
+
+        /// <summary>
+        /// Método que se encarga de realizar una propuesta de devolución de procesos de fiscalización.
+        /// </summary>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        private async Task<int> GenerarPropuestaDevolucion(FormCollection formCollection)
+        {
+            IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
+
+            var sistemaId = Functions.ObtenerSistemaId();
+            var sistemaDestinoId = formCollection["ddlSistemaDestino"] == string.Empty ? 0 : Convert.ToInt32(formCollection["ddlSistemaDestino"]);
+            var sistemaDestinoText = string.Empty;
+            if (sistemaDestinoId == (int) EnumSistema.Sisfa) {
+                sistemaDestinoText = "DFZ";
+            }
+            else if (sistemaDestinoId == (int) EnumSistema.Sif) {
+                sistemaDestinoText = "FCL";
+            }
+
+            var tipoPublicacionId = int.Parse(formCollection["hdnTipoPublicacionId"]);
+            var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
+
+            var preInstruccionId = int.Parse(formCollection["hdnPreInstruccionId"]);
+            var propuestaOrigen = int.Parse(formCollection["hdnPropuestaOrigenId"]);
+            var propuestaTipo = int.Parse(formCollection["hdnPropuestaTipoId"]);
+
+            var materia = formCollection["hdnMateriaDevolucion"].Trim();
+            var antecedente = formCollection["hdnAntecedenteDevolucion"].Trim();
+            var parrafos = formCollection["hdnContenidoParrafos"].Trim();
+
+            var motivoDevolucion = formCollection["ddlMotivoDevolucion"].ToString().Split(',').Select(int.Parse).ToList();
+            var propuestaDetalle = formCollection["txtPropuestaDetalle"].Trim();
+            var motivoDerivacion = formCollection["txtMotivoDerivacion"].Trim();
+
+            var encabezadoXml = new EncabezadoMemorandum();
+            var parrafosXml = new ParrafoMemorandumCollection();
+            var motivosXml = new MotivoMemorandumCollection();
+
+            var destinatarioElementoId = ObtenerElementoSegunSistemaId(sistemaDestinoId);
+
+            var destinatario = ObtenerPersonaMemorandum(destinatarioElementoId, formCollection["hdnDestinatario"].Trim());
+            var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim());
+
+            var motivosDevolucion = await rMotivoDevolucion.GetMotivoDevolucionBySistemaId(sistemaId, sistemaDestinoId, tipoPublicacionId);
+            var motivos = motivosDevolucion.Where(md => motivoDevolucion.Contains(md.DevolucionMotivoId)).Select(md=>md.GlosaDevolucionMotivo).ToList() ?? new List<string>();
+
+            GenerarXmlEncabezadoMemorandum(encabezadoXml, materia, antecedente, destinatario, remitente);
+            GenerarXmlParrafoMemorandum(parrafosXml, parrafos);
+            GenerarXmlMotivoMemorandum(motivosXml, motivos);
+
+            var propuesta = IngresarPropuesta(propuestaDetalle, propuestaOrigen, propuestaTipo);
+            IngresarMotivoDevolucion(propuesta.PropuestaId, motivoDevolucion);
+            IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml);
+            IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, preInstruccionId, true);
+
+            var preInstruccionResumenCompleto = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+            var antecedentes = preInstruccionResumenCompleto.Antecedentes;
+            foreach (var item in antecedentes.Where(a => a.Tipo == sistemaDestinoText).Select(a => a.AntecedenteId).ToList())
+                IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
+
+            EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
+
+            return preInstruccionId;
+        }
+
+        /// <summary>
+        /// Función que genera un objeto PersonaMemorandum con información del titular o subrogante de una división determinada.
+        /// </summary>
+        /// <param name="elementoId">Identificador elemento del organigrama.</param>
+        /// <param name="idPersona">Identificador de la persona</param>
+        /// <returns></returns>
+        private PersonaMemorandum ObtenerPersonaMemorandum(int elementoId, string idPersona)
+        {
+            var personaMemorandum = new PersonaMemorandum();
+
+            int personaId;
+            if (int.TryParse(idPersona, out personaId))
+            {
+                var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
+                var elementosFiltrados = elementos.Where(e => e.PersonaId == personaId || e.SubrogantePersonaId == personaId).ToList();
+
+                foreach (var funcionario in elementosFiltrados)
+                {
+                    if (funcionario.PersonaId == personaId)
+                    {
+                        personaMemorandum.Nombre = funcionario.NombreCompleto2.ToUpper();
+                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper();
+                        personaMemorandum.PersonaId = funcionario.PersonaId;
+                    }
+                    else if (funcionario.SubrogantePersonaId == personaId)
+                    {
+                        personaMemorandum.Nombre = funcionario.SubroganteNombreCompleto2.ToUpper();
+                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper() + " (S)";
+                        personaMemorandum.PersonaId = funcionario.PersonaId;
+                    }
+                }
+            }
+
+            return personaMemorandum;
+        }
+
+        /// <summary>
+        /// Método que genera un xml con el encabezado de un memorándum.
+        /// </summary>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="materiaMemoranum">Materia del memorándum.</param>
+        /// <param name="antecedenteMemorandum">Antecedente del memorándum</param>
+        /// <param name="destinatarioMemorandum">Objeto PersonaMemorandum.</param>
+        /// <param name="remitenteDestinatario">Objeto PersonaMemorandum.</param>
+        private void GenerarXmlEncabezadoMemorandum(EncabezadoMemorandum encabezadoMemorandum, string materiaMemoranum, string antecedenteMemorandum, PersonaMemorandum destinatarioMemorandum, PersonaMemorandum remitenteDestinatario)
+        {
+            try
+            {
+                encabezadoMemorandum.Destinatario = destinatarioMemorandum.Nombre;
+                encabezadoMemorandum.CargoDestinatario = destinatarioMemorandum.Cargo;
+                SmaUsuario usuarioDestinatario = AutenticacionSma.SmaSeguridad.ObtenerUsuarioPorPersonaId(destinatarioMemorandum.PersonaId);
+                if (usuarioDestinatario != null)
+                {
+                    encabezadoMemorandum.DestinatarioId = usuarioDestinatario.UsuarioId;
+                }
+                else
+                {
+                    throw new Exception("Destinatario no encontrado.");
+                }
+
+                encabezadoMemorandum.Remitente = remitenteDestinatario.Nombre;
+                encabezadoMemorandum.CargoRemitente = remitenteDestinatario.Cargo;
+                SmaUsuario usuarioRemitente = AutenticacionSma.SmaSeguridad.ObtenerUsuarioPorPersonaId(remitenteDestinatario.PersonaId);
+                if (usuarioRemitente != null)
+                {
+                    encabezadoMemorandum.RemitenteId = usuarioRemitente.UsuarioId;
+                }
+                else
+                {
+                    throw new Exception("Remintente no encontrado.");
+                }
+                encabezadoMemorandum.Materia = materiaMemoranum;
+                encabezadoMemorandum.Antecedente = antecedenteMemorandum;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con los parrafos del memorándum.
+        /// </summary>
+        /// <param name="parrafoMemorandumCollection">Colección que contiene los parrafos del documento de memorándum.</param>
+        /// <param name="parrafos">Contiene todos los valores enviados por el formulario</param>
+        private void GenerarXmlParrafoMemorandum(ParrafoMemorandumCollection parrafoMemorandumCollection, string parrafos)
+        {
+            var i = 1;
+            var parrafoSplit = parrafos.Split('|');
+
+            foreach (var parrafo in parrafoSplit)
+            {
+                var isHtml = parrafo.Contains("<li>") || parrafo.Contains("<table");
+                var text = parrafo.Trim();
+                if (isHtml)
+                {
+                    text = text.Replace('"', '\'');
+                }
+
+                var parrafoMemorandum = new ParrafoMemorandum
+                {
+                    Numero = i.ToString(),
+                    Texto = text,
+                    Tipo = isHtml ? "H" : "P"
+                };
+
+                parrafoMemorandumCollection.Add(parrafoMemorandum);
+
+                i++;
+            }
+        }
+
+        /// <summary>
+        /// Método que genera un xml con los motivos de devolución del memorándum.
+        /// </summary>
+        /// <param name="motivosXml">Colección que contiene los motivos del documento de memorándum.</param>
+        /// <param name="motivos">Contiene todos los valores enviados por el formulario</param>
+        private void GenerarXmlMotivoMemorandum(MotivoMemorandumCollection motivoMemorandumCollection, List<string> motivos)
+        {
+            foreach (var motivo in motivos)
+            {
+                var motivoMemorandum = new MotivoMemorandum
+                {
+                    Texto = motivo.Trim()
+                };
+
+                motivoMemorandumCollection.Add(motivoMemorandum);
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla Propuesta.
+        /// </summary>
+        /// <param name="propuestaDetalle"></param>
+        /// <param name="propuestaOrigen"></param>
+        /// <param name="propuestaTipo"></param>
+        /// <returns></returns>
+        private PropuestaDto IngresarPropuesta(string propuestaDetalle, int propuestaOrigen, int propuestaTipo)
+        {
+            IPropuesta rPropuesta = new RPropuesta();
+
+            var propuesta = new PropuestaDto
+            {
+                PropuestaTipoId = propuestaTipo,
+                PropuestaOrigenId = propuestaOrigen,
+                FechaRegistro = DateTime.Now,
+                PropuestaDetalle = propuestaDetalle,
+                ResponsableUsuarioId = SmaSeguridad.UserId,
+                //FechaResolucion = DateTime.Now,
+                //DetalleResolucion = string.Empty,
+                //ResolucionUsuarioId = SmaSeguridad.UserId,
+                //Resolucion = true,
+                EstadoRegistroId = true
+            };
+
+            propuesta = rPropuesta.Add(propuesta);
+
+            return propuesta;
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaMotivo.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="motivosDevolucion">Motivo de devolución de la propuesta</param>
+        private void IngresarMotivoDevolucion(int propuestaId, List<int> motivosDevolucion)
+        {
+            IPropuestaMotivo rPropuestaMotivo = new RPropuestaMotivo();
+
+            foreach (var devolucionMotivoId in motivosDevolucion)
+            {
+                var propuestaMotivo = new PropuestaMotivoDto
+                {
+                    PropuestaId = propuestaId,
+                    DevolucionMotivoId = devolucionMotivoId,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistroId = true,
+                    UsuarioId = SmaSeguridad.UserId
+                };
+
+                rPropuestaMotivo.Add(propuestaMotivo);
+            }
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaDerivacion.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="motivoDerivacion">Motivo de la derivación de la propuesta.</param>
+        /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
+        /// <param name="parrafoMemorandumCollection">Objeto ParrafoMemorandumCollection.</param>
+        private void IngresarPropuestaDerivacion(int propuestaId, string motivoDerivacion, EncabezadoMemorandum encabezadoMemorandum, ParrafoMemorandumCollection parrafoMemorandumCollection, MotivoMemorandumCollection motivoMemorandumCollection)
+        {
+            IPropuestaDerivacion rPropuestaDerivacion = new RPropuestaDerivacion();
+
+            var propuestaDerivacion = new PropuestaDerivacionDto
+            {
+                PropuestaId = propuestaId,
+                MotivoDerivacion = motivoDerivacion,
+                EncabezadoXml = encabezadoMemorandum.GetXml().InnerXml,
+                ParrafoXml = parrafoMemorandumCollection.GetXml().InnerXml,
+                MotivoXml = motivoMemorandumCollection.GetXml().InnerXml,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+
+            rPropuestaDerivacion.Add(propuestaDerivacion);
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaAntecedente.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="antecedenteTipoId">Identificador del tipo de antecedente</param>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <param name="origen">Origen de la propuesta</param>
+        private void IngresarPropuestaAntecedente(int propuestaId, int antecedenteTipoId, int antecedenteId, bool origen = false)
+        {
+            IPropuestaAntecedente rPropuestaAntecedente = new RPropuestaAntecedente();
+
+            var propuestaAntecedente = new PropuestaAntecedenteDto()
+            {
+                PropuestaId = propuestaId,
+                AntecedenteTipoId = antecedenteTipoId,
+                AntecedenteId = antecedenteId,
+                Origen = origen,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+
+            rPropuestaAntecedente.Add(propuestaAntecedente);
+        }
+
+        /// <summary>
+        /// Función que retorna el encabezado del memorandum de la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="encabezadoXml">String que contiene el xml del encabezado de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public Models.Xml.EncabezadoMemorandum ObtenerEncabezadoPropuestaDevolucion(string encabezadoXml)
+        {
+            if (!string.IsNullOrEmpty(encabezadoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(encabezadoXml);
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("EncabezadoMemorandum")
+                        select
+                            new Models.Xml.EncabezadoMemorandum
+                            {
+                                Destinatario = Functions.GetValorString(Xml.GetValorElemento(x, "Destinatario")),
+                                DestinatarioId = (int) Functions.GetValorInt(Xml.GetValorElemento(x, "DestinatarioId")),
+                                CargoDestinatario = Functions.GetValorString(Xml.GetValorElemento(x, "CargoDestinatario")),
+                                Remitente = Functions.GetValorString(Xml.GetValorElemento(x, "Remitente")),
+                                RemitenteId = (int)Functions.GetValorInt(Xml.GetValorElemento(x, "RemitenteId")),
+                                CargoRemitente = Functions.GetValorString(Xml.GetValorElemento(x, "CargoRemitente")),
+                                Materia = Functions.GetValorString(Xml.GetValorElemento(x, "Materia")),
+                                Antecedente = Functions.GetValorString(Xml.GetValorElemento(x, "Antecedente")),
+                            }).SingleOrDefault();
+            }
+
+            return new EncabezadoMemorandum();
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de los parrafos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="parrafoXml">String que contiene el xml de los parrafos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.ParrafoMemorandum> ObtenerParrafoPropuestaDevolucion(string parrafoXml)
+        {
+            if (!string.IsNullOrEmpty(parrafoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(parrafoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("ParrafoMemorandumCollection").Elements("ParrafoMemorandum")
+                        select
+                            new Models.Xml.ParrafoMemorandum
+                            {
+                                Tipo = Functions.GetValorString(Xml.GetValorElemento(x, "Tipo")), // Se obtiene el tipo de de parrafo.
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del parrafo.
+                                Numero = Functions.GetValorString(Xml.GetValorElemento(x, "Numero")), // Se obtiene el número del parrafo.
+                            }).ToList();
+            }
+            else
+            {
+                return new List<ParrafoMemorandum>();
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna un listado de los motivos asociados a la propuesta masiva de devolución.
+        /// </summary>
+        /// <param name="motivoXml">String que contiene el xml de los motivos de la propuesta masiva de devolución.</param>
+        /// <returns></returns>
+        public static IList<Models.Xml.MotivoMemorandum> ObtenerMotivoPropuestaDevolucion(string motivoXml)
+        {
+            if (!string.IsNullOrEmpty(motivoXml))
+            {
+                var doc = new XmlDocument();
+
+                doc.LoadXml(motivoXml); // Se lee el xml de los parrafos de la propuesta masiva de devolución.
+                return (from x in XDocument.Parse(doc.OuterXml).Elements("MotivoMemorandumCollection").Elements("MotivoMemorandum")
+                        select
+                            new Models.Xml.MotivoMemorandum
+                            {
+                                Texto = Functions.GetValorString(Xml.GetValorElemento(x, "Texto")), // Se obtiene el texto del motivo.
+                            }).ToList();
+            }
+            else
+            {
+                return new List<MotivoMemorandum>();
+            }
+        }
+
+        /// <summary>
+        /// Función que permite enviar un correo a jefatura por una nueva propuesta generada
+        /// </summary>
+        /// <param name="propuestaId"></param>
+        private void EnviarCorreoElectronicoNuevaPropuesta(int propuestaId)
+        {
+            const string subject = "Propuesta de Devolución Masiva - SIPROS";
+            var sb = new StringBuilder();
+
+            IPropuesta rPropuesta = new RPropuesta();
+            IEliminar eliminarRepository = new REliminar();
+
+            var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
+            var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(a => !a.Origen && a.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(a => a.AntecedenteId).FirstOrDefault();
+            var procesoFiscalizacion = eliminarRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
+
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+
+            sb.Append("<p>Desde SIPROS ha sido generada un propuesta con la siguiente información:</p>");
+            if (propuesta.PropuestaTipo != null)
+                sb.Append("<p>Tipo de Propuesta: <b>" + propuesta.PropuestaTipo.GlosaPropuestaTipo + "</b></p>");
+            if (procesoFiscalizacion != null)
+                sb.Append("<p>Proceso de Fiscalización: " + procesoFiscalizacion.Expediente + "</p>");
+            sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
+            sb.Append("<p>Detalle Propuesta: <b>" + propuesta.PropuestaDetalle + "</b></p>");
+            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Respuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p>");
+            sb.Append("</td></tr>");
+
+            var to = SmaHelper.ObtenerCorreoJefatura();
+            var cc = string.Empty;
+            var bcc = Functions.ObtenerCorreoDesarrolladorSistema();
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc);
+        }
+
+        private static int ObtenerElementoSegunSistemaId(int sistemaDestinoId)
+        {
+            int destinatarioElementoId = 0;
+            switch (sistemaDestinoId)
+            {
+                case (int)EnumSistema.Sisfa:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    break;
+                case (int)EnumSistema.Sif:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
+                    break;
+                case (int)EnumSistema.Sipros:
+                    destinatarioElementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
+                    break;
+                default:
+                    break;
+            }
+
+            return destinatarioElementoId;
         }
         #endregion
     }

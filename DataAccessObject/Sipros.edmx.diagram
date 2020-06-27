@@ -194,6 +194,17 @@
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion" />
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" />
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaAntecedente" Width="1.5" PointX="5.25" PointY="8.125" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaDerivacion" Width="1.5" PointX="5.25" PointY="4.375" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaMotivo" Width="1.5" PointX="5.25" PointY="1.25" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaOrigen" Width="1.5" PointX="0.75" PointY="2.125" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaTipo" Width="1.5" PointX="0.75" PointY="5.125" />
+        <EntityTypeShape EntityType="SiprosModel.Propuesta" Width="1.5" PointX="3" PointY="2.5" />
+        <AssociationConnector Association="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" />
+        <AssociationConnector Association="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" />
+        <AssociationConnector Association="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA" />
+        <AssociationConnector Association="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE" />
+        <AssociationConnector Association="SiprosModel.FK_PROPUES_REFERENCE_PROPTIPO" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

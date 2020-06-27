@@ -16,7 +16,7 @@
     IList<PreInstruccionAccion> listadoCorreccionTemprana = ViewBag.CorreccionTemprana;
     IList<DevolucionDefinitiva> listadoDevolucionDefinitiva = ViewBag.DevolucionDefinitiva;
     IList<DevolucionDefinitiva> listadoPublicacionSnifa = ViewBag.PublicacionSnifa;
-    IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
+    IList<PreInstruccionPropuesta> historialPropuestas = ViewBag.HistorialPropuestas;
     IList<SPS_PreInstruccionDevolucion_ResultDto> listadoDevolucion = ViewBag.DevolucionProcesoFiscalizacion;
     var cantidadDevolucion = ObtenerCantidadDevoluciones(listadoDevolucion);
     var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count + listadoPublicacionSnifa.Count;
@@ -43,7 +43,7 @@
         if (ObtenerEstadosDisponibles().Contains(Model.Estado.EstadoId)) // Estados validos de pre-instrucción.
         {
             tamaño++;
-            switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
+             switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
             {
                 case (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos:
                     tamaño += 2;
@@ -117,13 +117,13 @@
                     <div class="panel-body sin-padding">
                         <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                         <h4><i class="fa fa-calendar"></i> <b>Fecha Último Estado:</b> @Model.PreInstruccion.FechaRegistro.ToShortDateString()</h4>
-                        @if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && Model.Estado.EstadoId != (byte) EnumPreInstruccionEstado.PerteneceSancionatorio)
+                        @if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio)
                         {
                             <h4><i class="fa fa-flag"></i> <b>Expediente:</b> <span title="Rol Reservado">@ViewBag.ReservaRol</span></h4>
                         }
-                        @if (Model.Estado.EstadoId == (byte) EnumPreInstruccionEstado.PerteneceSancionatorio)
+                        @if (Model.Estado.EstadoId == (byte)EnumPreInstruccionEstado.PerteneceSancionatorio)
                         {
-                            <h4><i class="fa fa-thumb-tack"></i> <b>Expediente:</b> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", "ProcesoSancion", new {id = Model.ProcesoSancion.ProcesoSancionId}, null)</h4>
+                            <h4><i class="fa fa-thumb-tack"></i> <b>Expediente:</b> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", "ProcesoSancion", new { id = Model.ProcesoSancion.ProcesoSancionId }, null)</h4>
                         }
                         @if (Model.Encargado != null)
                         {
@@ -166,7 +166,7 @@
                                                 @foreach (Persona item in Model.Personas)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Rut
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut
                                                     </li>
                                                 }
                                             </ul>
@@ -187,7 +187,7 @@
                                     else
                                     {
                                         <div style="text-align: center;">
-                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
                                     }
                                 </div>
@@ -205,7 +205,7 @@
                                     else
                                     {
                                         <div style="text-align: center;">
-                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
                                     }
                                 </div>
@@ -220,7 +220,7 @@
                                                 foreach (var item in Model.UnidadesFiscalizables)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Ubicacion
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
                                                     </li>
                                                 }
                                             }
@@ -234,7 +234,7 @@
                                                 @foreach (Persona item in Model.Personas)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />
                                                         <i class="fa fa-info second"></i> @item.Rut
                                                     </li>
                                                 }
@@ -267,10 +267,16 @@
                             {
                                 <div class="col-md-@mdTamaño">
                                     <i class="fa fa-users"></i> @Html.ActionLink("Asociar Titular(es)", "AsociarTitular", new { id = Model.PreInstruccion.PreInstruccionId })
-                                </div>
+                                </div>                               
+                                
                                 <div class="col-md-@mdTamaño">
                                     <i class="fa fa-clone"></i> @Html.ActionLink("Generar Propuesta", "GenerarPropuesta", new { id = Model.PreInstruccion.PreInstruccionId })
                                 </div>
+
+                                <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
+                                    <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Devolución</a>
+                                </div>
+
                                 switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
                                 {
                                     case (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos:
@@ -384,30 +390,30 @@
                                                 <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Expediente</th>
-                                                        <th>Nombre</th>
-                                                        <th>Fecha Ingreso</th>
-                                                        <th>Estado Denuncia</th>
-                                                        <th>Detalle</th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Nombre</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Denuncia</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
-                                                    {
-                                                        <tr>
-                                                            <td data-label="#">@contadorDenuncia</td>
-                                                            <td data-label="Expediente">@item.Expediente</td>
-                                                            <td data-label="Nombre">@item.Nombre</td>
-                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                            <td data-label="Estado Denuncia">@item.Estado</td>
-                                                            <td data-label="Link">
-                                                                <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                            </td>
-                                                        </tr>
-                                                        contadorDenuncia++;
-                                                    }
+                                                        @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorDenuncia</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Nombre">@item.Nombre</td>
+                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Estado Denuncia">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorDenuncia++;
+                                                        }
                                                     </tbody>
                                                 </table>
                                             </fieldset>
@@ -418,42 +424,42 @@
                                                 <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@Model.Antecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Expediente</th>
-                                                        <th>Fecha Ingreso</th>
-                                                        <th>Estado Fiscalización</th>
-                                                        <th>Detalle</th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalización</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
-                                                    {
-                                                        <tr>
-                                                            <td data-label="#">@contadorFiscalizacion</td>
-                                                            <td data-label="Expediente">
-                                                                @if (item.Expediente.Contains(","))
-                                                                {
-                                                                    <ul class="sin-orden">
-                                                                        @foreach (var expediente in item.Expediente.Split(','))
-                                                                        {
-                                                                            <li>@expediente.Trim()</li>
-                                                                        }
-                                                                    </ul>
-                                                                }
-                                                                else
-                                                                {
-                                                                    @item.Expediente
-                                                                }
-                                                            </td>
-                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                            <td data-label="Estado">@item.Estado</td>
-                                                            <td data-label="Link">
-                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                            </td>
-                                                        </tr>
-                                                        contadorFiscalizacion++;
-                                                    }
+                                                        @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorFiscalizacion</td>
+                                                                <td data-label="Expediente">
+                                                                    @if (item.Expediente.Contains(","))
+                                                                    {
+                                                                        <ul class="sin-orden">
+                                                                            @foreach (var expediente in item.Expediente.Split(','))
+                                                                            {
+                                                                                <li>@expediente.Trim()</li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @item.Expediente
+                                                                    }
+                                                                </td>
+                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Estado">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorFiscalizacion++;
+                                                        }
                                                     </tbody>
                                                 </table>
                                             </fieldset>
@@ -464,28 +470,28 @@
                                                 <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@Model.Antecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Expediente</th>
-                                                        <th>Fecha Ingreso</th>
-                                                        <th>Estado Fiscalía</th>
-                                                        <th>Detalle</th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalía</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("MP")))
-                                                    {
-                                                        <tr>
-                                                            <td data-label="#">@contadorMedida</td>
-                                                            <td data-label="Expediente">@item.Expediente</td>
-                                                            <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                            <td data-label="Estado Fiscalía">@item.Estado</td>
-                                                            <td data-label="Link">
-                                                                <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                            </td>
-                                                        </tr>
-                                                        contadorMedida++;
-                                                    }
+                                                        @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("MP")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorMedida</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Estado Fiscalía">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorMedida++;
+                                                        }
                                                     </tbody>
                                                 </table>
                                             </fieldset>
@@ -515,7 +521,7 @@
                                                                 <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
                                                                 <td data-label="Estado">@item.Estado</td>
                                                                 <td data-label="Detalle">
-                                                                     <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                    <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
                                                             contadorReporte++;
@@ -727,7 +733,7 @@
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Tipo">
                                                                 <ul class="fa-ul">
-                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    @foreach (var subtipo in item.Subtipo)
                                                                     {
                                                                         <li>
                                                                             <i class="fa-li fa fa-angle-right"></i> @subtipo
@@ -768,7 +774,7 @@
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Tipo">
                                                                 <ul class="fa-ul">
-                                                                    @foreach(var subtipo in item.Subtipo)
+                                                                    @foreach (var subtipo in item.Subtipo)
                                                                     {
                                                                         <li>
                                                                             <i class="fa-li fa fa-angle-right"></i> @subtipo
@@ -1183,7 +1189,7 @@
                             @Html.TextArea("observacion", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar Motivo" })
                         </div>
                     </div>
-                    
+
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> No</button>
@@ -1214,7 +1220,10 @@
     </div>
 </div>
 
+@{ Html.RenderAction("_PropuestaMasiva", "Propuesta", new { id = Model.PreInstruccion.PreInstruccionId }); }
+
 <script type="text/javascript">
+
     $(document).ready(function () {
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
         @if (Model.UnidadesFiscalizables.Any())

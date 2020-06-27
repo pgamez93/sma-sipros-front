@@ -5,6 +5,6 @@ namespace Sipros.Models.Enum
     {
         Sisfa = 2,
         Sipros = 3,
-        Sif = 9
+        Sif = 9,
     }
 }
