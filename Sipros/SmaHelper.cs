@@ -1009,7 +1009,7 @@ namespace Sipros
             }
             catch (Exception ex)
             {
-                throw;
+                throw ex;
             }
         }
 
@@ -1035,7 +1035,7 @@ namespace Sipros
             }
             catch (Exception e)
             {
-                throw;
+                throw e;
             }
         }
         #endregion

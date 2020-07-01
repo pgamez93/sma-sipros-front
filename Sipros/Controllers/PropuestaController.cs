@@ -3174,7 +3174,7 @@ namespace Sipros.Controllers
         #region SIPROS-131
 
         [HttpPost, AnonimoSma]
-        public async Task<JsonResult> RespuestaMasiva(List<int> propuestaAprobada, List<int> propuestaRechazada)
+        public async Task<JsonResult> RespuestaMasivaN(List<int> propuestaAprobada, List<int> propuestaRechazada)
         {
             try
             {
@@ -3240,8 +3240,8 @@ namespace Sipros.Controllers
 
                         rPropuesta.Update(propuestaDto);
 
-                        var actividadAdministrativaId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
-                        await rPropuesta.SumarNumeroMemorandum(DateTime.Now.Year, actividadAdministrativaId, (int)EnumMemorandumOrigen.ActividadAdministrativa, usuarioId);
+                        //var actividadAdministrativaId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
+                        //await rPropuesta.SumarNumeroMemorandum(DateTime.Now.Year, actividadAdministrativaId, (int)EnumMemorandumOrigen.ActividadAdministrativa, usuarioId);
                     }
 
                     aprobaciones.Add(enviarPropuesta);

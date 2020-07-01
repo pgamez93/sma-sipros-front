@@ -283,7 +283,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="pendientes" class="tab-pane fade in active">
+                                <div id="pendientes" class="tab-pane fade in">
 
                                     @if (propuestasPendientes.Any())
                                     {
@@ -375,7 +375,7 @@
         var urlRespuestaMasiva = '@Url.Action("RespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAntecedente = '@Url.Action("AntecedenteRespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAgrupacion = '@Url.Action("AgrupacionRespuestaMasiva", "Propuesta")';
-      /*  $('#btnResponderAccion').click(function () {
+        $('#btnResponderAccion').click(function () {
             var aprobar = [], rechazar = [];
             $("#tblPreInstruccion tbody tr").each(function (i, row) {
                 var radioAprobar = $(row).find('td').eq(6).find("input[type='radio']");
@@ -410,33 +410,7 @@
                     }
                 });
             }
-        }); */
-
-
-        $('#btnResponderAccion').click(function () {
-
-            var aprobar = [], rechazar = [];
-            $("#tblPendientes tbody tr").each(function (i, row) {
-
-                var radioAprobar = $(row).find('td').eq(7).find("input[type='radio']");
-                var radioRechazar = $(row).find('td').eq(8).find("input[type='radio']");
-
-                if (radioAprobar.is(':checked')) {
-                    aprobar.push(radioAprobar.val());
-                }
-                if (radioRechazar.is(':checked')) {
-                    rechazar.push(radioRechazar.val());
-                }
-            });
-
-            if (aprobar.length === 0 && rechazar.length === 0) {
-                mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
-            } else {
-                modalGeneric('Confirmación', '¿Está segura/o que desea responder masivamente?', '', "aprobarRechazarMasivamente()");
-            }
         });
-
-
         $('#btnResponderAntecedente').click(function () {
             var aprobar = [], rechazar = [];
             $("#tblPreInstruccionAntecedente tbody tr").each(function (i, row) {
@@ -510,4 +484,75 @@
             }
         });
     });
+
+    /***************************************************************************************************/
+    /*************************************** nueva logica propuestas ***********************************/
+    /***************************************************************************************************/
+    $(document).ready(function () {
+
+        $('#btnResponderPropuestas').click(function () {
+
+            var aprobar = [], rechazar = [];
+            $("#tblPendientes tbody tr").each(function (i, row) {
+
+                var radioAprobar = $(row).find('td').eq(7).find("input[type='radio']");
+                var radioRechazar = $(row).find('td').eq(8).find("input[type='radio']");
+
+                if (radioAprobar.is(':checked')) {
+                    aprobar.push(radioAprobar.val());
+                }
+                if (radioRechazar.is(':checked')) {
+                    rechazar.push(radioRechazar.val());
+                }
+            });
+
+            if (aprobar.length === 0 && rechazar.length === 0) {
+                mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
+            } else {
+                modalGeneric('Confirmación', '¿Está segura/o que desea responder masivamente?', '', "aprobarRechazarMasivamente()");
+            }
+        });
+    });
+
+    function aprobarRechazarMasivamente() {
+        var urlRespuestaMasiva = '@Url.Action("RespuestaMasivaN", "Propuesta")';
+
+        var aprobar = [], rechazar = [];
+        $("#tblPendientes tbody tr").each(function (i, row) {
+
+            var radioAprobar = $(row).find('td').eq(7).find("input[type='radio']");
+            var radioRechazar = $(row).find('td').eq(8).find("input[type='radio']");
+
+            if (radioAprobar.is(':checked')) {
+                aprobar.push(radioAprobar.val());
+            }
+            if (radioRechazar.is(':checked')) {
+                rechazar.push(radioRechazar.val());
+            }
+        });
+
+        $.ajax({
+            type: 'POST',
+            url: urlRespuestaMasiva,
+            data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar }),
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (data.Success == "True") {
+                    location.reload();
+                } else {
+                    mostrarVentanaError(data.Mensaje);
+                }
+            },
+            beforeSend: function () {
+                $('.js-loading-bar').modal('show');
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
 </script>

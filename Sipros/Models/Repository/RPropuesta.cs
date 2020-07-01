@@ -91,7 +91,7 @@ namespace Sipros.Models.Repository
         {
             var url = Functions.ObtenerValorAppSettings("DerivacionMemorandum");
 
-            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
+            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
             var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
 
             var motivosDerivacionId = propuesta.PropuestaMotivo.Select(propuestaMotivo => propuestaMotivo.DevolucionMotivoId).ToList();
@@ -115,7 +115,7 @@ namespace Sipros.Models.Repository
 
             dynamic derivacion = new
             {
-                SistemaIdOrigen = EnumSistemaSma.Sif,
+                SistemaIdOrigen = EnumSistemaSma.Sipros,
                 SistemaIdDestino = EnumSistemaSma.Sisfa,
                 TipoDerivacion = propuesta.PropuestaTipoId,
                 MotivoDerivacion = propuesta.PropuestaDerivacion?[0].MotivoDerivacion,
@@ -125,7 +125,7 @@ namespace Sipros.Models.Repository
                 AntecedenteOrigen = new
                 {
                     AntecedenteId = origenAntecedenteId,
-                    TipoAntecedenteId = EnumAntecedenteTipo.ActividadAdministrativa,
+                    TipoAntecedenteId = EnumAntecedenteTipo.PreInstruccion,
                 },
                 AntecedenteDestino = new
                 {
