@@ -1,0 +1,244 @@
+﻿@using AutenticacionSma.Models.ViewModel
+@{
+    ViewBag.Title = "Respuesta de Propuesta";
+    DataTransferObject.Model.Propuesta propuesta = ViewBag.Propuesta;
+    int preInstruccionId = ViewBag.PreInstruccionId;
+    SmaUsuario usuario = ViewBag.Usuario;
+}
+<style type="text/css">
+    .color-rojo {
+        color: #ff0000;
+        font-weight: bold;
+    }
+
+    .parrafo-documento {
+        margin-top: 15px;
+        text-indent: 5em;
+        text-align: justify;
+    }
+</style>
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <form class="form-horizontal" id="frmRespuestaPropuesta">
+
+                                @Html.Hidden("hdnPropuesta", propuesta.PropuestaId)
+                                @Html.Hidden("hdnActividadAdministrativaId", preInstruccionId)
+
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Responsable</b>
+                                    <div class="col-sm-8">
+                                        @(usuario.NombreCompleto ?? string.Empty)
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Fecha</b>
+                                    <div class="col-sm-8">
+                                        @propuesta.FechaRegistro.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Propuesta a Jefatura</b>
+                                    <div class="col-sm-8">
+                                        @propuesta.PropuestaDetalle
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Motivo de Devolución</b>
+                                    <div class="col-sm-8">
+                                        @(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoDerivacion ?? string.Empty)
+                                    </div>
+                                </div>
+                                @if (propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml != null && propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml != null)
+                                {
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Documento</b>
+                                        <div class="col-sm-8">
+                                            <a data-toggle="modal" data-target="#modalDocumentoDevolucion"><i class="fa fa-file-pdf-o"></i> Previsualizar Documento</a>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group">
+                                    @Html.Label("rdoResolucion", "Resolución", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-2">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoResolucion" type="radio" value="1">Aprobar
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoResolucion" type="radio" value="0">Rechazar
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtDetalle", "Detalle Resolución", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", placeholder = "Ingresar datos", onkeypress = "return vletrasnumeros(event)", maxlength = 2500 })
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-default pull-right" id="derivarMemo">Enviar Respuesta</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml != null && propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml != null)
+{
+    <div class="modal fade" id="modalDocumentoDevolucion" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+        <div class="modal-dialog" style="width: 50%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Previsualización del Documento</h4>
+                </div>
+                <div class="modal-body form-horizontal">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="padding-25">
+                                    <div class="row">
+                                        <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
+                                            <div class="row">
+                                                @{ Html.RenderAction("_DocumentoDevolucion", "Propuesta", new { id = propuesta.PropuestaId }); }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        function validarResolucion() {
+            if (!$("input[name$='rdoResolucion']").is(':checked')) {
+                mostrarVentanaInformacion('Seleccione la resolución de la propuesta.');
+                return false;
+            } else
+                return true;
+        }
+        function validarDetalle() {
+            if ($('#txtDetalle').val().trim().length === 0) {
+                mostrarVentanaInformacion('Detalle Resolución: Campo Obligatorio.');
+                return false;
+            } else if ($('#txtDetalle').val().trim().length < 10) {
+                mostrarVentanaInformacion('Detalle Resolución: Mínimo 10 caracteres.');
+                return false;
+            } else {
+                return true;
+            }
+        }
+        $('.panel-resumen').slideDown();
+        $('#derivarMemo').click(function (e) {
+            if (validarResolucion() && validarDetalle()){
+                $('.js-loading-bar').modal('show');
+                generarMemorandum();
+            } else{
+                e.preventDefault();
+            }
+        });
+
+        function generarMemorandum() {
+
+            abrirCargando();
+
+            var propuestasId = [];
+            propuestasId.push(@propuesta.PropuestaId);
+
+            var detalle = $('#txtDetalle').val();
+
+            var resolucion = $('input[name=rdoResolucion]:checked').val()==1 ? true : false;
+
+            if (resolucion) {
+                $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("AprobacionMasiva", "Propuesta")",
+                    data: JSON.stringify({ 'propuestasId': propuestasId, 'detalle': detalle, 'usuarioId': @usuario.UsuarioId }),
+                    async: true,
+                    global: true,
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function(data) {
+                        if (data) {
+                            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + @preInstruccionId);
+                        } else {
+                            mostrarVentanaError('Error al ejecutar la aprobación de la propuesta');
+                        }
+                    },
+                    beforeSend: function() {
+                        abrirCargando();
+                    },
+                    error: function(xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+            } else {
+                var url = "@Url.Action("Respuesta", "Propuesta")";
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: JSON.stringify({ 'hdnPropuesta': $('#hdnPropuesta').val(), 'hdnActividadAdministrativaId': $('#hdnActividadAdministrativaId').val(), 'rdoResolucion': resolucion , 'txtDetalle' : detalle}),
+                    async: true,
+                    global: true,
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function(data) {
+                        if (data) {
+                            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + @preInstruccionId);
+                        } else {
+                            mostrarVentanaError('Error al ejecutar rechazo de la propuesta');
+                        }
+                    },
+                    beforeSend: function() {
+                        abrirCargando();
+                    },
+                    error: function(xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+            }
+        }
+    });
+
+</script>

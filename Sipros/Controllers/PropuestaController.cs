@@ -381,7 +381,8 @@ namespace Sipros.Controllers
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult RespuestaMasiva(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
+        [AnonimoSma]
+        public JsonResult RespuestaMasivaPreInstruccion(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
         {
             IList<int> usuarioAprobado = new List<int>();
             IList<int> usuarioRechazado = new List<int>();
@@ -3173,10 +3174,9 @@ namespace Sipros.Controllers
         }
         #endregion
 
-        #region SIPROS-131
-
+        #region RespuestaDerivacion
         [HttpPost, AnonimoSma]
-        public async Task<JsonResult> RespuestaMasivaN(List<int> propuestaAprobada, List<int> propuestaRechazada)
+        public async Task<JsonResult> RespuestaMasiva(List<int> propuestaAprobada, List<int> propuestaRechazada)
         {
             try
             {
@@ -3339,6 +3339,62 @@ namespace Sipros.Controllers
             catch (Exception ex)
             {
                 throw ex;
+            }
+        }
+
+        [HttpPost, AnonimoSma]
+        public async Task<JsonResult> Respuesta(int hdnPropuesta, int hdnActividadAdministrativaId, bool rdoResolucion, string txtDetalle)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+
+                var propuestaDto = rPropuesta.GetById(hdnPropuesta);
+
+                propuestaDto.FechaResolucion = DateTime.Now;
+                propuestaDto.DetalleResolucion = txtDetalle;
+                propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                propuestaDto.Resolucion = rdoResolucion;
+
+                rPropuesta.Update(propuestaDto);
+
+                await NotificacionDerivacionRechazo(hdnPropuesta);
+                return Json(hdnActividadAdministrativaId, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public ActionResult Respuesta(int id = 0)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
+                if (propuesta.PropuestaId == 0)
+                {
+                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
+                    return View("Error");
+                }
+                if (propuesta.Resolucion != null)
+                {
+                    TempData["Error"] = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
+                    return View("Error");
+                }
+                var preInstruccionId = propuesta.PropuestaAntecedente.FirstOrDefault(pa => pa.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion)?.AntecedenteId ?? 0;
+                ViewBag.Propuesta = propuesta;
+                ViewBag.PreInstruccionId = preInstruccionId;
+                ViewBag.Usuario = SmaSeguridad.ObtenerUsuario(new List<int>() { propuesta.ResponsableUsuarioId }).FirstOrDefault() ?? new SmaUsuario();
+                return View();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
             }
         }
         #endregion
