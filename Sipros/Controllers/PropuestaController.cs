@@ -200,7 +200,8 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la propuesta de pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult Respuesta(int id = 0)
+        [AnonimoSma]
+        public ActionResult PreInstruccionRespuesta(int id = 0)
         {
             try
             {
@@ -257,7 +258,8 @@ namespace Sipros.Controllers
         /// <param name="txtDetalle">Detalle de la resolución de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Respuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
+        [AnonimoSma]
+        public ActionResult PreInstruccionRespuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
         {
             try
             {
@@ -3139,7 +3141,7 @@ namespace Sipros.Controllers
                 sb.Append("<p>Proceso de Fiscalización: " + procesoFiscalizacion.Expediente + "</p>");
             sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
             sb.Append("<p>Detalle Propuesta: <b>" + propuesta.PropuestaDetalle + "</b></p>");
-            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Respuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
+            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("PreInstruccionRespuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
             sb.Append("<p>Saludos Cordiales, SMA.</p>");
             sb.Append("</td></tr>");
 
