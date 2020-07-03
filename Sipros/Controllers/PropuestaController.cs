@@ -3213,7 +3213,7 @@ namespace Sipros.Controllers
             }
         }
 
-        [HttpPost, ValidateInput(false), AnonimoSma]
+        [HttpPost, ValidateInput(false)]
         public async Task<JsonResult> AprobacionMasiva(List<int> propuestasId, string detalle, int usuarioId)
         {
             try
