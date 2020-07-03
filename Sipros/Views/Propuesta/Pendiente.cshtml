@@ -79,7 +79,7 @@
                                                         @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
-                                                                <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
+                                                                <a href="@Url.Action("PreInstruccionRespuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
                                                             </td>
                                                             <td data-label="Aprobar">
                                                                 <div class="radio">
@@ -152,7 +152,7 @@
                                                         @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
-                                                                <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
+                                                                <a href="@Url.Action("PreInstruccionRespuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
                                                             </td>
                                                             <td data-label="Aprobar">
                                                                 <div class="radio">
@@ -247,7 +247,7 @@
                                                         @if (esJefatura)
                                                         {
                                                             <td data-label="Acción">
-                                                                <a href="@Url.Action("Respuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
+                                                                <a href="@Url.Action("PreInstruccionRespuesta", "Propuesta", new {id = item.PreInstruccionPropuestaId})"><i class="fa fa-reply"></i> Responder</a>
                                                             </td>
                                                             <td data-label="Aprobar">
                                                                 <div class="radio">
@@ -296,7 +296,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Gestión Administrativa</th>
+                                                    <th>Pre-Instrucción</th>
                                                     <th>Fecha</th>
                                                     <th>Propuesta a Jefatura</th>
                                                     <th>Motivo de Devolución</th>
@@ -314,8 +314,8 @@
                                                 {
                                                     <tr>
                                                         <td data-label="#">@contadorPropuesta</td>
-                                                        <td data-label="Gestión Administrativa">
-                                                            <a href="@Url.Action("Ficha", "ActividadAdministrativa", new {id = item.PropuestaAntecedente.Where(p => p.Origen).Select(p => p.AntecedenteId).FirstOrDefault()})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaAntecedente.Where(p => p.Origen).Select(p => p.AntecedenteId).FirstOrDefault()</a>
+                                                        <td data-label="PreInstruccion">
+                                                            <a href="@Url.Action("Ficha", "PreInstruccion", new {id = item.PropuestaAntecedente.Where(p => p.Origen).Select(p => p.AntecedenteId).FirstOrDefault()})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaAntecedente.Where(p => p.Origen).Select(p => p.AntecedenteId).FirstOrDefault()</a>
                                                         </td>
                                                         <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                         <td data-label="PropuestaDetalle">@item.PropuestaDetalle</td>
@@ -372,7 +372,7 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
-        var urlRespuestaMasiva = '@Url.Action("RespuestaMasiva", "Propuesta")';
+        var urlRespuestaMasiva = '@Url.Action("RespuestaMasivaPreInstruccion", "Propuesta")';
         var urlRespuestaMasivaAntecedente = '@Url.Action("AntecedenteRespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAgrupacion = '@Url.Action("AgrupacionRespuestaMasiva", "Propuesta")';
         $('#btnResponderAccion').click(function () {
@@ -485,9 +485,6 @@
         });
     });
 
-    /***************************************************************************************************/
-    /*************************************** nueva logica propuestas ***********************************/
-    /***************************************************************************************************/
     $(document).ready(function () {
 
         $('#btnResponderPropuestas').click(function () {
@@ -515,7 +512,7 @@
     });
 
     function aprobarRechazarMasivamente() {
-        var urlRespuestaMasiva = '@Url.Action("RespuestaMasivaN", "Propuesta")';
+        var urlRespuestaMasiva = '@Url.Action("RespuestaMasiva", "Propuesta")';
 
         var aprobar = [], rechazar = [];
         $("#tblPendientes tbody tr").each(function (i, row) {
