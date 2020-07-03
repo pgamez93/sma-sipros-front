@@ -200,7 +200,6 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la propuesta de pre-instrucción.</param>
         /// <returns></returns>
-        [AnonimoSma]
         public ActionResult PreInstruccionRespuesta(int id = 0)
         {
             try
@@ -258,7 +257,6 @@ namespace Sipros.Controllers
         /// <param name="txtDetalle">Detalle de la resolución de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        [AnonimoSma]
         public ActionResult PreInstruccionRespuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
         {
             try
@@ -381,7 +379,6 @@ namespace Sipros.Controllers
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
         [HttpPost]
-        [AnonimoSma]
         public JsonResult RespuestaMasivaPreInstruccion(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
         {
             IList<int> usuarioAprobado = new List<int>();
@@ -3175,7 +3172,7 @@ namespace Sipros.Controllers
         #endregion
 
         #region RespuestaDerivacion
-        [HttpPost, AnonimoSma]
+        [HttpPost]
         public async Task<JsonResult> RespuestaMasiva(List<int> propuestaAprobada, List<int> propuestaRechazada)
         {
             try
@@ -3342,7 +3339,7 @@ namespace Sipros.Controllers
             }
         }
 
-        [HttpPost, AnonimoSma]
+        [HttpPost]
         public async Task<JsonResult> Respuesta(int hdnPropuesta, int hdnActividadAdministrativaId, bool rdoResolucion, string txtDetalle)
         {
             try

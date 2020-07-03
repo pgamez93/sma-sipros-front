@@ -1819,7 +1819,6 @@ namespace Sipros.Controllers
         #endregion
 
         #region PartialViewResult
-        [AnonimoSma]
         public PartialViewResult _Resumen(DataTransferObject.Model.DatoPreInstruccion preInstruccion)
         {
             return PartialView(preInstruccion);
