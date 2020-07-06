@@ -12,6 +12,7 @@ using Sipros.Models.Xml;
 using LibreriaBaseSma.Enum;
 using Sipros.Models.Enum;
 using System.Linq;
+using AutenticacionSma.Models.ViewModel;
 
 namespace Sipros.Models.Repository
 {
@@ -89,6 +90,9 @@ namespace Sipros.Models.Repository
 
         public async Task<bool> EnviarPropuesta(Propuesta propuesta, EncabezadoMemorandum encabezado, IList<ParrafoMemorandum> parrafos, int numeroMemorandum, int usuarioId)
         {
+            var usuarioGeneraPropuesta = ObtenerInicialesPorUsuarioId(propuesta.ResponsableUsuarioId);
+            var usuarioApruebaPropuesta = ObtenerInicialesPorUsuarioId(propuesta.ResolucionUsuarioId);
+
             var url = Functions.ObtenerValorAppSettings("DerivacionMemorandum");
 
             var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
@@ -171,6 +175,11 @@ namespace Sipros.Models.Repository
                         Organismo = string.Empty,
                         Sigla = string.Empty,
                     },
+                    Siglas = new
+                    {
+                        UsuarioGeneraPropuesta = usuarioGeneraPropuesta,
+                        UsuarioApruebaPropuesta = usuarioApruebaPropuesta,
+                    },
                     FirmaDistribucion = new
                     {
                         Distribucion = new List<string>(),
@@ -182,6 +191,13 @@ namespace Sipros.Models.Repository
 
             var result = await SmaHelper.ConsumePostRestService<bool>(url, derivacion);
             return result;
+        }
+
+        private string ObtenerInicialesPorUsuarioId(int? usuarioId)
+        {
+            var usuario = Functions.ObtenerInformacionUsuario(usuarioId ?? 0) ?? new SmaUsuario();
+
+            return Functions.ObtenerIniciales(usuario.NombreCompleto, ". ");
         }
         #endregion
     }
