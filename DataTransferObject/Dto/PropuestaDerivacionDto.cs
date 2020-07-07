@@ -44,13 +44,16 @@ namespace DataTransferObject.Dto
         public int UsuarioId { get; set; }
 
         [DataMember()]
+        public byte SistemaDestinoId { get; set; }
+
+        [DataMember()]
         public PropuestaDto Propuesta { get; set; }
 
         public PropuestaDerivacionDto()
         {
         }
 
-        public PropuestaDerivacionDto(int propuestaDerivacionId, int propuestaId, string motivoDerivacion, string encabezadoXml, string parrafoXml, string motivoXml, DateTime fechaRegistro, bool estadoRegistroId, int usuarioId, PropuestaDto propuesta)
+        public PropuestaDerivacionDto(int propuestaDerivacionId, int propuestaId, string motivoDerivacion, string encabezadoXml, string parrafoXml, string motivoXml, DateTime fechaRegistro, bool estadoRegistroId, int usuarioId, PropuestaDto propuesta, byte sistemaDestinoId)
         {
 			this.PropuestaDerivacionId = propuestaDerivacionId;
 			this.PropuestaId = propuestaId;
@@ -62,6 +65,7 @@ namespace DataTransferObject.Dto
 			this.EstadoRegistroId = estadoRegistroId;
 			this.UsuarioId = usuarioId;
 			this.Propuesta = propuesta;
+            this.SistemaDestinoId = sistemaDestinoId;
         }
     }
 }
