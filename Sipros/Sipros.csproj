@@ -1091,7 +1091,7 @@
     <Content Include="Views\Propuesta\Pendiente.cshtml" />
     <Content Include="Views\Propuesta\Index.cshtml" />
     <Content Include="Views\Propuesta\Detalle.cshtml" />
-    <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\Propuesta\PreInstruccionRespuesta.cshtml" />
     <Content Include="Views\PreInstruccion\AgregarAntecedente.cshtml" />
     <Content Include="Views\Denuncia\_Buscar.cshtml" />
     <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
@@ -1174,6 +1174,7 @@
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
     <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
+    <Content Include="Views\Propuesta\Respuesta.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
