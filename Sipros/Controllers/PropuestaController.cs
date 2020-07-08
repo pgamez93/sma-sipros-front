@@ -2738,12 +2738,12 @@ namespace Sipros.Controllers
             IMotivoDevolucion rMotivoDevolucion = new RMotivoDevolucion();
 
             var sistemaId = Functions.ObtenerSistemaId();
-            var sistemaDestinoId = formCollection["ddlSistemaDestino"] == string.Empty ? 0 : Convert.ToInt32(formCollection["ddlSistemaDestino"]);
+            byte sistemaDestinoId = formCollection["ddlSistemaDestino"] == string.Empty ? Convert.ToByte(0) : Convert.ToByte(formCollection["ddlSistemaDestino"]);
             var sistemaDestinoText = string.Empty;
-            if (sistemaDestinoId == (int) EnumSistema.Sisfa) {
+            if (sistemaDestinoId == (byte) EnumSistema.Sisfa) {
                 sistemaDestinoText = "DFZ";
             }
-            else if (sistemaDestinoId == (int) EnumSistema.Sif) {
+            else if (sistemaDestinoId == (byte) EnumSistema.Sif) {
                 sistemaDestinoText = "FCL";
             }
 
@@ -2766,7 +2766,7 @@ namespace Sipros.Controllers
             var parrafosXml = new ParrafoMemorandumCollection();
             var motivosXml = new MotivoMemorandumCollection();
 
-            var destinatarioElementoId = ObtenerElementoSegunSistemaId(sistemaDestinoId);
+            var destinatarioElementoId = ObtenerElementoSegunSistemaId(Convert.ToByte(sistemaDestinoId));
 
             var destinatario = ObtenerPersonaMemorandum(destinatarioElementoId, formCollection["hdnDestinatario"].Trim());
             var remitente = ObtenerPersonaMemorandum((int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento, formCollection["hdnRemitente"].Trim());
@@ -2780,7 +2780,7 @@ namespace Sipros.Controllers
 
             var propuesta = IngresarPropuesta(propuestaDetalle, propuestaOrigen, propuestaTipo);
             IngresarMotivoDevolucion(propuesta.PropuestaId, motivoDevolucion);
-            IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml);
+            IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml, sistemaDestinoId);
             IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, preInstruccionId, true);
 
             var preInstruccionResumenCompleto = preInstruccionRepository.ResumenCompleto(preInstruccionId);
@@ -2984,7 +2984,7 @@ namespace Sipros.Controllers
         /// <param name="motivoDerivacion">Motivo de la derivación de la propuesta.</param>
         /// <param name="encabezadoMemorandum">Objeto EncabezadoMemorandum.</param>
         /// <param name="parrafoMemorandumCollection">Objeto ParrafoMemorandumCollection.</param>
-        private void IngresarPropuestaDerivacion(int propuestaId, string motivoDerivacion, EncabezadoMemorandum encabezadoMemorandum, ParrafoMemorandumCollection parrafoMemorandumCollection, MotivoMemorandumCollection motivoMemorandumCollection)
+        private void IngresarPropuestaDerivacion(int propuestaId, string motivoDerivacion, EncabezadoMemorandum encabezadoMemorandum, ParrafoMemorandumCollection parrafoMemorandumCollection, MotivoMemorandumCollection motivoMemorandumCollection, byte sistemaDestinoId)
         {
             IPropuestaDerivacion rPropuestaDerivacion = new RPropuestaDerivacion();
 
@@ -2997,7 +2997,8 @@ namespace Sipros.Controllers
                 MotivoXml = motivoMemorandumCollection.GetXml().InnerXml,
                 FechaRegistro = DateTime.Now,
                 EstadoRegistroId = true,
-                UsuarioId = SmaSeguridad.UserId
+                UsuarioId = SmaSeguridad.UserId,
+                SistemaDestinoId = sistemaDestinoId
             };
 
             rPropuestaDerivacion.Add(propuestaDerivacion);

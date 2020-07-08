@@ -53,6 +53,7 @@ namespace DataTransferObject.Assembler
             entity.FechaRegistro = dto.FechaRegistro;
             entity.EstadoRegistroId = dto.EstadoRegistroId;
             entity.UsuarioId = dto.UsuarioId;
+            entity.SistemaDestinoId = dto.SistemaDestinoId;
 
             dto.OnEntity(entity);
 
