@@ -796,15 +796,9 @@ namespace Sipros
                         procesoFiscalizacionId = procesoFiscalizacionId,
                         usuarioId = usuarioId
                     };
-                    var respuesta = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
-                    if (respuesta is bool)
-                    {
-                        if (!respuesta)
+                    var respuesta = await Functions.ConsumePostRestService<bool>(uri, sendObj);
+                    if (!respuesta) { 
                             throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
-                    }
-                    else
-                    {
-                        throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
                     }
                 }
                 catch (Exception ex)
