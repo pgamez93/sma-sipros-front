@@ -959,6 +959,7 @@
           <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
+          <Property Name="SistemaDestinoId" Type="tinyint" />
         </EntityType>
         <EntityType Name="PropuestaMotivo">
           <Key>
@@ -6412,6 +6413,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
           <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" FromRole="PropuestaDerivacion" ToRole="Propuesta" />
+          <Property Name="SistemaDestinoId" Type="Byte" />
         </EntityType>
         <EntityType Name="PropuestaMotivo">
           <Key>
@@ -8052,6 +8054,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySetMapping Name="PropuestaDerivacion">
             <EntityTypeMapping TypeName="SiprosModel.PropuestaDerivacion">
               <MappingFragment StoreEntitySet="PropuestaDerivacion">
+                <ScalarProperty Name="SistemaDestinoId" ColumnName="SistemaDestinoId" />
                 <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
                 <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
                 <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
