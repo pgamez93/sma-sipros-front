@@ -95,26 +95,12 @@ namespace Sipros.Models.Repository
 
             var url = Functions.ObtenerValorAppSettings("DerivacionMemorandum");
 
-            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
-
-            var destinoAntecedenteId = 0;
-            var destinoTipoAntecedenteId = 0;
+            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
             var sistemaDestinoId = propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId;
-            if (propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId == (byte)Sistemas.SIF)
-            {
-                destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
-                destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ActividadAdministrativa;
-            }
 
-            if (propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId == (byte)Sistemas.SISFA)
-            {
-                destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
-                destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ProcesoFiscalizacion;
-            }
-
-
-
-
+            var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+            var destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ProcesoFiscalizacion;
+           
             var motivosDerivacionId = propuesta.PropuestaMotivo.Select(propuestaMotivo => propuestaMotivo.DevolucionMotivoId).ToList();
 
             var parrafosMemorandum = new List<dynamic>();
