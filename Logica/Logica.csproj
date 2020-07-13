@@ -35,10 +35,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AutenticacionSma">
-      <HintPath>C:\sma\libreriasDLL\AutenticacionSma.dll</HintPath>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\AutenticacionSma.dll</HintPath>
     </Reference>
     <Reference Include="LibreriaBaseSma">
-      <HintPath>C:\sma\libreriasDLL\LibreriaBaseSma.dll</HintPath>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.configuration" />
