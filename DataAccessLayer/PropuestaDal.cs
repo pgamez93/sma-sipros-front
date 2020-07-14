@@ -141,6 +141,7 @@ namespace DataAccessLayer
                                                              FechaRegistro = p.FechaRegistro,
                                                              EstadoRegistroId = p.EstadoRegistroId,
                                                              UsuarioId = p.UsuarioId,
+                                                             SistemaDestinoId = p.SistemaDestinoId,
                                                          }).ToList();
 
                         propuesta.PropuestaMotivo = (from p in ctx.PropuestaMotivo

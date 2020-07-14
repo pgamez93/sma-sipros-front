@@ -24,7 +24,7 @@ namespace Sipros.Models.Enum
 
     public enum EnumMemorandumOrigen
     {
-        ActividadAdministrativa = 1,
+        PreInstruccion = 1,
     }
 
     public enum EnumDocumentoTipo

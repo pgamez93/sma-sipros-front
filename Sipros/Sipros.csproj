@@ -72,7 +72,7 @@
     </Reference>
     <Reference Include="LibreriaBaseSma, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSmaDesarrollo\LibreriaBaseSma.dll</HintPath>
+      <HintPath>\\higuera\DGI\Desarrollo\DLL\LibreriaBaseSma.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
@@ -1091,7 +1091,7 @@
     <Content Include="Views\Propuesta\Pendiente.cshtml" />
     <Content Include="Views\Propuesta\Index.cshtml" />
     <Content Include="Views\Propuesta\Detalle.cshtml" />
-    <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\Propuesta\PreInstruccionRespuesta.cshtml" />
     <Content Include="Views\PreInstruccion\AgregarAntecedente.cshtml" />
     <Content Include="Views\Denuncia\_Buscar.cshtml" />
     <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
@@ -1174,6 +1174,7 @@
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
     <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
+    <Content Include="Views\Propuesta\Respuesta.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

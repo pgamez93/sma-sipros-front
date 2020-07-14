@@ -38,7 +38,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title"><i class="fa fa-share-square-o"></i> Propuesta Devolución de Informe</h4>
+                <h4 class="modal-title"><i class="fa fa-share-square-o"></i> Propuesta Derivación</h4>
             </div>
             <div class="modal-body padding-25">
                 <div class="row">
@@ -73,7 +73,7 @@
                                                                     <div class="panel-body">
                                                                         <h4>Tipo de Propuesta</h4>
                                                                         <div class="form-group top-buffer">
-                                                                            @Html.Label("ddlSistemaDestino", "Derivado a", new { @class = "col-sm-5 control-label" })
+                                                                            @Html.Label("ddlSistemaDestino", "Derivar a", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
                                                                                 @Html.DropDownList("ddlSistemaDestino", null, "Seleccione", new { @onchange = "cargarMotivosDevolucionFiltrado(this.value)", @class = "selectpicker", @data_width = "100%", @data_size = "10" })
                                                                             </div>

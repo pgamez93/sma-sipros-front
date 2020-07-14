@@ -24,5 +24,7 @@ namespace DataTransferObject.Model
         public bool EstadoRegistroId { get; set; }
         [DataMember]
         public int UsuarioId { get; set; }
+        [DataMember]
+        public byte? SistemaDestinoId { get; set; }
     }
 }

@@ -95,9 +95,12 @@ namespace Sipros.Models.Repository
 
             var url = Functions.ObtenerValorAppSettings("DerivacionMemorandum");
 
-            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
-            var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int) EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+            var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
+            var sistemaDestinoId = propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId;
 
+            var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+            var destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ProcesoFiscalizacion;
+           
             var motivosDerivacionId = propuesta.PropuestaMotivo.Select(propuestaMotivo => propuestaMotivo.DevolucionMotivoId).ToList();
 
             var parrafosMemorandum = new List<dynamic>();
@@ -119,8 +122,8 @@ namespace Sipros.Models.Repository
 
             dynamic derivacion = new
             {
-                SistemaIdOrigen = EnumSistemaSma.Sif,
-                SistemaIdDestino = EnumSistemaSma.Sisfa,
+                SistemaIdOrigen = EnumSistemaSma.Sipros,
+                SistemaIdDestino = sistemaDestinoId,
                 TipoDerivacion = propuesta.PropuestaTipoId,
                 MotivoDerivacion = propuesta.PropuestaDerivacion?[0].MotivoDerivacion,
                 MotivoDerivacionId = motivosDerivacionId,
@@ -129,16 +132,16 @@ namespace Sipros.Models.Repository
                 AntecedenteOrigen = new
                 {
                     AntecedenteId = origenAntecedenteId,
-                    TipoAntecedenteId = EnumAntecedenteTipo.ActividadAdministrativa,
+                    TipoAntecedenteId = EnumAntecedenteTipo.PreInstruccion,
                 },
                 AntecedenteDestino = new
                 {
                     AntecedenteId = destinoAntecedenteId,
-                    TipoAntecedenteId = EnumAntecedenteTipo.ProcesoFiscalizacion,
+                    TipoAntecedenteId = destinoTipoAntecedenteId,
                 },
                 InformacionDocumento = new
                 {
-                    NombreArchivo = $"Memorándum FSL N° {numeroMemorandum}/{DateTime.Now.Year}",
+                    NombreArchivo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
                     TipoDocumento = EnumDocumentoTipo.Memorandum,
                     FechaDocumento = DateTime.Now,
                     TieneOrientacionHorizontal = false,
@@ -150,7 +153,7 @@ namespace Sipros.Models.Repository
                 {
                     DocumentoEncabezado = new
                     {
-                        Titulo = $"Memorándum FSL N° {numeroMemorandum}/{DateTime.Now.Year}",
+                        Titulo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
                         Subtitulo = string.Empty,
                         Destinatario = new
                         {
@@ -196,7 +199,6 @@ namespace Sipros.Models.Repository
         private string ObtenerInicialesPorUsuarioId(int? usuarioId)
         {
             var usuario = Functions.ObtenerInformacionUsuario(usuarioId ?? 0) ?? new SmaUsuario();
-
             return Functions.ObtenerIniciales(usuario.NombreCompleto, ". ");
         }
         #endregion

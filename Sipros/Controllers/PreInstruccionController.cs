@@ -19,12 +19,18 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
+using DataTransferObject.Model;
+using Antecedente = Sipros.Models.Xml.Antecedente;
+using Encargado = Sipros.Models.Xml.Encargado;
 using EnumAntecedenteEstado = Sipros.Models.Enum.EnumAntecedenteEstado;
 using EnumNotificacionTipo = Sipros.Models.Enum.EnumNotificacionTipo;
 using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
 using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
 using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
 using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
+using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
+using Persona = LibreriaBaseSma.Servicios.Persona;
+using UnidadFiscalizable = LibreriaBaseSma.Servicios.UnidadFiscalizable;
 
 namespace Sipros.Controllers
 {

@@ -24,6 +24,7 @@ using AutenticacionSma.Models.ViewModel;
 using DataTransferObject.General;
 using System.Net.Http;
 using Newtonsoft.Json.Linq;
+using LibreriaBaseSma.Enum;
 
 namespace Sipros.Controllers
 {
@@ -104,6 +105,8 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
+                IPropuesta rPropuesta = new RPropuesta();
+                ViewBag.PropuestasPendientes = rPropuesta.ObtenerPropuestasPendientes();
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -197,7 +200,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la propuesta de pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult Respuesta(int id = 0)
+        public ActionResult PreInstruccionRespuesta(int id = 0)
         {
             try
             {
@@ -254,7 +257,7 @@ namespace Sipros.Controllers
         /// <param name="txtDetalle">Detalle de la resolución de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Respuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
+        public ActionResult PreInstruccionRespuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
         {
             try
             {
@@ -376,7 +379,7 @@ namespace Sipros.Controllers
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult RespuestaMasiva(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
+        public JsonResult RespuestaMasivaPreInstruccion(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
         {
             IList<int> usuarioAprobado = new List<int>();
             IList<int> usuarioRechazado = new List<int>();
@@ -3137,7 +3140,7 @@ namespace Sipros.Controllers
                 sb.Append("<p>Proceso de Fiscalización: " + procesoFiscalizacion.Expediente + "</p>");
             sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
             sb.Append("<p>Detalle Propuesta: <b>" + propuesta.PropuestaDetalle + "</b></p>");
-            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Respuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
+            sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("PreInstruccionRespuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
             sb.Append("<p>Saludos Cordiales, SMA.</p>");
             sb.Append("</td></tr>");
 
@@ -3166,6 +3169,231 @@ namespace Sipros.Controllers
             }
 
             return destinatarioElementoId;
+        }
+        #endregion
+
+        #region RespuestaDerivacion
+        [HttpPost]
+        public async Task<JsonResult> RespuestaMasiva(List<int> propuestaAprobada, List<int> propuestaRechazada)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+
+                if (propuestaRechazada?.Any() ?? false)
+                {
+                    foreach (var propuestaId in propuestaRechazada)
+                    {
+                        var propuestaDto = rPropuesta.GetById(propuestaId);
+
+                        propuestaDto.FechaResolucion = DateTime.Now;
+                        propuestaDto.DetalleResolucion = "Rechazado masivamente";
+                        propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                        propuestaDto.Resolucion = false;
+
+                        rPropuesta.Update(propuestaDto);
+
+                        await NotificacionDerivacionRechazo(propuestaId);
+
+                    }
+                }
+
+                if (propuestaAprobada?.Any() ?? false)
+                {
+                    await AprobacionMasiva(propuestaAprobada, "Aprobado masivamente", SmaSeguridad.UserId);
+                }
+
+                var result = new { Success = "True" };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost, ValidateInput(false)]
+        public async Task<JsonResult> AprobacionMasiva(List<int> propuestasId, string detalle, int usuarioId)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+                List<bool> aprobaciones = new List<bool>();
+
+                foreach (var propuestaId in propuestasId)
+                {
+                    var numeroMemorandum = await rPropuesta.ObtenerNumeroMemorandum(DateTime.Now.Year);
+                    var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
+                    var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
+                    var parrafos = ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
+                    var enviarPropuesta = await rPropuesta.EnviarPropuesta(propuesta, encabezado, parrafos, numeroMemorandum, usuarioId);
+
+                    if (enviarPropuesta)
+                    {
+                        var propuestaDto = rPropuesta.GetById(propuestaId);
+                        propuestaDto.FechaResolucion = DateTime.Now;
+                        propuestaDto.DetalleResolucion = detalle;
+                        propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                        propuestaDto.Resolucion = true;
+
+                        rPropuesta.Update(propuestaDto);
+
+                        var preInstruccion = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
+                        await rPropuesta.SumarNumeroMemorandum(DateTime.Now.Year, preInstruccion, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
+                    }
+
+                    aprobaciones.Add(enviarPropuesta);
+                }
+
+                var resultado = aprobaciones.Count() == aprobaciones.Count(c => c);
+
+                return Json(resultado, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        private async Task<bool> NotificacionDerivacionRechazo(int propuestaId)
+        {
+            try
+            {
+                // Notificar email
+                IPropuesta rPropuesta = new RPropuesta();
+                var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
+                var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
+                var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
+                var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+
+                var model = new
+                {
+                    SistemaOrigen = (int)EnumSistemaSma.Sif,
+                    SistemaDestino = (int)EnumSistemaSma.Sisfa,
+                    DestinatarioId = encabezado.DestinatarioId,
+                    RemitenteId = encabezado.RemitenteId,
+                    AntecedenteDestinoAntecedenteId = destinoAntecedenteId,
+                    MotivoDerivacion = propuesta.PropuestaDerivacion?[0].MotivoDerivacion
+                };
+
+
+                bool response = false;
+                string cc = "";
+
+                string pathAdminOrigen = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaOrigen, "&&", 8);
+                String[] adminsOrigen = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
+                if (adminsOrigen != null)
+                    foreach (string s in adminsOrigen)
+                    {
+                        cc += s + ",";
+                    }
+
+                string pathAdminDestino = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaDestino, "&&", 16);
+                String[] adminsDestinos = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
+                if (adminsDestinos != null)
+                    foreach (string s in adminsDestinos)
+                    {
+                        cc += s + ",";
+                    }
+
+                dynamic destinatario = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + model.DestinatarioId);
+                dynamic remitente = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + model.RemitenteId);
+
+                if (remitente["email"] != null)
+                    cc += remitente["email"];
+
+                string nombreRemitente = remitente["nombreCompleto"];
+                string nombreDestinatario = destinatario["nombreCompleto"];
+                var sb = new StringBuilder();
+                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a):</strong></td></tr>");
+                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+                sb.Append("<p>");
+                sb.Append($"Se ha rechazado una propuesta de devolución del proceso de fiscalizacion N°{model.AntecedenteDestinoAntecedenteId} desde el sistema de fiscalía." +
+                    $" Realizado por <strong>{remitente["nombreCompleto"]}</strong> para <strong>{destinatario["nombreCompleto"]}</strong>" +
+                    $" con fecha <strong>{DateTime.Now.ToShortDateString()}</strong>.");
+                sb.Append(" El motivo del rechazo es el siguiente:");
+                sb.Append("</p>");
+                sb.Append($"<p>{model.MotivoDerivacion}</p>");
+                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+
+                CorreoDTO correoDTO = new CorreoDTO();
+                correoDTO.idSistema = model.SistemaOrigen; // sistema que inicia la accion.
+                correoDTO.subject = "Rechazo Derivacion";
+                correoDTO.to = destinatario["email"];
+                correoDTO.cc = cc;
+                correoDTO.mensaje = sb.ToString();
+
+                response = await SmaHelper.ConsumePostRestService<bool>(Functions.ObtenerValorAppSettings("SendEmailAsync"), correoDTO);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> Respuesta(int hdnPropuesta, int hdnActividadAdministrativaId, bool rdoResolucion, string txtDetalle)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+
+                var propuestaDto = rPropuesta.GetById(hdnPropuesta);
+
+                propuestaDto.FechaResolucion = DateTime.Now;
+                propuestaDto.DetalleResolucion = txtDetalle;
+                propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                propuestaDto.Resolucion = rdoResolucion;
+
+                rPropuesta.Update(propuestaDto);
+
+                await NotificacionDerivacionRechazo(hdnPropuesta);
+                return Json(hdnActividadAdministrativaId, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public ActionResult Respuesta(int id = 0)
+        {
+            try
+            {
+                IPropuesta rPropuesta = new RPropuesta();
+                var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
+                if (propuesta.PropuestaId == 0)
+                {
+                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
+                    return View("Error");
+                }
+                if (propuesta.Resolucion != null)
+                {
+                    TempData["Error"] = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
+                    return View("Error");
+                }
+                var preInstruccionId = propuesta.PropuestaAntecedente.FirstOrDefault(pa => pa.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion)?.AntecedenteId ?? 0;
+                ViewBag.Propuesta = propuesta;
+                ViewBag.PreInstruccionId = preInstruccionId;
+                ViewBag.Usuario = SmaSeguridad.ObtenerUsuario(new List<int>() { propuesta.ResponsableUsuarioId }).FirstOrDefault() ?? new SmaUsuario();
+                return View();
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
         }
         #endregion
     }
