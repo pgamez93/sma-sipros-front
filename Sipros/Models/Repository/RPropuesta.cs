@@ -141,7 +141,7 @@ namespace Sipros.Models.Repository
                 },
                 InformacionDocumento = new
                 {
-                    NombreArchivo = $"Memorándum DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
+                    NombreArchivo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
                     TipoDocumento = EnumDocumentoTipo.Memorandum,
                     FechaDocumento = DateTime.Now,
                     TieneOrientacionHorizontal = false,
@@ -153,7 +153,7 @@ namespace Sipros.Models.Repository
                 {
                     DocumentoEncabezado = new
                     {
-                        Titulo = $"Memorándum DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
+                        Titulo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
                         Subtitulo = string.Empty,
                         Destinatario = new
                         {
