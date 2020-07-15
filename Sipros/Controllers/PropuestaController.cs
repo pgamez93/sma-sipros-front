@@ -3184,14 +3184,14 @@ namespace Sipros.Controllers
                 {
                     foreach (var propuestaId in propuestaRechazada)
                     {
-                        var propuestaDto = rPropuesta.GetById(propuestaId);
+                        //var propuestaDto = rPropuesta.GetById(propuestaId);
 
-                        propuestaDto.FechaResolucion = DateTime.Now;
-                        propuestaDto.DetalleResolucion = "Rechazado masivamente";
-                        propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
-                        propuestaDto.Resolucion = false;
+                        //propuestaDto.FechaResolucion = DateTime.Now;
+                        //propuestaDto.DetalleResolucion = "Rechazado masivamente";
+                        //propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                        //propuestaDto.Resolucion = false;
 
-                        rPropuesta.Update(propuestaDto);
+                        //rPropuesta.Update(propuestaDto);
 
                         await NotificacionDerivacionRechazo(propuestaId);
 
@@ -3267,13 +3267,15 @@ namespace Sipros.Controllers
                 IPropuesta rPropuesta = new RPropuesta();
                 var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
                 var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
-                var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ActividadAdministrativa).Select(p => p.AntecedenteId).FirstOrDefault();
-                var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+                var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
+                //var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+
+                var destinoAntecedenteId = 2280;
 
                 var model = new
                 {
-                    SistemaOrigen = (int)EnumSistemaSma.Sif,
-                    SistemaDestino = (int)EnumSistemaSma.Sisfa,
+                    SistemaOrigen = (int)EnumSistemaSma.Sipros,
+                    SistemaDestino = propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId,
                     DestinatarioId = encabezado.DestinatarioId,
                     RemitenteId = encabezado.RemitenteId,
                     AntecedenteDestinoAntecedenteId = destinoAntecedenteId,
@@ -3284,21 +3286,21 @@ namespace Sipros.Controllers
                 bool response = false;
                 string cc = "";
 
-                string pathAdminOrigen = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaOrigen, "&&", 8);
-                String[] adminsOrigen = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
-                if (adminsOrigen != null)
-                    foreach (string s in adminsOrigen)
-                    {
-                        cc += s + ",";
-                    }
+                //string pathAdminOrigen = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaOrigen, "&&", 8);
+                //String[] adminsOrigen = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
+                //if (adminsOrigen != null)
+                //    foreach (string s in adminsOrigen)
+                //    {
+                //        cc += s + ",";
+                //    }
 
-                string pathAdminDestino = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaDestino, "&&", 16);
-                String[] adminsDestinos = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
-                if (adminsDestinos != null)
-                    foreach (string s in adminsDestinos)
-                    {
-                        cc += s + ",";
-                    }
+                //string pathAdminDestino = String.Format(Functions.ObtenerValorAppSettings("GetEmailUser"), model.SistemaDestino, "&&", 16);
+                //String[] adminsDestinos = await SmaHelper.ConsumeGetRestService<String[]>(pathAdminOrigen);
+                //if (adminsDestinos != null)
+                //    foreach (string s in adminsDestinos)
+                //    {
+                //        cc += s + ",";
+                //    }
 
                 dynamic destinatario = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + model.DestinatarioId);
                 dynamic remitente = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + model.RemitenteId);
@@ -3312,7 +3314,7 @@ namespace Sipros.Controllers
                 sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a):</strong></td></tr>");
                 sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
                 sb.Append("<p>");
-                sb.Append($"Se ha rechazado una propuesta de devolución del proceso de fiscalizacion N°{model.AntecedenteDestinoAntecedenteId} desde el sistema de fiscalía." +
+                sb.Append($"Se ha rechazado una propuesta de devolución del proceso de fiscalizacion N°{model.AntecedenteDestinoAntecedenteId} desde el sistema DSC." +
                     $" Realizado por <strong>{remitente["nombreCompleto"]}</strong> para <strong>{destinatario["nombreCompleto"]}</strong>" +
                     $" con fecha <strong>{DateTime.Now.ToShortDateString()}</strong>.");
                 sb.Append(" El motivo del rechazo es el siguiente:");
@@ -3325,7 +3327,7 @@ namespace Sipros.Controllers
 
                 CorreoDTO correoDTO = new CorreoDTO();
                 correoDTO.idSistema = model.SistemaOrigen; // sistema que inicia la accion.
-                correoDTO.subject = "Rechazo Derivacion";
+                correoDTO.subject = "Rechazo Devolución";
                 correoDTO.to = destinatario["email"];
                 correoDTO.cc = cc;
                 correoDTO.mensaje = sb.ToString();
