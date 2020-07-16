@@ -2612,7 +2612,9 @@ namespace Sipros.Controllers
             try
             {
                 var preInstruccionId = await GenerarPropuestaDevolucion(formCollection);
-                return Json(preInstruccionId, JsonRequestBehavior.AllowGet);
+
+                var result = new { Success = "True", PreInstruccionId = preInstruccionId };
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
@@ -2627,8 +2629,6 @@ namespace Sipros.Controllers
         {
             try
             {
-                var result = await NotificacionDerivacionRechazo(28);
-
                 IPropuesta rPropuesta = new RPropuesta();
 
                 var propuesta = rPropuesta.Resumen(id) ?? new DataTransferObject.Model.Propuesta();
@@ -3187,17 +3187,16 @@ namespace Sipros.Controllers
                 {
                     foreach (var propuestaId in propuestaRechazada)
                     {
-                        //var propuestaDto = rPropuesta.GetById(propuestaId);
+                        var propuestaDto = rPropuesta.GetById(propuestaId);
 
-                        //propuestaDto.FechaResolucion = DateTime.Now;
-                        //propuestaDto.DetalleResolucion = "Rechazado masivamente";
-                        //propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
-                        //propuestaDto.Resolucion = false;
+                        propuestaDto.FechaResolucion = DateTime.Now;
+                        propuestaDto.DetalleResolucion = "Rechazado masivamente";
+                        propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
+                        propuestaDto.Resolucion = false;
 
-                        //rPropuesta.Update(propuestaDto);
+                        rPropuesta.Update(propuestaDto);
 
                         await NotificacionDerivacionRechazo(propuestaId);
-
                     }
                 }
 
