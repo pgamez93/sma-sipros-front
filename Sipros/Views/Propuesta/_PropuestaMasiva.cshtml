@@ -483,8 +483,12 @@
             }
         })
         .done(function (data) {
-            abrirCargando();
-            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data);
+            if (data.Success === "True") {
+                abrirCargando();
+                window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data.PreInstruccionId);
+            } else {
+                mostrarVentanaError(data.Mensaje);
+            }
         });
     };
 
