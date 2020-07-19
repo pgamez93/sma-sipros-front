@@ -98,7 +98,7 @@ namespace Sipros.Models.Repository
             var origenAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
             var sistemaDestinoId = propuesta.PropuestaDerivacion.SingleOrDefault().SistemaDestinoId;
 
-            var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+            var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).ToList();
             var destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ProcesoFiscalizacion;
            
             var motivosDerivacionId = propuesta.PropuestaMotivo.Select(propuestaMotivo => propuestaMotivo.DevolucionMotivoId).ToList();
@@ -120,8 +120,20 @@ namespace Sipros.Models.Repository
                 });
             }
 
+            /******************Creando lista antecedenteDestinoId*************/
+            List<dynamic> listaAntecedenteDestino = new List<dynamic>();
+            foreach (var antecedenteId in destinoAntecedenteId)
+            {
+                listaAntecedenteDestino.Add(new
+                {
+                    AntecedenteId = antecedenteId,
+                    TipoAntecedenteId = destinoTipoAntecedenteId,
+                });
+            }
+            /******************Creando lista antecedenteDestinoId*************/
             dynamic derivacion = new
             {
+                PropuestaAntecedenteId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.PropuestaAntecedenteId).FirstOrDefault(), // antecedente
                 SistemaIdOrigen = EnumSistemaSma.Sipros,
                 SistemaIdDestino = sistemaDestinoId,
                 TipoDerivacion = propuesta.PropuestaTipoId,
@@ -129,16 +141,15 @@ namespace Sipros.Models.Repository
                 MotivoDerivacionId = motivosDerivacionId,
                 DestinatarioId = encabezado.DestinatarioId,
                 RemitenteId = encabezado.RemitenteId,
+
                 AntecedenteOrigen = new
                 {
                     AntecedenteId = origenAntecedenteId,
                     TipoAntecedenteId = EnumAntecedenteTipo.PreInstruccion,
                 },
-                AntecedenteDestino = new
-                {
-                    AntecedenteId = destinoAntecedenteId,
-                    TipoAntecedenteId = destinoTipoAntecedenteId,
-                },
+                
+                AntecedenteDestino = listaAntecedenteDestino,
+
                 InformacionDocumento = new
                 {
                     NombreArchivo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
