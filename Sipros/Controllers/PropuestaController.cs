@@ -15,17 +15,11 @@ using DataTransferObject.Dto;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
-using System.Globalization;
-using LibreriaBaseSma.SidenService;
 using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
 using System.Threading.Tasks;
-using DataTransferObject.Model;
-using DataAccessObject;
 using AutenticacionSma.Models.ViewModel;
-using DataTransferObject.General;
-using System.Net.Http;
-using Newtonsoft.Json.Linq;
 using LibreriaBaseSma.Enum;
+using Sipros.Services;
 
 namespace Sipros.Controllers
 {
@@ -53,6 +47,13 @@ namespace Sipros.Controllers
         private IPreInstruccionPropuestaDevolucion preInstruccionPropuestaDevolucionRepository = new RPreInstruccionPropuestaDevolucion();
         private IPreInstruccionPropuestaAntecedente preInstruccionPropuestaAntecedenteRepository = new RPreInstruccionPropuestaAntecedente();
         #endregion
+
+        private readonly IPreInstruccionService _preInstruccionService;
+
+        public PropuestaController(IPreInstruccionService preInstruccionService)
+        {
+            _preInstruccionService = preInstruccionService;
+        }
 
         #region ActionResult
         /// <summary>
@@ -1023,11 +1024,11 @@ namespace Sipros.Controllers
             try
             {
                 var preInstruccionAccion = IngresarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.DevoluciónDefinitiva, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, fechaDocumento, detalleResolucion); // Se ingresa un registro en la tabla PreInstruccionAccion.
-                IngresarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo); // Se ingresa un registro en la tabla PreInstruccionDevolucion.
-                IngresarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.DevoluciónDefinitivaInforme, fechaDocumento); // Se ingresa la fecha del registro de la devolución definitiva de informe.
+                _preInstruccionService.RegistrarPreInstruccionDevolucion(preInstruccionAccion, new List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> { tipoDevolucionMotivo }, SmaSeguridad.UserId);
+                _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.DevoluciónDefinitivaInforme, fechaDocumento, SmaSeguridad.UserId);
                 GuardarMemorandumPreInstruccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme, preInstruccionAccion.PreInstruccionAccionId, fechaDocumento, numeroMemorandum, "MEMO DEVOLUCIÓN", nombreInternoDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
-                ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, fechaDocumento); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
-                IngresarPreInstruccionBitacora(preInstruccionId, "Se realiza una devolución definitiva de informe a DFZ."); // Se ingresa una bitácora automática de la acción en la pre-instrucción.
+                _preInstruccionService.ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, fechaDocumento, SmaSeguridad.UserId);
+                _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se realiza una devolución definitiva de informe a DFZ.", SmaSeguridad.UserId);                
             }
             catch (Exception)
             {
@@ -1090,57 +1091,6 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de actualizar el estado y fecha de una pre-instrucción determinada.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <param name="preInstruccionEstadoId">Identificador del estado de la pre-instrucción.</param>
-        /// <param name="fechaUltimoEstado">Fecha del último estado.</param>
-        private void ActualizarPreInstruccion(int preInstruccionId, byte preInstruccionEstadoId, DateTime fechaUltimoEstado)
-        {
-            try
-            {
-                var preInstruccion = preInstruccionRepository.GetById(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccion.
-                if (preInstruccion != null) // Existe el registro
-                {
-                    preInstruccion.PreInstruccionEstadoId = preInstruccionEstadoId; // Se asocia el nuevo estado de la pre-instrucción.
-                    preInstruccion.FechaRegistro = fechaUltimoEstado; // Se asocia la fecha del último estado de la pre-instrucción.
-                    preInstruccion.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario.
-                    preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Método que ingresa un nuevo registro en la tabla PreInstruccionBitacora.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <param name="detalle">Detalle de la bitácora.</param>
-        private void IngresarPreInstruccionBitacora(int preInstruccionId, string detalle)
-        {
-            try
-            {
-                IPreInstruccionBitacora preInstruccionBitacoraRepository = new RPreInstruccionBitacora(); // Se crea una instancia al repositorio de la tabla PreInstruccionAccion.
-                var preInstruccionBitacora = new PreInstruccionBitacoraDto // Se crea una instancia del objeto PreInstruccionBitacoraDto.
-                {
-                    PreInstruccionId = preInstruccionId, // Se asocia el identificador de la pre-instrucción.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    Detalle = detalle.Trim(), // Se asocia el detalle de la bitácora.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
-                };
-                preInstruccionBitacoraRepository.Add(preInstruccionBitacora); // Se ingresa un registro en la tabla PreInstruccionBitacora.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
         /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion.
         /// </summary>
         /// <param name="preInstruccionTipoAccionId">Identificador del tipo de acción de la pre-instrucción.</param>
@@ -1171,32 +1121,6 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de ingresar un registro en la tabla PreInstruccionDevolucion.
-        /// </summary>
-        /// <param name="preInstruccionAccionDto">Objeto PreInstruccionAccionDto.</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
-        private Int32 IngresarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
-        {
-            try
-            {
-                var preInstruccionDevolucion = new PreInstruccionDevolucionDto // Se crea una instancia del objeto PreInstruccionDevolucionDto.
-                {
-                    PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId, // Se asocia el identificador de la acción de pre-instrucción.
-                    TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId, // Se asocia el identificador del motivo de la devolución.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
-                };
-                preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion); // Se ingresa un nuevo registro en la tabla PreInstruccionDevolucion.
-                return preInstruccionDevolucion.PreInstruccionDevolucionId; // Retorna el identificador de la tabla.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
         /// Método que se encarga de realizar la derivación parcial de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
@@ -1210,7 +1134,7 @@ namespace Sipros.Controllers
                 var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
                 var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
                 IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-                SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
+                SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, new List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo>() { tipoDevolucionMotivo }); // Se derivan los procesos de fiscalización.
                 DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
             }
             catch (Exception)
@@ -1780,37 +1704,9 @@ namespace Sipros.Controllers
                     preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el estado de la pre-instrucción.
                     preInstruccion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                     preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                    IngresarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
+                    _preInstruccionService.RegistrarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro, SmaSeguridad.UserId); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
                     IngresarPreInstruccionInstructor(item, Functions.GetValorInt(agrupacionEncargado.TitularId), Functions.GetValorInt(agrupacionEncargado.SuplenteId), Functions.GetValorInt(agrupacionEncargado.TecnicoId)); // Se ingresa un nuevo registro en la tabla PreInstruccionInstructor.
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Método que ingresa un nuevo registro en la tabla PreInstruccionFecha.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <param name="preInstruccionTipoFechaId">Identificador del tipo de fecha de la pre-instrucción.</param>
-        /// <param name="fecha">Fecha a registrar.</param>
-        private void IngresarPreInstruccionFecha(int preInstruccionId, byte preInstruccionTipoFechaId, DateTime fecha)
-        {
-            try
-            {
-                IPreInstruccionFecha preInstruccionFechaRepository = new RPreInstruccionFecha(); // Se crea una instancia al repositorio de la tabla PreInstruccionFecha.
-                var preInstruccionFecha = new PreInstruccionFechaDto // Se crea un nuevo objeto PreInstruccionFechaDto.
-                {
-                    PreInstruccionTipoFechaId = preInstruccionTipoFechaId, // Se asocia el tipo de fecha.
-                    PreInstruccionId = preInstruccionId, // Se asocia el identificador de la pre-instrucción.
-                    Fecha = fecha, // Se asocia la fecha a registrar.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el identificador del usuario.
-                };
-                preInstruccionFechaRepository.Add(preInstruccionFecha); // Se ingresa un registro en la tabla PreInstruccionFecha.
             }
             catch (Exception)
             {
@@ -1896,7 +1792,7 @@ namespace Sipros.Controllers
                         preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el estado de la pre-instrucción.
                         preInstruccion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                         preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                        IngresarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
+                        _preInstruccionService.RegistrarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro, SmaSeguridad.UserId); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
                         IngresarPreInstruccionInstructor(item, Functions.GetValorInt(agrupacionEncargado.TitularId), Functions.GetValorInt(agrupacionEncargado.SuplenteId), Functions.GetValorInt(agrupacionEncargado.TecnicoId)); // Se ingresa un nuevo registro en la tabla PreInstruccionInstructor.
                     }
                     else // Caso contrario.
@@ -1905,7 +1801,7 @@ namespace Sipros.Controllers
                         preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el estado de la pre-instrucción.
                         preInstruccion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                         preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                        IngresarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
+                        _preInstruccionService.RegistrarPreInstruccionFecha(item, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro, SmaSeguridad.UserId); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
                         IngresarPreInstruccionInstructor(item, Functions.GetValorInt(agrupacionEncargado.TitularId), Functions.GetValorInt(agrupacionEncargado.SuplenteId), Functions.GetValorInt(agrupacionEncargado.TecnicoId)); // Se ingresa un nuevo registro en la tabla PreInstruccionInstructor.
                     }
                 }
@@ -1935,7 +1831,7 @@ namespace Sipros.Controllers
                     preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el estado de la pre-instrucción.
                     preInstruccion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                     preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                    IngresarPreInstruccionFecha(item.PreInstruccionId, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
+                    _preInstruccionService.RegistrarPreInstruccionFecha(item.PreInstruccionId, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro, SmaSeguridad.UserId); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
                     IngresarPreInstruccionInstructor(item.PreInstruccionId, Functions.GetValorInt(agrupacionEncargado.TitularId), Functions.GetValorInt(agrupacionEncargado.SuplenteId), Functions.GetValorInt(agrupacionEncargado.TecnicoId)); // Se ingresa un nuevo registro en la tabla PreInstruccionInstructor.
                 }
                 for (var i = 1; i < preInstruccionAgrupadaIdArray.Length; i++) // Se recorren las agrupaciones que se eliminaran.
@@ -1981,7 +1877,7 @@ namespace Sipros.Controllers
                         preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el estado de la pre-instrucción.
                         preInstruccion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
                         preInstruccionRepository.Update(preInstruccion); // Se actualiza un registro de la tabla PreInstruccion.
-                        IngresarPreInstruccionFecha(item.PreInstruccionId, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
+                        _preInstruccionService.RegistrarPreInstruccionFecha(item.PreInstruccionId, (byte)EnumPreInstruccionTipoFecha.AgrupacionPreInstruccion, preInstruccion.FechaRegistro, SmaSeguridad.UserId); // Se ingresa la fecha del registro de agrupación de pre-instrucción.
                         IngresarPreInstruccionInstructor(item.PreInstruccionId, Functions.GetValorInt(agrupacionEncargado.TitularId), Functions.GetValorInt(agrupacionEncargado.SuplenteId), Functions.GetValorInt(agrupacionEncargado.TecnicoId)); // Se ingresa un nuevo registro en la tabla PreInstruccionInstructor.
                     }
                 }

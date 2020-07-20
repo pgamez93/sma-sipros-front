@@ -163,7 +163,7 @@ namespace Sipros.Services
             return resp;
         }
 
-        public PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
+        public PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
         {
             IRelPropuestaPreInstruccion relPropuestaPreInstruccionRepository = new Models.Repository.RRelPropuestaPreInstruccion();
             var preInstruccionAccion = RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), usuarioId);
@@ -201,18 +201,36 @@ namespace Sipros.Services
             return _preInstruccionFecha.Add(preInstruccionFecha);
         }
 
-        public Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, int usuarioId)
+        public Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, int usuarioId)
         {
             IPreInstruccionDevolucion preInstruccionDevolucionRepository = new Models.Repository.RPreInstruccionDevolucion();
             var preInstruccionDevolucion = new PreInstruccionDevolucionDto
             {
                 PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId,
-                TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId,
                 FechaRegistro = DateTime.Now,
                 EstadoRegistroId = true,
                 UsuarioId = usuarioId
             };
-            return preInstruccionDevolucionRepository.Add(preInstruccionDevolucion).PreInstruccionDevolucionId;
+            preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion);
+            RegistrarPreInstruccionDevolucionMotivo(preInstruccionDevolucion.PreInstruccionDevolucionId, tipoDevolucionMotivo, usuarioId);
+            return preInstruccionDevolucion.PreInstruccionDevolucionId;
+        }
+
+        private void RegistrarPreInstruccionDevolucionMotivo(int preInstruccionDevolucionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivoList, int usuarioId)
+        {
+            IPreInstruccionDevolucionMotivo preInstruccionDevolucionMotivoRepository = new Models.Repository.RPreInstruccionDevolucionMotivo();
+            foreach (var tipoDevolucionMotivo in tipoDevolucionMotivoList)
+            {
+                var preInstruccionDevolucionMotivo = new PreInstruccionDevolucionMotivoDto
+                {
+                    PreInstruccionDevolucionId = preInstruccionDevolucionId,
+                    TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistro = true,
+                    UsuarioId = usuarioId
+                };
+                preInstruccionDevolucionMotivoRepository.Add(preInstruccionDevolucionMotivo);
+            }
         }
 
         public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false)
