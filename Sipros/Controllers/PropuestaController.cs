@@ -1132,31 +1132,10 @@ namespace Sipros.Controllers
             {
                 var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.DevoluciónDefinitiva).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
                 var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-                var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
+                var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionIdDisponibleDerivacion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
                 IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, new List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo>() { tipoDevolucionMotivo }); // Se derivan los procesos de fiscalización.
                 DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Función que permite obtener los procesos de fiscalización asociados a una pre-instrucción que se encuentran disponibles para realizar una devolución.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <returns></returns>
-        private IList<int> ObtenerProcesoFiscalizacionDisponibleDevolucion(int preInstruccionId)
-        {
-            try
-            {
-                var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa }; // Se declaran los estados no disponibles para filtrarlos.
-                IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente(); // Se crea una instancia al repositorio de la tabla PreInstruccionAntecedente.
-                var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización); // Se obtienen los procesos de fiscalización asociados a la pre-instrucción.
-                var listadoProcesoFiscalizacionId = antecedenteRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.ToList()).Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).Select(e => e.AntecedenteId); // Se obtienen los proceso de fiscalización que no esten devueltos ni publicados en SNIFA.
-                return listadoProcesoFiscalizacionId.ToList();
             }
             catch (Exception)
             {
@@ -2641,14 +2620,7 @@ namespace Sipros.Controllers
 
             var sistemaId = Functions.ObtenerSistemaId();
             byte sistemaDestinoId = formCollection["ddlSistemaDestino"] == string.Empty ? Convert.ToByte(0) : Convert.ToByte(formCollection["ddlSistemaDestino"]);
-            var sistemaDestinoText = string.Empty;
-            if (sistemaDestinoId == (byte) EnumSistema.Sisfa) {
-                sistemaDestinoText = "DFZ";
-            }
-            else if (sistemaDestinoId == (byte) EnumSistema.Sif) {
-                sistemaDestinoText = "FCL";
-            }
-
+            
             var tipoPublicacionId = int.Parse(formCollection["hdnTipoPublicacionId"]);
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
 
@@ -2685,14 +2657,25 @@ namespace Sipros.Controllers
             IngresarPropuestaDerivacion(propuesta.PropuestaId, motivoDerivacion, encabezadoXml, parrafosXml, motivosXml, sistemaDestinoId);
             IngresarPropuestaAntecedente(propuesta.PropuestaId, antecedenteTipoId, preInstruccionId, true);
 
-            var preInstruccionResumenCompleto = preInstruccionRepository.ResumenCompleto(preInstruccionId);
-            var antecedentes = preInstruccionResumenCompleto.Antecedentes;
-            foreach (var item in antecedentes.Where(a => a.Tipo == sistemaDestinoText).Select(a => a.AntecedenteId).ToList())
+            foreach (var item in ObtenerProcesoFiscalizacionIdDisponibleDerivacion(preInstruccionId))
                 IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
 
             EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
 
             return preInstruccionId;
+        }
+
+        /// <summary>
+        /// Función que permite obtener los procesos de fiscalización asociados a una pre-instrucción que se encuentran disponibles para realizar una derivación.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        private IList<int> ObtenerProcesoFiscalizacionIdDisponibleDerivacion(int preInstruccionId)
+        {
+            IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente();
+            var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización);
+            var listadoProcesoFiscalizacionId = antecedenteRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.ToList()).Where(e => e.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion).Select(e => e.AntecedenteId);
+            return listadoProcesoFiscalizacionId.ToList();
         }
 
         /// <summary>
