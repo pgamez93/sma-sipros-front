@@ -4598,16 +4598,11 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
           <FunctionImport Name="SPS_PreInstruccionLiviano" ReturnType="Collection(String)">
           <Parameter Name="PreInstruccionId" Mode="In" Type="Int32" />
           </FunctionImport>
-          <EntitySet Name="PropuestaAntecedente" EntityType="SiprosModel.PropuestaAntecedente" />
           <EntitySet Name="PropuestaDerivacion" EntityType="SiprosModel.PropuestaDerivacion" />
           <EntitySet Name="PropuestaMotivo" EntityType="SiprosModel.PropuestaMotivo" />
           <EntitySet Name="PropuestaOrigen" EntityType="SiprosModel.PropuestaOrigen" />
           <EntitySet Name="PropuestaTipo" EntityType="SiprosModel.PropuestaTipo" />
           <EntitySet Name="Propuesta" EntityType="SiprosModel.Propuesta" />
-          <AssociationSet Name="FK_ANTECEDEN_REFERENCE_PROPUESTA" Association="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA">
-            <End Role="Propuesta" EntitySet="Propuesta" />
-            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
-          </AssociationSet>
           <AssociationSet Name="FK_DERIVACION_REFERENCE_PROPUESTA" Association="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA">
             <End Role="Propuesta" EntitySet="Propuesta" />
             <End Role="PropuestaDerivacion" EntitySet="PropuestaDerivacion" />
@@ -4648,10 +4643,6 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
             <End Role="RelPropuestaPreInstruccion" EntitySet="RelPropuestaPreInstruccion" />
             <End Role="PreInstruccionAccion" EntitySet="PreInstruccionAccion" />
           </AssociationSet>
-          <AssociationSet Name="FK_PROPUESTA_ANTECEDENTE_REFERENCE" Association="SiprosModel.FK_PROPUESTA_ANTECEDENTE_REFERENCE">
-            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
-            <End Role="PreInstruccionAccion" EntitySet="PreInstruccionAccion" />
-          </AssociationSet>
           <AssociationSet Name="FK_PREINSDEV_REFERENCE" Association="SiprosModel.FK_PREINSDEV_REFERENCE">
             <End Role="PreInstruccionDevolucion" EntitySet="PreInstruccionDevolucion" />
             <End Role="PreInstruccionDevolucionMotivo" EntitySet="PreInstruccionDevolucionMotivo" />
@@ -4663,6 +4654,15 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
           <AssociationSet Name="FK_PREINSDOC_REFERENCE" Association="SiprosModel.FK_PREINSDOC_REFERENCE">
             <End Role="PreInstruccionDocumento" EntitySet="PreInstruccionDocumento" />
             <End Role="PreInstruccionDevolucionProcesoFiscalizacion" EntitySet="PreInstruccionDevolucionProcesoFiscalizacion" />
+          </AssociationSet>
+          <EntitySet Name="PropuestaAntecedente" EntityType="SiprosModel.PropuestaAntecedente" />
+          <AssociationSet Name="FK_PROPUESTA_ANTECEDENTE_REFERENCE" Association="SiprosModel.FK_PROPUESTA_ANTECEDENTE_REFERENCE">
+            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
+            <End Role="PreInstruccionAccion" EntitySet="PreInstruccionAccion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ANTECEDEN_REFERENCE_PROPUESTA" Association="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA">
+            <End Role="Propuesta" EntitySet="Propuesta" />
+            <End Role="PropuestaAntecedente" EntitySet="PropuestaAntecedente" />
           </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -6344,21 +6344,6 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityType Name="PropuestaAntecedente">
-          <Key>
-            <PropertyRef Name="PropuestaAntecedenteId" />
-          </Key>
-          <Property Name="PropuestaAntecedenteId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PropuestaId" Type="Int32" Nullable="false" />
-          <Property Name="AntecedenteTipoId" Type="Int32" Nullable="false" />
-          <Property Name="AntecedenteId" Type="Int32" Nullable="false" />
-          <Property Name="Origen" Type="Boolean" Nullable="false" />
-          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
-          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="PropuestaAntecedente" ToRole="Propuesta" />
-          <NavigationProperty Name="PreInstruccionAccion" Relationship="SiprosModel.FK_PROPUESTA_ANTECEDENTE_REFERENCE" FromRole="PropuestaAntecedente" ToRole="PreInstruccionAccion" />
-        </EntityType>
         <EntityType Name="PropuestaDerivacion">
           <Key>
             <PropertyRef Name="PropuestaDerivacionId" />
@@ -6420,24 +6405,12 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
           <Property Name="ResolucionUsuarioId" Type="Int32" />
           <Property Name="Resolucion" Type="Boolean" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="PropuestaAntecedente" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaAntecedente" />
           <NavigationProperty Name="PropuestaDerivacion" Relationship="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaDerivacion" />
           <NavigationProperty Name="PropuestaMotivo" Relationship="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaMotivo" />
           <NavigationProperty Name="PropuestaOrigen" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE" FromRole="Propuesta" ToRole="PropuestaOrigen" />
           <NavigationProperty Name="PropuestaTipo" Relationship="SiprosModel.FK_PROPUES_REFERENCE_PROPTIPO" FromRole="Propuesta" ToRole="PropuestaTipo" />
+          <NavigationProperty Name="PropuestaAntecedente" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="Propuesta" ToRole="PropuestaAntecedente" />
         </EntityType>
-        <Association Name="FK_ANTECEDEN_REFERENCE_PROPUESTA">
-          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
-          <End Type="SiprosModel.PropuestaAntecedente" Role="PropuestaAntecedente" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Propuesta">
-              <PropertyRef Name="PropuestaId" />
-            </Principal>
-            <Dependent Role="PropuestaAntecedente">
-              <PropertyRef Name="PropuestaId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_DERIVACION_REFERENCE_PROPUESTA">
           <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
           <End Type="SiprosModel.PropuestaDerivacion" Role="PropuestaDerivacion" Multiplicity="*" />
@@ -6608,18 +6581,6 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_PROPUESTA_ANTECEDENTE_REFERENCE">
-          <End Type="SiprosModel.PropuestaAntecedente" Role="PropuestaAntecedente" Multiplicity="0..1" />
-          <End Type="SiprosModel.PreInstruccionAccion" Role="PreInstruccionAccion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="PropuestaAntecedente">
-              <PropertyRef Name="PropuestaAntecedenteId" />
-            </Principal>
-            <Dependent Role="PreInstruccionAccion">
-              <PropertyRef Name="PropuestaAntecedenteId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_PREINSDEV_REFERENCE">
           <End Type="SiprosModel.PreInstruccionDevolucion" Role="PreInstruccionDevolucion" Multiplicity="1" />
           <End Type="SiprosModel.PreInstruccionDevolucionMotivo" Role="PreInstruccionDevolucionMotivo" Multiplicity="*" />
@@ -6653,6 +6614,45 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
             </Principal>
             <Dependent Role="PreInstruccionDevolucionProcesoFiscalizacion">
               <PropertyRef Name="PreInstruccionDocumentoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PropuestaAntecedente">
+          <Key>
+            <PropertyRef Name="PropuestaAntecedenteId" />
+          </Key>
+          <Property Name="PropuestaAntecedenteId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PropuestaId" Type="Int32" Nullable="false" />
+          <Property Name="AntecedenteTipoId" Type="Int32" Nullable="false" />
+          <Property Name="AntecedenteId" Type="Int32" Nullable="false" />
+          <Property Name="Origen" Type="Boolean" Nullable="false" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="PreInstruccionAccion" Relationship="SiprosModel.FK_PROPUESTA_ANTECEDENTE_REFERENCE" FromRole="PropuestaAntecedente" ToRole="PreInstruccionAccion" />
+          <NavigationProperty Name="Propuesta" Relationship="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" FromRole="PropuestaAntecedente" ToRole="Propuesta" />
+        </EntityType>
+        <Association Name="FK_PROPUESTA_ANTECEDENTE_REFERENCE">
+          <End Type="SiprosModel.PropuestaAntecedente" Role="PropuestaAntecedente" Multiplicity="0..1" />
+          <End Type="SiprosModel.PreInstruccionAccion" Role="PreInstruccionAccion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PropuestaAntecedente">
+              <PropertyRef Name="PropuestaAntecedenteId" />
+            </Principal>
+            <Dependent Role="PreInstruccionAccion">
+              <PropertyRef Name="PropuestaAntecedenteId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ANTECEDEN_REFERENCE_PROPUESTA">
+          <End Type="SiprosModel.Propuesta" Role="Propuesta" Multiplicity="1" />
+          <End Type="SiprosModel.PropuestaAntecedente" Role="PropuestaAntecedente" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Propuesta">
+              <PropertyRef Name="PropuestaId" />
+            </Principal>
+            <Dependent Role="PropuestaAntecedente">
+              <PropertyRef Name="PropuestaId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -8127,20 +8127,6 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
           </FunctionImportMapping>
           <FunctionImportMapping FunctionImportName="SPS_PreInstruccion" FunctionName="SiprosModel.Store.SPS_PreInstruccion" />
           <FunctionImportMapping FunctionImportName="SPS_PreInstruccionLiviano" FunctionName="SiprosModel.Store.SPS_PreInstruccionLiviano" />
-          <EntitySetMapping Name="PropuestaAntecedente">
-            <EntityTypeMapping TypeName="SiprosModel.PropuestaAntecedente">
-              <MappingFragment StoreEntitySet="PropuestaAntecedente">
-                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
-                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
-                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
-                <ScalarProperty Name="Origen" ColumnName="Origen" />
-                <ScalarProperty Name="AntecedenteId" ColumnName="AntecedenteId" />
-                <ScalarProperty Name="AntecedenteTipoId" ColumnName="AntecedenteTipoId" />
-                <ScalarProperty Name="PropuestaId" ColumnName="PropuestaId" />
-                <ScalarProperty Name="PropuestaAntecedenteId" ColumnName="PropuestaAntecedenteId" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="PropuestaDerivacion">
             <EntityTypeMapping TypeName="SiprosModel.PropuestaDerivacion">
               <MappingFragment StoreEntitySet="PropuestaDerivacion">
@@ -8255,6 +8241,20 @@ warning 6002: The table/view 'Sipros.dbo.VWS_ListadoReservaExpediente' does not 
                 <ScalarProperty Name="ProcesoFiscalizacionId" ColumnName="ProcesoFiscalizacionId" />
                 <ScalarProperty Name="PreInstruccionDevolucionId" ColumnName="PreInstruccionDevolucionId" />
                 <ScalarProperty Name="PreInstruccionDevolucionProcesoFiscalizacionId" ColumnName="PreInstruccionDevolucionProcesoFiscalizacionId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PropuestaAntecedente">
+            <EntityTypeMapping TypeName="SiprosModel.PropuestaAntecedente">
+              <MappingFragment StoreEntitySet="PropuestaAntecedente">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistroId" ColumnName="EstadoRegistroId" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="Origen" ColumnName="Origen" />
+                <ScalarProperty Name="AntecedenteId" ColumnName="AntecedenteId" />
+                <ScalarProperty Name="AntecedenteTipoId" ColumnName="AntecedenteTipoId" />
+                <ScalarProperty Name="PropuestaId" ColumnName="PropuestaId" />
+                <ScalarProperty Name="PropuestaAntecedenteId" ColumnName="PropuestaAntecedenteId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
