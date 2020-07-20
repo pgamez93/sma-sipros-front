@@ -2660,7 +2660,7 @@ namespace Sipros.Controllers
             foreach (var item in ObtenerProcesoFiscalizacionIdDisponibleDerivacion(preInstruccionId))
                 IngresarPropuestaAntecedente(propuesta.PropuestaId, (int)EnumAntecedenteTipo.ProcesoFiscalizacion, item);
 
-            EnviarCorreoElectronicoNuevaPropuesta(propuesta.PropuestaId);
+            EnviarCorreoElectronicoPropuestaDerivacion(propuesta.PropuestaId, sistemaDestinoId);
 
             return preInstruccionId;
         }
@@ -2996,30 +2996,51 @@ namespace Sipros.Controllers
             }
         }
 
-        /// <summary>
-        /// Función que permite enviar un correo a jefatura por una nueva propuesta generada
-        /// </summary>
-        /// <param name="propuestaId"></param>
-        private void EnviarCorreoElectronicoNuevaPropuesta(int propuestaId)
+        private String DestinoDerivacion(int sistemaId)
         {
-            const string subject = "Propuesta de Devolución Masiva - SIPROS";
+            var destino = string.Empty;
+            switch (sistemaId)
+            {
+                case (int)EnumSistema.Sisfa:
+                    destino = "DFZ";
+                    break;
+                case (int)EnumSistema.Sif:
+                    destino = "FCL";
+                    break;
+            }
+            return destino;
+        }
+
+        /// <summary>
+        /// Función que permite enviar un correo a jefatura por una nueva propuesta de derivación generada
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="sistemaDestinoId">Identificador del sistema de destino</param>
+        private void EnviarCorreoElectronicoPropuestaDerivacion(int propuestaId, int sistemaDestinoId)
+        {
+            const string subject = "Propuesta de Derivación - SIPROS";
             var sb = new StringBuilder();
 
             IPropuesta rPropuesta = new RPropuesta();
-            IEliminar eliminarRepository = new REliminar();
 
             var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
-            var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(a => !a.Origen && a.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(a => a.AntecedenteId).FirstOrDefault();
-            var procesoFiscalizacion = eliminarRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
+            var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(a => !a.Origen && a.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(a => a.AntecedenteId).ToList();
+            var listadoProcesoFiscalizacion = antecedenteRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
 
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-
-            sb.Append("<p>Desde SIPROS ha sido generada un propuesta con la siguiente información:</p>");
-            if (propuesta.PropuestaTipo != null)
-                sb.Append("<p>Tipo de Propuesta: <b>" + propuesta.PropuestaTipo.GlosaPropuestaTipo + "</b></p>");
-            if (procesoFiscalizacion != null)
-                sb.Append("<p>Proceso de Fiscalización: " + procesoFiscalizacion.Expediente + "</p>");
+            sb.Append("<p>Desde SIPROS ha sido generada un propuesta de derivación con la siguiente información:</p>");
+            sb.Append("<p>Destino: <b>" + DestinoDerivacion(sistemaDestinoId) + "</b></p>");
+            if (listadoProcesoFiscalizacion != null && listadoProcesoFiscalizacion.Any())
+            {
+                sb.Append("<p><Proceso(s) de Fiscalización: ");
+                sb.Append("<ul>");
+                foreach(var procesoFiscalizacion in listadoProcesoFiscalizacion)
+                {
+                    sb.Append($"<li>{procesoFiscalizacion.Expediente}</li>");
+                }
+                sb.Append("</ul></p>");
+            }
             sb.Append("<p>Analista: <b>" + SmaSeguridad.UserName + "</b></p>");
             sb.Append("<p>Detalle Propuesta: <b>" + propuesta.PropuestaDetalle + "</b></p>");
             sb.Append("<p>Para revisar los detalles de la propuesta y/o dar una respuesta, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("PreInstruccionRespuesta", "Propuesta", new { id = propuestaId }) + "'>aquí</a>.</p>");
