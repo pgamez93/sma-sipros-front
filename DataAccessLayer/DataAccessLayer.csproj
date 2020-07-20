@@ -102,6 +102,7 @@
     <Compile Include="PreInstruccionBitacoraDal.cs" />
     <Compile Include="PreInstruccionDal.cs" />
     <Compile Include="PreInstruccionDevolucionDal.cs" />
+    <Compile Include="PreInstruccionDevolucionMotivoDal.cs" />
     <Compile Include="PreInstruccionDevolucionProcesoFiscalizacionDal.cs" />
     <Compile Include="PreInstruccionDocumentoDal.cs" />
     <Compile Include="PreInstruccionEstadoDal.cs" />
