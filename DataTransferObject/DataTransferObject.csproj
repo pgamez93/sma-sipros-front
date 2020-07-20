@@ -83,6 +83,7 @@
     <Compile Include="Assembler\PreInstruccionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionBitacoraAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDevolucionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionDevolucionMotivoAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDevolucionProcesoFiscalizacionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDocumentoAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionEstadoAssembler.cs" />
@@ -228,6 +229,7 @@
     <Compile Include="Dto\PreInstruccionAntecedenteTipoDto.cs" />
     <Compile Include="Dto\PreInstruccionBitacoraDto.cs" />
     <Compile Include="Dto\PreInstruccionDevolucionDto.cs" />
+    <Compile Include="Dto\PreInstruccionDevolucionMotivoDto.cs" />
     <Compile Include="Dto\PreInstruccionDevolucionProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\PreInstruccionDocumentoDto.cs" />
     <Compile Include="Dto\PreInstruccionDto.cs" />
