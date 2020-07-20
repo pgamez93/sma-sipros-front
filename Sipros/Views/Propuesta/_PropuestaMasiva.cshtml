@@ -449,7 +449,7 @@
 
         $('#btnEnviarPropuesta').click(function () {
 
-            if(validarDestinoDerivacion() &&validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
+            if(validarDestinoDerivacion() && validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
                 abrirCargando();
                 agregarParrafosHidden();
                 GenerarPropuestaMasiva();
@@ -478,16 +478,17 @@
             cache: false,
             contentType: false,
             processData: false,
+            success: function (data) {
+                var newData = JSON.parse(data);
+                if (newData.Success === "True") {
+                    abrirCargando();
+                    window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + newData.PreInstruccionId);
+                } else {
+                    mostrarVentanaError(newData.Mensaje);
+                }
+            },
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
-            }
-        })
-        .done(function (data) {
-            if (data.Success === "True") {
-                abrirCargando();
-                window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data.PreInstruccionId);
-            } else {
-                mostrarVentanaError(data.Mensaje);
             }
         });
     };
@@ -637,7 +638,6 @@
                 }
             });
             tbody = tbody + "</tr></tbody>";
-            console.log(tbody);
 
             ttable = "<table border=1 width=100%>" + thead + tbody + "</table>";
         }
