@@ -1172,7 +1172,7 @@ namespace Sipros.Controllers
                     ActualizarPreInstruccion(hdnPreInstruccion, (byte)EnumPreInstruccionEstado.RevisiónInforme, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se actualiza el estado y la fecha de último estado de la pre-instrucción.
                     _preInstruccionService.RegistrarPreInstruccionBitacora(hdnPreInstruccion, "Se ingresa una solicitud de revisión de informe a DFZ.", SmaSeguridad.UserId); // Se ingresa una bitácora automática de la solicitud de revisión de informe.
                 }
-                PreInstruccionDerivacionParcial(hdnPreInstruccion, relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(), formCollection["txtDetalle"].Trim(), tipoDevolucionMotivo); // Se realiza la devolución parcial de los procesos de fiscalización a SISFA.
+                PreInstruccionDerivacionParcial(hdnPreInstruccion, relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault(), formCollection["txtDetalle"].Trim(), new List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> { tipoDevolucionMotivo }); // Se realiza la devolución parcial de los procesos de fiscalización a SISFA.
                 ActualizarEstadoProcesoFiscalizacion(hdnPreInstruccion, (int)EnumEstadoProcesoFiscalizacion.DevolucionParcialFiscalizacion); // Se actualiza el estado de los procesos de fiscalización asociados a la pre-instrucción.
                 GenerarNotificacionSolicitudRevision(hdnPreInstruccion); // Se genera la notificación de la solicitud de revisión de informe.
                 return RedirectToAction("Ficha", new { id = hdnPreInstruccion }); // Redirecciona a la ficha de la pre-instrucción.
@@ -1252,7 +1252,6 @@ namespace Sipros.Controllers
                         List<int> listaProcesosAsociadosPreInstruccion = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
                         await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
                     }
-                   
                 }
                 else
                 {
@@ -4989,15 +4988,16 @@ namespace Sipros.Controllers
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="preInstruccionSubTipoPropuestaId">Identificador de la tabla PreInstruccionSubTipoPropuesta.</param>
         /// <param name="descripcion">Motivo de la devolución.</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
-        private void PreInstruccionDerivacionParcial(int preInstruccionId, byte? preInstruccionSubTipoPropuestaId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
+        /// <param name="tipoDevolucionMotivo">Listado que contiene los motivos de la publicación.</param>
+        private void PreInstruccionDerivacionParcial(int preInstruccionId, byte? preInstruccionSubTipoPropuestaId, string descripcion, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo)
         {
             try
             {
                 var preInstruccionAccion = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.SolicitudRevisiónInforme); // Se obtiene un registro de la tabla PreInstruccionAccion.
                 var preInstruccionDevolucionId = _preInstruccionService.RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionDevolucion.
                 var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
-                IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+                var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
+                IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesoFiscalizacionId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Sisfa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 SmaHelper.DerivacionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId, descripcion, tipoDevolucionMotivo); // Se derivan los procesos de fiscalización.
             }
             catch (Exception)
@@ -5009,9 +5009,11 @@ namespace Sipros.Controllers
         /// <summary>
         /// Método que se encarga de ingresar un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
         /// </summary>
-        /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
+        /// <param name="preInstruccionDevolucionId">Identificador de la devolución.</param>
+        /// <param name="preInstruccionDocumentoId">Identificador del documento asociado a la devolución.</param>
         /// <param name="listadoProcesoFiscalizacionId">Listado de identificadores de procesos de fiscalización.</param>
-        private void IngresarPreInstruccionDevolucionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId)
+        /// <param name="sistemaId">Identificador del sistema de destino.</param>
+        private void IngresarPreInstruccionDevolucionProcesoFiscalizacion(int preInstruccionDevolucionId, int preInstruccionDocumentoId, IEnumerable<int> listadoProcesoFiscalizacionId, int sistemaId)
         {
             try
             {
@@ -5021,7 +5023,9 @@ namespace Sipros.Controllers
                     var preInstruccionDevolucionProcesoFiscalizacion = new PreInstruccionDevolucionProcesoFiscalizacionDto // Se crea una instancia del objeto PreInstruccionDevolucionProcesoFiscalizacionDto.
                     {
                         PreInstruccionDevolucionId = preInstruccionDevolucionId, // Se asocia el identificador de la devolución de la pre-instrucción.
+                        PreInstruccionDocumentoId = preInstruccionDocumentoId,
                         ProcesoFiscalizacionId = procesoFiscalizacionId, // Se asocia el identificador del proceso de fiscalización.
+                        SistemaId = sistemaId,
                         FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                         EstadoRegistroId = true, // Se asocia el flag de registro activo.
                         UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
@@ -5154,12 +5158,19 @@ namespace Sipros.Controllers
         /// Función que se encarga de obtener el tipo de devolución motivo de una pre-instrucción determinada.
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
-        private LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo ObtenerTipoDevolucionMotivoByPreInstruccionId(int id)
+        private List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> ObtenerTipoDevolucionMotivoByPreInstruccionId(int id)
         {
+            var tipoDevolucionMotivoList = new List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo>();
             var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaRepository.ObtenerUltimaPropuestaAprobada(id).PreInstruccionPropuestaId);
-            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault());
-            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault()));
-            return Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId);
+            foreach(var item in relPropuestaPreInstruccionTipo)
+            {
+                var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault());
+                var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault()));
+                var tipoDevolucionMotivo = Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId);
+                if (tipoDevolucionMotivo != null)
+                    tipoDevolucionMotivoList.Add(tipoDevolucionMotivo);
+            }
+            return tipoDevolucionMotivoList;
         }
 
         /// <summary>
@@ -5239,7 +5250,8 @@ namespace Sipros.Controllers
             var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
             var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
             var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesoFiscalizacionId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+            var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
+            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesoFiscalizacionId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
             await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
             //DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
         }
@@ -5255,7 +5267,8 @@ namespace Sipros.Controllers
             var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
             var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
             var listadoProcesosFiscalizacionDisponiblesId = ObtenerProcesoFiscalizacionDisponible(listadoProcesoFiscalizacionId); // Se obtienen los proceso de fiscalización disponibles
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, listadoProcesosFiscalizacionDisponiblesId); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+            var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
+            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesosFiscalizacionDisponiblesId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
             await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesosFiscalizacionDisponiblesId, SmaSeguridad.UserId);
         }
 
@@ -5290,10 +5303,10 @@ namespace Sipros.Controllers
         /// Método que se encarga registrar la publicación de los procesos de fiscalización asociadas a la pre-instrucción, actualizar el estado de la pre-instrucción y registrar en la bitácora el cambio realizado.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        /// <param name="tipoDevolucionMotivo">Listado que contiene los motivos de la publicación.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
-        private PreInstruccionDocumentoDto PreInstruccionPublicacionEnSnifa(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        private PreInstruccionDocumentoDto PreInstruccionPublicacionEnSnifa(int preInstruccionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             PreInstruccionDocumentoDto preInstruccionDocumentoDto = RegistrarPreInstruccionPublicacionEnSnifa(preInstruccionId, tipoDevolucionMotivo, formCollection, flDocumento);
             _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se publica en SNIFA la documentación y los procesos de fiscalización de la pre-instrucción.", SmaSeguridad.UserId);
@@ -5304,10 +5317,10 @@ namespace Sipros.Controllers
         /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion, PreInstruccionDevolucion y PreInstruccionDocumento.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
+        /// <param name="tipoDevolucionMotivo">Listado que contiene los motivos de la publicación.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
-        private PreInstruccionDocumentoDto RegistrarPreInstruccionPublicacionEnSnifa(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        private PreInstruccionDocumentoDto RegistrarPreInstruccionPublicacionEnSnifa(int preInstruccionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
             _preInstruccionService.RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, SmaSeguridad.UserId);

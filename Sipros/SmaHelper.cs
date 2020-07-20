@@ -751,15 +751,16 @@ namespace Sipros
         /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo.</param>
         /// <param name="documento">Objeto que contiene la información del documento de devolución.</param>
         /// <param name="fileBytes">Arreglo de bytes que contiene el archivo.</param>
-        public static void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, LibreriaBaseSma.SisfaService.Documento documento = null, byte[] fileBytes = null)
+        public static void DerivacionProcesoFiscalizacion(int preInstruccionDevolucionId, IEnumerable<int> listadoProcesoFiscalizacionId, string descripcion, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivoList, LibreriaBaseSma.SisfaService.Documento documento = null, byte[] fileBytes = null)
         {
             try
             {
                 ISisfa sisfaRepository = new RSisfa();// Se crea una instancia al repositorio del servicio de SISFA.
                 IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla AntecedenteProcesoFiscalizacion.
+                var tipoDevolucionMotivo = tipoDevolucionMotivoList.FirstOrDefault();
                 foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
                 {
-                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla aaaa.
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la tabla AntecedenteProcesoFiscalizacion.
                     try
                     {
                         var respuesta = sisfaRepository.DevolucionSancion(procesoFiscalizacionId, antecedenteProcesoFiscalizacion.AntecedenteProcesoFiscalizacionId, preInstruccionDevolucionId, tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId, tipoDevolucionMotivo.DevolucionMotivo.DevolucionMotivoId, descripcion, SmaSeguridad.UserId, documento, fileBytes); // Se deriva el proceso de fiscalización a SISFA.

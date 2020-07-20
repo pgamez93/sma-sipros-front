@@ -94,9 +94,9 @@
                                                             <div class="row">
                                                                 <div class="panel panel-default">
                                                                     <div class="panel-body">
-                                                                        <h4>Motivo de la devolución</h4>
+                                                                        <h4>Motivo de la Derivación</h4>
                                                                         <div class="form-group top-buffer">
-                                                                            @Html.Label("txtMotivoDerivacion", "Motivo/Razón Devolución", new { @class = "col-sm-5 control-label" })
+                                                                            @Html.Label("txtMotivoDerivacion", "Motivo/Razón Derivación", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
                                                                                 @Html.TextArea("txtMotivoDerivacion", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vletrasnumeros(event)", maxlength = 2500 })
                                                                             </div>
@@ -449,7 +449,7 @@
 
         $('#btnEnviarPropuesta').click(function () {
 
-            if(validarDestinoDerivacion() &&validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
+            if(validarDestinoDerivacion() && validarMotivoDevolucion() && validarMotivoDerivacion() && validarPropuestaDetalle() && validarDestinatarioRemitente() && validarMateriaDevolucion() && validarParrafos()) {
                 abrirCargando();
                 agregarParrafosHidden();
                 GenerarPropuestaMasiva();
@@ -478,16 +478,19 @@
             cache: false,
             contentType: false,
             processData: false,
+            success: function (data) {
+                var newData = JSON.parse(data);
+                if (newData.Success === "True") {
+                    setTimeout(function(){
+                        abrirCargando();
+                        window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + newData.PreInstruccionId);
+                    }, 25);
+                } else {
+                    mostrarVentanaError(newData.Mensaje);
+                }
+            },
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
-            }
-        })
-        .done(function (data) {
-            if (data.Success === "True") {
-                abrirCargando();
-                window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + data.PreInstruccionId);
-            } else {
-                mostrarVentanaError(data.Mensaje);
             }
         });
     };
@@ -637,7 +640,6 @@
                 }
             });
             tbody = tbody + "</tr></tbody>";
-            console.log(tbody);
 
             ttable = "<table border=1 width=100%>" + thead + tbody + "</table>";
         }
