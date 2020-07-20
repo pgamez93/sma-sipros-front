@@ -481,8 +481,10 @@
             success: function (data) {
                 var newData = JSON.parse(data);
                 if (newData.Success === "True") {
-                    abrirCargando();
-                    window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + newData.PreInstruccionId);
+                    setTimeout(function(){
+                        abrirCargando();
+                        window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + newData.PreInstruccionId);
+                    }, 25);
                 } else {
                     mostrarVentanaError(newData.Mensaje);
                 }
