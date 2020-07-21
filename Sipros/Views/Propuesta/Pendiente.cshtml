@@ -39,7 +39,7 @@
                                 <li class="active"><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-o"></i> Acciones de Pre-Instrucción (@Model.Count(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
-                                <li><a data-toggle="tab" href="#pendientes"><i class="fa fa-file-o"></i> Propuestas Devolución</a></li>
+                                <li><a data-toggle="tab" href="#pendientes"><i class="fa fa-share-square-o"></i> Propuestas de Derivación (@propuestasPendientes.Count())</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="preinstruccion" class="tab-pane fade in active">
@@ -284,7 +284,6 @@
                                     }
                                 </div>
                                 <div id="pendientes" class="tab-pane fade in">
-
                                     @if (propuestasPendientes.Any())
                                     {
                                         if (esJefatura)
@@ -356,10 +355,9 @@
                                     else
                                     {
                                         <div class="alert alert-info top-buffer" role="alert">
-                                            No existen propuestas pendientes por el momento.
+                                            No existen propuestas pendientes de derivación por el momento.
                                         </div>
                                     }
-
                                 </div>
                             </div>
                         </div>
