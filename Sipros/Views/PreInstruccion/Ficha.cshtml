@@ -43,7 +43,7 @@
         if (ObtenerEstadosDisponibles().Contains(Model.Estado.EstadoId)) // Estados validos de pre-instrucción.
         {
             tamaño++;
-             switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
+            switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
             {
                 case (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos:
                     tamaño += 2;
@@ -57,6 +57,8 @@
                     break;
             }
         }
+        if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion))
+            tamaño++;
         return Convert.ToString(12 / tamaño);
     }
     public List<byte> ObtenerEstadosDisponibles()
@@ -273,9 +275,12 @@
                                     <i class="fa fa-clone"></i> @Html.ActionLink("Generar Propuesta", "GenerarPropuesta", new { id = Model.PreInstruccion.PreInstruccionId })
                                 </div>
 
-                                <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
-                                    <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Derivación</a>
-                                </div>
+                                if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion))
+                                {
+                                    <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
+                                        <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Derivación</a>
+                                    </div>
+                                }
 
                                 switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
                                 {
