@@ -3165,24 +3165,20 @@ namespace Sipros.Controllers
 
                 var response = false;
                 var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
-                var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
                 var rutaEmailUser = Functions.ObtenerValorAppSettings("GetEmailUser");
-                var antecedenteDestinoId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).FirstOrDefault();
+                var preInstruccionId = propuesta.PropuestaAntecedente.FirstOrDefault(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).AntecedenteId;
+                var procesoFiscalizacionId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).ToList();
+                var listadoProcesoFiscalizacion = antecedenteRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId);
                 var sistemaDestinoId = propuesta.PropuestaDerivacion?.FirstOrDefault()?.SistemaDestinoId ?? 0;
                 var sistemaOrigenId = (int)EnumSistemaSma.Sipros;
+                var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId);
 
-                var accionPropuesta = (propuesta.Resolucion ?? false) ? "aprobado" : "rechazado";
-                var subject = $"{((propuesta.Resolucion ?? false) ? "Aprobación" : "Rechazo")} Derivación";
+                var accionPropuesta = (propuesta.Resolucion ?? false) ? "Aprobada" : "Rechazada";
+                var subject = $"{((propuesta.Resolucion ?? false) ? "Aprobación" : "Rechazo")} de Propuesta de Derivación - SIPROS";
 
-                #region RemitenteDestinatario
-                dynamic remitente = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + encabezado.RemitenteId);
-                dynamic destinatario = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + encabezado.DestinatarioId);
-
-                string nombreRemitente = remitente["nombreCompleto"] != null ? Functions.CambiarPrimeraLetraMayusculaPorPalabra(Convert.ToString(remitente["nombreCompleto"])) : string.Empty;
-                string nombreDestinatario = destinatario["nombreCompleto"] != null ? Functions.CambiarPrimeraLetraMayusculaPorPalabra(Convert.ToString(destinatario["nombreCompleto"])) : string.Empty;
-
-                string mailRemitente = remitente["email"] != null ? remitente["email"].ToString() : string.Empty;
-                string mailDestinatario = destinatario["email"] != null ? destinatario["email"].ToString() : string.Empty;
+                #region Resolutor Propuesta
+                dynamic resolutor = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + propuesta.ResolucionUsuarioId);
+                string nombreResolutor = resolutor["nombreCompleto"] != null ? Functions.CambiarPrimeraLetraMayusculaPorPalabra(Convert.ToString(resolutor["nombreCompleto"])) : string.Empty;                
                 #endregion
 
                 #region CorreosConCopia
@@ -3192,39 +3188,55 @@ namespace Sipros.Controllers
                 string[] adminsOrigen = await SmaHelper.ConsumeGetRestService<string[]>(pathAdminOrigen);
                 if (adminsOrigen != null)
                     copia.AddRange(adminsOrigen.ToList());
-
-                string pathAdminDestino = string.Format(rutaEmailUser, sistemaDestinoId, "&&", (int)EnumPerfil.JefaturaFiscalizacion);
-                string[] adminsDestinos = await SmaHelper.ConsumeGetRestService<string[]>(pathAdminDestino);
-                if (adminsDestinos != null)
-                    copia.AddRange(adminsDestinos.ToList());
-
-                if (!string.IsNullOrEmpty(mailRemitente))
-                    copia.Add(mailRemitente);
-
                 copia = copia.Distinct().ToList();
                 string cc = Functions.DevolverTextoAnidado(copia, ",");
                 #endregion
 
+                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(preInstruccion.Encargado.TitularId, preInstruccion.Encargado.SuplenteId, preInstruccion.Encargado.TecnicoId)).ToList();
+                var mailDestinatario = string.Join(", ", listadoUsuario.Select(u => u.Email).Distinct());
+
                 if (!string.IsNullOrEmpty(mailDestinatario))
                 {
                     var sb = new StringBuilder();
-                    sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a):</strong></td></tr>");
-                    sb.Append("<tr>");
-                    sb.Append("<td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                    sb.Append("<p>");
-                    sb.Append($"Se ha {accionPropuesta} una propuesta de derivación del proceso de fiscalizacion N°{antecedenteDestinoId} desde el sistema DSC.");
-                    sb.Append($" Realizado por <strong>{nombreRemitente}</strong> para <strong>{nombreDestinatario}</strong>");
-                    sb.Append($" con fecha <strong>{DateTime.Now.ToShortDateString()}</strong>.");
-                    sb.Append("</p>");
-                    sb.Append("El motivo es el siguiente:");
-                    sb.Append($"<p>{propuesta.DetalleResolucion}</p>");
-                    sb.Append("<p>Saludos Cordiales, SMA.</p>");
-                    sb.Append("</td>");
-                    sb.Append("</tr>");
+                    sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+                    sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+                    sb.Append("<p>Desde SIPROS ha sido respondida una propuesta de derivación de la siguiente pre-instrucción:</p>");
+                    sb.Append($"<b>Pre-Instrucción Id: {preInstruccionId}</b><ul>");
+                    if (preInstruccion.Personas.Any())
+                    {
+                        sb.Append("<li>Titular(es)<ul>");
+                        foreach (var persona in preInstruccion.Personas)
+                            sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.UnidadesFiscalizables.Any())
+                    {
+                        sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                        foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables)
+                            sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                        sb.Append("</ul></li>");
+                    }
+                    sb.Append("</ul>");
+                    if (listadoProcesoFiscalizacion != null && listadoProcesoFiscalizacion.Any())
+                    {
+                        sb.Append("<p><Proceso(s) de Fiscalización: ");
+                        sb.Append("<ul>");
+                        foreach (var procesoFiscalizacion in listadoProcesoFiscalizacion)
+                        {
+                            sb.Append($"<li>{procesoFiscalizacion.Expediente}</li>");
+                        }
+                        sb.Append("</ul></p>");
+                    }
+                    sb.Append("<p>Destino: <b>" + DestinoDerivacion(sistemaDestinoId) + "</b></p>");
+                    sb.Append($"<p>La respuesta fue realizada por: <b>{nombreResolutor}</b>, indicando lo siguiente:</p>");
+                    sb.Append($"<p>Respuesta: <b>{accionPropuesta}</b><br />");
+                    sb.Append($"Fecha Respuesta: <b>{DateTime.Now.ToShortDateString()}</b><br />");
+                    sb.Append($"Detalle Respuesta: <b>{propuesta.DetalleResolucion}</b></p>");
+                    sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
                     sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
                     sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
                     sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-
+                    
                     var correoDto = new CorreoDTO
                     {
                         idSistema = sistemaOrigenId,
