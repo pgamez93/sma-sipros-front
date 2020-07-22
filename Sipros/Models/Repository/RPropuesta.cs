@@ -91,7 +91,7 @@ namespace Sipros.Models.Repository
         public async Task<bool> EnviarPropuesta(Propuesta propuesta, EncabezadoMemorandum encabezado, IList<ParrafoMemorandum> parrafos, int numeroMemorandum, int usuarioId)
         {
             var usuarioGeneraPropuesta = ObtenerInicialesPorUsuarioId(propuesta.ResponsableUsuarioId);
-            var usuarioApruebaPropuesta = ObtenerInicialesPorUsuarioId(propuesta.ResolucionUsuarioId);
+            var usuarioApruebaPropuesta = ObtenerInicialesPorUsuarioId(usuarioId);
 
             var url = Functions.ObtenerValorAppSettings("DerivacionMemorandum");
 
@@ -201,7 +201,7 @@ namespace Sipros.Models.Repository
                         Adjunto = new List<string>()
                     }
                 }
-            };
+            };            
 
             var result = await SmaHelper.ConsumePostRestService<bool>(url, derivacion);
             return result;
