@@ -24,9 +24,12 @@ namespace SiprosUnitTest.PreInstruccion
             var mockFile = new Mock<HttpPostedFileBase>();
             mockFile.Setup(x => x.FileName).Returns("test.pdf");
 
+            var mockFile2 = new Mock<HttpPostedFileBase>();
+            mockFile2.Setup(x => x.FileName).Returns("test2.pdf");
+
             var controlador = new PreInstruccionController(mock.Object);
 
-            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
 
             Assert.IsNotNull(resultado);
             //Assert.IsFalse(resultado);
@@ -44,9 +47,12 @@ namespace SiprosUnitTest.PreInstruccion
             var mockFile = new Mock<HttpPostedFileBase>();
             mockFile.Setup(x => x.FileName).Returns("test.pdf");
 
+            var mockFile2 = new Mock<HttpPostedFileBase>();
+            mockFile2.Setup(x => x.FileName).Returns("test2.pdf");
+
             var controlador = new PreInstruccionController(mock.Object);
 
-            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object);
+            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
 
             Assert.IsNotNull(resultado);
             //Assert.IsTrue(resultado);
