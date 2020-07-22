@@ -229,7 +229,10 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.PreInstruccionDocumento.LastOrDefault(p => p.PreInstruccionId == id && p.EstadoRegistroId).ToDTO();
+                    return ctx.PreInstruccionDocumento
+                        .Where(p => p.PreInstruccionId == id && p.EstadoRegistroId)
+                        .OrderByDescending(p => p.PreInstruccionDocumentoId)
+                        .FirstOrDefault().ToDTO();
                 }
             }
             catch (Exception ex)
