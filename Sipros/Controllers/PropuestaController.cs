@@ -2780,7 +2780,7 @@ namespace Sipros.Controllers
                 var parrafoMemorandum = new ParrafoMemorandum
                 {
                     Numero = i.ToString(),
-                    Texto = text,
+                    Texto = text.Replace("<br>", string.Empty),
                     Tipo = isHtml ? "H" : "P"
                 };
 
@@ -2826,10 +2826,6 @@ namespace Sipros.Controllers
                 FechaRegistro = DateTime.Now,
                 PropuestaDetalle = propuestaDetalle,
                 ResponsableUsuarioId = SmaSeguridad.UserId,
-                //FechaResolucion = DateTime.Now,
-                //DetalleResolucion = string.Empty,
-                //ResolucionUsuarioId = SmaSeguridad.UserId,
-                //Resolucion = true,
                 EstadoRegistroId = true
             };
 
