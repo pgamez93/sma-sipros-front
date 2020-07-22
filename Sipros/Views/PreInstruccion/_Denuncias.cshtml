@@ -73,14 +73,46 @@
                                     <div class="radio">
                                         <label>
                                             <input id="ckSi" name="ckPublicaPF" type="radio" value="1"> Si
-                                            <span id="ckNo" class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span>
                                         </label>
                                     </div>
                                     <div class="radio">
                                         <label>
-                                            <input name="ckPublicaPF" type="radio" value="0" checked> No
+                                            <input id="ckNo" name="ckPublicaPF" type="radio" value="0" checked> No
                                             <span class="cr"><i class="cr-icon fa fa-check"></i></span>
                                         </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="divMemoPublicacion" class="form-horizontal" style="display:none;">
+                                <h4 style="border-bottom: 1px solid #0363ad; padding-bottom: 3px; margin-bottom: 15px;">Memorándum de Publicación</h4>
+                                <div class="form-group">
+                                    @Html.Label("txtNumero2", "N° / Año", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-4">
+                                        <input type="number" class="form-control" id="txtNumero2" name="txtNumero2" />
+                                    </div>
+                                    <div class="col-sm-1" style="padding-top: 7px;">
+                                        <label class="control-label">/</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" id="txtAnio2" name="txtAño2" value="@DateTime.Now.Year" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtFechaDocumento2", "Fecha Documento", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        <div class="input-group date" id="datetimepicker2">
+                                            @Html.TextBox("txtFechaDocumento2", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                            <span class="input-group-addon">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("flMemoPublicacion", "Documento", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        <input type="file" id="flMemoPublicacion" name="flMemoPublicacion" class="file" data-show-upload="false" />
                                     </div>
                                 </div>
                             </div>
@@ -89,7 +121,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="resetModalDenuncia()" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" class="btn btn-default" onclick="seleccionarDenunciasAPublicar()"><i class="fa fa-check" aria-hidden="true"></i> Aceptar</button>
             </div>
         </div>
@@ -145,6 +177,37 @@
         existeProcesoFiscalizacion($(this).val());
     });
 
+    function validarNumero2() {
+        if ($('#txtNumero2').val().length < 1) {
+            mensajeErrorTooltip('txtNumero2', 'Campo Obligatorio.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('txtNumero2', '', false);
+            return true;
+        }
+    }
+    $('#txtNumero2').blur(validarNumero2);
+    function validarAnno2() {
+        if ($('#txtAnio2').val().length < 1) {
+            mensajeErrorTooltip('txtAnio2', 'Campo Obligatorio.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('txtAnio2', '', false);
+            return true;
+        }
+    }
+    $('#txtAnio2').blur(validarAnno2);
+
+    function validarMemoPublicacion() {
+        if ($('#flMemoPublicacion').val().length == 0) {
+            mensajeErrorTooltip('flMemoPublicacion', 'Favor adjuntar un documento.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('flMemoPublicacion', '', false);
+            return true;
+        }
+    }
+
     function seleccionarDenunciasAPublicar() {
         var seleccionCheckbox = @(seleccionCheckbox.ToString().ToLower());
         var denuncias = "";
@@ -162,8 +225,18 @@
             $('[id*=hdnDenunciaId]').val(denuncias);
             if($("#ckSi").is(':checked')){
                 $('#hdnPublicaPF').val($("#ckSi").val());
-            }
-            $('#frmPublicacionSnifa').submit();
+                if (validarNumero2() && validarAnno2() && validarMemoPublicacion() && validarTamanoDocumento($('input[name="flMemoPublicacion"]'))){
+                    $('#mSeleccionDenuncias').modal('hide');
+                    $('#txtFechaDocumento2').appendTo("#frmPublicacionSnifa");
+                    $('#txtNumero2').appendTo("#frmPublicacionSnifa");
+                    $('#txtAnio2').appendTo("#frmPublicacionSnifa");
+                    $('input[name="flMemoPublicacion"]').appendTo("#frmPublicacionSnifa");
+                    setTimeout(function(){
+                        $('#frmPublicacionSnifa').submit();
+                    }, 25);
+                }
+            } else
+                $('#frmPublicacionSnifa').submit();
         }
     }
 </script>

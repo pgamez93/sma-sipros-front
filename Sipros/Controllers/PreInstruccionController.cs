@@ -1215,13 +1215,14 @@ namespace Sipros.Controllers
         /// <param name="hdnPreInstruccion">Identificador de la pre-instrucción.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
+        /// <param name="flMemoPublicacion">Objeto que contiene el memorándum de publicación adjunto en el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult> PublicacionSnifa(int hdnPreInstruccion, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        public async Task<ActionResult> PublicacionSnifa(int hdnPreInstruccion, FormCollection formCollection, HttpPostedFileBase flDocumento, HttpPostedFileBase flMemoPublicacion)
         {
             try
             {
-                var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento);
+                var proceso = ValidarFormularioPublicacionSnifa(hdnPreInstruccion, formCollection, flDocumento, flMemoPublicacion);
                 if (!proceso.Respuesta)
                 {
                     TempData["Error"] = proceso.Mensaje;
@@ -1246,9 +1247,10 @@ namespace Sipros.Controllers
                         var preInstruccionDocumentoDto = _preInstruccionService.PublicarEnSnifaConDenuncia(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento, SmaSeguridad.UserId);
                         await _preInstruccionService.ArchivarDenuncia(denuncias, Convert.ToInt32(formCollection["ddlTipoArchivo"]), preInstruccionDocumentoDto, SmaSeguridad.UserId);
                     }
-
                     if (Convert.ToByte(formCollection["hdnPublicaPF"]) == 1)
                     {
+                        var preInstruccionAccionId = preInstruccionAccionRepository.Get(hdnPreInstruccion, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId;
+                        _preInstruccionService.RegistrarPreInstruccionAccionDocumento(hdnPreInstruccion, (byte)EnumPreInstruccionTipoDocumento.MemorandumPublicacion, preInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento2"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero2"]) ? Convert.ToInt32(formCollection["txtNumero2"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño2"]) ? Convert.ToInt16(formCollection["txtAño2"].Trim()) : (Int16?)null, flMemoPublicacion, SmaSeguridad.UserId, true);
                         List<int> listaProcesosAsociadosPreInstruccion = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
                         await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
                     }
@@ -4594,7 +4596,7 @@ namespace Sipros.Controllers
                 };
                 preInstruccionRequerimientoInformacionRepository.Add(preInstruccionRequerimientoInformacion); // Se ingresa un registro en la tabla PreInstruccionRequerimientoInformacion.
                 _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.RequerimientoInformación, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId); // Se ingresa la fecha del registro del requerimiento de información.
-                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, ObtenerRequerimientoInformacionTipoDocumentoId(preInstruccionId, preInstruccionRequerimientoInformacion.RequerimientoInformacionTipoId, preInstruccionRequerimientoInformacion.RequerimientoInformacionDestinatarioId), preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, ObtenerRequerimientoInformacionTipoDocumentoId(preInstruccionId, preInstruccionRequerimientoInformacion.RequerimientoInformacionTipoId, preInstruccionRequerimientoInformacion.RequerimientoInformacionDestinatarioId), preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
             }
             catch (Exception)
             {
@@ -4827,7 +4829,7 @@ namespace Sipros.Controllers
                 var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.ArchivoProvisional, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, documentoAdjunto ? Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()) : DateTime.Now, formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
                 _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.ArchivoProvisional, documentoAdjunto ? Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()) : DateTime.Now, SmaSeguridad.UserId); // Se ingresa la fecha del registro del archivo provisional.
                 if (documentoAdjunto) // Se adjuntó documento.
-                    _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ArchivoProvisional, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+                    _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ArchivoProvisional, preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
             }
             catch (Exception)
             {
@@ -4974,7 +4976,7 @@ namespace Sipros.Controllers
             {
                 var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.SolicitudRevisiónInforme, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
                 _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.SolicitudRevisiónInforme, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId); // Se ingresa la fecha del registro del requerimiento de información.
-                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.SolicitudRevisiónInforme, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.SolicitudRevisiónInforme, preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
             }
             catch (Exception)
             {
@@ -5093,9 +5095,10 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
-        /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
+        /// <param name="flDocumento">Objeto que contiene el documento enviado en el formulario.</param>
+        /// <param name="flMemoPublicacion">Objeto que contiene el memorándum de publicación enviado en el formulario.</param>
         /// <returns></returns>
-        private Proceso ValidarFormularioPublicacionSnifa(int preInstruccionId, FormCollection formCollection, HttpPostedFileBase flDocumento)
+        private Proceso ValidarFormularioPublicacionSnifa(int preInstruccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, HttpPostedFileBase flMemoPublicacion)
         {
             var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
             if (!preInstruccionRepository.Exists(preInstruccionId)) // No existe la pre-instrucción.
@@ -5150,7 +5153,28 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "Se debe seleccionar el tipo de archivo de la denuncia.";
                     return proceso;
                 }
-            }            
+                if (Convert.ToByte(formCollection["hdnPublicaPF"]) == 1)
+                {
+                    if (!int.TryParse(formCollection["txtNumero2"], out validNumbers) || !int.TryParse(formCollection["txtAño2"], out validNumbers))
+                    {
+                        proceso.Respuesta = false;
+                        proceso.Mensaje = "Tanto el año como el número del memorándum de publicación deben ser números enteros positivos.";
+                        return proceso;
+                    }
+                    if (string.IsNullOrEmpty(formCollection["txtFechaDocumento2"]))
+                    {
+                        proceso.Respuesta = false;
+                        proceso.Mensaje = "Se debe incorporar la fecha del memorándum de publicación.";
+                        return proceso;
+                    }
+                    if (flMemoPublicacion == null)
+                    {
+                        proceso.Respuesta = false;
+                        proceso.Mensaje = "Se debe incorporar el memorándum de publicación obligatoriamente.";
+                        return proceso;
+                    }
+                }
+            }
             return proceso;
         }
 
@@ -5325,7 +5349,7 @@ namespace Sipros.Controllers
             var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
             _preInstruccionService.RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, SmaSeguridad.UserId);
             _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
-            return _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.InformeAnalisisPublicacion, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId, true);
+            return _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.MemorandumPublicacion, preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId, true);
         }
         
         /// <summary>
@@ -5457,7 +5481,7 @@ namespace Sipros.Controllers
             {
                 var preInstruccionAccion = _preInstruccionService.RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.AsistenciaCorrecciónTemprana, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla PreInstruccionAccion.
                 _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.DevoluciónDefinitivaInforme, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId); // Se ingresa la fecha del registro de la devolución definitiva de informe.
-                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+                _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
             }
             catch (Exception)
             {
