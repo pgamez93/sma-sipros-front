@@ -73,7 +73,7 @@
                                                 }
                                                 else
                                                 {
-                                                    <h4>Informe de Análisis de Publicación (IAP)</h4>
+                                                    <h4>Memorándum de Publicación</h4>
                                                 }
                                                 <div class="form-group">
                                                     @Html.Label("txtNumero", "N° / Año", new {@class = "col-sm-4 control-label"})
@@ -286,7 +286,7 @@
         }
         $('#txtDetalle').blur(validarDetalle);
         $('#btnEnviar').click(function () {
-            if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarDetalle()) {
+            if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')) && validarDetalle()) {
                 if ($('#tblDocumento').length) {
                     if ($('#tblDocumento tbody input[name=chbPublicarDocumento]:not([disabled])').length > 0 && $('#tblDocumento tbody input[name=chbPublicarDocumento]:not([disabled])').is(':checked') === false) {
                         modalGeneric('Confirmación',
@@ -319,7 +319,43 @@
         });
 
         selectTipoDocumento();
+
+        $('#datetimepicker2').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
+        $('#flMemoPublicacion').fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileTypes: ['image', 'text', 'object']
+        });
+
+        $("#ckSi").click(function(){
+            $('#divMemoPublicacion').show();
+        });
+
+        $("#ckNo").click(function(){
+            esconderMemoPublicacion();
+        });
+
     });
+
+    function esconderMemoPublicacion(){
+        $('#divMemoPublicacion').hide();
+        $('#txtNumero2').val('');
+        $('#txtAnio2').val('@DateTime.Now.Year');
+    }
+
+    function resetModalDenuncia() {
+        $('#existePFRow').hide();
+        $('#ckNo').trigger('click');
+    }
 
     var urlTipoArchivo = '@Functions.ObtenerValorAppSettings("TipoArchivo")';
     function selectTipoDocumento() {
