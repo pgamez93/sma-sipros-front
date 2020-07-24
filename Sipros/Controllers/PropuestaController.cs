@@ -3092,7 +3092,7 @@ namespace Sipros.Controllers
 
                         rPropuesta.Update(propuestaDto);
 
-                        await NotificacionDerivacionRechazo(propuestaId);
+                        await NotificacionRespuestaPropuesta(propuestaId);
                     }
                 }
 
@@ -3140,6 +3140,7 @@ namespace Sipros.Controllers
 
                         var preInstruccion = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
                         await rPropuesta.SumarNumeroMemorandum(DateTime.Now.Year, preInstruccion, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
+                        await NotificacionRespuestaPropuesta(propuesta.PropuestaId);
                     }
 
                     aprobaciones.Add(enviarPropuesta);
@@ -3157,7 +3158,7 @@ namespace Sipros.Controllers
             }
         }
 
-        private async Task<bool> NotificacionDerivacionRechazo(int propuestaId)
+        private async Task<bool> NotificacionRespuestaPropuesta(int propuestaId)
         {
             try
             {
@@ -3273,7 +3274,7 @@ namespace Sipros.Controllers
 
                 rPropuesta.Update(propuestaDto);
 
-                await NotificacionDerivacionRechazo(hdnPropuesta);
+                await NotificacionRespuestaPropuesta(hdnPropuesta);
                 return Json(hdnActividadAdministrativaId, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
