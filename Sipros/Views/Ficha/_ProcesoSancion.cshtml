@@ -84,8 +84,9 @@
                                     <ul class="fa-ul">
                                         @foreach (var item in Model.Persona.ToList())
                                         {
-                                            <li><i class="fa-li fa fa-caret-right"></i> 
-                                                <p>@item.NombreRazonSocial<br/>@item.RutOriginal</p>
+                                            <li>
+                                                <i class="fa-li fa fa-caret-right"></i>
+                                                <p>@item.NombreRazonSocial<br />@item.RutOriginal</p>
                                             </li>
                                         }
                                     </ul>
@@ -366,9 +367,5 @@
                 }
             }
         }
-        //cargarMapa(nombreMapa);
-        $(window).resize(function () {
-         //   cargarMapa(nombreMapa);
-        });
     });
 </script>

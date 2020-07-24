@@ -1,4 +1,7 @@
-﻿@model LibreriaBaseSma.BusquedaService.FichaDenuncia
+﻿@using LibreriaBaseSma.Base
+@using LibreriaBaseSma.Enum
+@model LibreriaBaseSma.BusquedaService.FichaDenuncia
+
 @{
     int contadorDenunciante = 1, contadorDocumento = 1, contadorSafa = 1, contadorProcesoFiscalizacion = 1, contadorProcesoSancion = 1;
 }
@@ -26,6 +29,62 @@
                     <div class="row">
                         <h4>Información</h4>
                         <div class="form-horizontal">
+                            <div class="form-group">
+                                <b class="col-md-5"><i class="fa fa-flag-o"></i> Prioridad:</b>
+                                <div class="col-md-7">
+                                    @if (Model.ClasificacionId != null && Model.ClasificacionId > 0)
+                                    {
+                                        var cssPrioridad = string.Empty;
+                                        switch (Model.ClasificacionId)
+                                        {
+                                            case (byte)EnumDenunciaClasificacion.MuyBaja:
+                                                cssPrioridad = "universal-badge-success";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.Baja:
+                                                cssPrioridad = "universal-badge-limegreen";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.Media:
+                                                cssPrioridad = "universal-badge-middle";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.MuyAlta:
+                                                cssPrioridad = "universal-badge-danger";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.Alta:
+                                                cssPrioridad = "universal-badge-warning";
+                                                break;
+                                            default:
+                                                cssPrioridad = "universal-badge-secondary";
+                                                break;
+                                        }
+                                        <span id="sPrioridad" class="badge @cssPrioridad">@Model.Clasificacion</span>
+                                    }
+                                    else if (Model.PreClasificacionId != null && Model.PreClasificacionId != 0)
+                                    {
+                                        var cssPrioridad = string.Empty;
+                                        switch (Model.PreClasificacionId)
+                                        {
+                                            case (byte)EnumDenunciaClasificacion.Baja:
+                                                cssPrioridad = "universal-badge-limegreen";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.Media:
+                                                cssPrioridad = "universal-badge-middle";
+                                                break;
+                                            case (byte)EnumDenunciaClasificacion.Alta:
+                                                cssPrioridad = "universal-badge-warning";
+                                                break;
+                                            default:
+                                                cssPrioridad = "universal-badge-secondary";
+                                                break;
+                                        }
+                                        <span id="sPrioridad" class="badge @cssPrioridad">@Model.PreClasificacion</span>
+                                        <span class="badge universal-badge-secondary">Propuesta</span>
+                                    }
+                                    else
+                                    {
+                                        <span id="sPrioridad">No Asignada</span>
+                                    }
+                                </div>
+                            </div>
                             <div class="form-group">
                                 <b class="col-md-5"><i class="fa fa-signal"></i> Estado:</b>
                                 <div class="col-md-7"><span class="ficha-estado"> @Model.Estado</span></div>
@@ -61,10 +120,6 @@
                                 <div class="col-md-7">@Model.FechaIngreso.ToShortDateString()</div>
                             </div>
                             <div class="form-group">
-                                <b class="col-md-5"><i class="fa fa-flag-o"></i> Prioridad:</b>
-                                <div class="col-md-7">@(!string.IsNullOrEmpty(Model.Prioridad) ? Model.Prioridad : "Sin Información")</div>
-                            </div>
-                            <div class="form-group">
                                 <b class="col-md-5"><i class="fa fa-envelope-o"></i> Respuesta al Denunciante:</b>
                                 <div class="col-md-7">@(Model.FechaRespuesta != null ? "Si" : "No")</div>
                             </div>
@@ -80,6 +135,15 @@
                                     <div class="col-md-7">@Model.DiasRestantes</div>
                                 }
                             </div>
+
+                            @if (Model.DenunciaDigitalId != null)
+                            {
+                                <div class="form-group" style="display: none" id="divDenunciaDigital">
+                                    <b class="col-md-5"><i class="fa fa-envelope-o"></i> Denuncia Digital:</b>
+                                    <div class="col-md-7"><i class="fa fa-link"></i> <b><a id="denunciaCiudadana">Ver Ficha</a></b></div>
+                                </div>
+                            }
+
                         </div>
                     </div>
                 </div>
@@ -250,7 +314,7 @@
                                                         <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                         <td data-label="Tipo">@item.TipoDocumento</td>
                                                         <td data-label="Nombre">@item.FileName</td>
-                                                        <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
+                                                        <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
                                                         <td data-label="N° Memo">@(item.Memo != null ? item.Memo.ToString() : "-")</td>
                                                         <td data-label="Acciones">
                                                             <a href="@item.Link" target="_blank" title="Descargar" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-download fa-xs"></i></a>
@@ -282,7 +346,6 @@
                                                     <th>Causa</th>
                                                     <th>Descripción</th>
                                                     <th>Elusión</th>
-                                                    @*<th>Acciones</th>*@
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -297,9 +360,6 @@
                                                         <td>@item.CausaSolicitud</td>
                                                         <td>@item.Descripcion</td>
                                                         <td>@(item.esElusion != null ? (Convert.ToBoolean(item.esElusion) == true ? "Si" : "No") : "Sin Información")</td>
-                                                        @*<td data-label="Acciones">
-                                                            <a href="@Url.Action("Safa", "Ficha", new {id = item.SafaRepositorioId})" target="_blank" title="Ver detalle" class="btn btn-default btn-xs"><i class="fa fa fa-search fa-fw"></i></a>
-                                                        </td>*@
                                                     </tr>
                                                     contadorSafa++;
                                                 }
@@ -412,9 +472,209 @@
     </div>
 </div>
 
-<script type="text/javascript">
-    $(document).ready(function () {
-        var nombreMapa = "mapa-expediente-denuncia";
+<div class="modal fade" id="mDenunciaDigital" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 65%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-file-text-o"></i> Ficha Denuncia Digital #@Model.DenunciaDigitalId</h4>
+            </div>
+            <div class="modal-body padding-25">
+                <div class="panel-group accordion" id="accordion" role="tablist" aria-multiselectable="false">
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-motivo-denuncia">
+                                    Motivo principal de la denuncia
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-motivo-denuncia" class="panel-collapse collapse in" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>¿Cuál es el motivo principal de su denuncia?</h4>
+                                        <table id="tbl-motivo-denuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody class="text-center"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#do-representante">
+                                    Información del Representante
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-representante" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Datos Representante</h4>
+                                        <table id="tbl-do-representante" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                        <h4>Datos de Notificación</h4>
+                                        <table id="tbl-do-representante-notificacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+
+                                        <h4>Documento Acreditación</h4>
+                                        <table id="tbl-do-representante-documento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-denunciante">
+                                    Denunciante
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-denunciante" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Datos del Denunciante</h4>
+                                        <table id="tbl-do-denunciante" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+
+                                        <h4>Datos de Notificación</h4>
+                                        <table id="tbl-do-denunciante-notificacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-infractor">
+                                    Posibles Infractores
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-infractor" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Datos Del Infractor</h4>
+                                        <table id="tbl-do-posibleInfractor" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-hechos">
+                                    Hechos Denunciados
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-hechos" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Descripción y antecedentes de los hechos denunciados</h4>
+                                        <table id="tbl-do-hecho" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-normativa-ambiental">
+                                    Normativa Ambiental
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-normativa-ambiental" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Infracciones a la normativa ambiental</h4>
+                                        <table id="tbl-do-normativa-ambiental" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                        <div id="do-instrumento" style="display:none;">
+                                            <h4>Instrumentos</h4>
+                                            <table id="tbl-do-instrumento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Normativa</th>
+                                                        <th>Nombre</th>
+                                                        <th>Numero</th>
+                                                        <th>Año</th>
+                                                        <th>Detalle</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab">
+                            <h4 class="panel-title">
+                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#do-info-adicional">
+                                    Información Adicional
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="do-info-adicional" class="panel-collapse collapse" role="tabpanel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h4>Antecedentes complementarios a la Denuncia</h4>
+                                        <table id="tbl-do-antecedente" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <tbody></tbody>
+                                        </table>
+                                        <div id="do-documento" style="display:none;">
+                                            <h4>Documentos que complementan y/o acreditan los hechos denunciados</h4>
+                                            <table id="tbl-do-documento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
         @if (Model.UnidadFiscalizable.Any())
         {
             foreach (var item in Model.UnidadFiscalizable)
@@ -425,9 +685,258 @@
                 }
             }
         }
-        //cargarMapa(nombreMapa);
-        $(window).resize(function () {
-            //cargarMapa(nombreMapa);
+    });
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        /** Modal denuncia digital **/
+        var denunciaDigitalId = parseInt('@(Model.DenunciaDigitalId ?? 0)');
+
+        var regiones = @Html.Raw(Json.Encode(ViewBag.ListadoRegion));
+        var denunciaDigital = null;
+
+        if (denunciaDigitalId !== 0) {
+            resumenDenunciaDigitalDatos(denunciaDigitalId);
+        }
+
+        $('#denunciaCiudadana').click(function () {
+
+            if (denunciaDigitalId !== 0) {
+                mostrarResumenDenunciaDigital(denunciaDigital);
+            } else {
+                mostrarVentanaInformacion('No existe denuncia digital.');
+            }
         });
+
+        function resumenDenunciaDigitalDatos(denunciaDigitalId) {
+            $.ajax({
+                url: '@Functions.ObtenerValorAppSettings("ResumenDenunciaDigital")' + denunciaDigitalId,
+                type: 'GET',
+                dataType: "json",
+                contentType: 'application/json',
+                success: function (data) {
+                    if (data.status === 200) {
+                        denunciaDigital = data.data;
+                        if (denunciaDigital != null) {
+                            $("#divDenunciaDigital").show();
+                        }
+                    } else {
+                        mostrarVentanaError(data.Mensaje);
+                    }
+                },
+                error: function (e) {
+                    mostrarVentanaError("Ha ocurrido un error. Si el problema persiste, contactar a DGI.");
+                }
+            });
+        }
+
+        function mostrarResumenDenunciaDigital(data) {            
+            mostrarInformacionMotivoDenunciaDigital(data.ingresoDenunciaTipoDTO);
+            if (data.representante != null)
+                mostrarInformacionRepresentanteDenunciaDigital(data.representante, data);
+            else
+                $('#accordion div.panel.panel-default:eq(1)').remove();
+            mostrarInformacionDenuncianteDenunciaDigital(data.denunciador, data);
+            mostrarPosiblesInfractoresDenunciaDigital(data.infractor, data);
+            mostrarInformacionHechoDenunciaDigital(data);
+            mostrarInformacionNormativaAmbientalDenunciaDigital(data);
+            mostrarInformacionAdicional(data);
+            $('#mDenunciaDigital').modal('show');
+            if ($('#do-motivo-denuncia').hasClass('in') == false)
+                setTimeout(function () {
+                    $('a[href$="#do-motivo-denuncia"]').trigger('click');
+                }, 5);
+        }
+
+        function mostrarInformacionMotivoDenunciaDigital(motivosDenuncia) {
+            var html = "";
+            $('#tbl-motivo-denuncia tbody').empty();
+            $.each(motivosDenuncia, function (i, motivoDenuncia) {
+                html += "<tr><td>" + motivoDenuncia.nombre + "</td></tr>";
+            });
+            $('#tbl-motivo-denuncia tbody').append(html);
+        }
+
+        function mostrarInformacionRepresentanteDenunciaDigital(representante, dataRaiz) {
+            var html = "", html2 = "", html3 = "";
+            $('#tbl-do-representante tbody').empty();
+            html += "<tr><td class='col-md-4'>Nombres</td><td class='col-md-8'>" + representante.nombres + "</td></tr>";
+            html += "<tr><td>Apellidos</td><td>" + representante.apellidos + "</td></tr>";
+            html += "<tr><td>Cédula de Identidad/Rol Único Tributario</td><td>" + representante.rutNumero + "-" + representante.rutDV + "</td></tr>";
+            $('#tbl-do-representante tbody').append(html);
+            $('#tbl-do-representante-notificacion tbody').empty();
+            html2 += "<tr><td class='col-md-4'>¿Desea recibir respuesta vía correo electrónico?</td><td class='col-md-8'>" + (representante.respuestaEmail ? "Si" : "No") + "</td></tr>";
+            html2 += "<tr><td>Correo electrónico</td><td>" + representante.email + "</td></tr>";
+            html2 += "<tr><td>Región</td><td>" + (dataRaiz.representanteComuna != null ? regiones.find(x => x.RegionId === dataRaiz.representanteComuna.regionId).Nombre : "") + "</td></tr>";
+            html2 += "<tr><td>Comuna</td><td>" + (dataRaiz.representanteComuna != null ? dataRaiz.representanteComuna.nombre : "") + "</td></tr>";
+            html2 += "<tr><td>Coordenadas</td><td>" + representante.latitud + ", " + representante.longitud + "</td></tr>";
+            html2 += "<tr><td>Dirección</td><td>" + (representante.calle + " " + representante.numero + (representante.depto != null ? " " + representante.depto : "")) + "</td></tr>";
+            html2 += "<tr><td>Teléfono móvil</td><td>" + representante.telefonoMovil + "</td></tr>";
+            html2 += "<tr><td>Teléfono fijo</td><td>" + representante.telefonoFijo + "</td></tr>";
+            $('#tbl-do-representante-notificacion tbody').append(html2);
+            $('#tbl-do-representante-documento tbody').empty().append("<tr><td class='col-md-9'>Nombre Documento</td><td class='col-md-3'>Opciones</td></tr>");
+            html3 += "<tr><td>" + representante.documentoDTO.nombre + "</td>";
+            html3 += "<td>" +
+                "<ul class='fa-ul'>" +
+                "<li><a href='" + dataRaiz.documentoDetalles.find(x => x.documentoId === representante.documentoDTO.documentoId).urlDescarga + "' target='_blank'><i class='fa fa-download'></i> Descargar</a></li>" +
+                "</ul>" +
+                "</td>" +
+            "</tr>";
+            $('#tbl-do-representante-documento tbody').append(html3);
+        }
+
+        function mostrarInformacionDenuncianteDenunciaDigital(denunciante, dataRaiz) {
+            var html = "", html2 = "";
+            $('#tbl-do-denunciante tbody').empty();
+            html += "<tr><td class='col-md-4'>Nombres</td><td class='col-md-8'>" + denunciante.nombres + "</td></tr>";
+            html += "<tr><td>Apellidos</td><td>" + denunciante.apellidos + "</td></tr>";
+            html += "<tr><td>Cédula de Identidad/Rol Único Tributario</td><td>" + denunciante.rutNumero + "-" + denunciante.rutDV + "</td></tr>";
+            html += "<tr><td>Sexo</td><td>" + (denunciante.sexoId != null ? dataRaiz.denunciadorSexo.nombre : "") + "</td></tr>";
+            html += "<tr><td>Género</td><td>" + (denunciante.generoId != null ? dataRaiz.denunciadorGenero : "") + "</td></tr>";
+            $('#tbl-do-denunciante tbody').append(html);
+            $('#tbl-do-denunciante-notificacion tbody').empty();
+            html2 += "<tr><td class='col-md-4'>¿Desea recibir respuesta vía correo electrónico?</td><td class='col-md-8'>" + (denunciante.respuestaEmail ? "Si" : "No") + "</td></tr>";
+            html2 += "<tr><td>Correo electrónico</td><td>" + denunciante.email + "</td></tr>";
+            html2 += "<tr><td>Región</td><td>" + (dataRaiz.denunciadorComuna != null ? regiones.find(x => x.RegionId === dataRaiz.denunciadorComuna.regionId).Nombre : "") + "</td></tr>";
+            html2 += "<tr><td>Comuna</td><td>" + (dataRaiz.denunciadorComuna != null ? dataRaiz.denunciadorComuna.nombre : "") + "</td></tr>";
+            html2 += "<tr><td>Dirección</td><td>" + (denunciante.calle + " " + denunciante.numero + (denunciante.depto != null ? " " + denunciante.depto : "")) + "</td></tr>";
+            html2 += "<tr><td>Coordenadas</td><td>" + denunciante.latitud + ", " + denunciante.longitud + "</td></tr>";
+            html2 += "<tr><td>Teléfono móvil</td><td>" + denunciante.telefonoMovil + "</td></tr>";
+            if (denunciante.telefonoFijo != null && denunciante.telefonoFijo != "")
+                html2 += "<tr><td>Teléfono fijo</td><td>" + denunciante.telefonoFijo + "</td></tr>";
+            $('#tbl-do-denunciante-notificacion tbody').append(html2);
+        }
+
+        function mostrarPosiblesInfractoresDenunciaDigital(infractor, dataRaiz) {
+            var html = "";
+            $('#tbl-do-posibleInfractor tbody').empty();
+            html += "<tr><td class='col-md-4'>¿Conoce al posible infractor de los hechos?</td><td class='col-md-8'>" + ((infractor.rutNumero != 0 && infractor.razonSocial != "") ? "Si" : "No") + "</td></tr>";
+            if (infractor.rutNumero != 0 && infractor.razonSocial != "") {
+                html += "<tr><td>Razón Social</td><td>" + infractor.razonSocial + "</td></tr>";
+                html += "<tr><td>Cédula de Identidad/Rol Único Tributario</td><td>" + infractor.rutNumero + "-" + infractor.rutDV + "</td></tr>";
+                html += "<tr><td>Tipo de Actividad</td><td>" + dataRaiz.infractorActividad.nombre + "</td></tr>";
+            }
+            html += "<tr><td>Región</td><td>" + (infractor.infractorDomicilio != null ? regiones.find(x => x.RegionId === infractor.infractorDomicilio.regionId).Nombre : "") + "</td></tr>";
+            html += "<tr><td>Comuna</td><td>" + (infractor.infractorDomicilio != null ? dataRaiz.infractorDomicilioComuna.nombre : "") + "</td></tr>";
+            html += "<tr><td>Dirección</td><td>" + (infractor.infractorDomicilio.calle + " " + infractor.infractorDomicilio.numero + (infractor.infractorDomicilio.depto != null ? " " + infractor.infractorDomicilio.depto : "")) + "</td></tr>";
+            html += "<tr><td>Coordenadas</td><td>" + infractor.infractorDomicilio.latitud + ", " + infractor.infractorDomicilio.longitud + "</td></tr>";
+
+            $('#tbl-do-posibleInfractor tbody').append(html);
+        }
+
+        function mostrarInformacionHechoDenunciaDigital(hecho) {
+            var html = "";
+            $('#tbl-do-hecho tbody').empty();
+            html += "<tr><td class='col-md-4'>¿Cuándo estima usted que comenzaron los hechos denunciados?</td><td class='col-md-8'>" + getDateTimeToDate(hecho.fechaHechos) + "</td></tr>";
+            html += "<tr><td>Hechos denunciados</td><td>" + hecho.descripcionHechoGral + "</td></tr>";
+            html += "<tr><td>Efectos en el medio ambiente</td><td>" + hecho.descripcionEfectoGral + "</td></tr>";
+            html += "<tr><td>Distancia aproximada entre su domicilio y el lugar de los hechos denunciados</td><td>" + hecho.ingresoDenunciaDistancia.nombre + "</td></tr>";
+            html += "<tr><td>Frecuencia de los hechos denunciados</td><td>" + hecho.ingresoDenunciaFrecuencia.nombre + "</td></tr>";
+            html += "<tr><td>Horarios en que se desarrollan los hechos denunciados</td><td>" + hecho.ingresoDenunciaHorario.nombre + "</td></tr>";
+            html += "<tr><td>Días en que se desarrollan los hechos denunciados</td><td>" + hecho.ingresoDenunciaDia.nombre + "</td></tr>";
+            html += "<tr><td>¿Existe población sensible impactada por los hechos?</td><td>" + hecho.poblacionIngresoDenunciaRespuesta.nombre + "</td></tr>";
+            if (hecho.poblacionIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1) {
+                html += "<tr><td>&nbsp;</td><td><ul class='fa-ul'>";
+                $.each(hecho.ingresoDenunciaPoblaciones, function (i, poblacion) {
+                    html += "<li><i class='fa-li fa fa-angle-right'></i> " + poblacion.nombre + "</li>";
+                });
+                html += "</ul></td></tr>";
+            }
+            html += "<tr><td>¿Los hechos han generado impactos a la salud de la población?</td><td>" + hecho.impactoIngresoDenunciaRespuesta.nombre + "</td></tr>";
+            if (hecho.impactoIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1) {
+                html += "<tr><td>&nbsp;</td><td><ul class='fa-ul'>";
+                $.each(hecho.ingresoDenunciaImpactosSalud, function (i, salud) {
+                    html += "<li><i class='fa-li fa fa-angle-right'></i> " + salud.nombre + "</li>";
+                });
+                html += "</ul></td></tr>";
+            }
+            html += "<tr><td>¿Los hechos han afectado componentes del medio ambiente?</td><td>" + hecho.componenteIngresoDenunciaRespuesta.nombre + "</td></tr>";
+            if (hecho.componenteIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1) {
+                html += "<tr><td>&nbsp;</td><td><b>Componentes afectados</b><ul class='fa-ul'>";
+                $.each(hecho.componentesMedioAmbiente, function (i, componente) {
+                    html += "<li><i class='fa-li fa fa-angle-right'></i> " + componente.nombre + "</li>";
+                });
+                html += "</ul><b>¿Cuál es el alcance de los efectos al medio ambiente?</b><br>" + hecho.efectoMedioAmbiente.nombre + "<br><br>";
+                html += "<b>¿Hay muerte o intoxicación de especies de fauna/animales?</b><br>" + hecho.faunaIngresoDenunciaRespuesta.nombre + "<br><br>";
+                if (hecho.faunaIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1) {
+                    html += "<b>¿Se han afectado especies de fauna/animales en categoría de conservación?</b><br>" + (hecho.faunaConservacionIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1 ? hecho.faunaConservacionIngresoDenunciaRespuesta.nombre + ", " + hecho.ingresoDenunciaFaunaConservacionDetalle.nombre : hecho.faunaConservacionIngresoDenunciaRespuesta.nombre) + "<br><br>";
+                }
+                html += "<b>¿Hay muertes de especies de flora/vegetación?</b><br>" + hecho.floraIngresoDenunciaRespuesta.nombre + "<br><br>";
+                if (hecho.floraIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1) {
+                    html += "<b>¿Se han afectado especies de flora/vegetación en categoría de conservación?</b><br>" + (hecho.floraConservacionIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1 ? hecho.floraConservacionIngresoDenunciaRespuesta.nombre + ", " + hecho.ingresoDenunciaFloraConservacionDetalle.nombre : hecho.floraConservacionIngresoDenunciaRespuesta.nombre) + "<br><br>";
+                }
+                html += "</td></tr>";
+            }
+            html += "<tr><td>¿Hay afectación de áreas colocadas bajo protección oficial del estado?</td><td>" + (hecho.areaIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1 ? hecho.areaIngresoDenunciaRespuesta.nombre + ", " + hecho.areaProteccionEstado.nombre : hecho.areaIngresoDenunciaRespuesta.nombre) + "</td></tr>";
+            html += "<tr><td>¿Sabe si hay pueblos originarios o pueblos indígenas afectados por los hechos?</td><td>" + (hecho.indigenaIngresoDenunciaRespuesta.ingresoDenunciaRespuestaId == 1 ? hecho.indigenaIngresoDenunciaRespuesta.nombre + ", " + hecho.ingresoDenunciaIndigena.nombre : hecho.indigenaIngresoDenunciaRespuesta.nombre) + "</td></tr>";
+            $('#tbl-do-hecho tbody').append(html);
+        }
+
+        function mostrarInformacionNormativaAmbientalDenunciaDigital(normativaAmbiental) {
+            var html = "", html2 = "";
+            $('#do-instrumento').hide();
+            $('#tbl-do-normativa-ambiental tbody').empty();
+            html += "<tr><td class='col-md-4'>¿Conoce la normativa ambiental infringida por los hechos denunciados?</td><td class='col-md-8'>" + (normativaAmbiental.infraccionesNormativaAmbiental.length > 0 ? "Si" : "No") + "</td></tr>";
+            if (normativaAmbiental.infraccionesNormativaAmbiental.length > 0) {
+                html += "<tr><td>Normativa potencialmente incumplida</td><td><ul class='fa-ul'>";
+                $.each(normativaAmbiental.infraccionesNormativaAmbiental, function (i, normativa) {
+                    html += "<li><i class='fa-li fa fa-angle-right'></i> " + normativa.nombre + "</li>";
+                });
+                html += "</ul></td></tr>";
+                if (normativaAmbiental.instrumentos != null && normativaAmbiental.instrumentos.length > 0) {
+                    $('#tbl-do-instrumento tbody').empty();
+                    $.each(normativaAmbiental.instrumentos, function (i, instrumento) {
+                        html2 += "<tr>";
+                        html2 += "<td>" + instrumento.tipoInstrumento + "</td>";
+                        html2 += "<td>" + instrumento.nombreProyecto + "</td>";
+                        html2 += "<td>" + instrumento.numero + "</td>";
+                        html2 += "<td>" + instrumento.año + "</td>";
+                        if (instrumento.linkDocumentoExterno != null) {
+                            html2 += "<td><a href='" + instrumento.linkDocumentoExterno + "' target='_blank'><i class='fa fa fa-plus-square'></i> Ver detalle</a></td>";
+                        } else {
+                            html2 += "<td>-</td>";
+                        }
+                        html2 += "</tr>";
+                    });
+                    $('#tbl-do-instrumento tbody').append(html2);
+                    $('#do-instrumento').show();
+                }
+            }
+            $('#tbl-do-normativa-ambiental tbody').append(html);
+        }
+
+        function mostrarInformacionAdicional(infoAdicional) {
+            var html = "", html2 = "";
+            $('#do-documento').hide();
+            $('#tbl-do-antecedente tbody').empty();
+            $('#tbl-do-documento tbody').empty().append("<tr><td>#</td><td>Nombre Documento</td><td>Descargar</td></tr>");
+            html += "<tr><td class='col-md-4'>¿Ha presentado otras denuncias por los mismos hechos en la SMA o en otros organismos públicos ?</td><td class='col-md-8'>" + (infoAdicional.ingresoDenunciaOtrasDenuncias.length > 0 ? "Si" : "No") + "</td></tr>";
+            if (infoAdicional.ingresoDenunciaOtrasDenuncias.length > 0) {
+                html += "<tr><td>Descripción</td><td>";
+                $.each(infoAdicional.ingresoDenunciaOtrasDenuncias, function (i, item) {
+                    html += item.descripcion + "<br>";
+                });
+                html += "</td></tr>";
+            }
+            if (infoAdicional.documentos != null && infoAdicional.documentos.length > 0) {
+                $('#tbl-do-documento tbody').empty().append("<tr><td>#</td><td>Nombre Documento</td><td>Descargar</td></tr>");
+                $.each(infoAdicional.documentos, function (i, doc) {
+                    html2 += "<tr>";
+                    html2 += "<td>" + (i + 1) + "</td>";
+                    html2 += "<td>" + doc.nombre + "</td>";
+                    html2 += "<td>" +
+                        "<ul class='fa-ul'>" +
+                        "<li><a href='" + infoAdicional.documentoDetalles.find(x => x.documentoId === doc.documentoId).urlDescarga + "' target='_blank'><i class='fa fa-download'></i> Descargar</a></li>" +
+                        "</ul>" +
+                        "</td>";
+                    html2 += "</tr>";
+                });
+                $('#tbl-do-documento tbody').append(html2);
+                $('#do-documento').show();
+            }
+            $('#tbl-do-antecedente tbody').append(html);
+        }
     });
 </script>

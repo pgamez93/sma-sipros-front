@@ -1,7 +1,7 @@
 ﻿@using LibreriaBaseSma.Base
 @model LibreriaBaseSma.BusquedaService.IncidenteAmbiental
 @{
-    string UrlDescargaIncidente = Functions.ObtenerValorAppSettings("UrlDocumentoIncidente");
+    string urlDescargaIncidente = Functions.ObtenerValorAppSettings("UrlDocumentoIncidente");
 }
 <div class="row">
     <div class="panel panel-default">
@@ -192,10 +192,6 @@
                             {
                                 <li>
                                     <b>@item.SiglaInstrumento @item.Numero / @item.Año - @item.NombreProyecto</b>
-                                    @*<ul>
-                                            <li><b>Considerando:</b> @item.NroConsiderando</li>
-                                            <li><b>Extracto:</b> @item.ExtractoRca</li>
-                                        </ul>*@
                                 </li>
 
                             }
@@ -233,8 +229,7 @@
                                 <td nowrap>@item.TipoDocumento </td>
                                 <td nowrap>@((item.FechaRegistro != null && item.FechaRegistro != DateTime.MinValue) ? Convert.ToDateTime(item.FechaRegistro).ToShortDateString() : "")</td>
                                 <td>
-                                    @*<a href="@Url.Action("DescargarDocumentoIncidente", "Ficha", new {id = @item.DocumentoId})" target="_blank" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>*@
-                                    <a href="@UrlDescargaIncidente@item.DocumentoId" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                    <a href="@urlDescargaIncidente@item.DocumentoId" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
                                 </td>
                             </tr>
                         }
@@ -244,15 +239,12 @@
         </div>
     </div>
 }
-<script>
 
+<script>
     $(document).ready(function () {
         @if (@Model.Latitud != null && @Model.Longitud != null)
         {
             @:añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', 'Coordenadas', 'http://www.sma.gob.cl/images/iconos/maker/icon-marker.png', 0);
         }
-
     });
-
-
 </script>

@@ -3,6 +3,33 @@
     ViewBag.Title = "Ficha Denuncia";
 }
 
+<style type="text/css">
+    .universal-badge-danger {
+        color: #fff;
+        background-color: #dc3545;
+    }
+    .universal-badge-success {
+        color: #fff;
+        background-color: #28a745;
+    }
+    .universal-badge-warning {
+        color: #fff;
+        background-color: #ffc107;
+    }
+    .universal-badge-middle {
+        color: #3c4144;
+        background-color: #ffff00;
+    }
+    .universal-badge-limegreen {
+        color: #fff;
+        background-color: #32cd32;
+    }
+    .universal-badge-secondary {
+        color: #fff;
+        background-color: #6c757d;
+    }
+</style>
+
 <div class="container contenido">
     @{ Html.RenderAction("_Denuncia", "Ficha", new { id = ViewBag.Id }); }
 </div>

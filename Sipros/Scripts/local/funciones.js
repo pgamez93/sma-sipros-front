@@ -706,4 +706,14 @@ function desmarcarTabla(tabla) {
 }
 /****************FIN RECORRER TABLA****************/
 
+function mostrarVentanaError(mensaje) {
+    modalGeneric('Error', mensaje, 'danger');
+}
 
+function mostrarVentanaInformacion(mensaje) {
+    modalGeneric('Información', mensaje, 'info');
+}
+
+function mostrarVentanaConfirmacion(mensaje, funcion) {
+    modalGeneric('Confirmación', mensaje, '', funcion);
+}

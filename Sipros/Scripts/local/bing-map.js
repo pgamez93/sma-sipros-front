@@ -10,6 +10,8 @@ function setearLatitudLongitud(latitud, longitud, divMapa) {
 function setearValorDefectoMapa(divMapa) {
     gmarkers = [];
     $('#' + divMapa).empty();
+
+    searchManager, mapaGeo;
 }
 
 function añadirPuntoMapa(latitud, longitud, unidadFiscalizableNombre, iconoMapa, unidadFiscalizableId) {
@@ -36,19 +38,33 @@ function cargarMapa() {
     } else if ($('#mapa-expediente-proceso-sancion').is(":visible")) {
         idMapa = "mapa-expediente-proceso-sancion";
 
+    } else if ($('#mapa-expediente-medida-provisional').is(":visible")) {
+        idMapa = "mapa-expediente-medida-provisional";
+
     } else if ($('#mapa').is(":visible")) {
         idMapa = "mapa";
     }
 
 
     if (gmarkers.length == 0) return;
-        
+
+   
+
     var map = new Microsoft.Maps.Map(document.getElementById(idMapa), {
         center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
         showLocateMeButton: false,
         showMapTypeSelector: false,
         enableClickableLogo: false,
-        
+
+    });
+
+    Microsoft.Maps.loadModule('Microsoft.Maps.AutoSuggest', function () {
+        var options = {
+            maxResults: 4,
+            map: map
+        };
+        var manager = new Microsoft.Maps.AutosuggestManager(options);
+        manager.attachAutosuggest('#txtUbicacion', '#divTxtUbicacion', selectedSuggestion);
     });
     //Create an infobox at the center of the map but don't show it.
     infobox = new Microsoft.Maps.Infobox(map.getCenter(), {
@@ -84,19 +100,19 @@ function cargarMapa() {
             }
         }
 
-    
+
         if (locs != undefined && locs.length > 1) {
             map.setView({
                 bounds: Microsoft.Maps.LocationRect.fromLocations(locs)
             });
-        } else if(locs.length == 1) {
+        } else if (locs.length == 1) {
             map.setView({
                 center: locs[0],
                 zoom: 8
             });
         }
 
-    }else {
+    } else {
         $('.mapa-expediente').parent().append('<div style="text-align: center;"><img src="../../Images/mapa_no_disponible.png" /></div>');
         $('.mapa-expediente').remove();
     }
@@ -119,7 +135,9 @@ function pushpinClicked(e) {
 
 
 var searchManager, mapaGeo;
-function obtenerLatitudLongitud(ddlComuna, txtUbicacion, txtLatitud, txtLongitud, divMapa) {
+function obtenerLatitudLongitud(ddlRegion,ddlComuna, txtUbicacion, txtLatitud, txtLongitud, divMapa) {
+    $('#' + divMapa).empty();
+    mapaGeo = null;
     mapaGeo = new Microsoft.Maps.Map('#' + divMapa, {
         draggable: true,
         //Hide the default navigation bar.
@@ -128,8 +146,8 @@ function obtenerLatitudLongitud(ddlComuna, txtUbicacion, txtLatitud, txtLongitud
         enableClickableLogo: false,
     });
 
-    //Make a request to geocode New York, NY.
-    geocodeQuery($('#' + ddlComuna + ' option:selected').text() + ', CL');
+    var query = $('#' + ddlComuna + ' option:selected').text()+', '+$('#' + ddlRegion + ' option:selected').text()+', República de Chile';
+    geocodeQuery(query);
 }
 
 
@@ -142,14 +160,13 @@ function geocodeQuery(query) {
                 //Add the first result to the map and zoom into it.
                 if (r && r.results && r.results.length >= 1) {
                     var locs = [];
-
                     var pin = new Microsoft.Maps.Pushpin(r.results[0].location, {
                         draggable: true,
                         icon: "/Images/icon-marker.png"
                     });
 
                     Microsoft.Maps.Events.addHandler(pin, 'dragend', function (e) { setTextLocation(e); });
-                    
+
                     for (var i = 0; i < r.results.length; i++) {
                         //Create a pushpin for each result. 
                         // add event dragg location
@@ -157,20 +174,16 @@ function geocodeQuery(query) {
                     }
                     //Add the pins to the map
                     mapaGeo.entities.push(pin);
-                    //Determine a bounding box to best view the results.
-                    var bounds;
-                    if (r.results.length == 1) {
-                        bounds = r.results[0].bestView;
-                    } else {
-                        //Use the locations from the results to calculate a bounding box.
-                        bounds = Microsoft.Maps.LocationRect.fromLocations(locs);
-                    }
-                    mapaGeo.setView({ bounds: bounds});
+                    mapaGeo.setView({ bounds: r.results[0].bestView });
+                    // Pintando valores.
+                    document.getElementById('txtLatitud').value = r.results[0].location.latitude;
+                    document.getElementById('txtLongitud').value = r.results[0].location.longitude;
+                    findNameByLocation(r.results[0].location);
                 }
             },
             errorCallback: function (e) {
                 //If there is an error, alert the user about it.
-                alert("No se encontraron resultados.");
+                mostrarVentanaInformacion('No se encontraron resultados. Debe ingresar los valores manualmente (Ubicación, latitud, longitud).');
             }
         };
 
@@ -180,10 +193,8 @@ function geocodeQuery(query) {
 }
 function setTextLocation(event) {
     var location = event.target.getLocation();
-    var lat = location.latitude;
-    var lon = location.longitude;
     document.getElementById('txtLatitud').value = location.latitude;
-    document.getElementById('txtLongitud').value = lon;
+    document.getElementById('txtLongitud').value = location.longitude;
     findNameByLocation(location);
 }
 
@@ -191,31 +202,27 @@ function setTextLocation(event) {
 
 function findNameByLocation(location) {
     //If search manager is not defined, load the search module.
-    if (!searchManager) {
-        //Create an instance of the search manager and call the reverseGeocode function again.
-        Microsoft.Maps.loadModule('Microsoft.Maps.Search', function () {
-            searchManager = new Microsoft.Maps.Search.SearchManager(mapaGeo);
-            findNameByLocation(location);
-        });
-    } else {
-        var searchRequest = {
-            location: location,
-            callback: function (r) {
-                //Tell the user the name of the result.
-                document.getElementById('txtUbicacion').value = r.name;
-            },
-            errorCallback: function (e) {
-                //If there is an error, alert the user about it.
-                document.getElementById('txtUbicacion').value = "Ubicación no encontrada.";
-            }
-        };
-        //Make the reverse geocode request.
-        searchManager.reverseGeocode(searchRequest);
-    }
+    //Create an instance of the search manager and call the reverseGeocode function again.
+    Microsoft.Maps.loadModule('Microsoft.Maps.Search', function () {
+        searchManager = new Microsoft.Maps.Search.SearchManager(mapaGeo);
+        //findNameByLocation(location);
+    });
+    var searchRequest = {
+        location: location,
+        callback: function (r) {
+            //Tell the user the name of the result.
+            document.getElementById('txtUbicacion').value = r.name;
+        },
+        errorCallback: function (e) {
+            //If there is an error, alert the user about it.
+            document.getElementById('txtUbicacion').value = "Ubicación no encontrada.";
+        }
+    };
+    //Make the reverse geocode request.
+    searchManager.reverseGeocode(searchRequest);
 }
 
 function selectedSuggestion(suggestionResult) {
-
     mapaGeo = new Microsoft.Maps.Map('#mapa-georreferencia', {
         draggable: true,
         //Hide the default navigation bar.
@@ -231,4 +238,9 @@ function selectedSuggestion(suggestionResult) {
 
         });
     mapaGeo.entities.push(pushpin);
+
+    document.getElementById('txtLatitud').value = suggestionResult.location.latitude;
+    document.getElementById('txtLongitud').value = suggestionResult.location.longitude;
+
+    findNameByLocation(suggestionResult.location);
 }
