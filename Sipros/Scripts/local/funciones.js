@@ -570,24 +570,24 @@ function mostrarModal(nModal) {
 
 /********************VALIDACION CAMPOS********************/
 function vnumero(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    patron = /[\d]/;
-    te = String.fromCharCode(tecla);
+    var patron = /[\d]/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vnronegativo(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8 || tecla == 45) return true;
-    patron = /[\d]/;
-    te = String.fromCharCode(tecla);
+    var patron = /[\d]/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vnrodecimal(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    patron = /[.\d]/;
-    te = String.fromCharCode(tecla);
+    var patron = /[.\d]/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vnrodecimalchile(e) {
@@ -598,44 +598,58 @@ function vnrodecimalchile(e) {
     return regex.test(valueInput + String.fromCharCode(tecla));
 }
 function vnrodecimalnegativo(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8 || tecla == 45) return true;
-    patron = /[.\d]/;
-    te = String.fromCharCode(tecla);
+    var patron = /[.\d]/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vsololetras(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s]+/;
-    te = String.fromCharCode(tecla);
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s]+/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vsololetrasnumeros(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d]+/;
-    te = String.fromCharCode(tecla);
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d]+/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vletrasnumeros(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\$]+/;
-    te = String.fromCharCode(tecla);
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\-\/]+/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vsolorut(e) {
-    tecla = (document.all) ? e.keyCode : e.which;
+    var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8 || tecla == 45 || tecla == 75 || tecla == 107) return true;
-    patron = /[\d]/;
-    te = String.fromCharCode(tecla);
+    var patron = /[\d]/;
+    var te = String.fromCharCode(tecla);
+    return patron.test(te);
+}
+function vletrasnumerosmail(e) {
+    var tecla = (document.all) ? e.keyCode : e.which;
+    if (tecla == 8 || tecla == 64) return true;
+    var patron = /[\w.]/;
+    var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
 function vTextPaste(element) {
-    var res = element.value.replace(/[^a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\$]+/g, '')
+    var res = element.value.replace(/[^a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\$]+/g, '');
     element.value = res;
     return true;
+}
+function vsololetrasnumerossignonumeral(e) {
+    var tecla = (document.all) ? e.keyCode : e.which;
+    if (tecla == 0 || tecla == 8) return true;
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\:\°\.\-\/\#]+/;
+    var te = String.fromCharCode(tecla);
+    return patron.test(te);
 }
 /******************FIN VALIDACION CAMPOS******************/
 
@@ -705,6 +719,15 @@ function desmarcarTabla(tabla) {
     });
 }
 /****************FIN RECORRER TABLA****************/
+
+function getDateTimeToDate(datetime) {
+    var currentTime = new Date(datetime);
+    var month = currentTime.getMonth() + 1;
+    var day = currentTime.getDate();
+    var year = currentTime.getFullYear();
+    var date = day + "/" + month + "/" + year;
+    return date;
+}
 
 function mostrarVentanaError(mensaje) {
     modalGeneric('Error', mensaje, 'danger');
