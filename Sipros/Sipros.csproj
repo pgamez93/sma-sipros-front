@@ -1155,6 +1155,7 @@
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.woff" />
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
+    <Content Include="Views\UnidadFiscalizable\_CrearUf.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
