@@ -41,18 +41,6 @@ function obtenerSubcategoriaPrincipal(listadoSubcategoriaPrincipal) {
     return subcategoriaPrincipal;
 }
 
-function mostrarVentanaError(mensaje) {
-    modalGeneric('Error', mensaje, 'danger');
-}
-
-function mostrarVentanaInformacion(mensaje) {
-    modalGeneric('Información', mensaje, 'info');
-}
-
-function mostrarVentanaConfirmacion(mensaje, funcion) {
-    modalGeneric('Confirmación', mensaje, '', funcion);
-}
-
 function mensajeErrorTooltipInput($input, mensaje, error) {
 
     if (error) {

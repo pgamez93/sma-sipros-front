@@ -1,18 +1,14 @@
 ﻿@using LibreriaBaseSma.Base
 @using LibreriaBaseSma.BusquedaService
-@using Instrumento = LibreriaBaseSma.InstrumentoService.Instrumento
-@using Persona = LibreriaBaseSma.PersonaService.Persona
+@using LibreriaBaseSma.Enum
 @model FichaRca
 @{
     ViewBag.Title = TempData["title"];
 
     FichaRca RCA = Model;
     string link = Functions.ObtenerValorAppSettings("SEIA-link");
-
-    //IList<Persona> Personas = ViewBag.Persona;
-    //List<Persona> Representantes = ViewBag.Representante;
-    //PertinenciaDto[] Pertinencias = RCA.Pertinencias.ToArray();
-
+    string planLink = Functions.ObtenerValorAppSettings("RcaPlan-link");
+    int largoTextoPlanes = 30; // Cantidad maxima de caracteres a mostrar en los planes.
 }
 
 <div class="row">
@@ -26,524 +22,276 @@
                     <div class="col-md-3"><h4>Fecha Actualizacion: <b style="color: red">@((RCA.FechaActualizacionRca != null) ? Convert.ToDateTime(@RCA.FechaActualizacionRca).ToShortDateString() : "No registra" )</b></h4></div>
                 </div>
             </div>
-                        
-                    </div>
-                </div>
-            </div>
+        </div>
+    </div>
+</div>
 
-            <div class="row">
-                <div class="panel panel-default">
-                    <div class="panel-body">
-                        <h4 data-toggle="collapse" data-target="#dInformacion"><i class="fa fa-info-circle" aria-hidden="true"></i> Información <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4 data-toggle="collapse" data-target="#dInformacion"><i class="fa fa-info-circle" aria-hidden="true"></i> Información <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+        <div id="dInformacion" class="collapse in">
+            <div class="col-md-12">
+                    <div class="row">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
 
-                        <div id="dInformacion" class="collapse in">
-
-                            <div class="col-md-12">
                                 <div class="row">
-                                    <div class="panel panel-default">
-                                        <div class="panel-body">
-
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div class="col-md-2">
-                                                        <ul class="nav nav-tabs tabs-left">
-                                                            <li class="active"><a href="#tab_a" data-toggle="pill">Información general</a></li>
-                                                            <li><a href="#tab_b" data-toggle="tab">Tipología del proyecto</a></li>
-                                                            <li><a href="#tab_c" data-toggle="tab">Ubicación del proyecto</a></li>
-                                                            <li><a href="#tab_d" data-toggle="tab" onclick="actualizarMapa()">Coordenadas geográficas</a></li>
-                                                            <li><a href="#tab_e" data-toggle="tab">Sujeto regulado</a></li>
-                                                            <li><a href="#tab_f" data-toggle="tab">Representante</a></li>
-                                                        </ul>
+                                    <div class="col-md-12">
+                                        <div class="col-md-2">
+                                            <ul class="nav nav-tabs tabs-left">
+                                                <li class="active"><a href="#tab_a" data-toggle="pill">Información general</a></li>
+                                                <li><a href="#tab_b" data-toggle="tab">Tipología del proyecto</a></li>
+                                                <li><a href="#tab_c" data-toggle="tab">Ubicación del proyecto</a></li>
+                                                <li><a href="#tab_d" data-toggle="tab" onclick="actualizarMapa()">Coordenadas geográficas</a></li>
+                                                <li><a href="#tab_e" data-toggle="tab">Sujeto regulado</a></li>
+                                                <li><a href="#tab_f" data-toggle="tab">Representante</a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-10">
+                                            <div class="tab-content">
+                                                <div class="tab-pane active" id="tab_a">
+                                                    <div class="form-horizontal">
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> ID SEIA </label>
+                                                            <div class="col-md-3">
+                                                                <a href="@link@RCA.IdSea" target="_blank"><i class="fa fa-link"></i> @RCA.IdSea</a>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <button type="button" class="btn btn-default bottom-right" onclick="levantarInformacion()">Resumen para el Informe de Fiscalización</button>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> N° / Año </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.Numero/@RCA.Año
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Fecha de la RCA </label>
+                                                            <div class="col-md-9">
+                                                                @((RCA.FechaPublicacion != null) ? Convert.ToDateTime(@RCA.FechaPublicacion).ToShortDateString() : "-" )
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Autoridad que Dicta RCA </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.NombreAutoridad
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Región Autoridad que Dicta RCA </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.RegionAutoridadNombre
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Vía Ingreso </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.ViaIngresoDescripcion
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Fecha ingreso de proyecto al SEIA </label>
+                                                            <div class="col-md-9">
+                                                                @((RCA.ViaIngresoFecha != null) ? Convert.ToDateTime(@RCA.ViaIngresoFecha).ToShortDateString() : "-" )
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Objetivo del Proyecto </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.ObjetivoProyecto
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div class="col-md-10">
-                                                        <div class="tab-content">
-                                                            <div class="tab-pane active" id="tab_a">
-                                                                <div class="form-horizontal">
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> ID SEIA </label>
-                                                                        <div class="col-md-3">
-                                                                            <a href="@link@RCA.IdSea" target="_blank"><i class="fa fa-link"></i> @RCA.IdSea</a>
-                                                                        </div>
-                                                                        <div class="col-md-6">
-                                                                            <button type="button" class="btn btn-default bottom-right" onclick="levantarInformacion()">Resumen para el Informe de Fiscalización</button>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> N° / Año </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.Numero/@RCA.Año
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Fecha de la RCA </label>
-                                                                        <div class="col-md-9">
-                                                                            @((RCA.FechaPublicacion != null) ? Convert.ToDateTime(@RCA.FechaPublicacion).ToShortDateString() : "-" )
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Autoridad que Dicta RCA </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.NombreAutoridad
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Región Autoridad que Dicta RCA </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.RegionAutoridadNombre
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Vía Ingreso </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.ViaIngresoDescripcion
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Fecha ingreso de proyecto al SEIA </label>
-                                                                        <div class="col-md-9">
-                                                                            @((RCA.ViaIngresoFecha != null) ? Convert.ToDateTime(@RCA.ViaIngresoFecha).ToShortDateString() : "-" )
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Objetivo del Proyecto </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.ObjetivoProyecto
-                                                                        </div>
-                                                                    </div>
+                                                </div>
+
+                                                <div class="tab-pane" id="tab_b">
+                                                    <div class="form-horizontal">
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Tipología Principal del Proyecto </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.PrincipalTipologiaDescripcionLarga
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> SubTipología Principal del Proyecto </label>
+                                                            <div class="col-md-9">
+                                                                @RCA.PrincipalSubTipologiaDescripcionLarga
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Tipologías Secundarias del Proyecto </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SegundarioTipologiaDescripcionHtml)
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> SubTipologías Secundarias del Proyecto </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SegundarioSubTipologiaDescripcionHtml)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="tab-pane" id="tab_c">
+                                                    <div class="form-horizontal">
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Ubicación de la actividad, proyecto o fuente fiscalizada </label>
+                                                            <div class="col-md-7">
+                                                                @RCA.UbicacionFuenteFiscalizada
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Región(es) Desarrollo Proyecto </label>
+                                                            <div class="col-md-7">
+                                                                @RCA.NombreRegionProyecto
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Comuna(s) de la(s) Región(es) Seleccionada(s) </label>
+                                                            <div class="col-md-7">
+                                                                @Html.Raw(RCA.NombreComunaProyectoHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Estado o Fase del Proyecto </label>
+                                                            <div class="col-md-7">
+                                                                @RCA.TipoFaseDescripcion
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Fecha Inicio Fase del Proyecto </label>
+                                                            <div class="col-md-7">
+                                                                @((RCA.TipoFaseFecha != null) ? Convert.ToDateTime(@RCA.TipoFaseFecha).ToShortDateString() : "-" )
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> Descripción gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
+                                                            <div class="col-md-7">
+                                                                @RCA.GestionFaenaMinima
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-5 control-label"> N° considerando donde se indica gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
+                                                            <div class="col-md-7">
+                                                                @RCA.GestionFaenaMinimaConsiderando
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="tab-pane" id="tab_d">
+                                                    <div class="col-md-6">
+                                                        <div class="form-horizontal">
+                                                            <div class="form-group">
+                                                                <label class="col-md-3 control-label"> Latitud </label>
+                                                                <div class="col-md-9">
+                                                                    @{
+                                                                        string latitud = @RCA.Latitud?.Replace(',', '.') ?? String.Empty;
+                                                                    }
+                                                                    @latitud
                                                                 </div>
                                                             </div>
-
-                                                            <div class="tab-pane" id="tab_b">
-                                                                <div class="form-horizontal">
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Tipología Principal del Proyecto </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.PrincipalTipologiaDescripcionLarga
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> SubTipología Principal del Proyecto </label>
-                                                                        <div class="col-md-9">
-                                                                            @RCA.PrincipalSubTipologiaDescripcionLarga
-                                                                        </div>
-                                                                    </div>
-
-
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Tipologías Secundarias del Proyecto </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SegundarioTipologiaDescripcionHtml)
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> SubTipologías Secundarias del Proyecto </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SegundarioSubTipologiaDescripcionHtml)
-                                                                        </div>
-                                                                    </div>
+                                                            <div class="form-group">
+                                                                <label class="col-md-3 control-label"> Longitud </label>
+                                                                <div class="col-md-9">
+                                                                    @{
+                                                                        string longitud = @RCA.Longitud?.Replace(',', '.') ?? String.Empty;
+                                                                    }
+                                                                    @longitud
                                                                 </div>
                                                             </div>
-
-                                                            <div class="tab-pane" id="tab_c">
-                                                                <div class="form-horizontal">
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Ubicación de la actividad, proyecto o fuente fiscalizada </label>
-                                                                        <div class="col-md-7">
-                                                                            @RCA.UbicacionFuenteFiscalizada
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Región(es) Desarrollo Proyecto </label>
-                                                                        <div class="col-md-7">
-                                                                            @RCA.NombreRegionProyecto
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Comuna(s) de la(s) Región(es) Seleccionada(s) </label>
-                                                                        <div class="col-md-7">
-                                                                            @Html.Raw(RCA.NombreComunaProyectoHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Estado o Fase del Proyecto </label>
-                                                                        <div class="col-md-7">
-                                                                            @RCA.TipoFaseDescripcion
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Fecha Inicio Fase del Proyecto </label>
-                                                                        <div class="col-md-7">
-                                                                            @((RCA.TipoFaseFecha != null) ? Convert.ToDateTime(@RCA.TipoFaseFecha).ToShortDateString() : "-" )
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> Descripción gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
-                                                                        <div class="col-md-7">
-                                                                            @RCA.GestionFaenaMinima
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-5 control-label"> N° considerando donde se indica gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
-                                                                        <div class="col-md-7">
-                                                                            @RCA.GestionFaenaMinimaConsiderando
-                                                                        </div>
-                                                                    </div>
+                                                            <div class="form-group">
+                                                                <label class="col-md-3 control-label"> Norte </label>
+                                                                <div class="col-md-9">
+                                                                    @RCA.Norte
                                                                 </div>
                                                             </div>
-
-                                                            <div class="tab-pane" id="tab_d">
-                                                                <div class="col-md-6">
-                                                                    <div class="form-horizontal">
-                                                                        <div class="form-group">
-                                                                            <label class="col-md-3 control-label"> Latitud </label>
-                                                                            <div class="col-md-9">
-                                                                                @{
-                                                                                    string latitud = @RCA.Latitud?.Replace(',', '.') ?? String.Empty;
-                                                                                }
-                                                                                @latitud
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <label class="col-md-3 control-label"> Longitud </label>
-                                                                            <div class="col-md-9">
-                                                                                @{
-                                                                                    string longitud = @RCA.Latitud?.Replace(',', '.') ?? String.Empty;
-                                                                                }
-                                                                                @longitud
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <label class="col-md-3 control-label"> Norte </label>
-                                                                            <div class="col-md-9">
-                                                                                @RCA.Norte
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <label class="col-md-3 control-label"> Este </label>
-                                                                            <div class="col-md-9">
-                                                                                @RCA.Este
-                                                                            </div>
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <label class="col-md-3 control-label"> Huso </label>
-                                                                            <div class="col-md-9">
-                                                                                @RCA.Huso
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                </div>
-                                                                <div class="col-md-6">
-                                                                    <div id="mapa" style="border: 0; height: 231px; width: 100%;"></div>
+                                                            <div class="form-group">
+                                                                <label class="col-md-3 control-label"> Este </label>
+                                                                <div class="col-md-9">
+                                                                    @RCA.Este
                                                                 </div>
                                                             </div>
-
-                                                            <div class="tab-pane" id="tab_e">
-                                                                <div class="form-horizontal">
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Sujeto regulado </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SujetoReguladoHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Rut </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SujetoReguladoRutHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Email </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SujetoReguladoEmailHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Telefono </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.SujetoReguladoTelefonoHtml)
-                                                                        </div>
-                                                                    </div>
+                                                            <div class="form-group">
+                                                                <label class="col-md-3 control-label"> Huso </label>
+                                                                <div class="col-md-9">
+                                                                    @RCA.Huso
                                                                 </div>
                                                             </div>
+                                                        </div>
 
-                                                            <div class="tab-pane" id="tab_f">
-                                                                <div class="form-horizontal">
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Representante </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.RepresentanteHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Rut </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.RepresentanteRutHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Email </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.RepresentanteEmailHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="form-group">
-                                                                        <label class="col-md-3 control-label"> Telefono </label>
-                                                                        <div class="col-md-9">
-                                                                            @Html.Raw(RCA.RepresentanteTelefonoHtml)
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div id="mapa" style="height: 221px; padding-bottom: 10px;"></div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="tab-pane" id="tab_e">
+                                                    <div class="form-horizontal">
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Sujeto regulado </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SujetoReguladoHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Rut </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SujetoReguladoRutHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Email </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SujetoReguladoEmailHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Telefono </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.SujetoReguladoTelefonoHtml)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="tab-pane" id="tab_f">
+                                                    <div class="form-horizontal">
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Representante </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.RepresentanteHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Rut </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.RepresentanteRutHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Email </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.RepresentanteEmailHtml)
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="col-md-3 control-label"> Telefono </label>
+                                                            <div class="col-md-9">
+                                                                @Html.Raw(RCA.RepresentanteTelefonoHtml)
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-
-
-
-                                            @*<ul id="pestaña" class="nav nav-pills nav-stacked col-md-2">
-                                                                                <li class="active"><a href="#tab_a" data-toggle="pill">Información general</a></li>
-                                                                                <li><a href="#tab_b" data-toggle="tab">Tipología del proyecto</a></li>
-                                                                                <li><a href="#tab_c" data-toggle="tab">Ubicación del proyecto</a></li>
-                                                                                <li><a href="#tab_d" data-toggle="tab" onclick="actualizarMapa()">Coordenadas geográficas</a></li>
-                                                                                <li><a href="#tab_e" data-toggle="tab">Sujeto regulado</a></li>
-                                                                                <li><a href="#tab_f" data-toggle="tab">Representante</a></li>
-                                                                            </ul>
-                                                                            <div class="tab-content col-md-10">
-                                                                                <div class="tab-pane active" id="tab_a">
-                                                                                    <div class="form-horizontal">
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> ID SEIA </label>
-                                                                                            <div class="col-md-3">
-                                                                                                <a href="@link@RCA.IdSea" target="_blank"><i class="fa fa-link"></i> @RCA.IdSea</a>
-                                                                                            </div>
-                                                                                            <div class="col-md-6">
-                                                                                                <button type="button" class="btn btn-default bottom-right" onclick="levantarInformacion()">Resumen para el Informe de Fiscalización</button>
-                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> N° / Año </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.Numero/@RCA.Año
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Fecha de la RCA </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @((RCA.FechaPublicacion != null) ? Convert.ToDateTime(@RCA.FechaPublicacion).ToShortDateString() : "-" )
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Autoridad que Dicta RCA </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.NombreAutoridad
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Región Autoridad que Dicta RCA </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.RegionAutoridadNombre
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Vía Ingreso </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.ViaIngresoDescripcion
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Fecha ingreso de proyecto al SEIA </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @((RCA.ViaIngresoFecha != null) ? Convert.ToDateTime(@RCA.ViaIngresoFecha).ToShortDateString() : "-" )
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Objetivo del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.ObjetivoProyecto
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane" id="tab_b">
-                                                                                    <div class="form-horizontal">
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Tipología Principal del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.PrincipalTipologiaDescripcionLarga
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> SubTipología Principal del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.PrincipalSubTipologiaDescripcionLarga
-                                                                                            </div>
-                                                                                        </div>
-
-
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Tipologías Secundarias del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.SegundarioTipologiaDescripcionHtml)
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> SubTipologías Secundarias del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.SegundarioSubTipologiaDescripcionHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane" id="tab_c">
-                                                                                    <div class="form-horizontal">
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Ubicación de la actividad, proyecto o fuente fiscalizada </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.UbicacionFuenteFiscalizada
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Región(es) Desarrollo Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.NombreRegionProyecto
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Comuna(s) de la(s) Región(es) Seleccionada(s) </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.NombreComunaProyectoHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Estado o Fase del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.TipoFaseDescripcion
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Fecha Inicio Fase del Proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @((RCA.TipoFaseFecha != null) ? Convert.ToDateTime(@RCA.TipoFaseFecha).ToShortDateString() : "-" )
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Descripción gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.GestionFaenaMinima
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> N° considerando donde se indica gestión, acto o faena mínima que da cuenta del inicio de ejecución del proyecto </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @RCA.GestionFaenaMinimaConsiderando
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane" id="tab_d">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-horizontal">
-                                                                                            <div class="form-group">
-                                                                                                <label class="col-md-3 control-label"> Latitud </label>
-                                                                                                <div class="col-md-9">
-                                                                                                    @{
-                                                                                                        string latitud = @RCA.Latitud?.Replace(',', '.') ?? String.Empty;
-                                                                                                    }
-                                                                                                    @latitud
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <label class="col-md-3 control-label"> Longitud </label>
-                                                                                                <div class="col-md-9">
-                                                                                                    @{
-                                                                                                        string longitud = @RCA.Latitud?.Replace(',', '.') ?? String.Empty;
-                                                                                                    }
-                                                                                                    @longitud
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <label class="col-md-3 control-label"> Norte </label>
-                                                                                                <div class="col-md-9">
-                                                                                                    @RCA.Norte
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <label class="col-md-3 control-label"> Este </label>
-                                                                                                <div class="col-md-9">
-                                                                                                    @RCA.Este
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <label class="col-md-3 control-label"> Huso </label>
-                                                                                                <div class="col-md-9">
-                                                                                                    @RCA.Huso
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div id="mapa" style="border: 0; height: 231px; width: 100%;"></div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane" id="tab_e">
-                                                                                    <div class="form-horizontal">
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Sujeto regulado </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.SujetoReguladoHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Email </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.SujetoReguladoEmailHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Telefono </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.SujetoReguladoTelefonoHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane" id="tab_f">
-                                                                                    <div class="form-horizontal">
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Representante </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.RepresentanteHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Email </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.RepresentanteEmailHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="form-group">
-                                                                                            <label class="col-md-3 control-label"> Telefono </label>
-                                                                                            <div class="col-md-9">
-                                                                                                @Html.Raw(RCA.RepresentanteTelefonoHtml)
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>*@
                                         </div>
                                     </div>
                                 </div>
@@ -552,388 +300,521 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
 
-            <div class="row">
-                <div class="panel panel-default">
-                    <div class="panel-body">
-                        <h4><i class="fa fa-newspaper-o"></i> Antecedentes</h4>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4><i class="fa fa-newspaper-o"></i> Antecedentes</h4>
 
-                        <div class="panel with-nav-tabs panel-template">
-                            <div class="panel-heading">
-                                <ul class="nav nav-tabs nav-justified responsive">
-                                    <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-folder-open"></i> Pertinencias</a></li>
-                                    <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Seguimiento Ambiental</a></li>
-                                    <li><a href="#p_3" data-toggle="tab"><i class="fa fa-search"></i> Fiscalización</a></li>
-                                    <li><a href="#p_4" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
-                                    <li><a href="#p_5" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
-
-                                </ul>
-                            </div>
-                            <div class="tab-content">
-                                <div class="tab-pane fade active in" id="p_1">
-                                    @if (RCA.Pertinencias.Any())
-                                    {
-                                        <table id="tablaPertinencia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
-                                            <thead>
-                                                <tr>
-                                                    <th>Tipo Documento</th>
-                                                    <th>Materia Pertinencia</th>
-                                                    <th>Día / Mes / Año</th>
-                                                    <th>Autoridad</th>
-                                                    <th>Región</th>
-                                                    <th>Fecha Actualización</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var p in RCA.Pertinencias)
-                                                {
-                                                    <tr>
-                                                        <td>@p.TipoDocumentoNombre</td>
-                                                        <td>@p.Materia</td>
-                                                        <td nowrap>@p.DiaExpedicion @p.MesExpedicionNombre @p.AñoExpedicion</td>
-                                                        <td nowrap>@p.AutoridadNombre</td>
-                                                        <td>@p.AutoridadRegionNombre</td>
-                                                        <td>@{ var fecha = Convert.ToDateTime(@p.FechaActualizacionPertinencia).ToShortDateString(); }@fecha</td>
-                                                        <td>
-                                                            @if (p.EnlacePertinencia != "")
-                                                            {
-                                                                <a class='btn btn-default btn-xs' title='Descargar' href="@p.EnlacePertinencia"><i class="fa fa-download" aria-hidden="true"></i></a>
-                                                            }
-                                                            else
-                                                            {
-                                                                <a class='btn btn-default btn-xs' title='Descargar' href="#" disabled><i class="fa fa-download" aria-hidden="true"></i></a>
-                                                            }
-                                                        </td>
-                                                    </tr>
-                                                            }
-                                            </tbody>
-                                        </table>
-                                                            }
-                                                            else
-                                                            {
-                                                                <div class="alert alert-info" role="alert">No existen Pertinencias asociados a la RCA</div>
-                                                            }
-                                </div>
-                                <div class="tab-pane fade" id="p_2">
-
-                                    @if (RCA.SeguimientosAmbientales.Any())
-                                    {
-                                        <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
-                                            <thead>
-                                                <tr>
-                                                    <th>Código </th>
-                                                    <th>Tipo Reporte</th>
-                                                    <th> Desde</th>
-                                                    <th> Hasta</th>
-                                                    <th>Nombre Reporte<br />Descripción</th>
-                                                    <th>Fecha Envío</th>
-                                                    <th>Estado</th>
-                                                    <th>Instrumentos</th>
-                                                    <th>Unidad Fiscalizable</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var informe in RCA.SeguimientosAmbientales)
-                                                {
-                                                    <tr>
-                                                        <td>@informe.InformeId</td>
-                                                        <td nowrap>@informe.NombreTipoReporte </td>
-                                                        <td nowrap>@((informe.Desde != null) ? Convert.ToDateTime(informe.Desde).ToShortDateString() : "")</td>
-                                                        <td nowrap>@((informe.Hasta != null) ? Convert.ToDateTime(informe.Hasta).ToShortDateString() : "")</td>
-                                                        <td><b>@informe.NombreInforme</b><br />@informe.Descripcion</td>
-                                                        <td nowrap>@((informe.FechaInforme != null) ? Convert.ToDateTime(informe.FechaInforme).ToShortDateString() : "")</td>
-                                                        <td>@informe.NombreEstado</td>
-                                                        <td nowrap>@Html.Raw(informe.InstrumentoCortoHtml)</td>
-                                                        <td>@Html.Raw(informe.UnidadFiscalizableHtml)</td>
-                                                        <td>
-                                                            <a href='@Url.Action("SeguimientoAmbiental", "Ficha", new {id = @informe.InformeId})' title='Ver Ficha' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    }
-                                    else
-                                    {
-                                        <div class="alert alert-info" role="alert">No se han recepcionado Seguimiento Ambiental</div>
-                                    }
-
-                                </div>
-                                <div class="tab-pane fade" id="p_3">
-                                    @if (RCA.ProcesosFiscalizaciones.Any())
-                                    {
-                                        <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
-                                            <thead>
-                                                <tr>
-                                                    <th>Código</th>
-                                                    <th>Año</th>
-                                                    <th>Expediente</th>
-                                                    <th>Prioridad</th>
-                                                    <th>Etapa</th>
-                                                    <th>Estado</th>
-                                                    <th>Instrumentos</th>
-                                                    <th>Unidad Fiscalizable</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var p in RCA.ProcesosFiscalizaciones)
-                                                {
-                                                    <tr>
-                                                        <td>@p.Codigo</td>
-                                                        <td>@p.AnoCalendario</td>
-                                                        <td>@p.Expediente</td>
-                                                        <td nowrap>@p.NombrePrioridad</td>
-                                                        <td>@p.NombreEtapa</td>
-                                                        <td>@p.NombreEstado</td>
-                                                        <td nowrap>@Html.Raw(p.InstrumentoCortoHtml)</td>
-                                                        <td>@Html.Raw(p.UnidadFiscalizableHtml)</td>
-                                                        <td>
-                                                            <a href='@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = @p.ProcesoFiscalizacionId})' title='Ver Ficha' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    }
-                                    else
-                                    {
-                                        <div class="alert alert-info" role="alert">No existen Procesos de Fiscalización asociados a la RCA</div>
-                                    }
-                                </div>
-                                <div class="tab-pane fade" id="p_4">
-                                    <div class="alert alert-info" role="alert">En construcción</div>
-                                </div>
-                                <div class="tab-pane fade" id="p_5">
-
-                                    @if (RCA.Denuncias.Any())
-                                    {
-                                        <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
-                                            <thead>
-                                                <tr>
-                                                    <th>Expediente</th>
-                                                    <th>Nombre Denuncia</th>
-                                                    <th>Fecha Ingreso</th>
-                                                    <th>Fecha Respuesta</th>
-                                                    <th>Estado</th>
-                                                    <th>Prioridad</th>
-                                                    <th>Tipología</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var denuncia in RCA.Denuncias)
-                                                {
-                                                    <tr>
-                                                        <td>@denuncia.Expediente</td>
-                                                        <td>@denuncia.Nombre</td>
-                                                        <td>@{ var fecha = Convert.ToDateTime(denuncia.FechaIngreso).ToShortDateString(); }@fecha</td>
-                                                        <td>@{ var fechaRespuesta = Convert.ToDateTime(denuncia.FechaRespuesta).ToShortDateString(); }@fechaRespuesta</td>
-                                                        <td nowrap>@denuncia.Estado</td>
-                                                        <td>@denuncia.Prioridad</td>
-                                                        <td>@denuncia.Tipologia</td>
-                                                        <td>
-                                                            <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
-                                                        </td>
-                                                    </tr>
-                                                            }
-                                            </tbody>
-                                        </table>
-                                                            }
-                                                            else
-                                                            {
-                                                                <div class="alert alert-info" role="alert">No existen Denuncias asociadas a éste instrumento</div>
-                                                            }
-
-
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
+            <div class="panel with-nav-tabs panel-template">
+                <div class="panel-heading">
+                    <ul class="nav nav-tabs nav-justified responsive">
+                        <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-folder-open"></i> Pertinencias</a></li>
+                        <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Seguimiento Ambiental</a></li>
+                        <li><a href="#p_3" data-toggle="tab"><i class="fa fa-search"></i> Fiscalización</a></li>
+                        <li><a href="#p_4" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
+                        <li><a href="#p_5" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
+                        <li><a href="#p_6" data-toggle="tab"><i class="fa fa-files-o"></i> Planes de Contingencias/Emergencias</a></li>
+                    </ul>
                 </div>
-            </div>
-
-
-            <div class="modal fade" id="mInformacion" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
-                <div class="modal-dialog" style="width: 50%" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
-                            <h4 class="modal-title">Información </h4>
-                        </div>
-                        <div class="modal-body">
-
-                            <table id="tablaInforme" border="1" cellspacing="0" cellpadding="0" style="color: black; width: 100%;">
+                <div class="tab-content">
+                    <div class="tab-pane fade active in" id="p_1">
+                        @if (RCA.Pertinencias.Any())
+                        {
+                            <table id="tablaPertinencia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Tipo Documento</th>
+                                        <th>Materia Pertinencia</th>
+                                        <th>Día / Mes / Año</th>
+                                        <th>Autoridad</th>
+                                        <th>Región</th>
+                                        <th>Fecha Actualización</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
-                                    <tr>
-                                        <td colspan="2" style="text-align: left; vertical-align: top">
-                                            <b>Identificación de la actividad, proyecto o fuente fiscalizada:</b> <br />
-                                            @RCA.NombreProyecto
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Localización:</b><br />
-                                            @Html.Raw(RCA.NombreComunaProyectoHtml)
-                                        </td>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Ubicación de la actividad, proyecto o fuente fiscalizada:</b><br />
-                                            @RCA.UbicacionFuenteFiscalizada
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Titular de la actividad, proyecto o fuente fiscalizada:</b><br />
-                                            @Html.Raw(RCA.SujetoReguladoHtml)
-                                        </td>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>RUT o RUN:</b><br />
-                                            @Html.Raw(RCA.SujetoReguladoRutHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" rowspan="2" style="text-align: left; vertical-align: top">
-                                            <b>Domicilio Titular:</b><br />
-                                            @Html.Raw(RCA.SujetoReguladoDireccionHtml)
-                                        </td>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Correo electrónico:</b> <br />
-                                            @Html.Raw(RCA.SujetoReguladoEmailHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Teléfono:</b><br />
-                                            @Html.Raw(RCA.SujetoReguladoTelefonoHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Identificación del Representante Legal:</b><br />
-                                        </td>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>RUT o RUN:</b> <br />
-                                            @Html.Raw(RCA.RepresentanteRutHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" rowspan="2" style="text-align: left; vertical-align: top">
-                                            <b>Domicilio Representante Legal:</b><br />
-                                            @Html.Raw(RCA.RepresentanteDireccionHtml)
-                                        </td>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Correo electrónico:</b> <br />
-                                            @Html.Raw(RCA.RepresentanteEmailHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td width="50%" style="text-align: left; vertical-align: top">
-                                            <b>Teléfono:</b> <br />
-                                            @Html.Raw(RCA.RepresentanteTelefonoHtml)
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" style="text-align: left; vertical-align: top">
-                                            <b>Fase de la actividad, proyecto o fuente fiscalizada:</b> <br />
-                                            @RCA.TipoFaseDescripcion @((@RCA.TipoFaseFecha != null) ? "(" + Convert.ToDateTime(RCA.TipoFaseFecha).ToShortDateString() + ")" : "")
-                                        </td>
-                                    </tr>
+                                    @foreach (var p in RCA.Pertinencias)
+                                    {
+                                        <tr>
+                                            <td>@p.TipoDocumentoNombre</td>
+                                            <td>@p.Materia</td>
+                                            <td nowrap>@p.DiaExpedicion @p.MesExpedicionNombre @p.AñoExpedicion</td>
+                                            <td nowrap>@p.AutoridadNombre</td>
+                                            <td>@p.AutoridadRegionNombre</td>
+                                            <td>@{ var fecha = Convert.ToDateTime(@p.FechaActualizacionPertinencia).ToShortDateString(); }@fecha</td>
+                                            <td>
+                                                @if (p.EnlacePertinencia != "")
+                                                {
+                                                    <a class='btn btn-default btn-xs' title='Descargar' href="@p.EnlacePertinencia"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                                }
+                                                else
+                                                {
+                                                    <a class='btn btn-default btn-xs' title='Descargar' href="#" disabled><i class="fa fa-download" aria-hidden="true"></i></a>
+                                                }
+                                            </td>
+                                        </tr>
+                                                }
                                 </tbody>
                             </table>
+                                                }
+                                                else
+                                                {
+                                                    <div class="alert alert-info" role="alert">No existen Pertinencias asociados a la RCA</div>
+                                                }
+                    </div>
+                    <div class="tab-pane fade" id="p_2">
 
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-default" onclick="selectElementContents(document.getElementById('tablaInforme'));"><i class="fa fa-copy"></i> Copiar en el portapapales</button>
-                            <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                        </div>
+                        @if (RCA.SeguimientosAmbientales.Any())
+                        {
+                            <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Código </th>
+                                        <th>Tipo Reporte</th>
+                                        <th> Desde</th>
+                                        <th> Hasta</th>
+                                        <th>Nombre Reporte<br />Descripción</th>
+                                        <th>Fecha Envío</th>
+                                        <th>Estado</th>
+                                        <th>Instrumentos</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var informe in RCA.SeguimientosAmbientales)
+                                    {
+                                        <tr>
+                                            <td>@informe.InformeId</td>
+                                            <td nowrap>@informe.NombreTipoReporte </td>
+                                            <td nowrap>@((informe.Desde != null) ? Convert.ToDateTime(informe.Desde).ToShortDateString() : "")</td>
+                                            <td nowrap>@((informe.Hasta != null) ? Convert.ToDateTime(informe.Hasta).ToShortDateString() : "")</td>
+                                            <td><b>@informe.NombreInforme</b><br />@informe.Descripcion</td>
+                                            <td nowrap>@((informe.FechaInforme != null) ? Convert.ToDateTime(informe.FechaInforme).ToShortDateString() : "")</td>
+                                            <td>@informe.NombreEstado</td>
+                                            <td nowrap>@Html.Raw(informe.InstrumentoCortoHtml)</td>
+                                            <td>@Html.Raw(informe.UnidadFiscalizableHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("SeguimientoAmbiental", "Ficha", new {id = @informe.InformeId})' title='Ver Ficha' class='btn btn-default btn-xs' target="_blank"><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert">No se han recepcionado Seguimiento Ambiental</div>
+                        }
+
+                    </div>
+                    <div class="tab-pane fade" id="p_3">
+                        @if (RCA.ProcesosFiscalizaciones.Any())
+                        {
+                            <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Año</th>
+                                        <th>Expediente</th>
+                                        <th>Prioridad</th>
+                                        <th>Etapa</th>
+                                        <th>Estado</th>
+                                        <th>Instrumentos</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var p in RCA.ProcesosFiscalizaciones)
+                                    {
+                                        <tr>
+                                            <td>@p.Codigo</td>
+                                            <td>@p.AnoCalendario</td>
+                                            <td>@p.Expediente</td>
+                                            <td nowrap>@p.NombrePrioridad</td>
+                                            <td>@p.NombreEtapa</td>
+                                            <td>@p.NombreEstado</td>
+                                            <td nowrap>@Html.Raw(p.InstrumentoCortoHtml)</td>
+                                            <td>@Html.Raw(p.UnidadFiscalizableHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("ProcesoFiscalizacion", "Ficha", new {id = @p.ProcesoFiscalizacionId})' title='Ver Ficha' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert">No existen Procesos de Fiscalización asociados a la RCA</div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="p_4">
+                        <div class="alert alert-info" role="alert">En construcción</div>
+                    </div>
+                    <div class="tab-pane fade" id="p_5">
+
+                        @if (RCA.Denuncias.Any())
+                        {
+                            <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Nombre Denuncia</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Fecha Respuesta</th>
+                                        <th>Estado</th>
+                                        <th>Prioridad</th>
+                                        <th>Tipología</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var denuncia in RCA.Denuncias)
+                                    {
+                                        <tr>
+                                            <td>@denuncia.Expediente</td>
+                                            <td>@denuncia.Nombre</td>
+                                            <td>@{ var fecha = Convert.ToDateTime(denuncia.FechaIngreso).ToShortDateString(); }@fecha</td>
+                                            <td>@{ var fechaRespuesta = Convert.ToDateTime(denuncia.FechaRespuesta).ToShortDateString(); }@fechaRespuesta</td>
+                                            <td nowrap>@denuncia.Estado</td>
+                                            <td>@denuncia.Clasificacion</td>
+                                            <td>@denuncia.Tipologia</td>
+                                            <td>
+                                                <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                                }
+                                </tbody>
+                            </table>
+                                                }
+                                                else
+                                                {
+                                                    <div class="alert alert-info" role="alert">No existen Denuncias asociadas a éste instrumento</div>
+                                                }
+                    </div>
+
+                    <!-- Contenedor de los planes de prevención de contigencias / emergecias-->
+                    <div class="tab-pane fade" id="p_6">
+
+                        <!-- Tabla de planes -->
+                        @if (RCA != null && RCA.Planes != null && RCA.Planes.Count > 0)
+                        {
+                            <table id="TablaPlanes" class="table table-bordered table-condensed table-striped table-hover dataTable no-footer">
+
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Tipo de Plan</th>
+                                        <th>Considerandos</th>
+                                        <th>Responsable Titular</th>
+                                        <th>Teléfonos</th>
+                                        <th>Correos</th>
+                                        <th>Partes, obras, acciones</th>
+                                        <th>Componentes Ambientales</th>
+                                        <th>Fecha Carga</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @for (int i = 0; i < RCA.Planes.Count; i++)
+                                    {
+                                        var plan = RCA.Planes[i];
+                                        var titularPlanResponsable = plan.PlanResponsables.FirstOrDefault(r => r.Titular);
+                                        List<string> titularPlanResponsableTelefonos = new List<string>();
+                                        List<string> titularPlanResponsableCorreos = new List<string>();
+                                        if (titularPlanResponsable != null)
+                                        {
+                                            titularPlanResponsableTelefonos = titularPlanResponsable.PlanResponsableContactos.Where(prc => prc.PlanResponsableContactoTipoId == (int)EnumPlanResponsableContactoTipo.Telefono).Select(prc => prc.Contacto).ToList();
+                                            titularPlanResponsableCorreos = titularPlanResponsable.PlanResponsableContactos.Where(prc => prc.PlanResponsableContactoTipoId == (int)EnumPlanResponsableContactoTipo.Correo).Select(prc => prc.Contacto).ToList();
+                                        }
+                                        var enlacePlan = "";
+                                        <tr>
+                                            <td>@(i + 1)</td>
+                                            <td>
+                                                @if (plan.PlanDocumento != null)
+                                                {
+                                                    @plan.PlanDocumento.PlanDocumentoTipoNombre
+                                                    enlacePlan = planLink + "?usuarioId=" + AutenticacionSma.SmaSeguridad.UserId + "&planDocumentoId=" + plan.PlanDocumento.PlanDocumentoId + "&rcaId=" + RCA.InstrumentoId;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (plan.Considerando != null)
+                                                {
+                                                    if (plan.Considerando != null && plan.Considerando.Length > largoTextoPlanes)
+                                                    {
+                                                        @(plan.Considerando.Substring(0, largoTextoPlanes) + "...")
+                                                    }
+                                                    else
+                                                    {
+                                                        @plan.Considerando
+                                                    }
+                                                }
+
+                                            </td>
+                                            <td>
+                                                @titularPlanResponsable.Nombre
+                                            </td>
+                                            <td>
+                                                @if (titularPlanResponsableTelefonos != null && titularPlanResponsableTelefonos.Count > 0)
+                                                {
+                                                    <ul>
+                                                        @foreach (var titularPlanResponsableTelefono in titularPlanResponsableTelefonos)
+                                                        {
+                                                            <li> @titularPlanResponsableTelefono</li>
+                                                        }
+                                                    </ul>
+                                                }
+
+                                            </td>
+                                            <td>
+                                                @if (titularPlanResponsableCorreos != null && titularPlanResponsableCorreos.Count > 0)
+                                                {
+                                                    <ul>
+                                                        @foreach (var titularPlanResponsableCorreo in titularPlanResponsableCorreos)
+                                                        {
+                                                            <li> @titularPlanResponsableCorreo</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (plan.Obras != null)
+                                                {
+                                                    if (plan.Obras != null && plan.Obras.Length > largoTextoPlanes)
+                                                    {
+                                                        @(plan.Obras.Substring(0, largoTextoPlanes) + "...")
+                                                    }
+                                                    else
+                                                    {
+                                                        @plan.Obras
+                                                    }
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (plan.PlanComponentesAmbientales != null && plan.PlanComponentesAmbientales.Count > 0)
+                                                {
+                                                    <ul>
+                                                        @foreach (var planComponentesAmbiental in plan.PlanComponentesAmbientales)
+                                                        {
+                                                            <li>@planComponentesAmbiental.NombreComponenteAmbiental</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            </td>
+                                            <td>@plan.FechaRegistro.ToString("dd-MM-yyyy")</td>
+                                            <td>
+                                                @if (enlacePlan != "")
+                                                {
+                                                    <a class='btn btn-default btn-xs' title='Descargar' href="@enlacePlan"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                                }
+                                                else
+                                                {
+                                                    <a class='btn btn-default btn-xs' title='Descargar' href="#" disabled><i class="fa fa-download" aria-hidden="true"></i></a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert">No existen planes de prevención de contingencias/emergencias asociadas a esta RCA.</div>
+                        }
                     </div>
                 </div>
             </div>
 
-            <script>
-                var map;
+        </div>
+    </div>
+</div>
 
-                function levantarInformacion() {
-                    mostrarModal("mInformacion");
-                }
+<div class="modal fade" id="mInformacion" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 50%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Información </h4>
+            </div>
+            <div class="modal-body">
 
-                function actualizarMapa() {
-                    setTimeout(function () {
-                        initMap();
-                        google.maps.event.trigger(map, "resize");
-                    }, 100);
+                <table id="tablaInforme" border="1" cellspacing="0" cellpadding="0" style="color: black; width: 100%;">
+                    <tbody>
+                    <tr>
+                        <td colspan="2" style="text-align: left; vertical-align: top">
+                            <b>Identificación de la actividad, proyecto o fuente fiscalizada:</b> <br />
+                            @RCA.NombreProyecto
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Localización:</b><br />
+                            @Html.Raw(RCA.NombreComunaProyectoHtml)
+                        </td>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Ubicación de la actividad, proyecto o fuente fiscalizada:</b><br />
+                            @RCA.UbicacionFuenteFiscalizada
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Titular de la actividad, proyecto o fuente fiscalizada:</b><br />
+                            @Html.Raw(RCA.SujetoReguladoHtml)
+                        </td>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>RUT o RUN:</b><br />
+                            @Html.Raw(RCA.SujetoReguladoRutHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" rowspan="2" style="text-align: left; vertical-align: top">
+                            <b>Domicilio Titular:</b><br />
+                            @Html.Raw(RCA.SujetoReguladoDireccionHtml)
+                        </td>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Correo electrónico:</b> <br />
+                            @Html.Raw(RCA.SujetoReguladoEmailHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Teléfono:</b><br />
+                            @Html.Raw(RCA.SujetoReguladoTelefonoHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Identificación del Representante Legal:</b><br />
+                            @Html.Raw(RCA.RepresentanteHtml)
+                        </td>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>RUT o RUN:</b> <br />
+                            @Html.Raw(RCA.RepresentanteRutHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" rowspan="2" style="text-align: left; vertical-align: top">
+                            <b>Domicilio Representante Legal:</b><br />
+                            @Html.Raw(RCA.RepresentanteDireccionHtml)
+                        </td>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Correo electrónico:</b> <br />
+                            @Html.Raw(RCA.RepresentanteEmailHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="50%" style="text-align: left; vertical-align: top">
+                            <b>Teléfono:</b> <br />
+                            @Html.Raw(RCA.RepresentanteTelefonoHtml)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: left; vertical-align: top">
+                            <b>Fase de la actividad, proyecto o fuente fiscalizada:</b> <br />
+                            @RCA.TipoFaseDescripcion @((@RCA.TipoFaseFecha != null) ? "(" + Convert.ToDateTime(RCA.TipoFaseFecha).ToShortDateString() + ")" : "")
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
 
-                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" onclick="selectElementContents(document.getElementById('tablaInforme'));"><i class="fa fa-copy"></i> Copiar en el portapapales</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-                function initMap() {
-                    var lat = '@RCA.Latitud';
-                    var lon = '@RCA.Longitud';
-                    var image;
-                    var activeInfoWindow;
+<script>
+    var map;
 
-                    var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
+    function levantarInformacion() {
+        mostrarModal("mInformacion");
+    }
 
-                    if (lat != null && lat != '' && lon != null && lon != '') {
-                        lat = lat.replace(',', '.');
-                        lon = lon.replace(',', '.');
-                        punto = new google.maps.LatLng(lat, lon);
+    function actualizarMapa() {
+        setTimeout(function () {
+            initMap();
+            google.maps.event.trigger(map, "resize");
+        }, 100);
 
-                        image = new google.maps.MarkerImage("@Functions.ObtenerValorAppSettings("makerMapGeneral")", new google.maps.Size(58, 45), new google.maps.Point(0, 0), new google.maps.Point(15, 45));
+    }
 
-                        var infowindow = new google.maps.InfoWindow({
-                            content: "Coordenadas" +
-                                "<br/>Latitud: <b>" + lat + "</b>" +
-                                "<br/>Longitud: <b>" + lon + "</b>"
-                        });
-                    }
+    function initMap() {
+        var lat = '@RCA.Latitud';
+        var lon = '@RCA.Longitud';
+        var image;
+        var activeInfoWindow;
 
-                    var mapOptions = {
-                        zoom: 16, center: punto //,mapTypeId: 'satellite'
-                    }
+        var punto = new google.maps.LatLng(-33.44013046984926, -70.65530508756638);
+
+        if (lat != null && lat != '' && lon != null && lon != '') {
+            lat = lat.replace(',', '.');
+            lon = lon.replace(',', '.');
+            punto = new google.maps.LatLng(lat, lon);
+
+            image = new google.maps.MarkerImage("@Functions.ObtenerValorAppSettings("makerMapGeneral")", new google.maps.Size(58, 45), new google.maps.Point(0, 0), new google.maps.Point(15, 45));
+
+            var infowindow = new google.maps.InfoWindow({
+                content: "Coordenadas" +
+                    "<br/>Latitud: <b>" + lat + "</b>" +
+                    "<br/>Longitud: <b>" + lon + "</b>"
+            });
+        }
+
+        var mapOptions = {
+            zoom: 16, center: punto //,mapTypeId: 'satellite'
+        }
 
 
-                    map = new google.maps.Map(document.getElementById('mapa'), mapOptions);
+        map = new google.maps.Map(document.getElementById('mapa'), mapOptions);
 
 
-                    var marker = new google.maps.Marker({
-                        position: new google.maps.LatLng(lat, lon),
-                        map: map,
-                        icon: image,
-                        draggable: false
-                    });
+        var marker = new google.maps.Marker({
+            position: new google.maps.LatLng(lat, lon),
+            map: map,
+            icon: image,
+            draggable: false
+        });
 
-                    marker.addListener('click', function () {
-                        activeInfoWindow && activeInfoWindow.close();
-                        infowindow.open(map, marker);
-                        activeInfoWindow = infowindow;
-                    });
-                }
+        marker.addListener('click', function () {
+            activeInfoWindow && activeInfoWindow.close();
+            infowindow.open(map, marker);
+            activeInfoWindow = infowindow;
+        });
+    }
 
-                function selectElementContents(el) {
-                    var body = document.body, range, sel;
-                    if (document.createRange && window.getSelection) {
-                        range = document.createRange();
-                        sel = window.getSelection();
-                        sel.removeAllRanges();
-                        try {
-                            range.selectNodeContents(el);
-                            sel.addRange(range);
-                        } catch (e) {
-                            range.selectNode(el);
-                            sel.addRange(range);
-                        }
-                        document.execCommand("copy");
+    function selectElementContents(el) {
+        var body = document.body, range, sel;
+        if (document.createRange && window.getSelection) {
+            range = document.createRange();
+            sel = window.getSelection();
+            sel.removeAllRanges();
+            try {
+                range.selectNodeContents(el);
+                sel.addRange(range);
+            } catch (e) {
+                range.selectNode(el);
+                sel.addRange(range);
+            }
+            document.execCommand("copy");
 
-                    } else if (body.createTextRange) {
-                        range = body.createTextRange();
-                        range.moveToElementText(el);
-                        range.select();
-                        range.execCommand("Copy");
-                    }
-                }
+        } else if (body.createTextRange) {
+            range = body.createTextRange();
+            range.moveToElementText(el);
+            range.select();
+            range.execCommand("Copy");
+        }
+    }
 
-            </script>
+</script>
