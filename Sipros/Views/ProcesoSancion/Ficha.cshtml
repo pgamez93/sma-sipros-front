@@ -748,7 +748,7 @@
                                                                 if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                 {
                                                                     var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
                                                                 }
                                                                 else
                                                                 {
@@ -852,14 +852,14 @@
                                                                                     <td data-label="Hecho #">@item.Numero</td>
                                                                                     <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
                                                                                     <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
-                                                                                    <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
-                                                                                    <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                                    <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("0.##") + " U.T.A." : "") : "No Aplica")</td>
+                                                                                    <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("0.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
                                                                                     <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
                                                                                     <td data-label="Detalle/Multa">
                                                                                         @{
                                                                                             if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                             {
-                                                                                                @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("##.##") @:U.T.A.
+                                                                                                @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("0.##") @:U.T.A.
                                                                                             }
                                                                                             else
                                                                                             {
@@ -930,7 +930,7 @@
                                                                                         <td data-label="Hecho #">@item.Numero</td>
                                                                                         <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
                                                                                         <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
-                                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
+                                                                                        <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("0.##") : "") : "No Aplica")</td>
                                                                                         <td data-label="Circunstancia(s) del Valor de Seriedad">
                                                                                             @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                                             {
@@ -975,13 +975,13 @@
                                                                                 {
                                                                                     <tr>
                                                                                         <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
                                                                                     </tr>
                                                                                 }
                                                                             }
@@ -1006,11 +1006,11 @@
                                                                                 {
                                                                                     <tr>
                                                                                         <td data-label="Hecho #">@item.Numero</td>
-                                                                                        <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                                        <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
                                                                                     </tr>
                                                                                 }
                                                                             }
@@ -1035,7 +1035,7 @@
                                                                                         <td data-label="RUT Titular">@item.Rut</td>
                                                                                         <td data-label="Nombre Titular">@item.Nombre</td>
                                                                                         <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                                        <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("##.###") %</td>
+                                                                                        <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("0.###") %</td>
                                                                                     </tr>
                                                                                 }
                                                                             }
@@ -1247,13 +1247,13 @@
                                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                                         var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
+                                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#")) @:U.T.A.
                                                                                                     }
                                                                                                 </td>
                                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                                     @{
                                                                                                         var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
                                                                                                     }
                                                                                                 </td>
                                                                                             </tr>
@@ -1305,7 +1305,7 @@
                                                                                         <td data-label="RUT Titular">@item.Rut</td>
                                                                                         <td data-label="Nombre Titular">@item.Nombre</td>
                                                                                         <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                                        <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("##.###") %</td>
+                                                                                        <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("0.###") %</td>
                                                                                     </tr>
                                                                                 }
                                                                             </tbody>
@@ -1334,18 +1334,18 @@
                                                                                                 @if (item.ProgramaCumplimiento != null)
                                                                                                 {
                                                                                                     var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
-                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("0.#"))
                                                                                                 }
                                                                                                 else
                                                                                                 {
                                                                                                     var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                                     var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                                     var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("##.#"))
+                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#"))
                                                                                                 }
                                                                                             </td>
                                                                                             <td data-label="Multa final con ponderación (UTA)">
-                                                                                                @multaUtaConPonderacion.ToString("##.##")
+                                                                                                @multaUtaConPonderacion.ToString("0.##")
                                                                                             </td>
                                                                                         }
                                                                                         else
@@ -1392,14 +1392,14 @@
                                                                         <td data-label="Hecho #">@item.Numero</td>
                                                                         <td data-label="Clasificación Infracción">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</td>
                                                                         <td data-label="Tipo de Sanción">@item.Sancion.Nombre</td>
-                                                                        <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("##.##") + " U.T.A." : "") : "No Aplica")</td>
-                                                                        <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("##.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
+                                                                        <td data-label="Componente de Afectación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.MontoUta != null ? Convert.ToDouble(item.ComponenteAfectacion.MontoUta).ToString("0.##") + " U.T.A." : "") : "No Aplica")</td>
+                                                                        <td data-label="Beneficio Económico">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.BeneficioEconomico != null ? (item.BeneficioEconomico.BeneficioEconomicoCategoria.BeneficioEconomicoCategoriaId == (byte)EnumBeneficioEconomicoCategoria.SiConfigura ? Convert.ToDouble(item.BeneficioEconomico.MontoUta).ToString("0.##") : "0") + " U.T.A." : "") : "No Aplica")</td>
                                                                         <td data-label="Incumplimiento de PDC">@(item.ProgramaCumplimiento != null ? "Si" : "No")</td>
                                                                         <td data-label="Detalle/Multa">
                                                                             @{
                                                                                 if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                                 {
-                                                                                    @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("##.##") @:U.T.A.
+                                                                                    @Convert.ToDouble(item.Sancion.DetalleSancion.Replace(".", ",")).ToString("0.##") @:U.T.A.
                                                                                 }
                                                                                 else
                                                                                 {
@@ -1470,7 +1470,7 @@
                                                                             <td data-label="Hecho #">@item.Numero</td>
                                                                             <td data-label="Categoría">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.CategoriaAfectacion != null ? item.ComponenteAfectacion.CategoriaAfectacion.Nombre : "") : "No Aplica")</td>
                                                                             <td data-label="Puntaje de Seriedad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.PuntajeSeriedad.ToString() : "") : "No Aplica")</td>
-                                                                            <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("##.##") : "") : "No Aplica")</td>
+                                                                            <td data-label="Valor de Seriedad (VS)">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null ? item.ComponenteAfectacion.ValorSeriedad.Value.ToString("0.##") : "") : "No Aplica")</td>
                                                                             <td data-label="Circunstancia(s) del Valor de Seriedad">
                                                                                 @if (item.Sancion.SancionId != (byte)EnumSancion.Absolución && item.ComponenteAfectacion != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad != null && item.ComponenteAfectacion.CircunstanciasValorSeriedad.CircunstanciaValorSeriedad.Any())
                                                                                 {
@@ -1515,13 +1515,13 @@
                                                                     {
                                                                         <tr>
                                                                             <td data-label="Hecho #">@item.Numero</td>
-                                                                            <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Cooperación Eficaz">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.CooperacionEficaz.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Medidas Correctivas">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.MedidaCorrectiva.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Autodenuncia">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Autodenuncia.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Irrep. Conducta Anterior">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.IrrepConductaAnterior.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Grado de Participación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.GradoParticipacion.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Otros Disminución">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.OtrosDisminucion.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorDisminucion.Total.Value > 0 ? item.ComponenteAfectacion.FactorDisminucion.Total.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
                                                                         </tr>
                                                                     }
                                                                 }
@@ -1546,11 +1546,11 @@
                                                                     {
                                                                         <tr>
                                                                             <td data-label="Hecho #">@item.Numero</td>
-                                                                            <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
-                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("##.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Conducta Anterior Negativa">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ConductaAnteriorNegativa.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Falta de Cooperación">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.ObstaculizacionProcedimiento.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Intencionalidad">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Intencionalidad.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Otros Incrementos">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.OtrosIncremento.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
+                                                                            <td data-label="Total">@((item.Sancion.SancionId != (byte)EnumSancion.Absolución) ? (item.ComponenteAfectacion != null && item.ComponenteAfectacion.FactorIncremento.Total.Value > 0 ? item.ComponenteAfectacion.FactorIncremento.Total.Value.ToString("0.###") : "0") + " %" : "No Aplica")</td>
                                                                         </tr>
                                                                     }
                                                                 }
@@ -1575,7 +1575,7 @@
                                                                             <td data-label="RUT Titular">@item.Rut</td>
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                            <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("##.###") %</td>
+                                                                            <td data-label="Factor de Tamaño Económico">@item.TamañoEconomico.Value.ToString("0.###") %</td>
                                                                         </tr>
                                                                     }
                                                                 }
@@ -1786,13 +1786,13 @@
                                                                                             var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                             var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                             var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                            @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("##.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("##.#")) @:U.T.A.
+                                                                                            @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#")) @:U.T.A.
                                                                                         }
                                                                                     </td>
                                                                                     <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                         @{
                                                                                             var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("##.##") : Math.Round(multaUta, 1).ToString("##.#")) @:U.T.A.
+                                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
                                                                                         }
                                                                                     </td>
                                                                                 </tr>
@@ -1844,7 +1844,7 @@
                                                                             <td data-label="RUT Titular">@item.Rut</td>
                                                                             <td data-label="Nombre Titular">@item.Nombre</td>
                                                                             <td data-label="Tamaño Empresa">@item.TipoPersonaTamano.Nombre</td>
-                                                                            <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("##.###") %</td>
+                                                                            <td data-label="Factor de Ponderación (%)">@item.PctFactorPonderacion.Value.ToString("0.###") %</td>
                                                                         </tr>
                                                                     }
                                                                 </tbody>
@@ -1873,18 +1873,18 @@
                                                                                     @if (item.ProgramaCumplimiento != null)
                                                                                     {
                                                                                         var multaUtaSinPonderacion = Convert.ToDouble(multaUtaConPonderacion / (factorPonderacion / 100));
-                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("##.#"))
+                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(multaUtaSinPonderacion, 1).ToString("0.#"))
                                                                                     }
                                                                                     else
                                                                                     {
                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                         var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("##.#"))
+                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#"))
                                                                                     }
                                                                                 </td>
                                                                                 <td data-label="Multa final con ponderación (UTA)">
-                                                                                    @multaUtaConPonderacion.ToString("##.##")
+                                                                                    @multaUtaConPonderacion.ToString("0.##")
                                                                                 </td>
                                                                             }
                                                                             else
