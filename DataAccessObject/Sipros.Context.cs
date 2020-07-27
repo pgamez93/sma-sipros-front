@@ -109,10 +109,7 @@ namespace DataAccessObject
         public virtual DbSet<ProcesoSancionInstrumento> ProcesoSancionInstrumento { get; set; }
         public virtual DbSet<ProcesoSancionHistorialPublico> ProcesoSancionHistorialPublico { get; set; }
         public virtual DbSet<AntecedenteProcesoFiscalizacion> AntecedenteProcesoFiscalizacion { get; set; }
-        public virtual DbSet<PreInstruccionDevolucionProcesoFiscalizacion> PreInstruccionDevolucionProcesoFiscalizacion { get; set; }
         public virtual DbSet<EstadoProcesoFiscalizacionSancion> EstadoProcesoFiscalizacionSancion { get; set; }
-        public virtual DbSet<PreInstruccionDevolucion> PreInstruccionDevolucion { get; set; }
-        public virtual DbSet<PreInstruccionAccion> PreInstruccionAccion { get; set; }
         public virtual DbSet<RelPropuestaPreInstruccion> RelPropuestaPreInstruccion { get; set; }
         public virtual DbSet<ProcesoSancion> ProcesoSancion { get; set; }
         public virtual DbSet<ProcesoSancionProgramaCumplimiento> ProcesoSancionProgramaCumplimiento { get; set; }
@@ -123,6 +120,16 @@ namespace DataAccessObject
         public virtual DbSet<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
         public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
         public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
+        public virtual DbSet<PropuestaDerivacion> PropuestaDerivacion { get; set; }
+        public virtual DbSet<PropuestaMotivo> PropuestaMotivo { get; set; }
+        public virtual DbSet<PropuestaOrigen> PropuestaOrigen { get; set; }
+        public virtual DbSet<PropuestaTipo> PropuestaTipo { get; set; }
+        public virtual DbSet<Propuesta> Propuesta { get; set; }
+        public virtual DbSet<PreInstruccionAccion> PreInstruccionAccion { get; set; }
+        public virtual DbSet<PreInstruccionDevolucion> PreInstruccionDevolucion { get; set; }
+        public virtual DbSet<PreInstruccionDevolucionMotivo> PreInstruccionDevolucionMotivo { get; set; }
+        public virtual DbSet<PreInstruccionDevolucionProcesoFiscalizacion> PreInstruccionDevolucionProcesoFiscalizacion { get; set; }
+        public virtual DbSet<PropuestaAntecedente> PropuestaAntecedente { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {

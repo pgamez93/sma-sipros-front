@@ -25,7 +25,7 @@ namespace DataTransferObject.Model
         public int UsuarioId { get; set; }
     }
 
-    public class Propuesta
+    public class PreInstruccionPropuesta
     {
         public int PropuestaId { get; set; }
         public DateTime Fecha { get; set; }

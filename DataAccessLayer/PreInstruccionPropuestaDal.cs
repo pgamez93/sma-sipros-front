@@ -9,6 +9,7 @@ using DataTransferObject.Dto;
 using DataTransferObject.Model;
 using System.Collections.Generic;
 using DataTransferObject.Assembler;
+using PreInstruccionPropuesta = DataTransferObject.Model.PreInstruccionPropuesta;
 
 namespace DataAccessLayer
 {
@@ -112,20 +113,20 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccion.</param>
         /// <returns></returns>
-        public IList<Propuesta> FetchAllByPreInstruccionId(int id)
+        public IList<PreInstruccionPropuesta> FetchAllByPreInstruccionId(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    List<Propuesta> propuestas = new List<Propuesta>();
+                    List<PreInstruccionPropuesta> propuestas = new List<PreInstruccionPropuesta>();
 
                     propuestas = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
                         where pp.EstadoRegistroId 
                               && rel.EstadoRegistroId
                               && rel.PreInstruccionId == id
-                        select new Propuesta
+                        select new PreInstruccionPropuesta
                         {
                             PropuestaId = pp.PreInstruccionPropuestaId,
                             Fecha = pp.FechaRegistro,
@@ -460,20 +461,20 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccionPropuesta.</param>
         /// <returns></returns>
-        public Propuesta Resumen(int id)
+        public PreInstruccionPropuesta Resumen(int id)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    Propuesta propuesta = new Propuesta();
+                    PreInstruccionPropuesta propuesta = new PreInstruccionPropuesta();
 
                     propuesta = (from pp in ctx.PreInstruccionPropuesta
                         join rel in ctx.RelPropuestaPreInstruccion on pp.PreInstruccionPropuestaId equals rel.PreInstruccionPropuestaId
                         where pp.EstadoRegistroId
                               && rel.EstadoRegistroId
                               && rel.PreInstruccionPropuestaId == id
-                        select new Propuesta
+                        select new PreInstruccionPropuesta
                         {
                             PropuestaId = pp.PreInstruccionPropuestaId,
                             Fecha = pp.FechaRegistro,

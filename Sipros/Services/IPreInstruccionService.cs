@@ -70,12 +70,12 @@ namespace Sipros.Services
         /// función que se encarga de ingresar un nuevo registro en la tabla PreInstruccionAccion, PreInstruccionDevolucion y PreInstruccionDocumento.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo</param>
+        /// <param name="tipoDevolucionMotivo">Listado que contiene los motivos de la publicación.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
         /// <returns></returns>
-        PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId);
+        PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId);
 
         /// <summary>
         /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion.
@@ -102,10 +102,10 @@ namespace Sipros.Services
         /// Función que se encarga de ingresar un registro en la tabla PreInstruccionDevolucion.
         /// </summary>
         /// <param name="preInstruccionAccionDto">Objeto PreInstruccionAccionDto</param>
-        /// <param name="tipoDevolucionMotivo">Objeto TipoDevolucionMotivo</param>
+        /// <param name="tipoDevolucionMotivo">Listado que contiene los motivos de la publicación.</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
         /// <returns></returns>
-        Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, int usuarioId);
+        Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, int usuarioId);
 
         /// <summary>
         /// Función que ingresa un nuevo registro en la tabla PreInstruccionDocumento.
@@ -113,12 +113,14 @@ namespace Sipros.Services
         /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
         /// <param name="preInstruccionTipoDocumentoId">Identificador del tipo de documento</param>
         /// <param name="preInstruccionAccionId">Identificador de la acción de la pre-instrucción</param>
-        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario</param>
+        /// <param name="fechaDocumento">Fecha del documento</param>
+        /// <param name="numeroDocumento">Número del documento</param>
+        /// <param name="anioDocumento">Año del documento</param>
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
         /// <param name="procesoPublico">Indica si el documento se encuentra público en SNIFA</param>
         /// <returns></returns>
-        PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false);
+        PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, DateTime fechaDocumento, int? numeroDocumento, short? anioDocumento, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false);
 
         /// <summary>
         /// Función que ingresa un nuevo registro en la tabla PreInstruccionBitacora

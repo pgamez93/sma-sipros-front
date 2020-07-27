@@ -21,5 +21,12 @@ namespace Logica.Models.IRepository
         /// <param name="preInstruccionDevolucionId">Identificador de la tabla PreInstruccionDevolucion.</param>
         /// <returns></returns>
         Int32 GetPreInstruccionIdByPreInstruccionDevolucionId(int preInstruccionDevolucionId);
+
+        /// <summary>
+        /// Funcion que obtiene el motivo de una devolución determinada
+        /// </summary>
+        /// <param name="preInstruccionDevolucionId">Identtificador de la devolución</param>
+        /// <returns></returns>
+        Int32 ObtenerTipoDevolucionMotivoId(int preInstruccionDevolucionId);
     }
 }

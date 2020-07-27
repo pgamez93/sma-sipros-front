@@ -32,6 +32,7 @@
     <SccProvider>SAK</SccProvider>
     <TargetFrameworkProfile />
     <TypeScriptToolsVersion>1.8</TypeScriptToolsVersion>
+    <Use64BitIISExpress />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -253,6 +254,7 @@
     <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
+    <Compile Include="Models\Enum\EnumCargo.cs" />
     <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
     <Compile Include="Models\Enum\EnumDenunciaEstado.cs" />
     <Compile Include="Models\Enum\EnumDenunciaTipoDocumento.cs" />
@@ -282,6 +284,7 @@
     <Compile Include="Models\Enum\EnumProcesoSancionTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoFecha.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoNotificacion.cs" />
+    <Compile Include="Models\Enum\EnumPropuesta.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Enum\EnumSancion.cs" />
     <Compile Include="Models\Enum\EnumSistema.cs" />
@@ -289,6 +292,9 @@
     <Compile Include="Models\Enum\EnumTipoInstrumento.cs" />
     <Compile Include="Models\Enum\EnumTipoReceptorAfectado.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionTipo.cs" />
+    <Compile Include="Models\IRepository\IEliminar.cs" />
+    <Compile Include="Models\IRepository\IMotivoDevolucion.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionDevolucionMotivo.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionNotificacion.cs" />
     <Compile Include="Models\IRepository\IAntecedente.cs" />
@@ -315,6 +321,10 @@
     <Compile Include="Models\IRepository\IProcesoSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\IRepository\IProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\IRepository\IPropuesta.cs" />
+    <Compile Include="Models\IRepository\IPropuestaAntecedente.cs" />
+    <Compile Include="Models\IRepository\IPropuestaDerivacion.cs" />
+    <Compile Include="Models\IRepository\IPropuestaMotivo.cs" />
     <Compile Include="Models\IRepository\IRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\IRepository\ISancion.cs" />
     <Compile Include="Models\IRepository\ISiden.cs" />
@@ -369,6 +379,9 @@
     <Compile Include="Models\IRepository\ISisfa.cs" />
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
+    <Compile Include="Models\Repository\REliminar.cs" />
+    <Compile Include="Models\Repository\RMotivoDevolucion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionDevolucionMotivo.cs" />
     <Compile Include="Models\Repository\RProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\Repository\RProcesoSancionNotificacion.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
@@ -395,6 +408,10 @@
     <Compile Include="Models\Repository\RProcesoSancionPersonaActividadEconomica.cs" />
     <Compile Include="Models\Repository\RProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\Repository\RProgramaCumplimientoHistorialPublico.cs" />
+    <Compile Include="Models\Repository\RPropuesta.cs" />
+    <Compile Include="Models\Repository\RPropuestaAntecedente.cs" />
+    <Compile Include="Models\Repository\RPropuestaDerivacion.cs" />
+    <Compile Include="Models\Repository\RPropuestaMotivo.cs" />
     <Compile Include="Models\Repository\RRelProcesoSancionPreInstruccion.cs" />
     <Compile Include="Models\Repository\RSancion.cs" />
     <Compile Include="Models\Repository\RSiden.cs" />
@@ -509,7 +526,9 @@
     <Content Include="Images\mapa.png" />
     <Content Include="Images\mapa_no_disponible.png" />
     <Content Include="Images\perfil.png" />
+    <Content Include="Images\sello-3.png" />
     <Content Include="Images\sello-enviado-dsc.png" />
+    <Content Include="Images\sello-sma.png" />
     <Content Include="Images\sipros-logo.png" />
     <Content Include="Images\switch.png" />
     <Content Include="Content\color.less" />
@@ -1074,7 +1093,7 @@
     <Content Include="Views\Propuesta\Pendiente.cshtml" />
     <Content Include="Views\Propuesta\Index.cshtml" />
     <Content Include="Views\Propuesta\Detalle.cshtml" />
-    <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\Propuesta\PreInstruccionRespuesta.cshtml" />
     <Content Include="Views\PreInstruccion\AgregarAntecedente.cshtml" />
     <Content Include="Views\Denuncia\_Buscar.cshtml" />
     <Content Include="Views\MedidaProvisional\_Buscar.cshtml" />
@@ -1156,6 +1175,9 @@
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
     <Content Include="Views\UnidadFiscalizable\_CrearUf.cshtml" />
+    <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
+    <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
+    <Content Include="Views\Propuesta\Respuesta.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -1183,6 +1205,10 @@
     <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj">
       <Project>{c90802a3-341b-45f2-bc3e-3357865b22ec}</Project>
       <Name>DataAccessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DataAccessObject\DataAccessObject.csproj">
+      <Project>{BE4135FD-F520-4A0C-AE5F-23F6EC2EFE31}</Project>
+      <Name>DataAccessObject</Name>
     </ProjectReference>
     <ProjectReference Include="..\DataTransferObject\DataTransferObject.csproj">
       <Project>{f11fd297-0fd9-4340-b93d-9db0e87c31e0}</Project>

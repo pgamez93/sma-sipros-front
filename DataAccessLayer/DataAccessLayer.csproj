@@ -77,6 +77,7 @@
     <Compile Include="AntecedenteReporteSeguimientoDal.cs" />
     <Compile Include="AntecedenteMedidaProvisionalDal.cs" />
     <Compile Include="AntecedenteProcesoFiscalizacionDal.cs" />
+    <Compile Include="EliminarDal.cs" />
     <Compile Include="EstadoProcesoFiscalizacionSancionDal.cs" />
     <Compile Include="ExcepcionLogDal.cs" />
     <Compile Include="CategoriaClasificacionInfraccionDal.cs" />
@@ -101,6 +102,7 @@
     <Compile Include="PreInstruccionBitacoraDal.cs" />
     <Compile Include="PreInstruccionDal.cs" />
     <Compile Include="PreInstruccionDevolucionDal.cs" />
+    <Compile Include="PreInstruccionDevolucionMotivoDal.cs" />
     <Compile Include="PreInstruccionDevolucionProcesoFiscalizacionDal.cs" />
     <Compile Include="PreInstruccionDocumentoDal.cs" />
     <Compile Include="PreInstruccionEstadoDal.cs" />
@@ -145,6 +147,10 @@
     <Compile Include="ProcesoSancionVersionDal.cs" />
     <Compile Include="ProgramaCumplimientoHistorialPublicoDal.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="PropuestaAntecedenteDal.cs" />
+    <Compile Include="PropuestaDal.cs" />
+    <Compile Include="PropuestaDerivacionDal.cs" />
+    <Compile Include="PropuestaMotivoDal.cs" />
     <Compile Include="RelPreInstruccionAgrupacionDal.cs" />
     <Compile Include="RelPreInstruccionPersonaDal.cs" />
     <Compile Include="RelPreInstruccionUnidadFiscalizableDal.cs" />

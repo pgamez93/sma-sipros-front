@@ -83,6 +83,7 @@
     <Compile Include="Assembler\PreInstruccionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionBitacoraAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDevolucionAssembler.cs" />
+    <Compile Include="Assembler\PreInstruccionDevolucionMotivoAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDevolucionProcesoFiscalizacionAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionDocumentoAssembler.cs" />
     <Compile Include="Assembler\PreInstruccionEstadoAssembler.cs" />
@@ -133,6 +134,12 @@
     <Compile Include="Assembler\ProgramaCumplimientoHistorialPublicoAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoPersonaAssembler.cs" />
     <Compile Include="Assembler\ProgramaCumplimientoUnidadFiscalizableAssembler.cs" />
+    <Compile Include="Assembler\PropuestaAntecedenteAssembler.cs" />
+    <Compile Include="Assembler\PropuestaAssembler.cs" />
+    <Compile Include="Assembler\PropuestaDerivacionAssembler.cs" />
+    <Compile Include="Assembler\PropuestaMotivoAssembler.cs" />
+    <Compile Include="Assembler\PropuestaOrigenAssembler.cs" />
+    <Compile Include="Assembler\PropuestaTipoAssembler.cs" />
     <Compile Include="Assembler\RecursoImpugnacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionAgrupacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionPersonaAssembler.cs" />
@@ -166,6 +173,7 @@
     <Compile Include="Assembler\VWS_ListadoAntecedenteDenunciaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoPropuestaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoReservaExpedienteAssembler.cs" />
+    <Compile Include="Dto\AdjuntoCorreoDTO.cs" />
     <Compile Include="Dto\AntecedenteDenunciaDto.cs" />
     <Compile Include="Dto\AntecedenteEstadoDto.cs" />
     <Compile Include="Dto\AntecedenteMedidaProvisionalDto.cs" />
@@ -179,6 +187,7 @@
     <Compile Include="Dto\CategoriaClasificacionInfraccionDto.cs" />
     <Compile Include="Dto\CircunstanciaValorSeriedadDto.cs" />
     <Compile Include="Dto\ClasificacionInfraccionDto.cs" />
+    <Compile Include="Dto\CorreoDTO.cs" />
     <Compile Include="Dto\Eliminar_DenunciaDto.cs" />
     <Compile Include="Dto\Eliminar_MedidaProvisionalDto.cs" />
     <Compile Include="Dto\Eliminar_ProcesoFiscalizacionDto.cs" />
@@ -220,6 +229,7 @@
     <Compile Include="Dto\PreInstruccionAntecedenteTipoDto.cs" />
     <Compile Include="Dto\PreInstruccionBitacoraDto.cs" />
     <Compile Include="Dto\PreInstruccionDevolucionDto.cs" />
+    <Compile Include="Dto\PreInstruccionDevolucionMotivoDto.cs" />
     <Compile Include="Dto\PreInstruccionDevolucionProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\PreInstruccionDocumentoDto.cs" />
     <Compile Include="Dto\PreInstruccionDto.cs" />
@@ -271,6 +281,12 @@
     <Compile Include="Dto\ProgramaCumplimientoHistorialPublicoDto.cs" />
     <Compile Include="Dto\ProgramaCumplimientoPersonaDto.cs" />
     <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
+    <Compile Include="Dto\PropuestaAntecedenteDto.cs" />
+    <Compile Include="Dto\PropuestaDerivacionDto.cs" />
+    <Compile Include="Dto\PropuestaDto.cs" />
+    <Compile Include="Dto\PropuestaMotivoDto.cs" />
+    <Compile Include="Dto\PropuestaOrigenDto.cs" />
+    <Compile Include="Dto\PropuestaTipoDto.cs" />
     <Compile Include="Dto\RecursoImpugnacionDto.cs" />
     <Compile Include="Dto\RelPreInstruccionAgrupacionDto.cs" />
     <Compile Include="Dto\RelPreInstruccionPersonaDto.cs" />
@@ -326,12 +342,19 @@
     <Compile Include="Model\Estado.cs" />
     <Compile Include="Model\MedidaProvisional.cs" />
     <Compile Include="Model\ModeloSancion.cs" />
+    <Compile Include="Model\MotivoDevolucion.cs" />
     <Compile Include="Model\Persona.cs" />
     <Compile Include="Model\PreInstruccion.cs" />
     <Compile Include="Model\ProcesoFiscalizacion.cs" />
     <Compile Include="Model\ProcesoSancionatorio.cs" />
     <Compile Include="General\Proceso.cs" />
     <Compile Include="Model\ProcesoSancionPdC.cs" />
+    <Compile Include="Model\Propuesta.cs" />
+    <Compile Include="Model\PropuestaAntecedente.cs" />
+    <Compile Include="Model\PropuestaDerivacion.cs" />
+    <Compile Include="Model\PropuestaMotivo.cs" />
+    <Compile Include="Model\PropuestaOrigen.cs" />
+    <Compile Include="Model\PropuestaTipo.cs" />
     <Compile Include="Model\Sancion.cs" />
     <Compile Include="Model\SectorPersona.cs" />
     <Compile Include="Model\TipoPersonaTamano.cs" />

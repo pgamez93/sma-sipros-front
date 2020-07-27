@@ -9,66 +9,110 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title"><i class="fa fa-share-square-o"></i> Selección de Denuncia@(seleccionCheckbox ? "s": "") a Publicar</h4>
+                <h4 class="modal-title"><i class="fa fa-share-square-o"></i> Archivo de Denuncia</h4>
             </div>
             <div class="modal-body padding-25">
                 <div class="row">
                     <div class="col-md-12">
                         <div class="row">
-                            <div class="panel panel-default">
-                                <div class="panel-body">
-                                    <div class="row">
-
-                                        <table id="listaDenunciasAPublicar" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Expediente</th>
-                                                    <th>Nombre</th>
-                                                    <th>Fecha Ingreso</th>
-                                                    <th>Estado Denuncia</th>
-                                                    <th>Detalle</th>
-                                                    <th>Selección</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model)
+                            <div id="divInfoSeleccionDenuncia" class="alert alert-info" role="alert">
+                                <i style="color: darkorange;" class="fa fa-exclamation-circle fa-lg"></i> Indique la denuncia que se está archivando mediante la resolución de archivo
+                            </div>
+                            <table id="listaDenunciasAPublicar" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Expediente</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Nombre</th>                                        
+                                        <th>Detalle</th>
+                                        <th>Selección</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td data-label="#">@contadorDenuncia</td>
+                                            <td data-label="Expediente" nowrap>@item.Expediente</td>                                            
+                                            <td data-label="Fecha Ingreso" nowrap>@item.FechaRegistro.ToShortDateString()</td>
+                                            <td data-label="Nombre">@item.Nombre</td>
+                                            <td data-label="Link">
+                                                <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                            </td>
+                                            <td>
+                                                @if (seleccionCheckbox)
                                                 {
-                                                    <tr>
-                                                        <td data-label="#">@contadorDenuncia</td>
-                                                        <td data-label="Expediente">@item.Expediente</td>
-                                                        <td data-label="Nombre">@item.Nombre</td>
-                                                        <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                        <td data-label="Estado Denuncia">@item.Estado</td>
-                                                        <td data-label="Link">
-                                                            <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                        </td>
-                                                        <td>
-                                                            @if (seleccionCheckbox)
-                                                            {
-                                                                <div class="checkbox">
-                                                                    <label>
-                                                                        <input id="chk_@item.AntecedenteId" name="chk_@item.AntecedenteId" value="@item.AntecedenteId" type="checkbox">
-                                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
-                                                                    </label>
-                                                                </div>
-                                                            }
-                                                            else
-                                                            {
-                                                                <div class="radio">
-                                                                    <label>
-                                                                        <input id="rdo_@item.AntecedenteId" name="rdoDenuncia" type="radio" value="@item.AntecedenteId">
-                                                                        <span class="cr"><i class="cr-icon fa fa-check"></i></span>
-                                                                    </label>
-                                                                </div>
-                                                            }    
-                                                        </td>
-                                                    </tr>
-                                                    contadorDenuncia++;
+                                                    <div class="checkbox">
+                                                        <label>
+                                                            <input id="chk_@item.AntecedenteId" name="chk_@item.AntecedenteId" value="@item.AntecedenteId" type="checkbox">
+                                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                        </label>
+                                                    </div>
                                                 }
-                                            </tbody>
-                                        </table>
-
+                                                else
+                                                {
+                                                    <div class="radio">
+                                                        <label>
+                                                            <input id="rdo_@item.AntecedenteId" name="rdoDenuncia" type="radio" value="@item.AntecedenteId">
+                                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                        contadorDenuncia++;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row" id="existePFRow" style="display: none;">
+                            <div class="form-group">
+                                <label class="col-sm-9 control-label">¿La resolución de archivo de la denuncia contiene información suficiente para publicar el proceso de fiscalización <span id="sExpediente"></span> en SNIFA?</label>
+                                <div class="col-sm-3">
+                                    <div class="radio">
+                                        <label>
+                                            <input id="ckSi" name="ckPublicaPF" type="radio" value="1"> Si
+                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                        </label>
+                                    </div>
+                                    <div class="radio">
+                                        <label>
+                                            <input id="ckNo" name="ckPublicaPF" type="radio" value="0" checked> No
+                                            <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="divMemoPublicacion" class="form-horizontal" style="display:none;">
+                                <h4 style="border-bottom: 1px solid #0363ad; padding-bottom: 3px; margin-bottom: 15px;">Memorándum de Publicación</h4>
+                                <div class="form-group">
+                                    @Html.Label("txtNumero2", "N° / Año", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-4">
+                                        <input type="number" class="form-control" id="txtNumero2" name="txtNumero2" />
+                                    </div>
+                                    <div class="col-sm-1" style="padding-top: 7px;">
+                                        <label class="control-label">/</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <input type="number" class="form-control" id="txtAnio2" name="txtAño2" value="@DateTime.Now.Year" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtFechaDocumento2", "Fecha Documento", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        <div class="input-group date" id="datetimepicker2">
+                                            @Html.TextBox("txtFechaDocumento2", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                                            <span class="input-group-addon">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("flMemoPublicacion", "Documento", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        <input type="file" id="flMemoPublicacion" name="flMemoPublicacion" class="file" data-show-upload="false" />
                                     </div>
                                 </div>
                             </div>
@@ -77,7 +121,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="resetModalDenuncia()" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" class="btn btn-default" onclick="seleccionarDenunciasAPublicar()"><i class="fa fa-check" aria-hidden="true"></i> Aceptar</button>
             </div>
         </div>
@@ -86,15 +130,88 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
-        
+        @if (Model.Any() && Model.Count == 1)
+        {
+            @:existeProcesoFiscalizacion('@Model[0].AntecedenteId.ToString()');
+            @:$('#listaDenunciasAPublicar tbody tr:first input[type="radio"]').prop('checked', true);
+            @:$('#divInfoSeleccionDenuncia').hide();
+            @:$('#listaDenunciasAPublicar').hide();
+        }
     });
 
-    function seleccionarDenunciasAPublicar() {
+    var infoProcesoFiscalizacion = @Html.Raw(Json.Encode(ViewBag.ProcesosFiscalizacion));
+    var urlProcesoFiscalizacionIdByDenuncia = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("ProcesoFiscalizacionIdByDenuncia")';
 
+    function existeProcesoFiscalizacion(denunciaId) {
+        $.ajax({
+            url: urlProcesoFiscalizacionIdByDenuncia.replace("{id}", denunciaId),
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function(data) {
+                if (data.status == 200){
+                    if(data.data != null && data.data.length > 0){
+                        var expediente = [];
+                        $.each(data.data, function(index, value) {
+                            var pf = infoProcesoFiscalizacion.find(x => x.AntecedenteId === value);
+                            if (pf !== undefined && pf !== null)
+                                expediente.push(pf.Expediente);
+                        });
+                        if (expediente.length > 0) {
+                            $('#sExpediente').text(expediente.join(", "));
+                            $('#existePFRow').show();
+                        }
+                    } else {
+                        $('#existePFRow').hide();
+                    }
+                }
+            },
+            error: function(e) {
+                mostrarVentanaError("Ha ocurrido un error al obtener los procesos de fiscalización asociados a la denuncia #"+ idDenuncia +". Si el problema persiste, contactar a DGI.");
+            }
+        });
+    }
+
+    $('#listaDenunciasAPublicar tbody tr input[type="radio"]').click(function() {
+        existeProcesoFiscalizacion($(this).val());
+    });
+
+    function validarNumero2() {
+        if ($('#txtNumero2').val().length < 1) {
+            mensajeErrorTooltip('txtNumero2', 'Campo Obligatorio.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('txtNumero2', '', false);
+            return true;
+        }
+    }
+    $('#txtNumero2').blur(validarNumero2);
+    function validarAnno2() {
+        if ($('#txtAnio2').val().length < 1) {
+            mensajeErrorTooltip('txtAnio2', 'Campo Obligatorio.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('txtAnio2', '', false);
+            return true;
+        }
+    }
+    $('#txtAnio2').blur(validarAnno2);
+
+    function validarMemoPublicacion() {
+        if ($('#flMemoPublicacion').val().length == 0) {
+            mensajeErrorTooltip('flMemoPublicacion', 'Favor adjuntar un documento.', true);
+            return false;
+        } else {
+            mensajeErrorTooltip('flMemoPublicacion', '', false);
+            return true;
+        }
+    }
+
+    function seleccionarDenunciasAPublicar() {
         var seleccionCheckbox = @(seleccionCheckbox.ToString().ToLower());
         var denuncias = "";
         var textoDenuncia = "";
-
         if (seleccionCheckbox) {
             denuncias = recorrerTabla('listaDenunciasAPublicar', 'checkbox', 'chk_');
             textoDenuncia = "Debe seleccionar al menos una denuncia";
@@ -102,15 +219,24 @@
             denuncias = recorrerTabla('listaDenunciasAPublicar', 'radio', 'rdo_');
             textoDenuncia = "Debe seleccionar una denuncia";
         }
-
-        if (denuncias === "") {
-            modalGeneric('Información', textoDenuncia);
+        if (denuncias == "") {
+            mostrarVentanaInformacion(textoDenuncia);
         } else {
-
             $('[id*=hdnDenunciaId]').val(denuncias);
-            $('#frmPublicacionSnifa').submit();
+            if($("#ckSi").is(':checked')){
+                $('#hdnPublicaPF').val($("#ckSi").val());
+                if (validarNumero2() && validarAnno2() && validarMemoPublicacion() && validarTamanoDocumento($('input[name="flMemoPublicacion"]'))){
+                    $('#mSeleccionDenuncias').modal('hide');
+                    $('#txtFechaDocumento2').appendTo("#frmPublicacionSnifa");
+                    $('#txtNumero2').appendTo("#frmPublicacionSnifa");
+                    $('#txtAnio2').appendTo("#frmPublicacionSnifa");
+                    $('input[name="flMemoPublicacion"]').appendTo("#frmPublicacionSnifa");
+                    setTimeout(function(){
+                        $('#frmPublicacionSnifa').submit();
+                    }, 25);
+                }
+            } else
+                $('#frmPublicacionSnifa').submit();
         }
     }
 </script>
-
-

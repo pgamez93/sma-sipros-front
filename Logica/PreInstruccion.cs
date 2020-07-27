@@ -42,8 +42,8 @@ namespace Logica
                 var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetById(antecedenteProcesoFiscalizacionId); // Se obtiene un registro de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 ActualizarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, antecedenteProcesoFiscalizacion.ProcesoFiscalizacionId, respuesta, descripcion, fechaRegistro, usuarioId); // Se actualiza un registro de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucion.
-                var preInstruccionDevolucion = preInstruccionDevolucionRepository.GetById(preInstruccionDevolucionId); // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-                var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivoById(Convert.ToInt32(preInstruccionDevolucion.TipoDevolucionMotivoId)); // Se obtiene el tipo de devolución realizada.
+                var tipoDevolucionMotivoId = preInstruccionDevolucionRepository.ObtenerTipoDevolucionMotivoId(preInstruccionDevolucionId);                
+                var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivoById(tipoDevolucionMotivoId); // Se obtiene el tipo de devolución realizada.
                 switch (tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId) // Se valida el tipo de devolución.
                 {
                     case (int)EnumTipoDevolucion.Derivacion: // Derivación.

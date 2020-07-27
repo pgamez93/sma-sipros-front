@@ -73,5 +73,12 @@ namespace Sipros.Models.IRepository
         /// <param name="id">Identificador de la tabla PreInstruccion.</param>
         /// <returns></returns>
         PreInstruccionDocumentoDto ObtenerDocumentoPublico(int id);
+
+        /// <summary>
+        /// Función que retorna el último documento de una pre-instrucción determinada
+        /// </summary>
+        /// <param name="id">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        PreInstruccionDocumentoDto ObtenerUltimoDocumento(int id);
     }
 }
