@@ -129,7 +129,11 @@ namespace Sipros.Controllers.Universal
             {
                 var denuncia = Busqueda.ObtenerFichaDenuncia(id); // Se obtiene la ficha de una denuncia determinada.
                 if (denuncia != null) // Existe el registro.
+                {
+                    ViewBag.ListadoRegion = Diccionario.FetchAllRegion();
                     return PartialView(denuncia);
+                }
+
                 TempData["Error"] = "No existen registros de la denuncia en el sistema.";
                 return PartialView("Error");
             }

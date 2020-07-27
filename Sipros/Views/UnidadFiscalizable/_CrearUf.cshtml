@@ -1,0 +1,376 @@
+﻿@{
+    bool tipo = ViewBag.Tipo;
+    string restCrearUf  = ViewBag.restCrearUf;
+    string restPrefijos = ViewBag.restPrefijos;
+    int sistemaId = ViewBag.sistemaId;
+    bool ambientePrueba = ViewBag.ambientePrueba;
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="ftipoUnidadFiscalizable"> Tipo de Unidad </label>
+                    <div class="col-sm-7">
+                        <select class="form-control" id="ftipoUnidadFiscalizableId" name="ftipoUnidadFiscalizableId">
+                            <option>Seleccionar</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="ufNombre"> Nombre </label>
+                    <div class="col-sm-7 ">
+                        <input class="form-control" id="ufNombre" name="ufNombre" placeholder="Ingresar Nombre" type="text" value="">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="complemento"> Complemento </label>
+                    <div class="col-sm-7 ">
+                        <input class="form-control" id="complemento" name="complemento" placeholder="Ingresar Complemento" type="text" value="">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="regiones"> Región </label>
+                    <div class="col-sm-7">
+                        @Html.DropDownList("regiones", null, "Seleccione", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="ddlComuna"> Comuna </label>
+                    <div class="col-sm-7">
+                        <select class="form-control" id="ddlComuna" name="ddlComuna" disabled ></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtUbicacion">Ubicación</label>
+                    <div id="divTxtUbicacion" class="col-sm-7">
+                        <input class="form-control" id="txtUbicacion" name="txtUbicacion" placeholder="Ingresar Ubicación" type="text">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtCalle">Calle</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtCalle" name="txtCalle" placeholder="Ingresar Calle" type="text">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtNumero">Numero</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtNumero" name="txtNumero" placeholder="Ingresar Numero" type="text">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtResto">Resto</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtResto" name="txtResto" placeholder="Ingresar datos" type="text">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtCodigoPostal">Código Postal</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtCodigoPostal" name="txtCodigoPostal" placeholder="Ingresar datos" type="text">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtLatitud">Latitud</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtLatitud" name="txtLatitud" type="text" >
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtLongitud">Longitud</label>
+                    <div class="col-sm-7">
+                        <input class="form-control" id="txtLongitud" name="txtLongitud" type="text" >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtIndicacion">Indicaciones</label>
+                    <div class="col-sm-7">
+                        <textarea style="resize: none;" class="form-control" cols="67" rows="3" name="txtIndicacion" id="txtIndicacion"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-5 control-label" for="txtComentario">Comentario</label>
+                    <div class="col-sm-7">
+                        <textarea style="resize: none;" class="form-control" cols="67" rows="3" name="txtComentario" id="txtComentario"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-horizontal">
+            <div id="mapa-georreferencia" style="border: 0; height: 800px; width: 100%;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $('document').ready(function () {
+        $("#checkTodos").change(function () {
+            $("input:checkbox").prop('checked', $(this).prop("checked"));
+        });
+        getPrefixes();
+
+    });
+
+    function getPrefixes() {
+        $.ajax({
+            type: "get",
+            dataType: "json",
+            url: '@restPrefijos',
+            data: {},
+            async: true,
+            global: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    $('#ftipoUnidadFiscalizableId').html('');
+                    $('#ftipoUnidadFiscalizableId').append('<option value="0">Seleccione</option>')
+                    for (var i = 0; i < data.data.length; i++) {
+
+                        $('#ftipoUnidadFiscalizableId').append('<option value="'+data.data[i].unidadFiscalizablePrefijoId+'">' + data.data[i].prefijo + '</option>');
+                    }
+
+                }else{
+
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    $("#regiones").change(function () {
+
+        var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
+
+        var regionesArreglo = [];
+        var regiones = $("#regiones").val();
+
+        if (regiones == 16) return;
+
+        if (regiones == null || regiones === "") {
+            regionesArreglo.push("0");
+        } else {
+            regionesArreglo = regiones;
+        }
+
+        $.ajax({
+            type: "post",
+            url: urlComuna,
+            data: { regionesId: regionesArreglo },
+            async: true,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+
+                if (data != null) {
+                    $('#ddlComuna').html('');
+                    $('#ddlComuna').append('<option value="0">Seleccione</option>');
+                    for (var i = 0; i < data.length; i++) {
+                        $('#ddlComuna').append('<option value="' + data[i].ComunaId + '">' + data[i].Nombre + '</option>');
+                    }
+
+                    $('#ddlComuna').prop("disabled", false);
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
+    });
+
+    $("#ddlComuna").change(function () {
+        obtenerLatitudLongitud('ddlComuna', 'txtUbicacion', 'txtLatitud', 'txtLongitud', 'mapa-georreferencia');
+    });
+
+    function validar() {
+        var response = [];
+
+        if ($('#ftipoUnidadFiscalizableId option:selected').val() == 0) {
+            mensajeErrorTooltip('ftipoUnidadFiscalizableId', 'Seleccione una opción', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('ftipoUnidadFiscalizableId', '', false);
+            response.push(true);
+        }
+
+        if ($('#ufNombre').val().length < 4 ) {
+            mensajeErrorTooltip('ufNombre', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('ufNombre', '', false);
+            response.push(true);
+        }
+
+        if ($('#regiones option:selected').val() == 0) {
+            mensajeErrorTooltip('regiones', 'Seleccione una opción', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('regiones', '', false);
+            response.push(true);
+        }
+
+        if ($('#ddlComuna option:selected').val() == 0) {
+            mensajeErrorTooltip('ddlComuna', 'Seleccione una opción', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('ddlComuna', '', false);
+            response.push(true);
+        }
+
+        if ($('#txtUbicacion').val().length < 4) {
+            mensajeErrorTooltip('txtUbicacion', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('txtUbicacion', '', false);
+            response.push(true);
+        }
+
+        if ($('#txtLatitud').val().length < 4) {
+            mensajeErrorTooltip('txtLatitud', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('txtLatitud', '', false);
+            response.push(true);
+        }
+
+        if ($('#txtLongitud').val().length < 4) {
+            mensajeErrorTooltip('txtLongitud', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('txtLongitud', '', false);
+            response.push(true);
+        }
+
+        if ($('#txtCalle').val().length < 4) {
+            mensajeErrorTooltip('txtCalle', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('txtCalle', '', false);
+            response.push(true);
+        }
+
+
+        if ($('#txtCodigoPostal').val().length < 4) {
+            mensajeErrorTooltip('txtCodigoPostal', 'Mínimo 4 caracteres', true);
+            response.push(false);
+        } else {
+            mensajeErrorTooltip('txtCodigoPostal', '', false);
+            response.push(true);
+        }
+
+        return response.every(checkError);
+    }
+
+    function checkError(error){
+        if(error){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+    function ValidarUF() {
+        if (validar()) {
+            agregarUf();
+        } 
+    }
+
+    function agregarUf() {
+
+        var data ={
+            "nombre": $('#ufNombre').val(),
+            "complemento": $('#complemento').val(),
+            "prefijoId": $('#ftipoUnidadFiscalizableId option:selected').val(),
+            "calle": $('#txtCalle').val(),
+            "numero": $('#txtNumero').val(),
+            "resto": $('#txtResto').val(),
+            "codigoPostal": $('#txtCodigoPostal').val(),
+            "comuna": $('#ddlComuna option:selected').val(),
+            "latitud": $('#txtLatitud').val(),
+            "longitud": $('#txtLongitud').val(),
+            "indicacion": $('#txtIndicacion').val(),
+            "comentario": $('#txtComentario').val(),
+            "unidad": 0,
+            "lista": [],
+            "interRegional": ($('#regiones option:selected').val() ==16) ?  true : false ,
+            "vinculada": false,
+            "unidadFiscalizableEstadoId":1, // estado vigente
+            "estadoEdicionId": 2, // Pendiente Creación
+            "usuarioId": '@AutenticacionSma.SmaSeguridad.UserId',
+            "sistemaId": '@sistemaId',
+            "ambientePrueba": '@ambientePrueba'
+        };
+
+        $.ajax({
+            type: "POST",
+            url: '@restCrearUf',
+            data: JSON.stringify(data),
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (data.status == 200) {
+                    $('#mCrearUnidadFiscalizable').modal('hide');
+                    limpiarFormularioUf();
+                    mostrarVentanaInformacion(data.message);
+                }
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                $('#mCrearUnidadFiscalizable').modal('hide');
+                mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function limpiarFormularioUf() {
+        $('#ftipoUnidadFiscalizableId option:first-child').prop("selected", true);
+        $('#ufNombre').val('');
+        $('#complemento').val('');
+        $('#regiones option:first-child').prop("selected", true);
+        $('#ddlComuna').empty();
+        $('#ddlComuna').append("<option>Seleccione</option>");
+        $('#txtUbicacion').val('');
+        $('#txtLatitud').val('');
+        $('#txtLongitud').val('');
+        $('#txtCalle').val('');
+        $('#txtNumero').val('');
+        $('#txtResto').val('');
+        $('#txtCodigoPostal').val('');
+        $('#txtIndicacion').val('');
+        $('#txtComentario').val('');
+        $('#btnCoordenadas').html('<i class="fa fa-search"></i> Mostrar Coordenadas');
+        $('#divCoordenadas').hide('slow');
+        setearValorDefectoMapa("mapa-georreferencia");
+    }
+
+</script>

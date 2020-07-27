@@ -165,7 +165,6 @@
                                     <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                         <thead>
                                             <tr>
-                                                @*<th>ActividadId </th>*@
                                                 <th>Fecha Planificación </th>
                                                 <th>Fecha Ejecución</th>
                                                 <th>Organismo Público <br />Encomendado </th>
@@ -181,7 +180,6 @@
                                             @foreach (var a in Model.ActividadEI)
                                             {
                                                 <tr>
-                                                    @*<td>@a.ActividadFiscalizacionId</td>*@
                                                     <td>@((a.FechaPlanificado != null) ? Convert.ToDateTime(a.FechaPlanificado).ToShortDateString() : "")</td>
                                                     <td>@((a.FechaEjecutado != null) ? Convert.ToDateTime(a.FechaEjecutado).ToShortDateString() : "")</td>
                                                     <td>@Html.Raw(a.OrganismoPublicoHtml)</td>
@@ -204,7 +202,6 @@
                                         <table id="tablaActividadMMA" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
                                             <thead>
                                                 <tr>
-                                                    @*<th>Actividad Id</th>*@
                                                     <th>Planificado</th>
                                                     <th>Fecha Planificado</th>
                                                     <th>Ejecutado</th>
@@ -217,7 +214,6 @@
                                                 @foreach (var item in Model.ActividadMMA)
                                                 {
                                                     <tr>
-                                                        @*<td>@item.ActividadFiscalizacionId</td>*@
                                                         <td>@(item.Planificado ? "SI" : "NO")</td>
                                                         <td>@((item.FechaPlanificado != null) ? Convert.ToDateTime(item.FechaPlanificado).ToShortDateString() : "")</td>
                                                         <td>@(item.Ejecutado ? "SI" : "NO")</td>
@@ -234,8 +230,6 @@
                                         <div class="alert alert-info" role="alert">No existen actividades de Medición Muestreo y Análisis asociadas al Proceso de Fiscalización</div>
                                     }
                                 </div>
-
-
                             </div>
                         </div>
                     </div>
@@ -449,33 +443,31 @@
                                             {
                                                 <table id="tablaSafaRequerimientoOtraInstitucion" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                                     <thead>
-                                                    <tr>
-                                                        <th>Número SAFA </th>
-                                                        <th>Estado</th>
-                                                        <th>Origen </th>
-                                                        <th>Mes </th>
-                                                        <th>Fecha Límite </th>
-                                                        <th>Actividad </th>
-                                                        <th>Causa </th>
-                                                        <th>Descripción </th>
-                                                        @*<th>Documento</th>*@
-                                                    </tr>
+                                                        <tr>
+                                                            <th>Número SAFA </th>
+                                                            <th>Estado</th>
+                                                            <th>Origen </th>
+                                                            <th>Mes </th>
+                                                            <th>Fecha Límite </th>
+                                                            <th>Actividad </th>
+                                                            <th>Causa </th>
+                                                            <th>Descripción </th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (var safa in Model.Safa)
-                                                    {
-                                                        <tr>
-                                                            <td>@safa.SafaNumero</td>
-                                                            <td>@safa.NombreSafaEstado</td>
-                                                            <td>@safa.NombreSafaOrigen</td>
-                                                            <td>@safa.NombreMes</td>
-                                                            <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
-                                                            <td>@safa.ActividadPropuesta</td>
-                                                            <td>@safa.CausaSolicitud</td>
-                                                            <td>@safa.Descripcion</td>
-                                                            @*<td>@Html.Raw(safa.ReqOtraInstitucionHtml)</td>*@
-                                                        </tr>
-                                                    }
+                                                        @foreach (var safa in Model.Safa)
+                                                        {
+                                                            <tr>
+                                                                <td>@safa.SafaNumero</td>
+                                                                <td>@safa.NombreSafaEstado</td>
+                                                                <td>@safa.NombreSafaOrigen</td>
+                                                                <td>@safa.NombreMes</td>
+                                                                <td nowrap>@((safa.FechaLimite != null && safa.FechaLimite != DateTime.MinValue) ? Convert.ToDateTime(safa.FechaLimite).ToShortDateString() : "")</td>
+                                                                <td>@safa.ActividadPropuesta</td>
+                                                                <td>@safa.CausaSolicitud</td>
+                                                                <td>@safa.Descripcion</td>
+                                                            </tr>
+                                                        }
                                                     </tbody>
                                                 </table>
                                             }
@@ -495,43 +487,43 @@
         </div>
     </div>
 }
-    @*DOCUMENTOS*@
-    <div class="row">
-        <div class="panel panel-default">
-            <div class="panel-body">
-                <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Expediente <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
-                <div id="dDocumento" class="collapse in">
-                    <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                        <thead>
+@*DOCUMENTOS*@
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Expediente <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+            <div id="dDocumento" class="collapse in">
+                <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                    <thead>
+                        <tr>
+                            <th>Tipo </th>
+                            <th>Titulo</th>
+                            <th>Fecha Documento</th>
+                            <th>Nombre </th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (Documento item in Model.Documento)
+                        {
                             <tr>
-                                <th>Tipo </th>
-                                <th>Titulo</th>
-                                <th>Fecha Documento</th>
-                                <th>Nombre </th>
-                                <th>Acciones</th>
+                                <td>@item.TipoDocumento</td>
+                                <td nowrap>@item.TituloDocumento </td>
+                                <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                                <td nowrap>@item.FileName </td>
+                                <td>
+                                    <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (Documento item in Model.Documento)
-                            {
-                                <tr>
-                                    <td>@item.TipoDocumento</td>
-                                    <td nowrap>@item.TituloDocumento </td>
-                                    <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
-                                    <td nowrap>@item.FileName </td>
-                                    <td>
-                                        <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
+</div> 
 
-@* PREINSTRUCCION DOCUMENTOS*@
+@*PREINSTRUCCION DOCUMENTOS*@
 <div class="row">
     <div class="panel panel-default">
         <div class="panel-body">
@@ -554,8 +546,8 @@
                             <td>@item.TipoDocumento</td>
                             <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
                             <td nowrap>@item.FileName </td>
-                            <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
-                            <td>                                
+                            <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
+                            <td>
                                 <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
                             </td>
                         </tr>
@@ -580,10 +572,7 @@
     </div>
 </div>
 
-    <script>
-
-        //initMap();
-
+<script>
         var marker;
         var map;
         var infowindow;
@@ -593,9 +582,7 @@
         function levantarEstacion(id, tipoBusqueda) {
             $('#mEstaciones').on('shown.bs.modal', function (e) {
                 setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
-                //RedimensionarColumnas();
             });
-            //initMapEstacion(id, tipoBusqueda);
             mostrarModal("mEstaciones");
         }
 
@@ -620,9 +607,7 @@
                 enableClickableLogo: false,
             });
         }
-
-
-
+	
         function ObtenerCoordenadas( id, tipo) {
             $.ajax({
                 type: "POST",
@@ -635,15 +620,12 @@
                         var image;
 
                         if (item.EstacionTipoId == null) { //UF
-
                             añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapDefault"]', item.UnidadFiscalizableId);
                         } else {
 
                             añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
                         }
-
                     });
-
                 },
                 beforeSend: function () {
                     abrirCargando();
@@ -655,10 +637,8 @@
                     mostrarError(xhr, status, error);
                 }
             });
-
         }
-
-
+	
         function searchMarker() {
             $.ajax({
                 type: "POST",
@@ -691,7 +671,6 @@
 
         }
 
-
         $('#mapa').on('hidden.bs.collapse', function () {
             initMap();
         });
@@ -700,4 +679,4 @@
             initMap();
         });
 
-    </script>
+</script>

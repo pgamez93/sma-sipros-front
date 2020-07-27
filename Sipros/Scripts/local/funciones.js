@@ -720,4 +720,23 @@ function desmarcarTabla(tabla) {
 }
 /****************FIN RECORRER TABLA****************/
 
+function getDateTimeToDate(datetime) {
+    var currentTime = new Date(datetime);
+    var month = currentTime.getMonth() + 1;
+    var day = currentTime.getDate();
+    var year = currentTime.getFullYear();
+    var date = day + "/" + month + "/" + year;
+    return date;
+}
 
+function mostrarVentanaError(mensaje) {
+    modalGeneric('Error', mensaje, 'danger');
+}
+
+function mostrarVentanaInformacion(mensaje) {
+    modalGeneric('Información', mensaje, 'info');
+}
+
+function mostrarVentanaConfirmacion(mensaje, funcion) {
+    modalGeneric('Confirmación', mensaje, '', funcion);
+}

@@ -6,200 +6,246 @@
     List<SubcomponenteAmbiental> listaEmisor = ViewBag.SubcomponentesEmisor;
     List<LibreriaBaseSma.SisfaService.LoteActividad> lotes = ViewBag.LotesActividad;
 
-    string UrlDescargaSsa = Functions.ObtenerValorAppSettings("UrlDocumentoSsa");
+    string urlDescargaSsa = Functions.ObtenerValorAppSettings("UrlDocumentoSsa");
 }
 
 <div class="container" style="width: 100%">
-<div class="row">
-    <div class="panel panel-default">
-        <div class="titulo-pagina">
-            <h4>Seguimiento Ambiental #@Model.InformeId</h4>
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="titulo-pagina">
+                <h4>Seguimiento Ambiental #@Model.InformeId</h4>
+            </div>
         </div>
     </div>
-</div>
 
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4>Descripción </h4>
-            <div class="col-md-4">
-                <div class="row">
-                    <div class="form-horizontal">
-                        <div class="form-group">
-                            <label class="col-md-3 control-label" for="tipo"> Tipo Informe </label>
-                            <div class="col-md-9">@((@Model.NombreTipoReporte != null) ? @Model.NombreTipoReporte.ToString() : "Sin Registro" )</div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-md-3 control-label">Fecha Envío </label>
-                            <div class="col-md-9">@Model.FechaInforme.ToShortDateString()</div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-md-3 control-label">Estado</label>
-                            <div class="col-md-9">@Model.NombreEstado</div>
-                        </div>
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4>Descripción </h4>
+                <div class="col-md-4">
+                    <div class="row">
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <label class="col-md-3 control-label" for="tipo"> Tipo Informe </label>
+                                <div class="col-md-9">@((@Model.NombreTipoReporte != null) ? @Model.NombreTipoReporte.ToString() : "Sin Registro" )</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Fecha Envío </label>
+                                <div class="col-md-9">@Model.FechaInforme.ToShortDateString()</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Estado</label>
+                                <div class="col-md-9">@Model.NombreEstado</div>
+                            </div>
 
-                        <div class="form-group">
-                            <label class="col-md-3 control-label">Frecuencia</label>
-                            <div class="col-md-9">@Model.NombreFrecuencia</div>
-                        </div>
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Frecuencia</label>
+                                <div class="col-md-9">@Model.NombreFrecuencia</div>
+                            </div>
 
-                        <div class="form-group">
-                            <label class="col-md-3 control-label" for="fecha"> Período que reporta</label>
-                            <div class="col-md-9">
-                                <b>Desde: </b>@Model.Desde.ToShortDateString()<br/>
-                                <b>Hasta: </b>@Model.Hasta.ToShortDateString()
+                            <div class="form-group">
+                                <label class="col-md-3 control-label" for="fecha"> Período que reporta</label>
+                                <div class="col-md-9">
+                                    <b>Desde: </b>@Model.Desde.ToShortDateString()<br/>
+                                    <b>Hasta: </b>@Model.Hasta.ToShortDateString()
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <label class="col-md-3 control-label" for="Nombre">Nombre del informe, reporte, monitoreo, medición o análisis que remite</label>
+                                <div class="col-md-9">@Model.NombreInforme</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-md-3 control-label" for="descripcion"> Breve descripción del contenido del documento </label>
+                                <div class="col-md-9" style="text-align: justify">@Model.Descripcion</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-8">
-                <div class="row">
+        </div>
+    </div>
+
+    @if (lotes.Any())
+    {
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4>Lote</h4>
                     <div class="form-horizontal">
                         <div class="form-group">
-                            <label class="col-md-3 control-label" for="Nombre">Nombre del informe, reporte, monitoreo, medición o análisis que remite</label>
-                            <div class="col-md-9">@Model.NombreInforme</div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-md-3 control-label" for="descripcion"> Breve descripción del contenido del documento </label>
-                            <div class="col-md-9" style="text-align: justify">@Model.Descripcion</div>
+                            <label class="col-sm-2 control-label">Lote</label>
+                            <div class="col-sm-10">
+                                <ul class="fa-ul">
+                                    @foreach (var item in ViewBag.LotesActividad)
+                                    {
+                                        <li>@item.NumeroLote - @item.DescripcionLote (@item.Descripcion)</li>
+                                    }
+                                </ul>
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
-    </div>
-</div>
+    }
 
-@if (lotes.Any())
-{
-    <div class="row">
-        <div class="panel panel-default">
-            <div class="panel-body">
-                <h4>Lote</h4>
-                <div class="form-horizontal">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">Lote</label>
-                        <div class="col-sm-10">
+    @if (Model.Instrumentos != null)
+    {
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4>Instrumentos</h4>
+                    <div class="form-horizontal">
+                        <div class="form-group">
                             <ul class="fa-ul">
-                                @foreach (var item in ViewBag.LotesActividad)
+                                @foreach (var item in Model.Instrumentos)
                                 {
-                                    <li>@item.NumeroLote - @item.DescripcionLote (@item.Descripcion)</li>
+                                    if (item.TipoInstrumentoId == 1)
+                                    {
+                                        <li>
+                                            <b>@item.SiglaInstrumento @item.Numero / @item.Año - @item.NombreProyecto</b>
+                                            <ul>
+                                                <li><b>Considerando:</b> @item.NroConsiderando</li>
+                                                <li><b>Extracto:</b> @item.ExtractoRca</li>
+                                            </ul>
+                                        </li>
+
+                                    }
+                                    else
+                                    {
+                                        <li><b>@item.SiglaInstrumento @item.Numero/@item.Año - @item.NombreProyecto</b></li>
+                                    }
                                 }
                             </ul>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-    </div>
-}
 
-@if (Model.Instrumentos != null)
-{
+    }
+
     <div class="row">
         <div class="panel panel-default">
             <div class="panel-body">
-                <h4>Instrumentos</h4>
-                <div class="form-horizontal">
-                    <div class="form-group">
-                        <ul class="fa-ul">
-                            @foreach (var item in Model.Instrumentos)
-                            {
-                                if (item.TipoInstrumentoId == 1)
+                <h4>Componente Ambiental</h4>
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                @if (matrizAmbiental != null && matrizAmbiental.Count > 0)
                                 {
-                                    <li>
-                                        <b>@item.SiglaInstrumento @item.Numero / @item.Año - @item.NombreProyecto</b>
-                                        <ul>
-                                            <li><b>Considerando:</b> @item.NroConsiderando</li>
-                                            <li><b>Extracto:</b> @item.ExtractoRca</li>
+                                    <label class="col-md-1 control-label" for="receptor">Matriz Ambiental </label>
+                                    <div class="col-md-3">
+                                        <ul class="fa-ul">
+                                            @foreach (var item in matrizAmbiental)
+                                            {
+                                                <li><i class="fa-li fa fa-list-alt"></i> @item.NombreSubcomponenteAmbiental</li>
+                                            }
                                         </ul>
-                                    </li>
-
+                                    </div>
                                 }
                                 else
                                 {
-                                    <li><b>@item.SiglaInstrumento @item.Numero/@item.Año - @item.NombreProyecto</b></li>
+                                    <label class="col-md-1 control-label" for="receptor">Medios Receptores </label>
+                                    <div class="col-md-3">
+                                        @if (listaReceptor?.Count > 0)
+                                        {
+                                            <ul class="fa-ul">
+                                                @foreach (var item in listaReceptor)
+                                                {
+                                                    string subcomponente = string.Empty;
+                                                    if (item.NombreSubcomponenteAmbiental != null)
+                                                    {
+                                                        subcomponente = $"{item.NombreComponenteAmbiental} - {item.NombreSubcomponenteAmbiental}";
+                                                    }
+                                                    else
+                                                    {
+                                                        subcomponente = item.NombreComponenteAmbiental;
+                                                    }
+
+                                                    <li><i class="fa-li fa fa-list-alt"></i> @subcomponente</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            @( "No declara")
+                                        }
+                                    </div>
+
+                                    <label class="col-md-1 control-label" for="emision">Fuentes de Emisión </label>
+                                    <div class="col-md-3">
+                                        @if (listaEmisor?.Count > 0)
+                                        {
+                                            <ul class="fa-ul">
+                                                @foreach (var item in listaReceptor)
+                                                {
+                                                    string subcomponente = string.Empty;
+                                                    if (item.NombreSubcomponenteAmbiental != null)
+                                                    {
+                                                        subcomponente = $"{item.NombreComponenteAmbiental} - {item.NombreSubcomponenteAmbiental}";
+                                                    }
+                                                    else
+                                                    {
+                                                        subcomponente = item.NombreComponenteAmbiental;
+                                                    }
+
+                                                    <li><i class="fa-li fa fa-list-alt"></i> @subcomponente</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            @("No declara")
+                                        }
+                                    </div>
                                 }
-                            }
-                        </ul>
+                                <label class="col-md-1 control-label">Otro Material</label>
+                                <div class="col-md-3">
+                                    @if (Model.OtroMaterial != null)
+                                    {
+                                        <ul class="fa-ul">
+                                            <li><i class="fa-li fa fa-list-alt"></i> @Model.OtroMaterial.ToString()</li>
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        @("No declara")
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-}
-
-
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4>Componente Ambiental</h4>
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="form-horizontal">
-                        <div class="form-group">
-                            @if (matrizAmbiental != null && matrizAmbiental.Count > 0)
-                            {
-                                <label class="col-md-1 control-label" for="receptor">Matriz Ambiental </label>
-                                <div class="col-md-3">
-                                    <ul class="fa-ul">
-                                        @foreach (var item in matrizAmbiental)
-                                        {
-                                            <li><i class="fa-li fa fa-list-alt"></i> @item.NombreSubcomponenteAmbiental</li>
-                                        }
-                                    </ul>
-                                </div>
-                            }
-                            else
-                            {
-                                <label class="col-md-1 control-label" for="receptor">Medios Receptores </label>
-                                <div class="col-md-3">
-                                    @if (listaReceptor?.Count > 0)
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4>Organismo Públicos</h4>
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <label class="col-md-1 control-label">Organismos</label>
+                                <div class="col-md-5">
+                                    @if (Model.OrganismosPublicos != null)
                                     {
                                         <ul class="fa-ul">
-                                            @foreach (var item in listaReceptor)
+                                            @foreach (var item in Model.OrganismosPublicos)
                                             {
-                                                string subcomponente = String.Empty;
-                                                if (item.NombreSubcomponenteAmbiental != null)
-                                                {
-                                                    subcomponente = String.Format("{0} - {1}", item.NombreComponenteAmbiental, item.NombreSubcomponenteAmbiental);
-                                                }
-                                                else
-                                                {
-                                                    subcomponente = item.NombreComponenteAmbiental;
-                                                }
-
-                                                <li><i class="fa-li fa fa-list-alt"></i> @subcomponente</li>
-                                            }
-                                        </ul>
-                                    }
-                                    else
-                                    {
-                                        @( "No declara")
-                                    }
-                                </div>
-
-                                <label class="col-md-1 control-label" for="emision">Fuentes de Emisión </label>
-                                <div class="col-md-3">
-                                    @if (listaEmisor?.Count > 0)
-                                    {
-                                        <ul class="fa-ul">
-                                            @foreach (var item in listaReceptor)
-                                            {
-                                                string subcomponente = String.Empty;
-                                                if (item.NombreSubcomponenteAmbiental != null)
-                                                {
-                                                    subcomponente = String.Format("{0} - {1}", item.NombreComponenteAmbiental, item.NombreSubcomponenteAmbiental);
-                                                }
-                                                else
-                                                {
-                                                    subcomponente = item.NombreComponenteAmbiental;
-                                                }
-
-                                                <li><i class="fa-li fa fa-list-alt"></i> @subcomponente</li>
+                                                <li><i class="fa-li fa fa-users"></i> @item.Sigla - @item.Nombre</li>
                                             }
                                         </ul>
                                     }
@@ -208,214 +254,164 @@
                                         @("No declara")
                                     }
                                 </div>
-                            }
-                            <label class="col-md-1 control-label">Otro Material</label>
-                            <div class="col-md-3">
-                                @if (Model.OtroMaterial != null)
-                                {
-                                    <ul class="fa-ul">
-                                        <li><i class="fa-li fa fa-list-alt"></i> @Model.OtroMaterial.ToString()</li>
-                                    </ul>
-                                }
-                                else
-                                {
-                                    @("No declara")
-                                }
+
+                                <label class="col-md-1 control-label">Otro Organismo</label>
+                                <div class="col-md-5">
+                                    @if (Model.OtroOrganismo != null)
+                                    {
+                                        <ul class="fa-ul">
+                                            <li><i class="fa-li fa fa-users"></i> @Model.OtroOrganismo.ToString()</li>
+                                        </ul>
+
+                                    }
+                                    else
+                                    {
+                                        @("No declara")
+                                    }
+                                </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+    @if (Model.Documentos != null)
+    {
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h4>Documentos adjuntos</h4>
+                    <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                        <thead>
+                            <tr>
+                                <th>Nombre Documento</th>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Documentos)
+                            {
+                                <tr>
+                                    <td>@item.FileName</td>
+                                    <td nowrap>@item.TipoDocumento </td>
+                                    <td nowrap>@item.FechaRegistro.ToShortDateString() @item.FechaRegistro.ToShortTimeString()</td>
+                                    <td>
+                                        <a href="@urlDescargaSsa@item.DocumentoId" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
 
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4>Organismo Públicos</h4>
+    @if (Model.Etfas != null)
+    {
+        <div class="row">
             <div class="col-md-12">
                 <div class="row">
-                    <div class="form-horizontal">
-                        <div class="form-group">
-                            <label class="col-md-1 control-label">Organismos</label>
-                            <div class="col-md-5">
-                                @if (Model.OrganismosPublicos != null)
-                                {
-                                    <ul class="fa-ul">
-                                        @foreach (var item in Model.OrganismosPublicos)
-                                        {
-                                            <li><i class="fa-li fa fa-users"></i> @item.Sigla - @item.Nombre</li>
-                                        }
-                                    </ul>
-                                }
-                                else
-                                {
-                                    @("No declara")
-                                }
-                            </div>
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <h4> Entidad(es) Técnica(s) de Fiscalización Ambiental(ETFA)</h4>
 
-                            <label class="col-md-1 control-label">Otro Organismo</label>
-                            <div class="col-md-5">
-                                @if (Model.OtroOrganismo != null)
-                                {
-                                    <ul class="fa-ul">
-                                        <li><i class="fa-li fa fa-users"></i> @Model.OtroOrganismo.ToString()</li>
-                                    </ul>
 
-                                }
-                                else
+                            <table id="tablaETFA" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Dirección</th>
+                                    <th>Región</th>
+                                    <th>Subcomponentes</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.Etfas)
                                 {
-                                    @("No declara")
+                                    <tr>
+                                        <td>@item.Nombre</td>
+                                        <td>@item.Calle @item.Numero @item.Departamento, @item.ComunaNombre</td>
+                                        <td>@item.RegionNombre</td>
+                                        <td>
+                                            <ul class="fa-ul">
+                                                @foreach (var sub in item.SubcomponentesAmbientales)
+                                                {
+                                                    string actividadText = "";
+                                                    foreach (var a in sub.Actividades)
+                                                    {
+                                                        actividadText = (actividadText == string.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
+
+                                                    }
+                                                    <li><i class="fa-li fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
+                                                }
+                                            </ul>
+                                        </td>
+                                    </tr>
                                 }
-                            </div>
+                                </tbody>
+                            </table>
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-@if (Model.Documentos != null)
-{
-    <div class="row">
-        <div class="panel panel-default">
-            <div class="panel-body">
-                <h4>Documentos adjuntos</h4>
-                <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                    <thead>
-                        <tr>
-                            <th>Nombre Documento</th>
-                            <th>Tipo</th>
-                            <th>Fecha</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.Documentos)
-                {
-                            <tr>
+    }
 
-                                <td>@item.FileName</td>
-                                <td nowrap>@item.TipoDocumento </td>
-                                <td nowrap>@item.FechaRegistro.ToShortDateString() @item.FechaRegistro.ToShortTimeString()</td>
-                                <td>
-                                    @* <a href="@Url.Action("DescargarDocumentoSsa", "Ficha", new {id = @item.DocumentoId})" target="_blank" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>*@
-                                    <a href="@UrlDescargaSsa@item.DocumentoId" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-}
+    @if (Model.OrganismosTerceros != null)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <h4> Antecedentes generados por Otro(s) Organismo(s)</h4>
 
-
-@if (Model.Etfas != null)
-{
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-                <div class="panel panel-default">
-                    <div class="panel-body">
-                        <h4> Entidad(es) Técnica(s) de Fiscalización Ambiental(ETFA)</h4>
-
-
-                        <table id="tablaETFA" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                            <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Dirección</th>
-                                <th>Región</th>
-                                <th>Subcomponentes</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach (var item in Model.Etfas)
-                            {
+                            <table id="tablaOT" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
                                 <tr>
-                                    <td>@item.Nombre</td>
-                                    <td>@item.Calle @item.Numero @item.Departamento, @item.ComunaNombre</td>
-                                    <td>@item.RegionNombre</td>
-                                    <td>
-                                        <ul class="fa-ul">
-                                            @foreach (var sub in item.SubcomponentesAmbientales)
-                                            {
-                                                string actividadText = "";
-                                                foreach (var a in sub.Actividades)
-                                                {
-                                                    actividadText = (actividadText == String.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
-
-                                                }
-                                                <li><i class="fa-li fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
-                                            }
-                                        </ul>
-                                    </td>
+                                    <th>Razón Social</th>
+                                    <th>Sucursal</th>
+                                    <th>Rut</th>
+                                    <th>Región</th>
+                                    <th>Subcomponentes</th>
                                 </tr>
-                            }
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.OrganismosTerceros)
+                                {
+                                    <tr>
+                                        <td>@item.RazonSocial</td>
+                                        <td>@item.Sucursal</td>
+                                        <td>@item.Rut</td>
+                                        <td>@item.RegionNombre</td>
+                                        <td>
+                                            <ul class="fa-ul">
+                                                @foreach (var sub in item.SubcomponentesAmbientales)
+                                                {
+                                                    string actividadText = "";
+                                                    foreach (var a in sub.Actividades)
+                                                    {
+                                                        actividadText = (actividadText == string.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
 
+                                                    }
+                                                    <li><i class="fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
+                                                }
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-}
-
-@if (Model.OrganismosTerceros != null)
-{
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-                <div class="panel panel-default">
-                    <div class="panel-body">
-                        <h4> Antecedentes generados por Otro(s) Organismo(s)</h4>
-
-                        <table id="tablaOT" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                            <thead>
-                            <tr>
-                                <th>Razón Social</th>
-                                <th>Sucursal</th>
-                                <th>Rut</th>
-                                <th>Región</th>
-                                <th>Subcomponentes</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach (var item in Model.OrganismosTerceros)
-                            {
-                                <tr>
-                                    <td>@item.RazonSocial</td>
-                                    <td>@item.Sucursal</td>
-                                    <td>@item.Rut</td>
-                                    <td>@item.RegionNombre</td>
-                                    <td>
-                                        <ul class="fa-ul">
-                                            @foreach (var sub in item.SubcomponentesAmbientales)
-                                            {
-                                                string actividadText = "";
-                                                foreach (var a in sub.Actividades)
-                                                {
-                                                    actividadText = (actividadText == String.Empty) ? a.NombreActividad : actividadText + ", " + a.NombreActividad;
-
-                                                }
-                                                <li><i class="fa fa-list-alt"></i> @sub.NombreSubcomponenteAmbiental [@actividadText] </li>
-                                            }
-                                        </ul>
-                                    </td>
-                                </tr>
-                            }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+    }
 
 </div>

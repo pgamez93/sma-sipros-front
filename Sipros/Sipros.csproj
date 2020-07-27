@@ -1174,6 +1174,7 @@
     <Content Include="Scripts\bootstrap-wysihtml5\lib\fonts\glyphicons-halflings-regular.woff" />
     <Content Include="Views\ReporteSeguimiento\_Buscar.cshtml" />
     <Content Include="Views\PreInstruccion\_Denuncias.cshtml" />
+    <Content Include="Views\UnidadFiscalizable\_CrearUf.cshtml" />
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
     <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
     <Content Include="Views\Propuesta\Respuesta.cshtml" />
