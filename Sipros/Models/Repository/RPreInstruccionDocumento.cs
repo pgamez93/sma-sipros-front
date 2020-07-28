@@ -60,6 +60,11 @@ namespace Sipros.Models.Repository
         {
             return preInstruccionDocumentoDal.ObtenerDocumentoPublico(id);
         }
+
+        public PreInstruccionDocumentoDto ObtenerUltimoDocumento(int id)
+        {
+            return preInstruccionDocumentoDal.ObtenerUltimoDocumento(id);
+        }
         #endregion
     }
 }

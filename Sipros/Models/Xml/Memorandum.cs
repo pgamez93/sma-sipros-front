@@ -8,6 +8,7 @@ namespace Sipros.Models.Xml
         #region Atributos
         public string Nombre { get; set; }
         public string Cargo { get; set; }
+        public int PersonaId { get; set; }
         #endregion
     }
 
@@ -19,9 +20,12 @@ namespace Sipros.Models.Xml
             fields.Clear();
             fields.Add("Materia", Constants.NullString);
             fields.Add("Destinatario", Constants.NullString);
+            fields.Add("DestinatarioId", Constants.NullInt);
             fields.Add("CargoDestinatario", Constants.NullString);
             fields.Add("Remitente", Constants.NullString);
+            fields.Add("RemitenteId", Constants.NullInt);
             fields.Add("CargoRemitente", Constants.NullString);
+            fields.Add("Antecedente", Constants.NullString);
         }
         #endregion
 
@@ -37,6 +41,12 @@ namespace Sipros.Models.Xml
             get { return (String)fields["Destinatario"]; }
             set { fields["Destinatario"] = value; }
         }
+		
+		public Int32 DestinatarioId
+        {
+            get { return (Int32)fields["DestinatarioId"]; }
+            set { fields["DestinatarioId"] = value; }
+        }
 
         public String CargoDestinatario
         {
@@ -50,10 +60,21 @@ namespace Sipros.Models.Xml
             set { fields["Remitente"] = value; }
         }
 
+        public Int32 RemitenteId
+        {
+            get { return (Int32)fields["RemitenteId"]; }
+            set { fields["RemitenteId"] = value; }
+        }
+
         public String CargoRemitente
         {
             get { return (String)fields["CargoRemitente"]; }
             set { fields["CargoRemitente"] = value; }
+        }
+        public String Antecedente
+        {
+            get { return (String)fields["Antecedente"]; }
+            set { fields["Antecedente"] = value; }
         }
         #endregion
     }
@@ -91,5 +112,26 @@ namespace Sipros.Models.Xml
         #endregion
     }
 
+    public class MotivoMemorandum : BaseObject
+    {
+        #region Constructor
+        public MotivoMemorandum()
+        {
+            fields.Clear();
+            fields.Add("Texto", Constants.NullString);
+        }
+        #endregion
+
+        #region Propiedades
+        public String Texto
+        {
+            get { return (String)fields["Texto"]; }
+            set { fields["Texto"] = value; }
+        }
+        #endregion
+    }
+
     public class ParrafoMemorandumCollection : BaseCollection<ParrafoMemorandum> { }
+
+    public class MotivoMemorandumCollection : BaseCollection<MotivoMemorandum> { }
 }

@@ -78,6 +78,7 @@ namespace Sipros.Services
         {
             try
             {
+                var respList = new List<bool>();
                 string fileName = $"{preInstruccionDocumentoDto.InternalFileName}.zip";
                 foreach (var denunciaId in denuncias)
                 {
@@ -88,30 +89,40 @@ namespace Sipros.Services
                         destBucketName = Functions.ObtenerValorAppSettings("MinioSiden"),
                         destObjectName = Functions.ObtenerValorAppSettings("MinioSidenRepoDenuncia") + "/" + denunciaId + "/" + fileName
                     };
-                    await _commonService.CopiarArchivoMinio(copyObj);
-                    var documentoDenuncia = new
+                    if (await _commonService.CopiarArchivoMinio(copyObj))
                     {
-                        denunciaId = denunciaId,
-                        denunciaTipoDocumentoId = (int)EnumDenunciaTipoDocumento.Archivo,
-                        fechaDocumento = preInstruccionDocumentoDto.FechaDocumento,
-                        nombre = preInstruccionDocumentoDto.Nombre,
-                        numero = preInstruccionDocumentoDto.Numero,
-                        año = preInstruccionDocumentoDto.Año,
-                        internalFileName = preInstruccionDocumentoDto.InternalFileName,
-                        contentType = preInstruccionDocumentoDto.ContentType,
-                        contentLength = preInstruccionDocumentoDto.ContentLength,
-                        extensionName = preInstruccionDocumentoDto.ExtensionName,
-                        respuesta = true,
-                        censurado = true,
-                        usuarioId = usuarioId
-                    };
-                    await _denunciaService.AgregarDocumento(denunciaId, documentoDenuncia);
-                    await _denunciaService.ArchivarDenuncia(denunciaId, tipoArchivoId, usuarioId);
-                    IAntecedente _antecedente = new Models.Repository.RAntecedente();
-                    var denuncia = _antecedente.GetDenunciaById(denunciaId);
-                    RegistrarPreInstruccionBitacora(preInstruccionDocumentoDto.PreInstruccionId, $"Se archiva la denuncia {denuncia.Expediente} y se publica en SNIFA los procesos de fiscalización asociados.", usuarioId);
+                        var documentoDenuncia = new
+                        {
+                            denunciaId = denunciaId,
+                            denunciaTipoDocumentoId = (int)EnumDenunciaTipoDocumento.Archivo,
+                            fechaDocumento = preInstruccionDocumentoDto.FechaDocumento,
+                            nombre = preInstruccionDocumentoDto.Nombre,
+                            numero = preInstruccionDocumentoDto.Numero,
+                            año = preInstruccionDocumentoDto.Año,
+                            internalFileName = preInstruccionDocumentoDto.InternalFileName,
+                            contentType = preInstruccionDocumentoDto.ContentType,
+                            contentLength = preInstruccionDocumentoDto.ContentLength,
+                            extensionName = preInstruccionDocumentoDto.ExtensionName,
+                            respuesta = true,
+                            censurado = true,
+                            usuarioId = usuarioId
+                        };
+                        var agregaDocumento = await _denunciaService.AgregarDocumento(denunciaId, documentoDenuncia);
+                        var archivaDenuncia = await _denunciaService.ArchivarDenuncia(denunciaId, tipoArchivoId, usuarioId);
+                        if (agregaDocumento && archivaDenuncia)
+                        {
+                            IAntecedente _antecedente = new Models.Repository.RAntecedente();
+                            var denuncia = _antecedente.GetDenunciaById(denunciaId);
+                            RegistrarPreInstruccionBitacora(preInstruccionDocumentoDto.PreInstruccionId, $"Se archiva la denuncia {denuncia.Expediente} y se publica en SNIFA los procesos de fiscalización asociados.", usuarioId);
+                            respList.Add(true);
+                        }
+                        else
+                            respList.Add(false);
+                    }
+                    else
+                        respList.Add(false);
                 }
-                return true;
+                return !respList.Any();
             }
             catch (Exception ex)
             {
@@ -163,13 +174,13 @@ namespace Sipros.Services
             return resp;
         }
 
-        public PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
+        public PreInstruccionDocumentoDto PublicarEnSnifaConDenuncia(int preInstruccionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId)
         {
             IRelPropuestaPreInstruccion relPropuestaPreInstruccionRepository = new Models.Repository.RRelPropuestaPreInstruccion();
             var preInstruccionAccion = RegistrarPreInstruccionAccion((byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa, relPropuestaPreInstruccionRepository.ObtenerRelacionUltimaPropuestaAprobada(preInstruccionId).RelPropuestaPreInstruccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection["txtDetalle"].Trim(), usuarioId);
             RegistrarPreInstruccionDevolucion(preInstruccionAccion, tipoDevolucionMotivo, usuarioId);
             RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), usuarioId);
-            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, formCollection, flDocumento, usuarioId, true);
+            return RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.ResoluciónArchivoDenuncia, preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, usuarioId, true);
         }
 
         public PreInstruccionAccionDto RegistrarPreInstruccionAccion(byte preInstruccionTipoAccionId, int relPropuestaPreInstruccionId, DateTime fecha, string detalle, int usuarioId)
@@ -201,21 +212,39 @@ namespace Sipros.Services
             return _preInstruccionFecha.Add(preInstruccionFecha);
         }
 
-        public Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo, int usuarioId)
+        public Int32 RegistrarPreInstruccionDevolucion(PreInstruccionAccionDto preInstruccionAccionDto, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivo, int usuarioId)
         {
             IPreInstruccionDevolucion preInstruccionDevolucionRepository = new Models.Repository.RPreInstruccionDevolucion();
             var preInstruccionDevolucion = new PreInstruccionDevolucionDto
             {
                 PreInstruccionAccionId = preInstruccionAccionDto.PreInstruccionAccionId,
-                TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId,
                 FechaRegistro = DateTime.Now,
                 EstadoRegistroId = true,
                 UsuarioId = usuarioId
             };
-            return preInstruccionDevolucionRepository.Add(preInstruccionDevolucion).PreInstruccionDevolucionId;
+            preInstruccionDevolucion = preInstruccionDevolucionRepository.Add(preInstruccionDevolucion);
+            RegistrarPreInstruccionDevolucionMotivo(preInstruccionDevolucion.PreInstruccionDevolucionId, tipoDevolucionMotivo, usuarioId);
+            return preInstruccionDevolucion.PreInstruccionDevolucionId;
         }
 
-        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, FormCollection formCollection, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false)
+        private void RegistrarPreInstruccionDevolucionMotivo(int preInstruccionDevolucionId, List<LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo> tipoDevolucionMotivoList, int usuarioId)
+        {
+            IPreInstruccionDevolucionMotivo preInstruccionDevolucionMotivoRepository = new Models.Repository.RPreInstruccionDevolucionMotivo();
+            foreach (var tipoDevolucionMotivo in tipoDevolucionMotivoList)
+            {
+                var preInstruccionDevolucionMotivo = new PreInstruccionDevolucionMotivoDto
+                {
+                    PreInstruccionDevolucionId = preInstruccionDevolucionId,
+                    TipoDevolucionMotivoId = tipoDevolucionMotivo.TipoDevolucionMotivoId,
+                    FechaRegistro = DateTime.Now,
+                    EstadoRegistro = true,
+                    UsuarioId = usuarioId
+                };
+                preInstruccionDevolucionMotivoRepository.Add(preInstruccionDevolucionMotivo);
+            }
+        }
+
+        public PreInstruccionDocumentoDto RegistrarPreInstruccionAccionDocumento(int preInstruccionId, byte preInstruccionTipoDocumentoId, int preInstruccionAccionId, DateTime fechaDocumento, int? numeroDocumento, short? anioDocumento, HttpPostedFileBase flDocumento, int usuarioId, bool procesoPublico = false)
         {
             var preInstruccionDocumento = new PreInstruccionDocumentoDto
             {
@@ -223,10 +252,10 @@ namespace Sipros.Services
                 PreInstruccionTipoDocumentoId = preInstruccionTipoDocumentoId,
                 PreInstruccionAccionId = preInstruccionAccionId,
                 Orden = (byte)_preInstruccionDocumento.ObtenerProximoOrden(preInstruccionId),
-                FechaDocumento = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()),
+                FechaDocumento = fechaDocumento,
                 Nombre = Path.GetFileNameWithoutExtension(flDocumento.FileName),
-                Numero = !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null,
-                Año = !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null,
+                Numero = numeroDocumento,
+                Año = anioDocumento,
                 InternalFileName = Guid.NewGuid().ToString(),
                 ContentType = flDocumento.ContentType,
                 ContentLength = flDocumento.ContentLength,

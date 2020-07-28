@@ -217,6 +217,30 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que retorna el último documento de una pre-instrucción determinada
+        /// </summary>
+        /// <param name="id">Identificador de la pre-instrucción.</param>
+        /// <returns></returns>
+        public PreInstruccionDocumentoDto ObtenerUltimoDocumento(int id)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PreInstruccionDocumento
+                        .Where(p => p.PreInstruccionId == id && p.EstadoRegistroId)
+                        .OrderByDescending(p => p.PreInstruccionDocumentoId)
+                        .FirstOrDefault().ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }

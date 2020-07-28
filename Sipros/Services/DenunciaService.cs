@@ -18,7 +18,7 @@ namespace Sipros.Services
                     tipoArchivoId = tipoArchivoId,
                     usuarioId = usuarioId
                 };
-                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(uri, sendObj);
+                var response = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
                 return (response != null && response.Data != null);
             }
             catch (Exception ex)
@@ -32,8 +32,9 @@ namespace Sipros.Services
         {
             try
             {
-                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden"), denunciaDocumento);
-                return (response != null && response.Data != null);
+                var uri = Functions.ObtenerValorAppSettings("DenunciaDocumentosSiden").Replace("{id}", denunciaId.ToString());
+                var response = await Functions.ConsumePostRestService<dynamic>(uri, denunciaDocumento);
+                return (response != null);
             }
             catch (Exception ex)
             {

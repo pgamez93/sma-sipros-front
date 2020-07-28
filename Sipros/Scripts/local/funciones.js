@@ -644,10 +644,10 @@ function vTextPaste(element) {
     element.value = res;
     return true;
 }
-function vsololetrasnumerossignonumeral(e) {
+function vsololetrasnumerossignonumeralbarralateral(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\:\°\.\-\/\#]+/;
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\:\°\.\-\/\#\|\*]+/;
     var te = String.fromCharCode(tecla);
     return patron.test(te);
 }

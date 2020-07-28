@@ -7,7 +7,7 @@
     int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
-    IList<Propuesta> historialPropuestas = ViewBag.HistorialPropuestas;
+    IList<PreInstruccionPropuesta> historialPropuestas = ViewBag.HistorialPropuestas;
     DatoPreInstruccion preInstruccion = ViewBag.PreInstruccion;
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
     var noMostrarSancion = (new List<byte>(new byte[] { (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, (byte)EnumProcesoSancionEstado.PdcAnálisis, (byte)EnumProcesoSancionEstado.PdcEjecución, (byte)EnumProcesoSancionEstado.PdcEjecutado })).Contains(Model.ProcesoSancion.Estado.EstadoId);

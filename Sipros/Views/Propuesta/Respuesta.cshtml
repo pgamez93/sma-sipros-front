@@ -1,34 +1,10 @@
-﻿@using Sipros.Models.Enum;
-@using DataTransferObject.Model;
-@model Propuesta
-
+﻿@using AutenticacionSma.Models.ViewModel
 @{
-    ViewBag.Title = "Respuesta de Propuesta de Pre-Instrucción";
-    Sipros.Models.Xml.Encargado encargadoXml = (ViewBag.Encargado != null) ? ViewBag.Encargado : null;
-    IList<Sipros.Models.Xml.Antecedente> antecedenteXml = (ViewBag.Antecedente != null) ? ViewBag.Antecedente : null;
-    IList<Sipros.Models.Xml.ParrafoMemorandum> parrafoDevolucionXml = (ViewBag.Parrafo != null) ? ViewBag.Parrafo : null;
-    int contador = 1;
+    ViewBag.Title = "Respuesta de Propuesta";
+    DataTransferObject.Model.Propuesta propuesta = ViewBag.Propuesta;
+    int preInstruccionId = ViewBag.PreInstruccionId;
+    SmaUsuario usuario = ViewBag.Usuario;
 }
-
-@functions {
-    public String ObtenerTipologiaAntecedente(string siglaTipo)
-    {
-        switch (siglaTipo)
-        {
-            case "DEN":
-                return "Denuncia";
-            case "MP":
-                return "Medida Provisional";
-            case "DFZ":
-                return "Informe de Fiscalización";
-            case "SSA":
-                return "Reporte de Seguimiento Ambiental";
-            default:
-                return string.Empty;
-        }
-    }
-}
-
 <style type="text/css">
     .color-rojo {
         color: #ff0000;
@@ -55,397 +31,82 @@
                 </div>
             </div>
         </div>
-    </div>
-    @if (Model.TipoPropuestaId != (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción && ViewBag.Encabezado == null)
-    {
-        <div class="row">
-            <div class="col-md-12">
-                <div class="row">
-                    <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: none;"><i class="fa fa-plus"></i> Mostrar Resumen Pre-Instrucción</button>
-                    <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: inline-block;"><i class="fa fa-minus"></i> Ocultar Resumen Pre-Instrucción</button>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="panel panel-default panel-resumen">
-                        <div class="panel-body">
-                            @{
-                                Html.RenderAction("_Resumen", "PreInstruccion", new { preInstruccion = ViewBag.PreInstruccion });
-                            }
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+    </div>    
     <div class="row">
         <div class="col-md-12">
             <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
                         <div class="row">
-                            @switch (Model.TipoPropuestaId)
-                            {
-                                case (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción:
-                                    using (Html.BeginForm("RespuestaAgrupacionPreInstruccion", "Propuesta", FormMethod.Post, new { id = "frmRespuestaPropuesta", @class = "form-horizontal" }))
-                                    {
-                                        @Html.Hidden("hdnPropuesta", Model.PropuestaId)
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Resumen</legend>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Tipo de Propuesta</b>
-                                                <div class="col-sm-8">
-                                                    @Model.TipoPropuesta
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Subtipo de Propuesta</b>
-                                                <div class="col-sm-8">
-                                                    @Model.SubtipoPropuesta
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Responsable</b>
-                                                <div class="col-sm-8">
-                                                    @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault().NombreUsuario
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Fecha</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Fecha.ToShortDateString()
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Detalle</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Detalle
-                                                </div>
-                                            </div>
-                                        </fieldset>
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Encargado(s)</legend>
-                                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Instructor</th>
-                                                        <th>Instructor Suplente</th>
-                                                        <th>Técnico</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td data-label="Instructor">@(!string.IsNullOrEmpty(encargadoXml.TitularId) ? encargadoXml.Titular : "-")</td>
-                                                        <td data-label="Instructor Suplente">@(!string.IsNullOrEmpty(encargadoXml.SuplenteId) ? encargadoXml.Suplente : "-")</td>
-                                                        <td data-label="Técnico">@(!string.IsNullOrEmpty(encargadoXml.TecnicoId) ? encargadoXml.Tecnico : "-")</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </fieldset>
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Antecedente(s)</legend>
-                                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Pre-Instrucción</th>
-                                                        <th>#</th>
-                                                        <th>Tipo</th>
-                                                        <th>Expediente/Detalle</th>
-                                                        <th>Nombre</th>
-                                                        <th>Fecha de Ingreso</th>
-                                                        <th>Estado</th>
-                                                        <th>&nbsp;</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
-                                                    {
-                                                        foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
-                                                        {
-                                                            <tr>
-                                                                @if (antecedente == antecedenteXml.First(a => a.PreInstruccionId == item))
-                                                                {
-                                                                    <td data-label="Pre-Instrucción" rowspan="@antecedenteXml.Count(a => a.PreInstruccionId == item)">@antecedente.PreInstruccionId</td>
-                                                                }
-                                                                <td data-label="#">@contador</td>
-                                                                <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
-                                                                @if (antecedente.Tipo != "SSA")
-                                                                {
-                                                                    <td data-label="Expediente">@antecedente.Expediente</td>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <td data-label="Detalle">@(!string.IsNullOrEmpty(antecedente.Detalle) ? antecedente.Detalle : "Sin Información")</td>
-                                                                }
-                                                                <td data-label="Expediente">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
-                                                                <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
-                                                                <td data-label="Estado">@antecedente.Estado</td>
-                                                                @if (antecedente == antecedenteXml.First(a => a.PreInstruccionId == item))
-                                                                {
-                                                                    <td rowspan="@antecedenteXml.Count(a => a.PreInstruccionId == item)">
-                                                                        <a href="@Url.Action("Ficha", "PreInstruccion", new {id = antecedente.PreInstruccionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
-                                                                    </td>
-                                                                }
-                                                            </tr>
-                                                            contador++;
-                                                        }
-                                                        contador = 1;
-                                                    }
-                                                </tbody>
-                                            </table>
-                                        </fieldset>
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Respuesta</legend>
-                                            <div class="form-group">
-                                                @Html.Label("rdoResolucion", "Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-2">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="true">Aprobar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="false">Rechazar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                @Html.Label("txtDetalle", "Detalle Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-8">
-                                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
-                                                </div>
-                                            </div>
-                                        </fieldset>
-                                        <button class="btn btn-default pull-right" type="submit">Enviar Respuesta</button>
-                                    }
-                                    break;
-                                case (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente:
-                                case (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente:
-                                    using (Html.BeginForm("RespuestaAntecedentePreInstruccion", "Propuesta", FormMethod.Post, new { id = "frmRespuestaPropuesta", @class = "form-horizontal" }))
-                                    {
-                                        @Html.Hidden("hdnPropuesta", Model.PropuestaId)
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Resumen</legend>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Tipo de Propuesta</b>
-                                                <div class="col-sm-8">
-                                                    @Model.TipoPropuesta
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Subtipo de Propuesta</b>
-                                                <div class="col-sm-8">
-                                                    @Model.SubtipoPropuesta
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Responsable</b>
-                                                <div class="col-sm-8">
-                                                    @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault().NombreUsuario
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Fecha</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Fecha.ToShortDateString()
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Detalle</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Detalle
-                                                </div>
-                                            </div>
-                                        </fieldset>
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Nuevo(s) Antecedente(s)</legend>
-                                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Tipo</th>
-                                                        <th>Expediente/Detalle</th>
-                                                        <th>Nombre</th>
-                                                        <th>Fecha de Ingreso</th>
-                                                        <th>Estado</th>
-                                                        <th>Acción</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach (var item in antecedenteXml.Select(a => a.PreInstruccionId).Distinct())
-                                                    {
-                                                        foreach (var antecedente in antecedenteXml.Where(a => a.PreInstruccionId == item))
-                                                        {
-                                                            <tr>
-                                                                <td data-label="#">@contador</td>
-                                                                <td data-label="Tipo">@ObtenerTipologiaAntecedente(antecedente.Tipo)</td>
-                                                                 @if (antecedente.Tipo != "SSA")
-                                                                 {
-                                                                     <td data-label="Expediente">@antecedente.Expediente</td>
-                                                                 }
-                                                                 else
-                                                                 {
-                                                                     <td data-label="Detalle">@(!string.IsNullOrEmpty(antecedente.Detalle) ? antecedente.Detalle : "No Aplica")</td>
-                                                                 }
-                                                                <td data-label="Nombre">@(!string.IsNullOrEmpty(antecedente.Nombre) ? antecedente.Nombre : "No Aplica")</td>
-                                                                <td data-label="Fecha de Ingreso">@antecedente.FechaRegistro</td>
-                                                                <td data-label="Estado">@antecedente.Estado</td>
-                                                                <td data-label="Acción">
-                                                                    @switch (antecedente.Tipo)
-                                                                    {
-                                                                        case "DEN":
-                                                                            <a href="@Url.Action("Denuncia", "Ficha", new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                            break;
-                                                                        case "DFZ":
-                                                                            <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                            break;
-                                                                        case "MP":
-                                                                            <a class="verDetalleMedida cursor-pointer" medidaId="@antecedente.AntecedenteId"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                            break;
-                                                                        case "SSA":
-                                                                            <a href="@Url.Action("SeguimientoAmbiental", "Ficha" , new { id = antecedente.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                            break;
-                                                                    }
-                                                                </td>
+                            <form class="form-horizontal" id="frmRespuestaPropuesta">
 
-                                                            </tr>
-                                                            contador++;
-                                                        }
-                                                        contador = 1;
-                                                    }
-                                                </tbody>
-                                            </table>
-                                        </fieldset>
-                                        <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha">Respuesta</legend>
-                                            <div class="form-group">
-                                                @Html.Label("rdoResolucion", "Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-2">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="true">Aprobar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="false">Rechazar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                @Html.Label("txtDetalle", "Detalle Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-8">
-                                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
-                                                </div>
-                                            </div>
-                                        </fieldset>
-                                        <button class="btn btn-default pull-right" type="submit">Enviar Respuesta</button>
-                                    }
-                                    break;
-                                default:
-                                    using (Html.BeginForm("Respuesta", "Propuesta", FormMethod.Post, new { id = "frmRespuestaPropuesta", @class = "form-horizontal" }))
-                                    {
-                                        @Html.Hidden("hdnPropuesta", Model.PropuestaId)
-                                        <div class="form-group">
-                                            <b class="col-sm-4 control-label">Tipo de Propuesta</b>
-                                            <div class="col-sm-8">
-                                                @Model.TipoPropuesta
-                                            </div>
+                                @Html.Hidden("hdnPropuesta", propuesta.PropuestaId)
+                                @Html.Hidden("hdnActividadAdministrativaId", preInstruccionId)
+
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Responsable</b>
+                                    <div class="col-sm-8">
+                                        @(usuario.NombreCompleto ?? string.Empty)
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Fecha</b>
+                                    <div class="col-sm-8">
+                                        @propuesta.FechaRegistro.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Propuesta a Jefatura</b>
+                                    <div class="col-sm-8">
+                                        @propuesta.PropuestaDetalle
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <b class="col-sm-4 control-label">Motivo de Devolución</b>
+                                    <div class="col-sm-8">
+                                        @(propuesta.PropuestaDerivacion?.FirstOrDefault()?.MotivoDerivacion ?? string.Empty)
+                                    </div>
+                                </div>
+                                @if (propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml != null && propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml != null)
+                                {
+                                    <div class="form-group">
+                                        <b class="col-sm-4 control-label">Documento</b>
+                                        <div class="col-sm-8">
+                                            <a data-toggle="modal" data-target="#modalDocumentoDevolucion"><i class="fa fa-file-pdf-o"></i> Previsualizar Documento</a>
                                         </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Subtipo de Propuesta</b>
-                                                <div class="col-sm-8">
-                                                    @if (Model.SubtipoPropuesta.Any(x => x != null))
-                                                    {
-                                                        @Html.Raw(string.Join("</br>", Model.SubtipoPropuesta.ToList()))
-                                                    }
-                                                    else
-                                                    {
-                                                        @:No Aplica
-                                                    }
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Responsable</b>
-                                                <div class="col-sm-8">
-                                                    @(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableId })).FirstOrDefault()?.NombreUsuario ?? string.Empty)
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Fecha</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Fecha.ToShortDateString()
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <b class="col-sm-4 control-label">Detalle</b>
-                                                <div class="col-sm-8">
-                                                    @Model.Detalle
-                                                </div>
-                                            </div>
-                                            if (ViewBag.Encabezado != null && ViewBag.Parrafo != null)
-                                            {
-                                                <div class="form-group">
-                                                    <b class="col-sm-4 control-label">Documento</b>
-                                                    <div class="col-sm-8">
-                                                        <a data-toggle="modal" data-target="#modalDocumentoDevolucion"><i class="fa fa-file-pdf-o"></i> Previsualizar Documento</a>
-                                                    </div>
-                                                </div>
-                                            }
-                                            <div class="form-group">
-                                                @Html.Label("rdoResolucion", "Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-2">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="true">Aprobar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="radio radio-inline">
-                                                        <label>
-                                                            <input name="rdoResolucion" type="radio" value="false">Rechazar
-                                                            <span class="cr">
-                                                                <i class="cr-icon fa fa-check"></i>
-                                                            </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                @Html.Label("txtDetalle", "Detalle Resolución", new { @class = "col-sm-4 control-label" })
-                                                <div class="col-sm-8">
-                                                    @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-default pull-right" type="submit">Enviar Respuesta</button>
-                                    }
-                                    break;
-                            }
+                                    </div>
+                                }
+                                <div class="form-group">
+                                    @Html.Label("rdoResolucion", "Resolución", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-2">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoResolucion" type="radio" value="1">Aprobar
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="radio radio-inline">
+                                            <label>
+                                                <input name="rdoResolucion" type="radio" value="0">Rechazar
+                                                <span class="cr">
+                                                    <i class="cr-icon fa fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.Label("txtDetalle", "Detalle Resolución", new { @class = "col-sm-4 control-label" })
+                                    <div class="col-sm-8">
+                                        @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", placeholder = "Ingresar datos", onkeypress = "return vletrasnumeros(event)", maxlength = 2500 })
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-default pull-right" id="derivarMemo">Enviar Respuesta</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -454,10 +115,10 @@
     </div>
 </div>
 
-@if (ViewBag.Encabezado != null && ViewBag.Parrafo != null)
+@if (propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml != null && propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml != null)
 {
     <div class="modal fade" id="modalDocumentoDevolucion" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
-        <div class="modal-dialog" style="width: 45%" role="document">
+        <div class="modal-dialog" style="width: 50%" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -471,191 +132,7 @@
                                     <div class="row">
                                         <div class="col-sm-12" style="border: 1px solid #CCC; padding: 30px 50px 30px 50px;">
                                             <div class="row">
-                                                <div id="documento-devolucion">
-                                                    <div id="cabecera-devolucion">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <img width="340" height="100" src="~/Images/logoCompobante.png">
-                                                                    </div>
-                                                                    <div class="col-md-6">
-                                                                        <img class="pull-right" width="100" height="100" src="~/Images/LogoGobierno.jpg">
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="titulo-devolucion">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-12 top-buffer text-center">
-                                                                        <b style="font-size: 25px;">MEMORANDUM D.S.C. - DEVOLUCIÓN N° XXX/@DateTime.Today.Year</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="encabezado-devolucion" style="font-size: 14px;">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row" style="margin-top: 35px;">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>A:</b>
-                                                                    </div>
-                                                                    <div class="col-md-11" style="text-align: left;">
-                                                                        <b>@ViewBag.Encabezado.Destinatario<br />@ViewBag.Encabezado.CargoDestinatario</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row top-buffer">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>DE:</b>
-                                                                    </div>
-                                                                    <div class="col-md-11" style="text-align: left;">
-                                                                        <b>@ViewBag.Encabezado.Remitente<br />@ViewBag.Encabezado.CargoRemitente</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row top-buffer">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>MAT.:</b>
-                                                                    </div>
-                                                                    <div id="materia-devolucion" class="col-md-11 parrafo-encabezado" style="text-align: left;">
-                                                                        <b>@ViewBag.Encabezado.Materia</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row top-buffer">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>FECHA:</b>
-                                                                    </div>
-                                                                    <div class="col-md-11" style="text-align: left;">
-                                                                        <b>@LibreriaBaseSma.Base.Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper()</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-12">
-                                                                        <hr />
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="parrafo-devolucion">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <p id="parrafo_1" class="parrafo-documento">@parrafoDevolucionXml.Where(p => p.Tipo == "P" && p.Numero == "1").Select(p => p.Texto).FirstOrDefault()</p>
-                                                                <div id="parrafo_2" class="top-buffer text-justify parrafo-listado">
-                                                                    @(new HtmlString(parrafoDevolucionXml.Where(p => p.Tipo == "L" && p.Numero == "2").Select(p => p.Texto).FirstOrDefault()))
-                                                                </div>
-                                                                <div id="parrafo_3" class="top-buffer text-justify">
-                                                                    <p style="text-indent: 5em;">En razón de lo anterior, esta División devuelve los siguientes informes de fiscalización ambiental, relativa a la Unidad Fiscalizable <span class="color-rojo">[nombre unidad fiscalizable]</span>, cuyo titular es <span class="color-rojo">[Razón social titular UF]</span>:</p>
-                                                                    <ol id="olProcesoFiscalizacion" type="1" style="padding-left: 10em;">
-                                                                        <li>DGI-2018-1-XIII-RCA</li>
-                                                                        <li>DGI-2018-2-XIII-NE</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>.</li>
-                                                                        <li>DGI-2018-8-XIII-NE</li>
-                                                                    </ol>
-                                                                </div>
-                                                                <div class="top-buffer text-justify">
-                                                                    <b>MOTIVO DE DEVOLUCIÓN:</b>
-                                                                    <p class="parrafo-documento">@parrafoDevolucionXml.Where(p => p.Tipo == "M").Select(p => p.Texto).FirstOrDefault()</p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="firma-devolucion">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-12 top-buffer">
-                                                                        <p style="text-align: justify; text-indent: 5em;">
-                                                                            En base a lo anterior solicitamos la publicación de los referidos informes en el sistema nacional de fiscalización ambiental conjuntamente con el presente memorando.
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-12 top-buffer">
-                                                                        <p style="text-align: justify; text-indent: 5em;">
-                                                                            Sin otro particular, le saluda atentamente,
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-12 text-center" style="margin-top: 50px;">
-                                                                        <img width="130" src="~/Images/sello-enviado-dsc.png"><br/><br />
-                                                                        <b style="font-size: 14px;">@ViewBag.Encabezado.Remitente<br />@ViewBag.Encabezado.CargoRemitente<br />SUPERINTENDENCIA DEL MEDIO AMBIENTE</b>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="cc-devolucion">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row" style="margin-top: 60px;">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        /[XXX]
-                                                                    </div>
-                                                                    <div class="col-md-11"></div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>Adjunto:</b>
-                                                                    </div>
-                                                                    <div class="col-md-11" style="text-align: left;">
-                                                                        Lo indicado
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="row">
-                                                                    <div class="col-md-1" style="text-align: right;">
-                                                                        <b>C.C:</b>
-                                                                    </div>
-                                                                    <div class="col-md-11" style="text-align: left;">
-                                                                        División de Sanción y Cumplimiento
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                @{ Html.RenderAction("_DocumentoDevolucion", "Propuesta", new { id = propuesta.PropuestaId }); }
                                             </div>
                                         </div>
                                     </div>
@@ -665,7 +142,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" id="btnAceptarDestinatarioRemitente" class="btn btn-default" data-dismiss="modal">Aceptar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Aceptar</button>
                 </div>
             </div>
         </div>
@@ -682,23 +159,86 @@
                 return true;
         }
         function validarDetalle() {
-            if ($('#txtDetalle').val().length == 0) {
+            if ($('#txtDetalle').val().trim().length === 0) {
                 mostrarVentanaInformacion('Detalle Resolución: Campo Obligatorio.');
                 return false;
-            }
-            else if ($('#txtDetalle').val().length < 10) {
+            } else if ($('#txtDetalle').val().trim().length < 10) {
                 mostrarVentanaInformacion('Detalle Resolución: Mínimo 10 caracteres.');
                 return false;
             } else {
                 return true;
             }
         }
-        $('#frmRespuestaPropuesta').submit(function (e) {
-            if (validarResolucion() && validarDetalle())
-                $('.js-loading-bar').modal('show');
-            else
-                e.preventDefault();
-        });
         $('.panel-resumen').slideDown();
+        $('#derivarMemo').click(function (e) {
+            if (validarResolucion() && validarDetalle()){
+                $('.js-loading-bar').modal('show');
+                generarMemorandum();
+            } else{
+                e.preventDefault();
+            }
+        });
+
+        function generarMemorandum() {
+
+            abrirCargando();
+
+            var propuestasId = [];
+            propuestasId.push(@propuesta.PropuestaId);
+
+            var detalle = $('#txtDetalle').val();
+
+            var resolucion = $('input[name=rdoResolucion]:checked').val()==1 ? true : false;
+
+            if (resolucion) {
+                $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("AprobacionMasiva", "Propuesta")",
+                    data: JSON.stringify({ 'propuestasId': propuestasId, 'detalle': detalle, 'usuarioId': @usuario.UsuarioId }),
+                    async: true,
+                    global: true,
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function(data) {
+                        if (data) {
+                            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + @preInstruccionId);
+                        } else {
+                            mostrarVentanaError('Error al ejecutar la aprobación de la propuesta');
+                        }
+                    },
+                    beforeSend: function() {
+                        abrirCargando();
+                    },
+                    error: function(xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+            } else {
+                var url = "@Url.Action("Respuesta", "Propuesta")";
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: JSON.stringify({ 'hdnPropuesta': $('#hdnPropuesta').val(), 'hdnActividadAdministrativaId': $('#hdnActividadAdministrativaId').val(), 'rdoResolucion': resolucion , 'txtDetalle' : detalle}),
+                    async: true,
+                    global: true,
+                    dataType: "json",
+                    contentType: 'application/json',
+                    success: function(data) {
+                        if (data) {
+                            window.location.replace('@Url.Action("Ficha", "PreInstruccion")' + '/' + @preInstruccionId);
+                        } else {
+                            mostrarVentanaError('Error al ejecutar rechazo de la propuesta');
+                        }
+                    },
+                    beforeSend: function() {
+                        abrirCargando();
+                    },
+                    error: function(xhr, status, error) {
+                        mostrarError(xhr, status, error);
+                    }
+                });
+            }
+        }
     });
+
 </script>

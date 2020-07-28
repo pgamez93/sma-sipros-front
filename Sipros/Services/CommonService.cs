@@ -24,8 +24,7 @@ namespace Sipros.Services
         {
             try
             {
-                var response = await Functions.ConsumePostRestService<DataTransferObject.General.Response>(Functions.ObtenerValorAppSettings("MinioCopyObjectAsync"), objBucket);
-                return (response != null && response.Data != null);
+                return await Functions.ConsumePostRestService<dynamic>(Functions.ObtenerValorAppSettings("MinioCopyObjectAsync"), objBucket);
             }
             catch (Exception ex)
             {

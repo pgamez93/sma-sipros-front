@@ -38,6 +38,12 @@ namespace Logica.Models.Repository
                 throw;
             }
         }
+
+        public Int32 ObtenerTipoDevolucionMotivoId(int preInstruccionDevolucionId)
+        {
+            var preInstruccionDevolucionMotivoDal = new PreInstruccionDevolucionMotivoDal();
+            return preInstruccionDevolucionMotivoDal.ObtenerTipoDevolucionMotivoId(preInstruccionDevolucionId);
+        }
         #endregion
     }
 }

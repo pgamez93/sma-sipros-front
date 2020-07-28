@@ -43,7 +43,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccion.</param>
         /// <returns></returns>
-        IList<Propuesta> FetchAllByPreInstruccionId(int id);
+        IList<PreInstruccionPropuesta> FetchAllByPreInstruccionId(int id);
 
         /// <summary>
         /// Función que retorna un registro de la tabla PreInstruccionPropuesta.
@@ -122,6 +122,6 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de la tabla PreInstruccionPropuesta.</param>
         /// <returns></returns>
-        Propuesta Resumen(int id);
+        PreInstruccionPropuesta Resumen(int id);
     }
 }
