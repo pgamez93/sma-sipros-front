@@ -2706,7 +2706,7 @@ namespace Sipros.Controllers
                     {
                         personaMemorandum.Nombre = funcionario.SubroganteNombreCompleto2.ToUpper();
                         personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper() + " (S)";
-                        personaMemorandum.PersonaId = funcionario.PersonaId;
+                        personaMemorandum.PersonaId = (int)funcionario.SubrogantePersonaId;
                     }
                 }
             }
