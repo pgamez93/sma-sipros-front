@@ -5580,17 +5580,25 @@ namespace Sipros.Controllers
         {
             try
             {
-                Antecedente antecedenteXml = new Antecedente // Se crea una instancia del objeto Antecedente.
+                if (antecedente != null)
                 {
-                    AntecedenteId = Convert.ToString(antecedente.AntecedenteId), // Se asocia el identificador del antecedente.
-                    Tipo = antecedente.Tipo, // Se asocia el tipo de antecedente.
-                    Detalle = antecedente.Detalle, // se asocia el detalle del Reporte si es de SSA se especififa el tipo de reporte de Seguimiento Ambiental
-                    Expediente = antecedente.Expediente, // Se asocia el expediente del antecedente.
-                    Nombre = Functions.GetValorString(antecedente.Nombre), // Se asocia el nombre del antecedente.
-                    FechaRegistro = antecedente.FechaRegistro.ToShortDateString(), // Se asocia la fecha de registro del antecedente.
-                    Estado = antecedente.Estado, // Se asocia el estado del antecedente.
-                };
-                antecedenteCollection.Add(antecedenteXml); // Se ingresa el antecedente a la colección de éste.
+                    Antecedente antecedenteXml = new Antecedente // Se crea una instancia del objeto Antecedente.
+                    {
+                        AntecedenteId = Convert.ToString(antecedente.AntecedenteId), // Se asocia el identificador del antecedente.
+                        Tipo = antecedente.Tipo, // Se asocia el tipo de antecedente.
+                        Detalle = antecedente.Detalle, // se asocia el detalle del Reporte si es de SSA se especififa el tipo de reporte de Seguimiento Ambiental
+                        Expediente = antecedente.Expediente, // Se asocia el expediente del antecedente.
+                        Nombre = Functions.GetValorString(antecedente.Nombre), // Se asocia el nombre del antecedente.
+                        FechaRegistro = antecedente.FechaRegistro.ToShortDateString(), // Se asocia la fecha de registro del antecedente.
+                        Estado = antecedente.Estado, // Se asocia el estado del antecedente.
+                    };
+
+                    antecedenteCollection.Add(antecedenteXml); // Se ingresa el antecedente a la colección de éste.
+                }
+                else
+                {
+                    throw new Exception($"No fue posible encontrar el antecedente.");
+                }
             }
             catch (Exception)
             {
