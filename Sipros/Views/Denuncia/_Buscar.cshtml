@@ -30,19 +30,20 @@
                                     <div class="row">
                                         <table id="tblResultadoDenuncia" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Expediente</th>
-                                                    <th>Nombre</th>
-                                                    <th>Fecha Ingreso</th>
-                                                    <th>Estado</th>
-                                                    <th>Unidad Fiscalizable</th>
-                                                    <th>Detalle</th>
-                                                    <th>Seleccionar</th>
-                                                </tr>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Expediente</th>
+                                                <th>Nombre</th>
+                                                <th>Fecha Ingreso</th>
+                                                <th>Estado</th>
+                                                <th>Unidad Fiscalizable</th>
+                                                <th>Detalle</th>
+                                                <th>Seleccionar</th>
+                                            </tr>
                                             </thead>
                                             <tbody></tbody>
                                         </table>
+                                        <span class="nota-buscador">* Para asociar la denuncia es necesario que tenga asociada su unidad fiscalizable. Contacte a la oficina regional para completar la información.</span>
                                     </div>
                                 </div>
                             </div>
@@ -93,7 +94,7 @@
                                     if (uf != null && uf !== '') {
                                         html += "<div class='checkbox'><label><input type='checkbox' name='chbDenuncia' value='" + denuncia.DenunciaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div>";
                                     } else {
-                                        html += "<div class='text-center'><i style='color: darkorange;' class='fa fa-info-circle fa-lg' title='Para asociar la denuncia es necesario que tenga asociada su unidad fiscalizable. \nContacte a la oficina regional para completar la información.'></i></div>";
+                                        html += "<div class='text-center'><i style='color: darkorange;' class='fa fa-info-circle fa-lg' data-tooltip='true' data-placement='left' title='Para asociar la denuncia es necesario que tenga asociada su unidad fiscalizable. Contacte a la oficina regional para completar la información.'></i></div>";
                                     }
                                     html += "</td>";
                                     html += "</tr>";
@@ -105,6 +106,7 @@
                                 html += "</tr>";
                             }
                             $('#tblResultadoDenuncia tbody').append(html);
+                            $('[data-tooltip="true"]').tooltip();
                         } else
                             mostrarVentanaError(data.Mensaje);
                     },
@@ -206,4 +208,5 @@
             }
         });
     });
+
 </script>
