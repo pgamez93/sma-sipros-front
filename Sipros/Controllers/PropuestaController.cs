@@ -2561,7 +2561,7 @@ namespace Sipros.Controllers
         [AnonimoSma, HttpPost]
         public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
         {
-            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización; ;
+            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
             var cargos = new List<int>();
             switch (sistemaId)
             {
@@ -2571,7 +2571,7 @@ namespace Sipros.Controllers
                     break;
                 case (int)EnumSistema.Sif:
                     elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia, (int)EnumCargo.JefeOficinaRegional };
+                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
                     break;
                 case (int)EnumSistema.Sipros:
                     elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
