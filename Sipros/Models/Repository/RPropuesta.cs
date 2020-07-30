@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using DataAccessLayer;
 using DataTransferObject.Dto;
 using DataTransferObject.Model;
@@ -7,7 +6,6 @@ using LibreriaBaseSma.Base;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AutenticacionSma;
 using Sipros.Models.Xml;
 using LibreriaBaseSma.Enum;
 using Sipros.Models.Enum;
@@ -40,16 +38,16 @@ namespace Sipros.Models.Repository
             return propuestaDal.Update(propuestaDto);
         }
 
-        public IList<Propuesta> ObtenerPropuestas(int antecedenteTipoId = 0, int actividadAdministrativaId = 0)
+        public IList<Propuesta> ObtenerPropuestas(int antecedenteTipoId = 0, int antecedenteId = 0)
         {
             var propuestaDal = new PropuestaDal();
-            return propuestaDal.ObtenerPropuestas(antecedenteTipoId, actividadAdministrativaId);
+            return propuestaDal.ObtenerPropuestas(antecedenteTipoId, antecedenteId);
         }
 
-        public IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int actividadAdministrativaId = 0)
+        public IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0)
         {
             var propuestaDal = new PropuestaDal();
-            return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, actividadAdministrativaId);
+            return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, antecedenteId);
         }
 
         public Propuesta Resumen(int id)
