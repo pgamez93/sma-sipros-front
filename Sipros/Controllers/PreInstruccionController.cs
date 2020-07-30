@@ -150,6 +150,11 @@ namespace Sipros.Controllers
                     TempData["Error"] = "No existen registros de la Pre-Instrucción en el sistema.";
                     return View("Error");
                 }
+
+                IPropuesta rPropuesta = new RPropuesta();
+                var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
+                var sinPropuestasPendientes = !rPropuesta.ObtenerPropuestasPendientes(antecedenteTipoId, id).Any();
+
                 ViewBag.HistorialPropuestas = preInstruccionPropuestaRepository.FetchAllByPreInstruccionId(id); // Se obtiene un listado del historial de propuestas de la pre-instrucción.
                 ViewBag.HistorialEncargados = preInstruccionInstructorRepository.ObtenerListadoHistoricoEncargados(id); // Se obtiene un listado del historial de encargados de la pre-instrucción.
                 ViewBag.HistorialEstados = preInstruccionRepository.ListadoHistoricoEstado(id); // Se obtiene un listado del historial de estados de la pre-instrucción.
@@ -160,6 +165,9 @@ namespace Sipros.Controllers
                 ViewBag.PublicacionSnifa = preInstruccionDevolucionRepository.FetchAll(id, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa); // Se obtiene un listado de las publicaciones en snifa de proceso de fiscalización de la pre-instrucción.
                 ViewBag.ReservaRol = (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) ? preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(id).Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
+
+                ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
+
                 return View(preInstruccionRepository.ResumenCompleto(id)); // Se obtiene un resumen completo de la pre-instrucción.
             }
             catch (Exception ex)
