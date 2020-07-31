@@ -740,3 +740,9 @@ function mostrarVentanaInformacion(mensaje) {
 function mostrarVentanaConfirmacion(mensaje, funcion) {
     modalGeneric('Confirmación', mensaje, '', funcion);
 }
+
+function sumarDecimales(valor1, valor2) {
+    var suma = (valor1 + valor2);
+    var result = Math.round(suma * 100 + Number.EPSILON) / 100;
+    return parseFloat(result);
+}
