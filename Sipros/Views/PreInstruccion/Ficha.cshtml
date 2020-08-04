@@ -21,6 +21,8 @@
     var cantidadDevolucion = ObtenerCantidadDevoluciones(listadoDevolucion);
     var totalAccion = listadoRequerimientoInformacion.Count + listadoArchivoProvisional.Count + listadoCorreccionTemprana.Count + listadoDevolucionDefinitiva.Count + listadoPublicacionSnifa.Count;
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
+
+    bool sinPropuestasPendientes = ViewBag.SinPropuestasPendientes;
 }
 
 @functions {
@@ -275,7 +277,7 @@
                                     <i class="fa fa-clone"></i> @Html.ActionLink("Generar Propuesta", "GenerarPropuesta", new { id = Model.PreInstruccion.PreInstruccionId })
                                 </div>
 
-                                if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion))
+                                if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion) && sinPropuestasPendientes)
                                 {
                                     <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
                                         <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Derivación</a>

@@ -1,5 +1,4 @@
-﻿using System;
-using DataTransferObject.Dto;
+﻿using DataTransferObject.Dto;
 using DataTransferObject.Model;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -38,13 +37,13 @@ namespace Sipros.Models.IRepository
         /// Función que retorna un listado de propuestas.
         /// </summary>
         /// <returns></returns>
-        IList<Propuesta> ObtenerPropuestas(int antecedenteTipoId = 0, int actividadAdministrativaId = 0);
+        IList<Propuesta> ObtenerPropuestas(int antecedenteTipoId = 0, int antecedenteId = 0);
 
         /// <summary>
         /// Función que retorna un listado de propuestas pendientes.
         /// </summary>
         /// <returns></returns>
-        IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int actividadAdministrativaId = 0);
+        IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0);
 
         /// <summary>
         /// Función que retorna un resumen de una propuesta determinada.
