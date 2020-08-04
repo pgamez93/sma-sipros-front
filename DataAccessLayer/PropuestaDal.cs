@@ -169,11 +169,11 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int antecedenteTipoId, int actividadAdministrativaId)
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int antecedenteTipoId, int antecedenteId)
         {
             try
             {
-                return ObtenerPropuestas().Where(p => p.PropuestaAntecedente.Any(pa => pa.AntecedenteTipoId == antecedenteTipoId && pa.AntecedenteId == actividadAdministrativaId)).ToList();
+                return ObtenerPropuestas().Where(p => p.PropuestaAntecedente.Any(pa => pa.AntecedenteTipoId == antecedenteTipoId && pa.AntecedenteId == antecedenteId)).ToList();
             }
             catch (Exception ex)
             {
@@ -182,11 +182,11 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId, int actividadAdministrativaId)
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId, int antecedenteId)
         {
             try
             {
-                var result = antecedenteTipoId == 0 && actividadAdministrativaId == 0 ? ObtenerPropuestas() : ObtenerPropuestas(antecedenteTipoId, actividadAdministrativaId);
+                var result = antecedenteTipoId == 0 && antecedenteId == 0 ? ObtenerPropuestas() : ObtenerPropuestas(antecedenteTipoId, antecedenteId);
 
                 return result.Where(p => p.Resolucion == null).ToList();
             }
