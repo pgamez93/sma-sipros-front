@@ -1,4 +1,4 @@
-
+﻿
 //FUNCIONES LOCALES
 function menuActivo(id) {
     $("#bs-example-navbar-collapse-1 li").removeClass('active');
@@ -98,7 +98,7 @@ function convertJsonToDate(fecha) {
 function convertJsonRegionToSigla(region) {
     var sigla = "";
     if (region != null) {
-        var posicionEspacio = region.indexOf(" "); //Obtengo la posici�n del espacio en la cadena
+        var posicionEspacio = region.indexOf(" "); //Obtengo la posición del espacio en la cadena
         sigla = region.substring(0, posicionEspacio);
         if (sigla.indexOf('Regi') > -1) {
             sigla = "RM";
