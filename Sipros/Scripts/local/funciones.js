@@ -1,4 +1,4 @@
-
+ï»¿
 //FUNCIONES LOCALES
 function menuActivo(id) {
     $("#bs-example-navbar-collapse-1 li").removeClass('active');
@@ -98,7 +98,7 @@ function convertJsonToDate(fecha) {
 function convertJsonRegionToSigla(region) {
     var sigla = "";
     if (region != null) {
-        var posicionEspacio = region.indexOf(" "); //Obtengo la posición del espacio en la cadena
+        var posicionEspacio = region.indexOf(" "); //Obtengo la posiciÃ³n del espacio en la cadena
         sigla = region.substring(0, posicionEspacio);
         if (sigla.indexOf('Regi') > -1) {
             sigla = "RM";
@@ -558,8 +558,8 @@ function mostrarError(xhr, status, error) {
     console.log(xhr.responseText);
 
     /*
-    La diferencia entre el parámetro error de jQuery.ajax() y .fail() es que error es un evento ajax y .fail() es una función diferida. 
-    Por tanto, la función callback definida en error no se ejecutará para solicitudes cross-domain pero si lo hará la definida en .fail().
+    La diferencia entre el parÃ¡metro error de jQuery.ajax() y .fail() es que error es un evento ajax y .fail() es una funciÃ³n diferida. 
+    Por tanto, la funciÃ³n callback definida en error no se ejecutarÃ¡ para solicitudes cross-domain pero si lo harÃ¡ la definida en .fail().
     */
 }
 
@@ -621,7 +621,7 @@ function vsololetrasnumeros(e) {
 function vletrasnumeros(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\-\/]+/;
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\Â°\.\-\/]+/;
     var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
@@ -640,14 +640,14 @@ function vletrasnumerosmail(e) {
     return patron.test(te);
 }
 function vTextPaste(element) {
-    var res = element.value.replace(/[^a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\°\.\$]+/g, '');
+    var res = element.value.replace(/[^a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\Â°\.\$]+/g, '');
     element.value = res;
     return true;
 }
 function vsololetrasnumerossignonumeralbarralateral(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
-    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\:\°\.\-\/\#\|\*]+/;
+    var patron = /[a-zA-Z\u00E0-\u00FC\u00C0-\u00DC\u00f1\u00d1\s\d\_\,\:\Â°\.\-\/\#\|\*]+/;
     var te = String.fromCharCode(tecla);
     return patron.test(te);
 }
@@ -734,9 +734,15 @@ function mostrarVentanaError(mensaje) {
 }
 
 function mostrarVentanaInformacion(mensaje) {
-    modalGeneric('Información', mensaje, 'info');
+    modalGeneric('InformaciÃ³n', mensaje, 'info');
 }
 
 function mostrarVentanaConfirmacion(mensaje, funcion) {
-    modalGeneric('Confirmación', mensaje, '', funcion);
+    modalGeneric('ConfirmaciÃ³n', mensaje, '', funcion);
+}
+
+function sumarDecimales(valor1, valor2) {
+    var suma = (valor1 + valor2);
+    var result = Math.round(suma * 100 + Number.EPSILON) / 100;
+    return parseFloat(result);
 }

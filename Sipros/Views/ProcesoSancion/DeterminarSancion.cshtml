@@ -4605,7 +4605,8 @@
             var $txtPctCumplimientoPdc = $row.find("input[name='txtPctCumplimientoPdc']");
             var accionMetaCantidad = parseInt($row.find("input[name='hdnAccionMetaCantidad']").val());
             for (var j = 0; j < accionMetaCantidad; j++) {
-                sumaPesoRelativo += parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.'));
+                var valor = parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.'));
+                sumaPesoRelativo = sumarDecimales(sumaPesoRelativo, valor);
                 nivelCumplimiento += ((parseFloat($row.find('#txtPctCumplimientoAccion').val().replace(',', '.')) / 100) * parseFloat($row.find('#txtPesoRelativo').val().replace(',', '.')));
                 $row = $row.next('tr');
             }
@@ -4658,7 +4659,8 @@
 		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
 		            break;
 		        }
-		        sumaPesoRelativo += parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
+                var valor = parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
+                sumaPesoRelativo = sumarDecimales(sumaPesoRelativo, valor);
 		        $fila = $fila.next('tr');
 		    }
 		    if (resp && sumaPesoRelativo !== 1) {
