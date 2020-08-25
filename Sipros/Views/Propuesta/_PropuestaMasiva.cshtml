@@ -774,14 +774,15 @@
                 data: JSON.stringify({
                     "sistemaOrigenId": @sistemaId,
                     "sistemaDestinoId": sistemaDestinoId,
-                    "tipoPublicacion": @tipoPublicacionId,
-                }),
+                    "tipoPublicacion": @tipoPublicacionId }),
                 async: true,
                 global: true,
                 dataType: "json",
                 contentType: "application/json",
                 success: function(data) {
-                    if (data.status == 200) {
+                    if (data.status === 200) {
+
+                        $('#ddlMotivoDevolucion').empty();
 
                         var info = "";
                         $.each(data.data,
@@ -790,11 +791,11 @@
                                 info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";
                             });
 
-                        if (info != "") {
+                        if (info !== "") {
                             $('#ddlMotivoDevolucion').html(info);
-                            $('#ddlMotivoDevolucion').selectpicker('refresh');
                         }
 
+                        $('#ddlMotivoDevolucion').selectpicker('refresh');
                         cargarDestinatarioSegunSistema(sistemaDestinoId);
 
                     } else {
