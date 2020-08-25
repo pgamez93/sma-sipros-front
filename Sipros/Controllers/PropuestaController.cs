@@ -2444,7 +2444,6 @@ namespace Sipros.Controllers
         #endregion
 
         #region MetodosDevolucion
-        [AnonimoSma]
         public PartialViewResult _PropuestaMasiva(int id)
         {
             try
@@ -2481,13 +2480,12 @@ namespace Sipros.Controllers
             }
         }
 
-        [HttpPost, ValidateInput(false), AnonimoSma]
+        [HttpPost, ValidateInput(false)]
         public async Task<JsonResult> PropuestaMasiva(FormCollection formCollection)
         {
             try
             {
                 var preInstruccionId = await GenerarPropuestaDevolucion(formCollection);
-
                 var result = new { Success = "True", PreInstruccionId = preInstruccionId };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
@@ -2499,7 +2497,6 @@ namespace Sipros.Controllers
             }
         }
 		
-        [AnonimoSma]
         public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
         {
             try
