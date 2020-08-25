@@ -419,34 +419,37 @@
         });
 
         $('#btnAceptarDestinatarioRemitente').click(function () {
+            if ($('#ddlDestinatario option:selected').val() == "" || $('#ddlRemitente option:selected').val() == "") {
+                mostrarVentanaInformacion("Debe seleccionar el destinatario y remitente.");
+            } else {
+                var nombreDestinatario = $('#ddlDestinatario option:selected').text().replace(' (S)','');
+                var nombreRemitente = $('#ddlRemitente option:selected').text().replace(' (S)', '');
 
-            var nombreDestinatario = $('#ddlDestinatario option:selected').text().replace(' (S)','');
-            var nombreRemitente = $('#ddlRemitente option:selected').text().replace(' (S)', '');
+                var datosDestinatario = $('#ddlDestinatario option:selected').val();
+                var splitDestinatario = datosDestinatario.split("|");
+                var personaIdDestinatario = splitDestinatario[0];
+                var cargoIdDestinatario = splitDestinatario[1];
+                var cargoDestinatario = splitDestinatario[2];
+                var tipoDestinatario = splitDestinatario[3];
 
-            var datosDestinatario = $('#ddlDestinatario option:selected').val();
-            var splitDestinatario = datosDestinatario.split("|");
-            var personaIdDestinatario = splitDestinatario[0];
-            var cargoIdDestinatario = splitDestinatario[1];
-            var cargoDestinatario = splitDestinatario[2];
-            var tipoDestinatario = splitDestinatario[3];
+                var datosRemitente = $('#ddlRemitente option:selected').val();
+                var splitRemitente = datosRemitente.split("|");
+                var personaIdRemitente = splitRemitente[0];
+                var cargoIdRemitente = splitRemitente[1];
+                var cargoRemitente = splitRemitente[2];
+                var tipoRemitente = splitRemitente[3];
 
-            var datosRemitente = $('#ddlRemitente option:selected').val();
-            var splitRemitente = datosRemitente.split("|");
-            var personaIdRemitente = splitRemitente[0];
-            var cargoIdRemitente = splitRemitente[1];
-            var cargoRemitente = splitRemitente[2];
-            var tipoRemitente = splitRemitente[3];
+                $('#destinatario-devolucion').html(nombreDestinatario + "<br>" + cargoDestinatario + (tipoDestinatario === "Subrogante" ? " (S)" : "") + "<br>Superintendencia del Medio Ambiente");
+                $('#remitente-devolucion').html(nombreRemitente + "<br>" + cargoRemitente + (tipoRemitente === "Subrogante" ? " (S)" : "") + "<br>Superintendencia del Medio Ambiente");
+                $('#nombre-jefe-firma').text(nombreRemitente);
+                $('#cargo-jefe-firma').text(cargoRemitente);
+                $('#subrogante-firma').text(tipoRemitente === "Subrogante" ? " (S)" : "");
 
-            $('#destinatario-devolucion').html(nombreDestinatario + "<br>" + cargoDestinatario + (tipoDestinatario === "Subrogante" ? " (S)" : "") + "<br>Superintendencia del Medio Ambiente");
-            $('#remitente-devolucion').html(nombreRemitente + "<br>" + cargoRemitente + (tipoRemitente === "Subrogante" ? " (S)" : "") + "<br>Superintendencia del Medio Ambiente");
-            $('#nombre-jefe-firma').text(nombreRemitente);
-            $('#cargo-jefe-firma').text(cargoRemitente);
-            $('#subrogante-firma').text(tipoRemitente === "Subrogante" ? " (S)" : "");
+                $('#hdnDestinatario').val(personaIdDestinatario);
+                $('#hdnRemitente').val(personaIdRemitente);
 
-            $('#hdnDestinatario').val(personaIdDestinatario);
-            $('#hdnRemitente').val(personaIdRemitente);
-
-            $("#modalDestinatarioRemitente").modal('hide');
+                $("#modalDestinatarioRemitente").modal('hide');
+            }
         });
 
         $('#btnEnviarPropuesta').click(function () {
@@ -507,7 +510,7 @@
 
     function validarDestinoDerivacion() {
         if ($('#ddlSistemaDestino').val() == null || $('#ddlSistemaDestino option:selected').val() == "") {
-            mostrarVentanaInformacion("Seleccione una division para la derivación.");
+            mostrarVentanaInformacion("Seleccione una división para la derivación.");
             return false;
         } else {
             return true;
@@ -527,6 +530,12 @@
         if ($('#txtPropuestaDetalle').val().length === 0) {
             mostrarVentanaInformacion("Falta declarar el motivo/razón de la propuesta a jefatura de Sanción.");
             return false;
+        } else if ($('#txtPropuestaDetalle').val().length < 10) {
+            mostrarVentanaInformacion('Propuesta a Jefatura de Sanción: Mínimo 10 caracteres.');
+            return false;
+        } else if ($('#txtPropuestaDetalle').val().length > 2500) {
+            mostrarVentanaInformacion('Propuesta a Jefatura de Sanción: Máximo 2500 caracteres.');
+            return false;
         } else {
             return true;
         }
@@ -535,6 +544,12 @@
     function validarMotivoDerivacion() {
         if ($('#txtMotivoDerivacion').val().length === 0) {
             mostrarVentanaInformacion("Falta declarar el motivo/razón de la devolución.");
+            return false;
+        } else if ($('#txtMotivoDerivacion').val().length < 10) {
+            mostrarVentanaInformacion('Motivo de la Derivación: Mínimo 10 caracteres.');
+            return false;
+        } else if ($('#txtMotivoDerivacion').val().length > 2500) {
+            mostrarVentanaInformacion('Motivo de la Derivación: Máximo 2500 caracteres.');
             return false;
         } else {
             return true;
@@ -546,7 +561,7 @@
             mostrarVentanaInformacion("Falta declarar la materia de la devolución.");
             return false;
         } else if ($("#materia-devolucion").text().trim() === '@textoPorDefecto') {
-            mostrarVentanaInformacion("Debe editar el texto por defecto y declarar la materia de la devolución.");
+            mostrarVentanaInformacion("Debe editar el texto por defecto y declarar la materia de la derivación.");
             return false;
         } else {
             return true;
@@ -689,7 +704,7 @@
 
     function validarParrafos() {
         if ($("#divParrafos p").length === 0) {
-            mostrarVentanaInformacion("Debe ingresar al menos un parrafo.");
+            mostrarVentanaInformacion("Debe ingresar al menos un párrafo.");
             return false;
         } else {
             return true;
