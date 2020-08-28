@@ -4593,7 +4593,7 @@ namespace Sipros.Controllers
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
                         IProcesoSancionProgramaCumplimiento procesoSancionProgramaCumplimientoRepository = new RProcesoSancionProgramaCumplimiento();
-                        ViewBag.AsistenciaTitular = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId).AsistenciaTitular;
+                        ViewBag.AsistenciaTitular = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId)?.AsistenciaTitular ?? false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC:
                         ViewBag.TerminoAproxEjecucionPdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancionId, (byte) EnumProcesoSancionTipoFecha.TerminoAproximadoEjecuciónPdC, procesoSancionVersion.ProcesoSancionVersionId);
