@@ -2419,16 +2419,19 @@ namespace Sipros.Controllers
             {
                 IProcesoSancionProgramaCumplimiento procesoSancionProgramaCumplimientoRepository = new RProcesoSancionProgramaCumplimiento(); // Se crea una instancia al repositorio de la tabla ProcesoSancionProgramaCumplimiento.
                 var procesoSancionProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
-                if (procesoSancionProgramaCumplimiento.DocumentoId != procesoSancionDocumentoId || procesoSancionProgramaCumplimiento.AsistenciaTitular != asistenciaTitular) // Existen cambios en el registro.
+                if (procesoSancionProgramaCumplimiento != null)
                 {
-                    procesoSancionProgramaCumplimiento.DocumentoId = procesoSancionDocumentoId; // Se asocia el identificador del documento.
-                    procesoSancionProgramaCumplimiento.AsistenciaTitular = asistenciaTitular; // Se asocia el flag que indica si existe asistencia al titular en el programa de cumplimiento.
-                    procesoSancionProgramaCumplimiento.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
-                    procesoSancionProgramaCumplimiento.UsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario que realizó la acción.
-                    procesoSancionProgramaCumplimientoRepository.Update(procesoSancionProgramaCumplimiento); // Se actualiza un registro de la tabla ProcesoSancionProgramaCumplimiento.
+                    if (procesoSancionProgramaCumplimiento.DocumentoId != procesoSancionDocumentoId || procesoSancionProgramaCumplimiento.AsistenciaTitular != asistenciaTitular) // Existen cambios en el registro.
+                    {
+                        procesoSancionProgramaCumplimiento.DocumentoId = procesoSancionDocumentoId; // Se asocia el identificador del documento.
+                        procesoSancionProgramaCumplimiento.AsistenciaTitular = asistenciaTitular; // Se asocia el flag que indica si existe asistencia al titular en el programa de cumplimiento.
+                        procesoSancionProgramaCumplimiento.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
+                        procesoSancionProgramaCumplimiento.UsuarioId = SmaSeguridad.UserId; // Se asocia el id del usuario que realizó la acción.
+                        procesoSancionProgramaCumplimientoRepository.Update(procesoSancionProgramaCumplimiento); // Se actualiza un registro de la tabla ProcesoSancionProgramaCumplimiento.
+                    }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 throw;
             }
@@ -4593,7 +4596,7 @@ namespace Sipros.Controllers
                 {
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
                         IProcesoSancionProgramaCumplimiento procesoSancionProgramaCumplimientoRepository = new RProcesoSancionProgramaCumplimiento();
-                        ViewBag.AsistenciaTitular = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId).AsistenciaTitular;
+                        ViewBag.AsistenciaTitular = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(procesoSancionId)?.AsistenciaTitular ?? false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC:
                         ViewBag.TerminoAproxEjecucionPdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancionId, (byte) EnumProcesoSancionTipoFecha.TerminoAproximadoEjecuciónPdC, procesoSancionVersion.ProcesoSancionVersionId);
