@@ -277,13 +277,6 @@
                                     <i class="fa fa-clone"></i> @Html.ActionLink("Generar Propuesta", "GenerarPropuesta", new { id = Model.PreInstruccion.PreInstruccionId })
                                 </div>
 
-                                if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion) && sinPropuestasPendientes)
-                                {
-                                    <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
-                                        <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Derivación</a>
-                                    </div>
-                                }
-
                                 switch (SmaHelper.UltimaPropuestaPreInstruccion(Model.PreInstruccion.PreInstruccionId))
                                 {
                                     case (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos:
@@ -339,6 +332,13 @@
                                         </div>
                                         break;
                                 }
+                            }
+                            
+                            @if (Model.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion) && sinPropuestasPendientes)
+                            {
+                                <div class="col-md-@mdTamaño" id="btnPropuestaMasiva">
+                                    <i class="fa fa-share-square-o"></i> <a data-toggle="modal" data-target="#modalPropuestaMasiva" class="cursor-pointer">Generar Propuesta Derivación</a>
+                                </div>
                             }
                         </div>
                     </fieldset>
