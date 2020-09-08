@@ -43,7 +43,7 @@ namespace Sipros.Models.IRepository
         /// Función que retorna un listado de propuestas pendientes.
         /// </summary>
         /// <returns></returns>
-        IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0);
+        IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0, bool incluirResolucion = true);
 
         /// <summary>
         /// Función que retorna un resumen de una propuesta determinada.
