@@ -4023,13 +4023,20 @@ namespace Sipros.Controllers
                         procesoSancionDocumentoDto.ExtensionName = preInstruccionDocumento.ExtensionName; // Se obtiene la extensión del documento.
                         var documentoFilePath = Path.Combine(SmaHelper.ObtenerDirectorioDocumentoPreInstruccion(preInstruccionDocumento.PreInstruccionId), preInstruccionDocumento.InternalFileName); // Se genera la ruta actual del archivo.
                         var pathNewFileName = Path.Combine(pathDocumentoTemp, Functions.GetTimestamp()); // Se genera el path del nombre que tendrá el archivo.
-                        if (!IonicZip.DescomprimirArchivo(documentoFilePath + ".zip", pathDocumentoTemp)) // Se descomprime el archivo.
+                        if (preInstruccionDocumento.Comprimido)
                         {
-                            TempData["Error"] = "Ha ocurrido un error al subir un documento al sistema."; // Se asigna un mensaje de error personalizado.
-                            throw new Exception(String.Format("Ha ocurrido un error al descomprimir el archivo {0}.", preInstruccionDocumento.Nombre)); // Se genera una excepción con un mensaje personalizado del error.
+                            if (!IonicZip.DescomprimirArchivo(documentoFilePath + ".zip", pathDocumentoTemp)) // Se descomprime el archivo.
+                            {
+                                TempData["Error"] = "Ha ocurrido un error al subir un documento al sistema."; // Se asigna un mensaje de error personalizado.
+                                throw new Exception(String.Format("Ha ocurrido un error al descomprimir el archivo {0}.", preInstruccionDocumento.Nombre)); // Se genera una excepción con un mensaje personalizado del error.
+                            }
+                            var pathOriginal = Path.Combine(pathDocumentoTemp, preInstruccionDocumento.InternalFileName); // Se genera el path del archivo comprimido.
+                            System.IO.File.Move(pathOriginal, pathNewFileName); // Se cambia de nombre el archivo.
                         }
-                        var pathOriginal = Path.Combine(pathDocumentoTemp, preInstruccionDocumento.InternalFileName); // Se genera el path del archivo comprimido.
-                        System.IO.File.Move(pathOriginal, pathNewFileName); // Se cambia de nombre el archivo.
+                        else
+                        {
+                            System.IO.File.Copy(documentoFilePath, pathNewFileName, true);
+                        }                        
                         var pathZip = Path.Combine(pathDocumentoTemp, procesoSancionDocumentoDto.InternalFileName); // Se genera el path temporal del archivo.
                         System.IO.File.Copy(pathNewFileName, pathZip); // Se copia el archivo.
                         if (!IonicZip.ComprimirArchivo(pathZip, procesoSancionDocumentoDto.InternalFileName, procesoSancionDirectory + @"\")) // Se comprime el archivo y se copia a la carpeta final.
