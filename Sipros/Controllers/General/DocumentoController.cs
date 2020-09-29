@@ -211,7 +211,7 @@ namespace Sipros.Controllers.General
                             return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.zip");
                         case "application/rar":
                         case "application/octet-stream":
-                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar"); ;
+                            return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar");
                         default:
                             return File(dataBytes, procesoSancionDocumento.ContentType, downloadFileName);
                     }
