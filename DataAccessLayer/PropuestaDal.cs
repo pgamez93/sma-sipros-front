@@ -67,7 +67,7 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int propuestaId = 0)
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestas(int propuestaId, int antecedenteTipoId = 0, int antecedenteId = 0)
         {
             try
             {
@@ -78,7 +78,11 @@ namespace DataAccessLayer
                     var result = (from p in ctx.Propuesta
                                   join po in ctx.PropuestaOrigen on p.PropuestaOrigenId equals po.PropuestaOrigenId
                                   join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
-                                  where p.EstadoRegistroId && p.PropuestaId == (propuestaId == 0 ? p.PropuestaId : propuestaId)
+                                  join pa in ctx.PropuestaAntecedente on p.PropuestaId equals pa.PropuestaId
+                                  where p.EstadoRegistroId && pa.EstadoRegistroId
+                                        && p.PropuestaId == (propuestaId == 0 ? p.PropuestaId : propuestaId)
+                                        && pa.AntecedenteTipoId == (antecedenteTipoId == 0 ? pa.AntecedenteTipoId : antecedenteTipoId)
+                                        && pa.AntecedenteId == (antecedenteId == 0 ? pa.AntecedenteId : antecedenteId)
                                   select new
                                   {
                                       propuesta = p,
@@ -173,7 +177,7 @@ namespace DataAccessLayer
         {
             try
             {
-                return ObtenerPropuestas().Where(p => p.PropuestaAntecedente.Any(pa => pa.AntecedenteTipoId == antecedenteTipoId && pa.AntecedenteId == antecedenteId)).ToList();
+                return ObtenerPropuestas(0, antecedenteTipoId, antecedenteId).ToList();
             }
             catch (Exception ex)
             {
@@ -182,13 +186,13 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId, int antecedenteId)
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId, int antecedenteId, bool incluirResolucion)
         {
             try
             {
-                var result = antecedenteTipoId == 0 && antecedenteId == 0 ? ObtenerPropuestas() : ObtenerPropuestas(antecedenteTipoId, antecedenteId);
+                var result = ObtenerPropuestas(0, antecedenteTipoId, antecedenteId).ToList();
 
-                return result.Where(p => p.Resolucion == null).ToList();
+                return incluirResolucion ? result.Where(p => p.Resolucion == null).ToList() : result;
             }
             catch (Exception ex)
             {

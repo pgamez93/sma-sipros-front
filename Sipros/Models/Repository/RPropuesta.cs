@@ -44,10 +44,10 @@ namespace Sipros.Models.Repository
             return propuestaDal.ObtenerPropuestas(antecedenteTipoId, antecedenteId);
         }
 
-        public IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0)
+        public IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0, bool incluirResolucion = true)
         {
             var propuestaDal = new PropuestaDal();
-            return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, antecedenteId);
+            return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, antecedenteId, incluirResolucion);
         }
 
         public Propuesta Resumen(int id)

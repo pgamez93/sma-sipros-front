@@ -1792,6 +1792,8 @@
                                                                 <tr>
                                                                     <th>#</th>
                                                                     <th>Hecho Infraccional</th>
+                                                                    <th>Componente Afectación (UTA)</th>
+                                                                    <th>Beneficio Económico (UTA)</th>
                                                                     <th>Multa final sin ponderación (UTA)</th>
                                                                     <th>Multa final con ponderación (UTA)</th>
                                                                 </tr>
@@ -1802,6 +1804,8 @@
                                                                     <tr id="row_@item.Numero">
                                                                         <td data-label="#">@item.Numero</td>
                                                                         <td data-label="Hecho Infraccional">@item.Detalle</td>
+                                                                        <td data-label="Componente Afectación (UTA)"></td>
+                                                                        <td data-label="Beneficio Económico (UTA)"></td>
                                                                         <td data-label="Multa final sin ponderación (UTA)"></td>
                                                                         <td data-label="Multa final con ponderación (UTA)"></td>
                                                                     </tr>
@@ -2853,8 +2857,14 @@
             }
         }
         function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
-            var componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
-            return (componenteAfectacion < 0.5 ? 0.5 : componenteAfectacion);
+            var componenteAfectacion = 0;
+            var reglaFormula = valorSeriedad * tamanoEconomico;
+            if (reglaFormula <= 1) {
+                componenteAfectacion = (1 * (1 + factorIncremento - factorDisminucion));
+            } else {
+                componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
+            }
+            return (componenteAfectacion <= 1 ? 1 : componenteAfectacion);
         }
         function obtenerComponenteAfectacion(numHecho) {
             var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($('#tab-vs-' + numHecho).find('select[name="ddlCategoriaAfectacion"]').val()), parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'))));
@@ -2906,7 +2916,7 @@
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
-            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, true);
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, false);
         }
         function calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
             var multaFinal = 0;
@@ -2997,8 +3007,8 @@
                     html2 += "<tr>";
                     html2 += "<td data-label='#'>" + $(row).find('td:eq(0)').text() + "</td>";
                     html2 += "<td data-label='Hecho'>" + $(row).find('td:eq(1)').text() + "</td>";
-                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
-                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(4)').text() + "</td>";
+                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(5)').text() + "</td>";
                     html2 += "</tr>";
                 });
                 $('#tblResumenHechoFactorPonderacion tbody').append(html2);
@@ -3016,9 +3026,9 @@
                 html += "<td data-label='Hecho #'>" + (i + 1) + "</td>";
                 html += "<td data-label='Clasificación Infracción'>" + ddlClasificacion + "</td>";
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
-                html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
+                html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(1).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
-                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA" : $(row).find('#txtDetalleSancion').val()) + "</td>";
+                html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? parseFloat(calcularMultaFinal((i + 1))).toFixed(1).replace('.', ',') + " UTA" : $(row).find('#txtDetalleSancion').val()) + "</td>";
                 html += "<td data-label='Multa Aprox. CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
                 html += "</tr>";
             });
@@ -4646,27 +4656,27 @@
         function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
             var resp = true;
             var numHecho = $fila.attr('id').replace('row_', ''), sumaPesoRelativo = 0;
-		    for (var i = 0; i < filaTotal; i++) {
-		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
-		        if (!resp) {
-		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
-		            break;
-		        }
-		        resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
-		        if (!resp) {
-		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
-		            break;
-		        }
+            for (var i = 0; i < filaTotal; i++) {
+                resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
+                if (!resp) {
+                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                    setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
+                    break;
+                }
+                resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
+                if (!resp) {
+                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                    setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
+                    break;
+                }
                 var valor = parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
                 sumaPesoRelativo = sumarDecimales(sumaPesoRelativo, valor);
-		        $fila = $fila.next('tr');
-		    }
-		    if (resp && sumaPesoRelativo !== 1) {
-		        mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
-		        resp = false;
-		    }
+                $fila = $fila.next('tr');
+            }
+            if (resp && sumaPesoRelativo !== 1) {
+                mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
+                resp = false;
+            }
             return resp;
         }
         $(document).on('change', 'input[name^="txtPctCumplimientoPdc"]', function () {
@@ -4797,19 +4807,26 @@
                 var numHecho = $(row).find("input[name='hdnNumero']").val();
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
                 if ($ddlSancion.val() === "2") {
+                    var componenteAfectacion = obtenerComponenteAfectacion(numHecho);
+                    var beneficioEconomico = obtenerBeneficioEconomico(numHecho);
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
                     if (multaHechoPonderacion > 1) {
                         multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, false);
+                        multaHechoPonderacion = beneficioEconomico <= multaHechoPonderacion ? multaHechoPonderacion : beneficioEconomico;
                         if (multaHechoPonderacion < 1)
                             multaHechoPonderacion = 1;
                     } else
                         multaHechoPonderacion = 1;
-                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
-                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(multaHechoPonderacion.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(componenteAfectacion.toFixed(1).toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(beneficioEconomico.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(4)').text(multaHecho.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(5)').text(multaHechoPonderacion.toString().replace('.', ','));
                 } else {
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text("No Aplica");
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(4)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(5)').text("No Aplica");
                 }
             });
         }
