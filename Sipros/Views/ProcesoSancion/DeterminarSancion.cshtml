@@ -2912,7 +2912,7 @@
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
-            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, true);
+            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaOriginal, false);
         }
         function calcularMultaIncumplimientoPdc(numHecho, tipoIncumplimientoPdcId, multaOriginal, porcentajeCumplimientoPdc) {
             var multaFinal = 0;
