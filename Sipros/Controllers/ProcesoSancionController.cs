@@ -530,7 +530,7 @@ namespace Sipros.Controllers
                 }
                 DesactivarRegistroProcesoSancion(hdnProcesoSancion); // Se desactivan los registros activos del proceso sancionatorio.
                 var procesoSancion = procesoSancionRepository.ResumenCompleto(hdnProcesoSancion); // Se obtiene un registro de la tabla ProcesoSancion.
-                ActualizarProcesoSancion(hdnProcesoSancion, formCollection); // Se actualiza un registro de la tabla ProcesoSancion.
+                ActualizarProcesoSancionPorReformulacionCargos(hdnProcesoSancion, ObtenerFechaReformulacionCargos(formCollection), SmaSeguridad.UserId); // Se actualiza un registro de la tabla ProcesoSancion.
                 ActualizarProcesoSancionVersion(hdnProcesoSancion); // Se ingresa un nuevo registro en la tabla ProcesoSancionVersion.
                 ActualizarEncargadoSancionatorio(hdnProcesoSancion, formCollection); // Se ingresa un nuevo registro en la tabla ProcesoSancionInstructor.
                 ActualizarTitularSancionatorio(hdnProcesoSancion, formCollection); // Se actualiza un registro de la tabla ProcesoSancionPersona.
@@ -3802,24 +3802,20 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Se actualiza un registro de la tabla ProcesoSancion.
+        /// Se actualiza el procedimiento sancionatorio a raíz de una reformulación de cargos.
         /// </summary>
-        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
-        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
-        private void ActualizarProcesoSancion(int procesoSancionId, FormCollection formCollection)
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
+        /// <param name="fechaReformulacionCargos">Fecha en la cual se hizo la reformulación de cargos</param>
+        /// <param name="usuarioId">Identificador del usuario</param>
+        private void ActualizarProcesoSancionPorReformulacionCargos(int procesoSancionId, DateTime fechaReformulacionCargos, int usuarioId)
         {
-            try
-            {
-                var procesoSancionDto = procesoSancionRepository.GetById(procesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
-                procesoSancionDto.ProcesoSancionEstadoId = (byte) EnumProcesoSancionEstado.FormulaciónDeCargos; // Se asocia el estado del proceso sancionatorio.
-                procesoSancionDto.FechaRegistro = ObtenerFechaReformulacionCargos(formCollection); // Se asocia la fecha de reformulación de cargos.
-                procesoSancionDto.UsuarioId = SmaSeguridad.UserId; // Se asocia el identificador del usuario.
-                procesoSancionRepository.Update(procesoSancionDto); // Se actualiza un registro de la tabla ProcesoSancion.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            var procesoSancionDto = procesoSancionRepository.GetById(procesoSancionId);
+            procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.FormulaciónDeCargos;
+            procesoSancionDto.FechaRegistro = fechaReformulacionCargos;
+            procesoSancionDto.ProgramaCumplimiento = false;
+            procesoSancionDto.MultaTotalUta = (double?)null;
+            procesoSancionDto.UsuarioId = usuarioId;
+            procesoSancionRepository.Update(procesoSancionDto);
         }
 
         /// <summary>
@@ -4187,6 +4183,7 @@ namespace Sipros.Controllers
                 procesoSancionHecho.ProcesoSancionId = procesoSancionId; // Se asocia el identificador del proceso sancionatorio.
                 procesoSancionHecho.TipoHechoId = (tipoHechoId != null) ? Convert.ToByte(tipoHechoId) : (byte?)null; // Se asocia el tipo de hecho.
                 procesoSancionHecho.InfraccionId = infraccionId; // Se asocia la infracción de competencia de la SMA.
+                procesoSancionHecho.SancionId = (byte?)null;
                 procesoSancionHecho.OrigenHechoId = (byte)EnumOrigenHecho.FormulaciónDeCargos; // Se asocia el origen del hecho sancionatorio.
                 procesoSancionHecho.ClasificacionInfraccionId = clasificacionInfraccionId; // Se asocia la clasificación de la infracción.
                 procesoSancionHecho.Numero = numero; // Se asocia el número del hecho.
