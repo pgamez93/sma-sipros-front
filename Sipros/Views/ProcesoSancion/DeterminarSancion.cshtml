@@ -3022,7 +3022,7 @@
                 html += "<td data-label='Hecho #'>" + (i + 1) + "</td>";
                 html += "<td data-label='Clasificación Infracción'>" + ddlClasificacion + "</td>";
                 html += "<td data-label='Tipo de Sanción'>" + $ddlSancion.text() + "</td>";
-                html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
+                html += "<td data-label='Componente de Afectación'>" + (sancionAplicable($ddlSancion) ? (componenteAfectacion.toFixed(1).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Beneficio Económico'>" + (sancionAplicable($ddlSancion) ? (beneficioEconomico.toFixed(2).replace('.', ',') + " UTA") : "No Aplica") + "</td>";
                 html += "<td data-label='Detalle/Multa'>" + ($ddlSancion.val() === "2" ? parseFloat(calcularMultaFinal((i + 1))).toFixed(2).replace('.', ',') + " UTA" : $(row).find('#txtDetalleSancion').val()) + "</td>";
                 html += "<td data-label='Multa Aprox. CLP'>" + ($ddlSancion.val() === "2" ? ("$ " + formatearEnteroSeparadorMil(calcularUtaClp(calcularMultaFinal((i + 1))).toFixed(0))) : "No Aplica") + "</td>";
