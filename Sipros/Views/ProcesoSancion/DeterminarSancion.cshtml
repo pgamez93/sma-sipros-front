@@ -1792,6 +1792,8 @@
                                                                 <tr>
                                                                     <th>#</th>
                                                                     <th>Hecho Infraccional</th>
+                                                                    <th>Componente Afectación (UTA)</th>
+                                                                    <th>Beneficio Económico (UTA)</th>
                                                                     <th>Multa final sin ponderación (UTA)</th>
                                                                     <th>Multa final con ponderación (UTA)</th>
                                                                 </tr>
@@ -1802,6 +1804,8 @@
                                                                     <tr id="row_@item.Numero">
                                                                         <td data-label="#">@item.Numero</td>
                                                                         <td data-label="Hecho Infraccional">@item.Detalle</td>
+                                                                        <td data-label="Componente Afectación (UTA)"></td>
+                                                                        <td data-label="Beneficio Económico (UTA)"></td>
                                                                         <td data-label="Multa final sin ponderación (UTA)"></td>
                                                                         <td data-label="Multa final con ponderación (UTA)"></td>
                                                                     </tr>
@@ -3003,8 +3007,8 @@
                     html2 += "<tr>";
                     html2 += "<td data-label='#'>" + $(row).find('td:eq(0)').text() + "</td>";
                     html2 += "<td data-label='Hecho'>" + $(row).find('td:eq(1)').text() + "</td>";
-                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(2)').text() + "</td>";
-                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(3)').text() + "</td>";
+                    html2 += "<td data-label='Multa final sin ponderación (UTA)'>" + $(row).find('td:eq(4)').text() + "</td>";
+                    html2 += "<td data-label='Multa final con ponderación (UTA)'>" + $(row).find('td:eq(5)').text() + "</td>";
                     html2 += "</tr>";
                 });
                 $('#tblResumenHechoFactorPonderacion tbody').append(html2);
@@ -4803,6 +4807,7 @@
                 var numHecho = $(row).find("input[name='hdnNumero']").val();
                 var $ddlSancion = $(row).find('#ddlSancion option:selected');
                 if ($ddlSancion.val() === "2") {
+                    var componenteAfectacion = obtenerComponenteAfectacion(numHecho);
                     var beneficioEconomico = obtenerBeneficioEconomico(numHecho);
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
@@ -4813,11 +4818,15 @@
                             multaHechoPonderacion = 1;
                     } else
                         multaHechoPonderacion = 1;
-                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(multaHecho.toString().replace('.', ','));
-                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(multaHechoPonderacion.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(componenteAfectacion.toFixed(1).toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(beneficioEconomico.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(4)').text(multaHecho.toString().replace('.', ','));
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(5)').text(multaHechoPonderacion.toString().replace('.', ','));
                 } else {
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text("No Aplica");
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(4)').text("No Aplica");
+                    $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(5)').text("No Aplica");
                 }
             });
         }
