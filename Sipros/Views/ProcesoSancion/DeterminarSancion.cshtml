@@ -4646,27 +4646,27 @@
         function validarCumplimientoAccionPesoRelativo($fila, filaTotal) {
             var resp = true;
             var numHecho = $fila.attr('id').replace('row_', ''), sumaPesoRelativo = 0;
-		    for (var i = 0; i < filaTotal; i++) {
-		        resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
-		        if (!resp) {
-		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
-		            break;
-		        }
-		        resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
-		        if (!resp) {
-		            $('a[href$="#incumplimiento-pdc"]').trigger('click');
-		            setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
-		            break;
-		        }
+            for (var i = 0; i < filaTotal; i++) {
+                resp = validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100);
+                if (!resp) {
+                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                    setTimeout(function () { validarInputPorcentaje($fila.find('#txtPctCumplimientoAccion'), 0, 100); }, 200);
+                    break;
+                }
+                resp = validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1);
+                if (!resp) {
+                    $('a[href$="#incumplimiento-pdc"]').trigger('click');
+                    setTimeout(function () { validarInputPorcentaje($fila.find('#txtPesoRelativo'), 0, 1); }, 200);
+                    break;
+                }
                 var valor = parseFloat($fila.find('#txtPesoRelativo').val().replace(',', '.'));
                 sumaPesoRelativo = sumarDecimales(sumaPesoRelativo, valor);
-		        $fila = $fila.next('tr');
-		    }
-		    if (resp && sumaPesoRelativo !== 1) {
-		        mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
-		        resp = false;
-		    }
+                $fila = $fila.next('tr');
+            }
+            if (resp && sumaPesoRelativo !== 1) {
+                mostrarVentanaError("Hecho #" + numHecho + " :  La suma de los pesos relativos no es igual a 1.");
+                resp = false;
+            }
             return resp;
         }
         $(document).on('change', 'input[name^="txtPctCumplimientoPdc"]', function () {
