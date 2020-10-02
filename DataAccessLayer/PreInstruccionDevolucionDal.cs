@@ -145,7 +145,6 @@ namespace DataAccessLayer
                                                     d.PreInstruccionDevolucionId == preInstruccionDevolucionId && d.EstadoRegistroId &&
                                                     a.EstadoRegistroId
                                                 select a).SingleOrDefault();
-
                     if (preInstruccionAccion.RelPropuestaPreInstruccionId != null)
                     {
                         preInstruccionId = (from b in ctx.RelPropuestaPreInstruccion
@@ -162,14 +161,6 @@ namespace DataAccessLayer
                                                 && b.EstadoRegistroId && b.Origen
                                             select b.AntecedenteId).SingleOrDefault();
                     }
-                    //return (from d in ctx.PreInstruccionDevolucion
-                    //    join a in ctx.PreInstruccionAccion on d.PreInstruccionAccionId equals a.PreInstruccionAccionId
-                    //    join rel in ctx.RelPropuestaPreInstruccion on a.RelPropuestaPreInstruccionId equals
-                    //        rel.RelPropuestaPreInstruccionId
-                    //    where
-                    //        d.PreInstruccionDevolucionId == preInstruccionDevolucionId && d.EstadoRegistroId &&
-                    //        a.EstadoRegistroId && rel.EstadoRegistroId
-                    //    select rel.PreInstruccionId).SingleOrDefault();
                 }
                 return preInstruccionId;
             }
