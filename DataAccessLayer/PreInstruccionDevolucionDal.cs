@@ -136,17 +136,42 @@ namespace DataAccessLayer
         {
             try
             {
+                int preInstruccionId = 0;
                 using (var ctx = new SiprosEntities())
                 {
-                    return (from d in ctx.PreInstruccionDevolucion
-                        join a in ctx.PreInstruccionAccion on d.PreInstruccionAccionId equals a.PreInstruccionAccionId
-                        join rel in ctx.RelPropuestaPreInstruccion on a.RelPropuestaPreInstruccionId equals
-                            rel.RelPropuestaPreInstruccionId
-                        where
-                            d.PreInstruccionDevolucionId == preInstruccionDevolucionId && d.EstadoRegistroId &&
-                            a.EstadoRegistroId && rel.EstadoRegistroId
-                        select rel.PreInstruccionId).SingleOrDefault();
+                    var preInstruccionAccion = (from d in ctx.PreInstruccionDevolucion
+                                                join a in ctx.PreInstruccionAccion on d.PreInstruccionAccionId equals a.PreInstruccionAccionId
+                                                where
+                                                    d.PreInstruccionDevolucionId == preInstruccionDevolucionId && d.EstadoRegistroId &&
+                                                    a.EstadoRegistroId
+                                                select a).SingleOrDefault();
+
+                    if (preInstruccionAccion.RelPropuestaPreInstruccionId != null)
+                    {
+                        preInstruccionId = (from b in ctx.RelPropuestaPreInstruccion
+                                            where
+                                                b.RelPropuestaPreInstruccionId == preInstruccionAccion.RelPropuestaPreInstruccionId
+                                                && b.EstadoRegistroId
+                                            select b.PreInstruccionId).SingleOrDefault();
+                    }
+                    else if (preInstruccionAccion.PropuestaAntecedenteId != null)
+                    {
+                        preInstruccionId = (from b in ctx.PropuestaAntecedente
+                                            where
+                                                b.PropuestaAntecedenteId == preInstruccionAccion.PropuestaAntecedenteId
+                                                && b.EstadoRegistroId && b.Origen
+                                            select b.AntecedenteId).SingleOrDefault();
+                    }
+                    //return (from d in ctx.PreInstruccionDevolucion
+                    //    join a in ctx.PreInstruccionAccion on d.PreInstruccionAccionId equals a.PreInstruccionAccionId
+                    //    join rel in ctx.RelPropuestaPreInstruccion on a.RelPropuestaPreInstruccionId equals
+                    //        rel.RelPropuestaPreInstruccionId
+                    //    where
+                    //        d.PreInstruccionDevolucionId == preInstruccionDevolucionId && d.EstadoRegistroId &&
+                    //        a.EstadoRegistroId && rel.EstadoRegistroId
+                    //    select rel.PreInstruccionId).SingleOrDefault();
                 }
+                return preInstruccionId;
             }
             catch (Exception ex)
             {
