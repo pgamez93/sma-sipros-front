@@ -11,6 +11,8 @@ namespace Logica.Models.Enum
         InformeRevisado = 6,
         AsistenciaCorrecciónTemprana = 7,
         PerteneceSancionatorio = 8,
-        DerivadoFiscalía = 9
+        DerivadoFiscalía = 9,
+        PublicadoSnifa = 10,
+        DerivadoFiscalizacion = 11
     }
 }
