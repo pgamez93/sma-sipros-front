@@ -275,6 +275,7 @@ namespace Logica
         {
             try
             {
+                var listadoPreInstruccionEstadoId = new List<byte> { (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, (byte)EnumPreInstruccionEstado.DerivadoFiscalizacion };
                 IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente(); // Se crea una instancia al repositorio de la tabla PreInstruccionAntecedente.
                 var listadoPreInstruccionId = preInstruccionAntecedenteRepository.GetPreInstruccionIdByProcesoFiscalizacionId(new[] { procesoFiscalizacionId }); // Se obtiene un listado de pre-instrucciones que tienen asociado el proceso de fiscalización.
                 if (listadoPreInstruccionId != null && listadoPreInstruccionId.Any()) // Existen pre-instrucciones.
@@ -283,7 +284,7 @@ namespace Logica
                     foreach (var preInstruccionId in listadoPreInstruccionId) // Se recorre el listado.
                     {
                         var preInstruccion = preInstruccionRepository.GetById(preInstruccionId); // Se obtiene un registro de la tabla PreInstrucción.
-                        if (preInstruccion.PreInstruccionEstadoId == (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion) // Estado Devuelto a DFZ.
+                        if (listadoPreInstruccionEstadoId.Contains(preInstruccion.PreInstruccionEstadoId)) // Estado Devuelto o Derivado a DFZ.
                         {
                             preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso; // Se asocia el nuevo estado de la pre-instrucción.
                             preInstruccion.FechaRegistro = fechaRegistro; // Se asocia la fecha y hora actual del sistema.
