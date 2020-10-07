@@ -887,7 +887,7 @@
                                     </div>
                                 }
                                 <div id="documento" class="tab-pane fade in">
-                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
+                                    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
                                     {
                                         <a href="@Url.Action("AgregarDocumento", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
                                         <div class="top-buffer"></div>
