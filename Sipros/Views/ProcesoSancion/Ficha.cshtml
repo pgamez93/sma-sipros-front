@@ -1247,7 +1247,7 @@
                                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                                         var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#")) @:U.T.A.
+                                                                                                        @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : (modeloSancion.FechaRegistro > new DateTime(2020, 10, 01) ? Math.Round(Convert.ToDecimal(multaOriginal), 1).ToString("0.#") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#"))) @:U.T.A.
                                                                                                     }
                                                                                                 </td>
                                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">
@@ -1341,7 +1341,7 @@
                                                                                                     var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                                     var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                                     var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#"))
+                                                                                                    @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : (modeloSancion.FechaRegistro > new DateTime(2020, 10, 01) ? Math.Round(Convert.ToDecimal(multaUtaSinPonderacion), 1).ToString("0.#") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#")))
                                                                                                 }
                                                                                             </td>
                                                                                             <td data-label="Multa final con ponderación (UTA)">
@@ -1786,7 +1786,7 @@
                                                                                             var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                             var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                             var multaOriginal = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                            @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#")) @:U.T.A.
+                                                                                            @((multaOriginal >= 10) ? Math.Round(multaOriginal).ToString("0.##") : (modeloSancion.FechaRegistro > new DateTime(2020, 10, 01) ? Math.Round(Convert.ToDecimal(multaOriginal), 1).ToString("0.#") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaOriginal)), 1).ToString("0.#"))) @:U.T.A.
                                                                                         }
                                                                                     </td>
                                                                                     <td rowspan="@accionMetaCount" data-label="Sanción Final">
@@ -1880,7 +1880,7 @@
                                                                                         var componenteAfectacion = item.ComponenteAfectacion.MontoUta;
                                                                                         var beneficioEconomico = item.BeneficioEconomico.MontoUta;
                                                                                         var multaUtaSinPonderacion = Convert.ToDouble(beneficioEconomico != null ? (componenteAfectacion + beneficioEconomico) : componenteAfectacion);
-                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#"))
+                                                                                        @((multaUtaSinPonderacion >= 10) ? Math.Round(multaUtaSinPonderacion).ToString() : (modeloSancion.FechaRegistro > new DateTime(2020, 10, 01) ? Math.Round(Convert.ToDecimal(multaUtaSinPonderacion), 1).ToString("0.#") : Math.Round(RedondearMultaHaciaAbajo(Convert.ToDecimal(multaUtaSinPonderacion)), 1).ToString("0.#")))
                                                                                     }
                                                                                 </td>
                                                                                 <td data-label="Multa final con ponderación (UTA)">
