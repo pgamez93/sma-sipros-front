@@ -4811,13 +4811,9 @@
                     var beneficioEconomico = obtenerBeneficioEconomico(numHecho);
                     var multaHecho = calcularMultaFinal(numHecho);
                     var multaHechoPonderacion = multaHecho * factorPonderacion;
-                    if (multaHechoPonderacion > 1) {
-                        multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, false);
-                        multaHechoPonderacion = beneficioEconomico <= multaHechoPonderacion ? multaHechoPonderacion : beneficioEconomico;
-                        if (multaHechoPonderacion < 1)
-                            multaHechoPonderacion = 1;
-                    } else
-                        multaHechoPonderacion = 1;
+                    multaHechoPonderacion = aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaHechoPonderacion, false);
+                    multaHechoPonderacion = beneficioEconomico <= multaHechoPonderacion ? multaHechoPonderacion : beneficioEconomico;
+                    multaHechoPonderacion = (multaHechoPonderacion < 1) ? 1 : multaHechoPonderacion;
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(2)').text(componenteAfectacion.toFixed(1).toString().replace('.', ','));
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(3)').text(beneficioEconomico.toString().replace('.', ','));
                     $('#tblHechoFactorCrisis tbody tr#row_' + numHecho).find('td:eq(4)').text(multaHecho.toString().replace('.', ','));
