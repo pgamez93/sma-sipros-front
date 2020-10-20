@@ -2220,7 +2220,7 @@
                             <div class="form-group">
                                 @Html.Label("flDocumentoNotificacionFdC", "Documento", new { @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
-                                    <input type="file" id="flDocumentoNotificacionFdC" name="flDocumentoNotificacionFdC" class="file" data-show-upload="false" />
+                                    <input type="file" class="file" data-show-upload="false" id="flDocumentoNotificacionFdC" name="flDocumentoNotificacionFdC" accept="application/pdf,.zip,.rar" />
                                 </div>
                             </div>
                             <div class="alert alert-warning" role="alert">
@@ -2308,7 +2308,7 @@
                                     <div class="form-group">
                                         @Html.Label("flDocumentoAmpliacionPlazoPdC", "Documento", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
-                                            <input type="file" id="flDocumentoAmpliacionPlazoPdC" name="flDocumentoAmpliacionPlazoPdC" class="file" data-show-upload="false" />
+                                            <input type="file" class="file" data-show-upload="false" id="flDocumentoAmpliacionPlazoPdC" name="flDocumentoAmpliacionPlazoPdC" accept="application/pdf,.zip,.rar" />
                                         </div>
                                     </div>
                                 </div>
@@ -2368,7 +2368,7 @@
                                 <div class="form-group">
                                     @Html.Label("flDocumentoEntregaPdC", "Documento", new { @class = "col-sm-5 control-label" })
                                     <div class="col-sm-7">
-                                        <input type="file" id="flDocumentoEntregaPdC" name="flDocumentoEntregaPdC" class="file" data-show-upload="false" />
+                                        <input type="file" class="file" data-show-upload="false" id="flDocumentoEntregaPdC" name="flDocumentoEntregaPdC" accept="application/pdf,.zip,.rar" />
                                     </div>
                                 </div>
                             </div>
@@ -2460,7 +2460,7 @@
                         <div class="form-group">
                             @Html.Label("flDocumento", "Documento", new {@class = "col-sm-5 control-label"})
                             <div class="col-sm-7">
-                                <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false"/>
+                                <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                             </div>
                         </div>
                         <div class="form-group">
@@ -2525,7 +2525,7 @@
                         <div class="form-group">
                             @Html.Label("flDocumentoArchivo", "Documento", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
-                                <input type="file" id="flDocumentoArchivo" name="flDocumento" class="file" data-show-upload="false" />
+                                <input type="file" class="file" data-show-upload="false" id="flDocumentoArchivo" name="flDocumentoArchivo" accept="application/pdf,.zip,.rar" />
                             </div>
                         </div>
                     </div>
@@ -2946,7 +2946,7 @@
             }
         });
         $('#btnNotificacionFdC').click(function(e) {
-            if (validarNombreDocumento('txtNombreNotificacionFdC') && validarFile('flDocumentoNotificacionFdC') && validarTamanoDocumento($('#flDocumentoNotificacionFdC'))) {
+            if (validarNombreDocumento('txtNombreNotificacionFdC') && validarExtensionArchivo('flDocumentoNotificacionFdC') && validarFile('flDocumentoNotificacionFdC') && validarTamanoDocumento($('#flDocumentoNotificacionFdC'))) {
                 $('.js-loading-bar').modal('show');
                 $('#frmConfirmaEntregaNotificacionFdC').submit();
             } else {
@@ -2957,7 +2957,7 @@
             if ($("input[name='rdoEntregaDocumentoPdC']").is(':checked')) {
                 switch ($("input[name='rdoEntregaDocumentoPdC']:checked").val()) {
                     case "1":
-                        if (validarDocumentoAmpliacionPlazoPdc() && validarNumero('txtNumDocumento') && validarAnno('txtAñoDocumento') && validarNombreDocumento('txtNombreAmpliacionPlazoPdC') && validarFile('flDocumentoAmpliacionPlazoPdC') && validarTamanoDocumento($('#flDocumentoAmpliacionPlazoPdC'))) {
+                        if (validarExtensionArchivoAmpliacionPlazoPdC() && validarDocumentoAmpliacionPlazoPdc() && validarNumero('txtNumDocumento') && validarAnno('txtAñoDocumento') && validarNombreDocumento('txtNombreAmpliacionPlazoPdC') && validarFile('flDocumentoAmpliacionPlazoPdC') && validarTamanoDocumento($('#flDocumentoAmpliacionPlazoPdC'))) {
                             $('.js-loading-bar').modal('show');
                             $('#frmConfirmaEntregaPdc').submit();
                         } else {
@@ -2965,7 +2965,7 @@
                         }
                         break;
                     case "2":
-                        if (validarAsistenciaTitular() && validarNombreDocumento('txtNombreEntregaPdC') && validarFile('flDocumentoEntregaPdC') && validarTamanoDocumento($('#flDocumentoEntregaPdC'))) {
+                        if (validarExtensionArchivo('flDocumentoEntregaPdC') && validarAsistenciaTitular() && validarNombreDocumento('txtNombreEntregaPdC') && validarFile('flDocumentoEntregaPdC') && validarTamanoDocumento($('#flDocumentoEntregaPdC'))) {
                             $('.js-loading-bar').modal('show');
                             $('#frmConfirmaEntregaPdc').submit();
                         } else {
@@ -2983,7 +2983,7 @@
             }
         });
         $('#frmArchivar').submit(function(e) {
-            if (validarNumero('txtNumDocumentoArchivo') && validarAnno('txtAñoDocumentoArchivo') && validarNombreDocumento('txtNombreArchivo') && validarFile('flDocumentoArchivo') && validarTamanoDocumento($('#flDocumentoArchivo'))) {
+            if (validarExtensionArchivo('flDocumentoArchivo') && validarNumero('txtNumDocumentoArchivo') && validarAnno('txtAñoDocumentoArchivo') && validarNombreDocumento('txtNombreArchivo') && validarFile('flDocumentoArchivo') && validarTamanoDocumento($('#flDocumentoArchivo'))) {
                 $('.js-loading-bar').modal('show');
                 $('#modalArchivar').modal('toggle');
             } else {
@@ -2995,61 +2995,94 @@
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombreNotificacionFdC").val() === "") {
                 $("#txtNombreNotificacionFdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento('txtNombreNotificacionFdC');
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumentoNotificacionFdC");
+        });
+
+        function validarExtensionArchivoAmpliacionPlazoPdC() {
+            var esTipoOtros = $('#ddlTipoDocumentoAmpliacionPlazoPdc').val() == @((int)EnumProcesoSancionTipoDocumento.Otros);
+            return extensionArchivo('flDocumentoAmpliacionPlazoPdC', esTipoOtros);
+        }
+        function validarExtensionArchivo(id) {
+            return extensionArchivo(id, false);
+        }
         $("#flDocumentoAmpliacionPlazoPdC").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombreAmpliacionPlazoPdC").val() === "") {
                 $("#txtNombreAmpliacionPlazoPdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento('txtNombreAmpliacionPlazoPdC');
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumentoAmpliacionPlazoPdC");
+        });
         $("#flDocumentoEntregaPdC").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombreEntregaPdC").val() === "") {
                 $("#txtNombreEntregaPdC").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento('txtNombreEntregaPdC');
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumentoEntregaPdC");
+        });
         $("#flDocumentoArchivo").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombreArchivo").val() === "") {
                 $("#txtNombreArchivo").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
                 validarNombreDocumento('txtNombreArchivo');
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumentoArchivo");
+        });
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombre").val() === "") {
                 $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
-                validarNombreDocumento();
+                validarNombreDocumento('txtNombre');
             }
-        }).on('filecleared', function (event) {});
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumento");
+        });
         $('.linkPublicarProcesoFiscalizacion').click(function(e) {
             $('#hdnAntecedenteId').val($(this).closest("tr").attr("id"));
             $('#lblAntecedente').text('Publicar Proceso de Fiscalización en SNIFA');
