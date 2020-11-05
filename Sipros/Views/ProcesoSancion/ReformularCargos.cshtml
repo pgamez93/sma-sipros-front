@@ -722,7 +722,7 @@
                 <div class="form-group">
                     @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
-                        <input type="file" id="flDocumento" name="flDocumento" />
+                        <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                     </div>
                 </div>
             </div>
@@ -1459,11 +1459,34 @@
             }
         }
         $('#btnEnviar').click(function () {
-            if (validarPrimeraPestaña() && validarSegundaPestaña() && validarTerceraPestaña() && validarCuartaPestaña())
+            if (validarExtensionArchivo('flDocumento') && validarPrimeraPestaña() && validarSegundaPestaña() && validarTerceraPestaña() && validarCuartaPestaña())
                 modalGeneric('Confirmación', '¿Está seguro(a) que desea Reformular Cargos?', '', "$('#frmReformularCargos').submit()");
         });
         $('#frmReformularCargos').submit(function () {
             $('.js-loading-bar').modal('show');
         });
+
+        $("#flDocumento").fileinput({
+            showUpload: false,
+            maxFileCount: 1,
+            validateInitialCount: true,
+            browseClass: "btn btn-default",
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
+        }).on('fileselect', function (event, numFiles, label) {
+            if ($("#txtNombreDocumento").val() === "") {
+                $("#txtNombreDocumento").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                validarNombreDocumento('txtNombreDocumento');
+            }
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo("flDocumento");
+        });
+
+        function validarExtensionArchivo(id) {
+            var esTipoOtros = $('#ddlTipoDocumento').val() == @((int)EnumProcesoSancionTipoDocumento.Otros);
+            return extensionArchivo(id, esTipoOtros);
+        }
     });
 </script>

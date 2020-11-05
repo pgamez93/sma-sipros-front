@@ -746,3 +746,20 @@ function sumarDecimales(valor1, valor2) {
     var result = Math.round(suma * 100 + Number.EPSILON) / 100;
     return parseFloat(result);
 }
+
+function extensionArchivo(inputDocumento, esTipoOtros) {
+
+    var permitirExtension = true;
+    var filesCount = $('#' + inputDocumento).fileinput('getFilesCount');
+
+    if (!esTipoOtros && filesCount > 0) {
+        var mimeTypes = $('#' + inputDocumento)[0].files[0].type;
+        permitirExtension = (mimeTypes === "application/pdf");
+    }
+
+    if (!permitirExtension) {
+        mostrarVentanaInformacion("La extensión de archivo no es válido. Sólo se permiten archivos .pdf.");
+    }
+
+    return permitirExtension;
+}

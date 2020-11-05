@@ -262,7 +262,7 @@
                                 <div class="form-group">
                                     @Html.Label("flDocumento", "Documento", new {@class = "col-sm-5 control-label"})
                                     <div class="col-sm-7">
-                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                        <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                                     </div>
                                 </div>
                                 <div id="divBifurcarSancionatorio" class="form-group" style="display: none;">
@@ -569,23 +569,34 @@
                 $('#divInfraccionBifurcarSancionatorio').hide('slow');
         });
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarTipoDocumento() && validarAccionTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
+            if (validarExtensionArchivo() && validarTipoDocumento() && validarAccionTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();
         });
+        
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
             if ($("#txtNombre").val() === "") {
-                $("#txtNombre").val(label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim());
+                var fileName = label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim();
+                $("#txtNombre").val(fileName);
                 validarNombreDocumento();
             }
-        }).on('filecleared', function (event) { });
+        }).on('filecleared', function (event) {
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo();
+        });
+
+        function validarExtensionArchivo() {
+            var esTipoOtros = $('#ddlTipoDocumento').val() == @((int)EnumProcesoSancionTipoDocumento.Otros);
+            return extensionArchivo("flDocumento", esTipoOtros);
+        }
         $('select[name="sltProcesoSancionTipoNotificacion"]').change(function () {
             switch (parseInt($(this).val())) {
                 case 1:

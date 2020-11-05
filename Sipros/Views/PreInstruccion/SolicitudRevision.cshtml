@@ -77,7 +77,7 @@
                                                 <div class="form-group">
                                                     @Html.Label("flDocumento", "Documento", new { @class = "col-sm-4 control-label" })
                                                     <div class="col-sm-8">
-                                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false" />
+                                                        <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -174,12 +174,24 @@
             else
                 e.preventDefault();
         });
+
         $("#flDocumento").fileinput({
             showUpload: false,
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
-        }).on('fileselect', function (event, numFiles, label) { RedimensionarColumnas(); }).on('filecleared', function (event) { });
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
+        }).on('fileselect', function (event, numFiles, label) {
+            RedimensionarColumnas();
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo();
+        });
+
+        function validarExtensionArchivo() {
+            return extensionArchivo("flDocumento", false);
+        }
     });
 </script>

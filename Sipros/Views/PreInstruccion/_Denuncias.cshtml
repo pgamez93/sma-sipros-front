@@ -112,7 +112,7 @@
                                 <div class="form-group">
                                     @Html.Label("flMemoPublicacion", "Documento", new { @class = "col-sm-4 control-label" })
                                     <div class="col-sm-8">
-                                        <input type="file" id="flMemoPublicacion" name="flMemoPublicacion" class="file" data-show-upload="false" />
+                                        <input type="file" class="file" data-show-upload="false" id="flMemoPublicacion" name="flMemoPublicacion" accept="application/pdf,.zip,.rar" />
                                     </div>
                                 </div>
                             </div>
@@ -225,7 +225,7 @@
             $('[id*=hdnDenunciaId]').val(denuncias);
             if($("#ckSi").is(':checked')){
                 $('#hdnPublicaPF').val($("#ckSi").val());
-                if (validarNumero2() && validarAnno2() && validarMemoPublicacion() && validarTamanoDocumento($('input[name="flMemoPublicacion"]'))){
+                if (validarNumero2() && validarAnno2() && validarMemoPublicacion() && validarExtensionArchivo() && validarTamanoDocumento($('input[name="flMemoPublicacion"]'))){
                     $('#mSeleccionDenuncias').modal('hide');
                     $('#txtFechaDocumento2').appendTo("#frmPublicacionSnifa");
                     $('#txtNumero2').appendTo("#frmPublicacionSnifa");
@@ -238,5 +238,24 @@
             } else
                 $('#frmPublicacionSnifa').submit();
         }
+    }
+
+
+    $('#flMemoPublicacion').fileinput({
+        showUpload: false,
+        maxFileCount: 1,
+        validateInitialCount: true,
+        browseClass: "btn btn-default",
+        allowedFileExtensions: ["pdf", "zip", "rar"],
+        allowedPreviewMimeTypes: ["application/pdf"]
+    }).on('fileselect', function (event, numFiles, label) {
+    }).on('filecleared', function (event) {
+        //$("#TituloDocumento").val("");
+    }).on('filebatchselected', function (event, files) {
+        var result = validarExtensionArchivo();
+    });
+
+    function validarExtensionArchivo() {
+        return extensionArchivo("flMemoPublicacion", false);
     }
 </script>
