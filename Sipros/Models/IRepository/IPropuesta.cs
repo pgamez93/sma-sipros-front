@@ -67,7 +67,7 @@ namespace Sipros.Models.IRepository
         /// <param name="memorandumOrigenId"></param>
         /// <param name="usuarioId"></param>
         /// <returns></returns>
-        Task<int> SumarNumeroMemorandum(int anio, int procesoId, int memorandumOrigenId, int usuarioId);
+        Task<int> SumarNumeroMemorandum(int numeroMemorandum,int anio, int procesoId, int memorandumOrigenId, int usuarioId);
 
         /// <summary>
         /// Funcion que permite enviar la propuesta aprobada al servicio que genera los documentos

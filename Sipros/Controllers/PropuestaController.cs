@@ -3136,7 +3136,7 @@ namespace Sipros.Controllers
                         rPropuesta.Update(propuestaDto);
 
                         var preInstruccion = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
-                        await rPropuesta.SumarNumeroMemorandum(DateTime.Now.Year, preInstruccion, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
+                        await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccion, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
                         await NotificacionRespuestaPropuesta(propuesta.PropuestaId);
                     }
 
