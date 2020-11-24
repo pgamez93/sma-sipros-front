@@ -88,7 +88,7 @@ namespace DataAccessLayer
                                       propuesta = p,
                                       propuestaOrigen = po,
                                       propuestaTipo = pt,
-                                  }).ToList();
+                                  }).ToList().Distinct();
 
                     foreach (var item in result)
                     {
