@@ -71,7 +71,7 @@ namespace Sipros.Models.Repository
             return await SmaHelper.ConsumePostRestService<int>(url, getNumeroMemorandum);
         }
 
-        public async Task<int> SumarNumeroMemorandum(int anio, int procesoId, int memorandumOrigenId, int usuarioId)
+        public async Task<int> SumarNumeroMemorandum(int numeroMemorandum, int anio, int procesoId, int memorandumOrigenId, int usuarioId)
         {
             var url = Functions.ObtenerValorAppSettings("SumarNumeroMemorandum");
 
@@ -81,6 +81,7 @@ namespace Sipros.Models.Repository
                 ProcesoId = procesoId,
                 MemorandumOrigenId = memorandumOrigenId,
                 UsuarioId = usuarioId,
+                Numero = numeroMemorandum
             };
 
             return await SmaHelper.ConsumePostRestService<int>(url, getNumeroMemorandum);
