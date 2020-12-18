@@ -2353,10 +2353,8 @@ namespace Sipros.Controllers
                     EstadoRegistroId = true, // Se asocia el flag de registro activo.
                     UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
                 };
-                var preInstruccionDirectory = SmaHelper.ObtenerDirectorioDocumentoPreInstruccion(preInstruccionId); // Se genera el path donde se guardará el documento.
+                var preInstruccionDirectory = SmaHelper.CrearCarpetaExpedientePreInstruccion(preInstruccionId); // Se genera el path donde se guardará el documento.
                 var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se guardará el archivo temporalmente.
-                if (!Directory.Exists(preInstruccionDirectory)) // Se verifica si existe el directorio.
-                    Directory.CreateDirectory(preInstruccionDirectory); // Se crea el directorio.
                 var pathZip = Path.Combine(pathDocumentoTemp, preInstruccionDocumento.InternalFileName); // Se genera el path temporal del archivo.
                 flDocumento.SaveAs(pathZip); // Se sube el archivo a la ruta declarada con anterioridad.
                 if (!IonicZip.ComprimirArchivo(pathZip, preInstruccionDocumento.InternalFileName, preInstruccionDirectory + @"\")) // Se comprime el archivo y se copia a la carpeta final.

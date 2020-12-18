@@ -3123,6 +3123,8 @@ namespace Sipros.Controllers
                     var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
                     var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
                     var parrafos = ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
+                    var preInstruccionId = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
+                    SmaHelper.CrearCarpetaExpedientePreInstruccion(preInstruccionId);
                     var enviarPropuesta = await rPropuesta.EnviarPropuesta(propuesta, encabezado, parrafos, numeroMemorandum, usuarioId);
 
                     if (enviarPropuesta)
@@ -3132,11 +3134,8 @@ namespace Sipros.Controllers
                         propuestaDto.DetalleResolucion = detalle;
                         propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
                         propuestaDto.Resolucion = true;
-
-                        rPropuesta.Update(propuestaDto);
-
-                        var preInstruccion = propuesta.PropuestaAntecedente.Where(p => p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.PreInstruccion).Select(p => p.AntecedenteId).FirstOrDefault();
-                        await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccion, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
+                        rPropuesta.Update(propuestaDto);                        
+                        await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccionId, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
                         await NotificacionRespuestaPropuesta(propuesta.PropuestaId);
                     }
 

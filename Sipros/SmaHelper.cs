@@ -1033,6 +1033,18 @@ namespace Sipros
                 throw e;
             }
         }
+
+        /// <summary>
+        /// Método que se encarga de crear la carpeta del expediente de pre-instrucción en caso de no existir.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
+        public static String CrearCarpetaExpedientePreInstruccion(int preInstruccionId)
+        {
+            var preInstruccionDirectory = ObtenerDirectorioDocumentoPreInstruccion(preInstruccionId);
+            if (!Directory.Exists(preInstruccionDirectory))
+                Directory.CreateDirectory(preInstruccionDirectory);
+            return preInstruccionDirectory;
+        }
         #endregion
     }
 }
