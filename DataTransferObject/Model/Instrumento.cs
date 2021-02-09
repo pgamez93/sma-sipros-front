@@ -15,7 +15,7 @@ namespace DataTransferObject.Model
         [XmlElement("TipoInstrumento")]
         public string TipoInstrumento { get; set; }
         [XmlElement("IdSea")]
-        public int? IdSea { get; set; }
+        public long? IdSea { get; set; }
         [XmlElement("Numero")]
         public string Numero { get; set; }
         [XmlElement("Año")]
