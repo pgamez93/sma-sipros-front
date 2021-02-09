@@ -699,7 +699,7 @@ namespace DataAccessLayer
                                                      SiglaInstrumento = Xml.GetValorElemento(i, "SiglaInstrumento"),
                                                      TipoInstrumentoId = Convert.ToInt32(Xml.GetValorElemento(i, "TipoInstrumentoId")),
                                                      TipoInstrumento = Xml.GetValorElemento(i, "TipoInstrumento"),
-                                                     IdSea = Functions.GetValorInt(Xml.GetValorElemento(i, "IdSea")),
+                                                     IdSea = Functions.GetValorLong(Xml.GetValorElemento(i, "IdSea")),
                                                      Numero = Xml.GetValorElemento(i, "Numero"),
                                                      Año = Functions.GetValorInt(Xml.GetValorElemento(i, "Año")),
                                                      Nombre = Xml.GetValorElemento(i, "Nombre")

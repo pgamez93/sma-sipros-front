@@ -628,7 +628,7 @@ namespace DataAccessLayer
                         SiglaInstrumento = Xml.GetValorElemento(i, "SiglaInstrumento"), // Se obtiene la sigla del tipo de instrumento.
                         TipoInstrumentoId = Convert.ToInt32(Xml.GetValorElemento(i, "TipoInstrumentoId")), // Se obtiene el identificador del tipo de instrumento.
                         TipoInstrumento = Xml.GetValorElemento(i, "TipoInstrumento"), // Se obtiene el nombre del tipo de instrumento.
-                        IdSea = Functions.GetValorInt(Xml.GetValorElemento(i, "IdSea")), // Se obtiene el identificador del sea.
+                        IdSea = Functions.GetValorLong(Xml.GetValorElemento(i, "IdSea")), // Se obtiene el identificador del sea.
                         Numero = Xml.GetValorElemento(i, "Numero"), // Se obtiene el número del instrumento.
                         Año = Functions.GetValorInt(Xml.GetValorElemento(i, "Año")), // Se obtiene el año del instrumento.
                         Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del instumento.
