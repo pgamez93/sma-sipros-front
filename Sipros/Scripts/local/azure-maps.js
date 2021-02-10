@@ -55,7 +55,8 @@ function inicializarAzureMap(idMapa) {
         view: 'Auto',
         authOptions: {
             authType: 'subscriptionKey',
-            subscriptionKey: 'gZYw2cjvK3k2bR5c6PY2hJS56enkSWZMHRUweoxnLbw',
+            // AppSetting variable set en View/Shared/_Layout
+            subscriptionKey: keyAzureMap,
         }
     });
     return mapa;
@@ -126,7 +127,7 @@ function cargarMapa() {
                             var m = e.target;
                             var p = m.properties;
                             popup.setOptions({
-                                content: `<div style="padding:10px;">${p.title}</div>`,
+                                content: `<div style="padding:12px;">${p.title}</div>`,
                                 position: m.getOptions().position,
                                 pixelOffset: [0, -18]
                             });
@@ -142,6 +143,7 @@ function cargarMapa() {
                 var boundsCoord = setCameraMap(arreglo);
                 map.setCamera({
                     bounds: boundsCoord,
+                    maxZoom: 10,
                     padding: 60
                 });
             }
@@ -216,6 +218,7 @@ function cargarMapaModal(idMapa, data) {
                 var boundsCoord = setCameraMap(arreglo);
                 mapaMod.setCamera({
                     bounds: boundsCoord,
+                    maxZoom: 10,
                     padding: 60
                 });
             }
