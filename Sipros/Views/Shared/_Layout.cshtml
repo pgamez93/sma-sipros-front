@@ -22,12 +22,9 @@
     <script src="~/Scripts/respond.min.js"></script>
     <![endif]-->
 
-    <script id="bing" type='text/javascript' src='http://www.bing.com/api/maps/mapcontrol?key=@WebConfigurationManager.AppSettings["KeyMapAPI"]&callback=cargarMapa' async defer></script>
     <script type="text/javascript">
         var keyAzureMap = '@WebConfigurationManager.AppSettings["KeyMapAPI"]';
     </script>
-
-    
 </head>
 <body>
     <div id="cargandoInformacion" class="modal js-loading-bar" style="z-index: 999999999">
@@ -67,7 +64,6 @@
                             <br />
                             @(TempData["info-usuario"])
                         }
-
                     </div>
                 </div>
             }
@@ -172,6 +168,7 @@
     <script type="text/javascript">
         $(document).ready(function() {
             menuActivo("@SmaSeguridad.ObtenerHtmlIdMenuActual()");
+            cargarMapa();
         });
     </script>
     <!-- Global site tag (gtag.js) - Google Analytics -->
