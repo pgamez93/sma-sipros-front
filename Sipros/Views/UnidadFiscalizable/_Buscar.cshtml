@@ -204,11 +204,13 @@
         $("#tResultadoBusqueda > tbody ").html("");
         $("#conResultado").hide();
         $("#sinResultado").show();
+        // limpiar mapa
+        $("#mapa").html("");
         deleteMarkers();
     }
 
     function buscar() {
-
+        $("#mapa").html("");
         var idU = $("#fUnidadFiscalizableId").val();
         var ufN = $("#fUnidadFiscalizableNombre").val();
         var idS = $("#idSeaUF").val();
@@ -271,32 +273,29 @@
         var contador = 0;
         var lat = ""
         var lon = "";
+        console.log("Data: ", data);
 
+        //map = new Microsoft.Maps.Map(document.getElementById(mapa), {
+        //    center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+        //    showLocateMeButton: false,
+        //    showMapTypeSelector: false,
+        //    enableClickableLogo: false,
 
-        map = new Microsoft.Maps.Map(document.getElementById(mapa), {
-            center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-            showLocateMeButton: false,
-            showMapTypeSelector: false,
-            enableClickableLogo: false,
-
-        });
+        //});
 
         //Create an infobox at the center of the map but don't show it.
-        infobox = new Microsoft.Maps.Infobox(map.getCenter(), {
-            visible: false
-        });
+        //infobox = new Microsoft.Maps.Infobox(map.getCenter(), {
+        //    visible: false
+        //});
 
         //Assign the infobox to a map instance.
-        infobox.setMap(map);
+        //infobox.setMap(map);
 
         if (data != null) {
             $("#mapa").show();
             if (data.length > 0) {
-
-
                 var locs = [];
                 for (var i = 0; i < data.length; i++){
-
 
                     /** PINTA TABLA */
                     var region = (data[i].Region == null ? "" : data[i].Region);
@@ -329,7 +328,7 @@
 
 
                     /** LOS MAPAS XD */
-                    lat = data[i].Latitud;
+                    @*lat = data[i].Latitud;
                     lon = data[i].Longitud;
 
                     if ((lat !== null && lat !== undefined && lat !== "") || (lon !== null && lon != undefined && lon != "")) {
@@ -348,20 +347,25 @@
                         map.entities.push(pin);
 
                         locs.push(new Microsoft.Maps.Location(lat, lon));
-                    }
+                    }*@
 
                 }
-
-                if (locs != undefined && locs.length > 1) {
-                    map.setView({
-                        bounds: Microsoft.Maps.LocationRect.fromLocations(locs)
-                    });
-                } else if(locs.length == 1){
-                    map.setView({
-                        center: locs[0],
-                        zoom : 8
-                    });
+                // Carga mapa y sus pines
+                if (data != null) {
+                    cargarMapaModal('mapa', data);
                 }
+
+                // centraliza el mapa entre los pines cargados
+                //if (locs != undefined && locs.length > 1) {
+                //    map.setView({
+                //        bounds: Microsoft.Maps.LocationRect.fromLocations(locs)
+                //    });
+                //} else if(locs.length == 1){
+                //    map.setView({
+                //        center: locs[0],
+                //        zoom : 8
+                //    });
+                //}
 
                 $("#conResultado").show();
                 $("#sinResultado").hide();

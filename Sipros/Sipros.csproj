@@ -509,6 +509,7 @@
     <Content Include="Images\ico-04.png" />
     <Content Include="Images\ico-05.png" />
     <Content Include="Images\icon-marker-chico.png" />
+    <Content Include="Images\icon-marker-uf.png" />
     <Content Include="Images\icon-marker.png" />
     <Content Include="Images\icono-sma.svg" />
     <Content Include="Images\img1.jpg" />
@@ -536,6 +537,9 @@
     <Content Include="Content\CirclePercentage\circle.less" />
     <Content Include="Content\CirclePercentage\mixins.less" />
     <None Include="Properties\PublishProfiles\SG.pubxml" />
+    <Content Include="Scripts\azure-map\atlas.min.css" />
+    <Content Include="Scripts\azure-map\atlas.min.js" />
+    <Content Include="Scripts\azure-map\azure-maps-animations.min.js" />
     <Content Include="Scripts\bootstrap-daterangepicker\daterangepicker.css" />
     <Content Include="Scripts\bootstrap-daterangepicker\daterangepicker.js" />
     <Content Include="Scripts\bootstrap-daterangepicker\moment.js" />
@@ -1039,6 +1043,7 @@
     <Content Include="Scripts\jquery\jquery-2.2.4.js" />
     <Content Include="Scripts\jquery\jquery-2.2.4.min.js" />
     <Content Include="Scripts\less\less.min.js" />
+    <Content Include="Scripts\local\azure-maps.js" />
     <Content Include="Scripts\local\bing-map.js" />
     <Content Include="Scripts\local\funciones.js" />
     <Content Include="Scripts\local\google-map.js" />
