@@ -28,20 +28,6 @@
     }
 }
 
-<script type="text/javascript">
-    var gmarkers = [];
-    var totalPuntos = 0;
-
-    function validarMarker(lat, lon) {
-        for (var i = 0; i < gmarkers.length; i++) {
-            if (gmarkers[i][1] === lat && gmarkers[i][2] === lon) {
-                return false;
-            }
-        }
-        return true;
-    }
-</script>
-
 <div class="container contenido">
     <div class="row">
         <div class="col-md-12">
@@ -168,19 +154,6 @@
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
                                                     </li>
-
-                                                    <input type="hidden" id="tLat_@item.UnidadFiscalizableId" value="@item.Latitud" />
-                                                    <input type="hidden" id="tLng_@item.UnidadFiscalizableId" value="@item.Longitud" />
-                                                    <input type="hidden" id="tNombre_@item.UnidadFiscalizableId" value="@item.Nombre" />
-                                                    <script type="text/javascript">
-										                if (validarMarker('@item.Latitud', '@item.Longitud')) {
-											                var punto = [];
-											                punto.push('@item.Nombre');
-											                punto.push('@item.Latitud');
-											                punto.push('@item.Longitud');
-											                gmarkers.push(punto);
-										                }
-                                                    </script>
                                                 }
                                             }
                                         </ul>
@@ -249,19 +222,6 @@
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
                                                     </li>
-
-                                                    <input type="hidden" id="tLat_@item.UnidadFiscalizableId" value="@item.Latitud" />
-                                                    <input type="hidden" id="tLng_@item.UnidadFiscalizableId" value="@item.Longitud" />
-                                                    <input type="hidden" id="tNombre_@item.UnidadFiscalizableId" value="@item.Nombre" />
-                                                    <script type="text/javascript">
-										                if (validarMarker('@item.Latitud', '@item.Longitud')) {
-											                var punto = [];
-											                punto.push('@item.Nombre');
-											                punto.push('@item.Latitud');
-											                punto.push('@item.Longitud');
-											                gmarkers.push(punto);
-										                }
-                                                    </script>
                                                 }
                                             }
                                         </ul>
@@ -377,6 +337,18 @@
 
 <script type="text/javascript">
     $(document).ready(function(){
+
+        @if (Model.UnidadesFiscalizables.Any())
+        {
+            foreach (var item in Model.UnidadesFiscalizables)
+            {
+                if (item.Latitud != null && item.Longitud != null)
+                {
+                    @:añadirPuntoMapa('@item.Latitud', '@item.Longitud', '@item.Nombre', null, @item.UnidadFiscalizableId);
+                }
+            }
+        }
+
         $(function () {
             var currentYear = new Date().getFullYear();
             $('#calendar').calendar({
@@ -415,119 +387,12 @@
                 }
             });
             $('#calendar').data('calendar').setLanguage('es');
-        });        
+        });
         getFechasCalendario(@Model.MedidaProvisional.MedidaProvisionalId); //Inicio fechas calendario
     });
 </script>
 
 <script type="text/javascript">
-    var lat;
-    var lon;
-    var soloUnPunto = true;
-    var mapa = "map-simple";
-
-    if ($('#map-simple-desktop').is(":visible")) {
-        mapa = "map-simple-desktop";
-    }
-
-    var map = new google.maps.Map(document.getElementById(mapa), {
-        zoom: 4,
-        center: new google.maps.LatLng(-33.44013046984926, -70.65530508756638),
-        mapTypeId: google.maps.MapTypeId.ROADMAP
-    });
-
-    @if (dibujarMapa)
-    {
-        <text>
-        $(document).ready(function() {
-            mapaInicialSimple();
-            $(window).resize(function() {
-                if (soloUnPunto)
-                {
-                    punto = new google.maps.LatLng(lat, lon);
-                    map.setCenter(punto);
-                }
-            });
-        });
-        </text>
-    }
-
-    function mapaInicialSimple()
-    {
-        var latlngbounds = new google.maps.LatLngBounds();
-        var image = new google.maps.MarkerImage("@Url.Content("~/Images/icon-marker.png")",
-            new google.maps.Size(58, 45),
-            new google.maps.Point(0, 0),
-            new google.maps.Point(15, 45));
-        var infowindow = new google.maps.InfoWindow();
-        var marker, i, punto;
-        if (gmarkers.length > 1) {
-
-            soloUnPunto = false;
-
-            for (i = 0; i < gmarkers.length; i++) {
-
-                if (gmarkers[i][1] !== "" && gmarkers[i][2] !== "") {
-
-                    punto = new google.maps.LatLng(gmarkers[i][1], gmarkers[i][2]);
-
-                    latlngbounds.extend(punto);
-
-                    marker = new google.maps.Marker({
-                        position: punto,
-                        icon: image,
-                        map: map
-                    });
-
-                    google.maps.event.addListener(marker, 'click', (function (marker, i) {
-                        return function () {
-                            infowindow.setContent(gmarkers[i][0]);
-                            infowindow.open(map, marker);
-                        }
-                    })(marker, i));
-                }
-            }
-
-            map.setCenter(latlngbounds.getCenter());
-            map.fitBounds(latlngbounds);
-            map.setZoom(12);
-        } else {
-            var puntoValido = true;
-
-            if (gmarkers[0] != null) {
-                lat = gmarkers[0][1];
-                lon = gmarkers[0][2];
-            }
-
-            if ((lat === "" || lon === "") || (lat === undefined || lon === undefined)) {
-                lat = -33.44013046984926;
-                lon = -70.65530508756638;
-                puntoValido = false;
-            }
-
-            punto = new google.maps.LatLng(lat, lon);
-
-            if (puntoValido) {
-                marker = new google.maps.Marker({
-                    position: punto,
-                    icon: image,
-                    map: map
-                });
-                marker.setMap(map);
-            }
-
-            map.setCenter(punto);
-            map.setZoom(15);
-        }
-    }
-
-    function infoPunto(id, nombre, ruta)
-    {
-        var box = '<div id="content" style="color:#000;"><p><i class="fa fa-building"></i> <b>Unidad Fiscalizable :</b> ' + nombre.toUpperCase() + '</p>';
-        box += '<div id="botones"><a target="_blank" href="' + ruta + '"><i class="fa fa-plus-square"></i> Ver detalle</a></div></p></div></div>';
-        return box;
-    }
-
     function getFechasCalendario(mpId) {
         $.ajax({
             type: 'POST',
