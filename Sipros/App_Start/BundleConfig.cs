@@ -116,7 +116,6 @@ namespace Sipros
                 "~/Scripts/local/funciones.js",
                 "~/Scripts/local/universal.js",
                 "~/Scripts/local/sistema.js",
-                //"~/Scripts/local/bing-map.js",
                 "~/Scripts/local/azure-maps.js"
                 ));
 

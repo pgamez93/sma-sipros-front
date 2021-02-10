@@ -1,5 +1,4 @@
-﻿@using System.Web.Configuration
-@{
+﻿@{
     bool tipo = ViewBag.Tipo;
 }
 
@@ -169,21 +168,12 @@
     </div>
 </div>
 
-
-
-
 <script>
 
     $('document').ready(function () {
         $("#checkTodos").change(function () {
             $("input:checkbox").prop('checked', $(this).prop("checked"));
         });
-
-
-    });
-
-    $(function () {
-       // mostrarResultadoBusqueda("mapa", null);
     });
 
     var markers = [];
@@ -273,23 +263,6 @@
         var contador = 0;
         var lat = ""
         var lon = "";
-        console.log("Data: ", data);
-
-        //map = new Microsoft.Maps.Map(document.getElementById(mapa), {
-        //    center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-        //    showLocateMeButton: false,
-        //    showMapTypeSelector: false,
-        //    enableClickableLogo: false,
-
-        //});
-
-        //Create an infobox at the center of the map but don't show it.
-        //infobox = new Microsoft.Maps.Infobox(map.getCenter(), {
-        //    visible: false
-        //});
-
-        //Assign the infobox to a map instance.
-        //infobox.setMap(map);
 
         if (data != null) {
             $("#mapa").show();
@@ -325,47 +298,11 @@
                     }
                     html += "</td>";
                     html += "</tr>";
-
-
-                    /** LOS MAPAS XD */
-                    @*lat = data[i].Latitud;
-                    lon = data[i].Longitud;
-
-                    if ((lat !== null && lat !== undefined && lat !== "") || (lon !== null && lon != undefined && lon != "")) {
-
-                        var pin = new Microsoft.Maps.Pushpin({ latitude:lat , longitude: lon, altitude: 0, altitudeReference: -1 },
-                        { icon: "@WebConfigurationManager.AppSettings["makerMapDefault"]" });
-
-                        //Store some metadata with the pushpin.
-                        pin.metadata = {
-                            title: "Información",
-                            description: data[i].Nombre
-                        };
-
-                        Microsoft.Maps.Events.addHandler(pin, 'click', pushpinClicked);
-
-                        map.entities.push(pin);
-
-                        locs.push(new Microsoft.Maps.Location(lat, lon));
-                    }*@
-
                 }
                 // Carga mapa y sus pines
                 if (data != null) {
                     cargarMapaModal('mapa', data);
                 }
-
-                // centraliza el mapa entre los pines cargados
-                //if (locs != undefined && locs.length > 1) {
-                //    map.setView({
-                //        bounds: Microsoft.Maps.LocationRect.fromLocations(locs)
-                //    });
-                //} else if(locs.length == 1){
-                //    map.setView({
-                //        center: locs[0],
-                //        zoom : 8
-                //    });
-                //}
 
                 $("#conResultado").show();
                 $("#sinResultado").hide();
