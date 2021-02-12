@@ -65,7 +65,7 @@ function inicializarAzureMap(idMapa) {
 function setCameraMap(markers, boundsCoord) {
     let objCamera = {};
     if (markers.length == 1) {
-        objCamera = { center: markers[0].getOptions().position, zoom: 10 };
+        objCamera = { center: markers[0].getOptions().position, zoom: 15 };
     } else if (markers.length > 1) {
         objCamera = { bounds: boundsCoord, padding: 60 };
     }
