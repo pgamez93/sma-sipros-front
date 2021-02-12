@@ -17,18 +17,14 @@
     @Scripts.Render("~/bundles/local")
     @RenderSection("extra_head", required: false)
 
-    <script id="bing" type='text/javascript' src='http://www.bing.com/api/maps/mapcontrol?key=@WebConfigurationManager.AppSettings["KeyMapAPI"]&callback=cargarMapa' async defer></script>
-    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!--[if lt IE 9]>
     <script src="~/Scripts/html5shiv.min.js"></script>
     <script src="~/Scripts/respond.min.js"></script>
     <![endif]-->
-    <!--script type="text/javascript" src="http://maps.google.com/maps/api/js?key=@WebConfigurationManager.AppSettings["KeyMapAPI"]&libraries=places"></!--script>
-    <script type="text/javascript">
-        var urlIconMaker = '@WebConfigurationManager.AppSettings["makerMapDefault"]';
-    </script-->
 
-    
+    <script type="text/javascript">
+        var keyAzureMap = '@WebConfigurationManager.AppSettings["KeyMapAPI"]';
+    </script>
 </head>
 <body>
     <div id="cargandoInformacion" class="modal js-loading-bar" style="z-index: 999999999">
@@ -68,7 +64,6 @@
                             <br />
                             @(TempData["info-usuario"])
                         }
-
                     </div>
                 </div>
             }
@@ -173,6 +168,7 @@
     <script type="text/javascript">
         $(document).ready(function() {
             menuActivo("@SmaSeguridad.ObtenerHtmlIdMenuActual()");
+            cargarMapa();
         });
     </script>
     <!-- Global site tag (gtag.js) - Google Analytics -->

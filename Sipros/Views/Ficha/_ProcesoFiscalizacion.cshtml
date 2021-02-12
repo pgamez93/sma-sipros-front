@@ -131,7 +131,7 @@
                                                     <th>Funcionarios</th>
                                                     <th>Organismos Públicos<br />Encomendados</th>
                                                     <th>Fecha Ejecución</th>
-                                                    <th>Estaciones</th>
+                                                    @*<th>Estaciones</th>*@
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -148,9 +148,9 @@
                                                         <td>@Html.Raw(item.PersonaHtml)</td>
                                                         <td>@Html.Raw(item.OrganismoPublicoHtml)</td>
                                                         <td>@((item.FechaEjecutado != null) ? Convert.ToDateTime(item.FechaEjecutado).ToShortDateString() : "")</td>
-                                                        <td>
+                                                        @*<td>
                                                             <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
-                                                        </td>
+                                                        </td>*@
                                                     </tr>
                                                 }
                                             </tbody>
@@ -572,43 +572,80 @@
     </div>
 </div>
 
-<script>
-        var marker;
-        var map;
-        var infowindow;
-        var activeInfoWindow;
-        var bounds;
-        searchMarker(bounds);
-        function levantarEstacion(id, tipoBusqueda) {
-            $('#mEstaciones').on('shown.bs.modal', function (e) {
-                setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
-            });
-            mostrarModal("mEstaciones");
-        }
+<script type="text/javascript">
+    $(document).ready(function () {
+        searchMarker();
+    });
 
-        $('#dInformacion').on('shown.bs.collapse', function (e) {
-            searchMarker();
+    function searchMarker() {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
+            data: { id: '@Model.ProcesoFiscalizacionId', tipoBusqueda: 1 },
+            success: function (data) {
+                $.each(data, function (i, item) {
+                    var infowindow;
+                    var image;
+
+                    if (item.EstacionTipoId == null) { //UF
+                        añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
+                        cargarMapa();
+
+                    } else {
+                        añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
+                        cargarMapa();
+                    }
+                });
+            },
+            beforeSend: function () {
+                abrirCargando();
+            },
+            complete: function () {
+                cerrarCargando();
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
         });
+    }
+</script>
+<script>
+    //var marker;
+    //var map;
+    //var infowindow;
+    //var activeInfoWindow;
+    //var bounds;
+        //searchMarker();
+        //function levantarEstacion(id, tipoBusqueda) {
+        //    $('#mEstaciones').on('shown.bs.modal', function (e) {
+        //        setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
+        //    });
+        //    mostrarModal("mEstaciones");
+        //}
 
-        function initMap() {
-            map = new Microsoft.Maps.Map(document.getElementById("mapa"), {
-                center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-                showLocateMeButton: false,
-                showMapTypeSelector: false,
-                enableClickableLogo: false,
-            });
-        }
+        //$('#dInformacion').on('shown.bs.collapse', function (e) {
+        //    searchMarker();
+        //});
 
-        function initMapEstacion(id, tipo) {
-            map = new Microsoft.Maps.Map(document.getElementById("mapaEstacion"), {
-                center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-                showLocateMeButton: false,
-                showMapTypeSelector: false,
-                enableClickableLogo: false,
-            });
-        }
-	
-        function ObtenerCoordenadas( id, tipo) {
+        //function initMap() {
+        //    map = new Microsoft.Maps.Map(document.getElementById("mapa"), {
+        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+        //        showLocateMeButton: false,
+        //        showMapTypeSelector: false,
+        //        enableClickableLogo: false,
+        //    });
+        //}
+
+        //function initMapEstacion(id, tipo) {
+        //    map = new Microsoft.Maps.Map(document.getElementById("mapaEstacion"), {
+        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
+        //        showLocateMeButton: false,
+        //        showMapTypeSelector: false,
+        //        enableClickableLogo: false,
+        //    });
+        //}
+
+        @*function ObtenerCoordenadas( id, tipo) {
             $.ajax({
                 type: "POST",
                 url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
@@ -637,46 +674,16 @@
                     mostrarError(xhr, status, error);
                 }
             });
-        }
-	
-        function searchMarker() {
-            $.ajax({
-                type: "POST",
-                url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
-                data: { id: '@Model.ProcesoFiscalizacionId', tipoBusqueda: 1 },
-                success: function (data) {
-                    $.each(data, function (i, item) {
-                        var infowindow;
-                        var image;
+        }*@
 
-                        if (item.EstacionTipoId == null) { //UF
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
+        
 
-                        } else {
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
-                        }
+        //$('#mapa').on('hidden.bs.collapse', function () {
+        //    initMap();
+        //});
 
-                    });
-                },
-                beforeSend: function () {
-                    abrirCargando();
-                },
-                complete: function () {
-                    cerrarCargando();
-                },
-                error: function (xhr, status, error) {
-                    mostrarError(xhr, status, error);
-                }
-            });
-
-        }
-
-        $('#mapa').on('hidden.bs.collapse', function () {
-            initMap();
-        });
-
-        $('#mapa').on('shown.bs.collapse', function () {
-            initMap();
-        });
+        //$('#mapa').on('shown.bs.collapse', function () {
+        //    initMap();
+        //});
 
 </script>
