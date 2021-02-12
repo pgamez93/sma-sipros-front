@@ -14,7 +14,6 @@ function setearValorDefectoMapa(divMapa) {
 }
 
 function añadirPuntoMapa(latitud, longitud, unidadFiscalizableNombre, iconoMapa, unidadFiscalizableId) {
-    console.log('add punto');
     var puntoMapa = [];
     puntoMapa.push(parseFloat(latitud.replace(/,/, '.')));
     puntoMapa.push(parseFloat(longitud.replace(/,/, '.')));
@@ -74,7 +73,6 @@ function setCameraMap(markers, boundsCoord) {
 }
 
 function cargarMapa() {
-    console.log('cargamap');
     var map, datasource;
     var animation;
     var idMapa = "mapa-georreferencia";
