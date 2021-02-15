@@ -676,7 +676,7 @@ namespace Sipros.Controllers.Universal
 
                 if (!string.IsNullOrEmpty(formulario["idSea"]))
                 {
-                    form.IdSea = (formulario["idSea"]).Split(',').Select(int.Parse).ToList();
+                    form.IdSea = (formulario["idSea"]).Split(',').Select(long.Parse).ToList();
                     form.IdSeaTexto = formulario["idSea"];
                 }
 
@@ -811,10 +811,9 @@ namespace Sipros.Controllers.Universal
 
                 if (!string.IsNullOrEmpty(formulario["idSea"]))
                 {
-                    form.IdSea = (formulario["idSea"]).Split(',').Select(int.Parse).ToList();
+                    form.IdSea = (formulario["idSea"]).Split(',').Select(long.Parse).ToList();
                     form.IdSeaTexto = formulario["idSea"];
                 }
-
 
                 if (!string.IsNullOrEmpty(formulario["NombreProyecto"]))
                 {
@@ -984,7 +983,7 @@ namespace Sipros.Controllers.Universal
 
                 if (!string.IsNullOrEmpty(formulario["idSea"]))
                 {
-                    form.IdSea = (formulario["idSea"]).Split(',').Select(int.Parse).ToList();
+                    form.IdSea = (formulario["idSea"]).Split(',').Select(long.Parse).ToList();
                     form.IdSeaTexto = formulario["idSea"];
                 }
 
