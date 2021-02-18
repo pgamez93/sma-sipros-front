@@ -97,7 +97,7 @@ namespace Sipros.Controllers.Universal
         /// <param name="id">Identificador del Sea.</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult GetRcaByIdSea(int id)
+        public JsonResult GetRcaByIdSea(long id)
         {
             try
             {

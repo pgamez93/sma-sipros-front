@@ -34,8 +34,10 @@ namespace Sipros
                 "~/Scripts/datatable/RowGroup-1.0.0/css/rowGroup.bootstrap.min.css",
                 "~/Scripts/datatable/RowReorder-1.2.0/css/rowReorder.bootstrap.min.css",
                 "~/Scripts/datatable/Scroller-1.4.2/css/scroller.bootstrap.min.css",
-                "~/Scripts/datatable/Select-1.2.2/css/select.bootstrap.min.css"
+                "~/Scripts/datatable/Select-1.2.2/css/select.bootstrap.min.css",
                 //Fin Bootstrap Datatable
+                // Azure Maps css
+                "~/Scripts/azure-map/atlas.min.css"
                 ));
 
             bundles.Add(new StyleBundle("~/Content/color").Include(
@@ -104,15 +106,17 @@ namespace Sipros
                 "~/Scripts/datatable/JSZip-3.1.3/jszip.min.js",
                 "~/Scripts/datatable/pdfmake-0.1.27/build/pdfmake.min.js",
                 "~/Scripts/datatable/pdfmake-0.1.27/build/vfs_fonts.js",
-                "~/Scripts/datatable/Sorting/datetime-moment.js"
+                "~/Scripts/datatable/Sorting/datetime-moment.js",
                 //Fin Bootstrap Datatable
+                "~/Scripts/azure-map/atlas.min.js",
+                "~/Scripts/azure-map/azure-maps-animations.min.js"
                 ));
 
             bundles.Add(new ScriptBundle("~/bundles/local").Include(
                 "~/Scripts/local/funciones.js",
                 "~/Scripts/local/universal.js",
                 "~/Scripts/local/sistema.js",
-                "~/Scripts/local/bing-map.js"
+                "~/Scripts/local/azure-maps.js"
                 ));
 
             BundleTable.EnableOptimizations = true;

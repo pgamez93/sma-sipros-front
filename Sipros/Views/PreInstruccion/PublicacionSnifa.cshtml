@@ -1,12 +1,13 @@
 ﻿@using DataTransferObject.Model;
 @using Logica.Models.Enum;
-@model DatoPreInstruccion
 @using LibreriaBaseSma.Base;
+@using Sipros.Models.Enum;
+@model DatoPreInstruccion
 
 @{
     ViewBag.Title = "Pre-Instrucción #" + Model.PreInstruccion.PreInstruccionId + " - Publicar en SNIFA";
     var contadorDocumento = 1;
-    var denunciasEnCurso = Model.Antecedentes?.Where(a => a.Tipo.Equals("DEN") && a.EstadoId == (int) EnumDenunciaEstado.EnCurso).ToList() ?? new List<Antecedente>();
+    var denunciasEnCurso = Model.Antecedentes?.Where(a => a.Tipo.Equals("DEN") && a.EstadoId == (int) Logica.Models.Enum.EnumDenunciaEstado.EnCurso).ToList() ?? new List<Antecedente>();
     var denunciasId = string.Join(",", denunciasEnCurso.Select(d => d.AntecedenteId).ToList());
 }
 
@@ -101,7 +102,7 @@
                                                 <div class="form-group">
                                                     @Html.Label("flDocumento", "Documento", new {@class = "col-sm-4 control-label"})
                                                     <div class="col-sm-8">
-                                                        <input type="file" id="flDocumento" name="flDocumento" class="file" data-show-upload="false"/>
+                                                        <input type="file" class="file" data-show-upload="false" id="flMemoPublicacion" name="flMemoPublicacion" accept="application/pdf,.zip,.rar" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -202,7 +203,7 @@
     </div>
 </div>
 
-@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { antecedentes = Model.Antecedentes, denunciaEstadoId = (int)EnumDenunciaEstado.EnCurso }); }
+@{ Html.RenderAction("_Denuncias", "PreInstruccion", new { antecedentes = Model.Antecedentes, denunciaEstadoId = (int)Logica.Models.Enum.EnumDenunciaEstado.EnCurso }); }
 
 <script type="text/javascript">
     function publicar() {
@@ -333,8 +334,18 @@
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
+        }).on('fileselect', function (event, numFiles, label) {
+        }).on('filecleared', function (event) {
+            //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo();
         });
+
+        function validarExtensionArchivo() {
+            return extensionArchivo("flMemoPublicacion", false);
+        }
 
         $("#ckSi").click(function(){
             $('#divMemoPublicacion').show();

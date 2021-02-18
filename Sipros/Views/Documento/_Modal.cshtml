@@ -96,7 +96,7 @@
                                         <div id="divDocumento">
                                             <label class="col-sm-2 control-label" for="ArchivoDocumento">Archivo</label>
                                             <div class="col-sm-10">
-                                                <input id="ArchivoDocumento" name="ArchivoDocumento" type="file" data-show-upload="false" class="file">
+                                                <input type="file" class="file" data-show-upload="false" id="ArchivoDocumento" name="ArchivoDocumento" accept="application/pdf,.zip,.rar" />
                                             </div>
                                         </div>
                                     </div>
@@ -126,21 +126,27 @@
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'video', 'audio', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function (event, numFiles, label) {
-
             if ($("#TituloDocumento").val() === "") {
                 var fileName = label.substring(0, label.lastIndexOf('.')).replace(/_/g, " ").trim();
                 $("#TituloDocumento").val(fileName);
             }
-
         }).on('filecleared', function (event) {
             //$("#TituloDocumento").val("");
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo();
         });
+
+        function validarExtensionArchivo() {
+            return extensionArchivo("ArchivoDocumento", false);
+        }
+
 
         $("#formGuardarDocumento").on("submit", function (e) {
             e.preventDefault();
-
+            validarExtensionArchivo();
             var formData = new FormData(document.getElementById("formGuardarDocumento"));
 
             var docViewForm = $("#docViewForm").val();
