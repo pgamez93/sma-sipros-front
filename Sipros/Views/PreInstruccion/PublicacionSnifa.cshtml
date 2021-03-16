@@ -102,7 +102,7 @@
                                                 <div class="form-group">
                                                     @Html.Label("flDocumento", "Documento", new {@class = "col-sm-4 control-label"})
                                                     <div class="col-sm-8">
-                                                        <input type="file" class="file" data-show-upload="false" id="flMemoPublicacion" name="flMemoPublicacion" accept="application/pdf,.zip,.rar" />
+                                                        <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -286,6 +286,7 @@
 
         }
         $('#txtDetalle').blur(validarDetalle);
+        
         $('#btnEnviar').click(function () {
             if (validarTipoArchivo() && validarNumero() && validarAnno() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')) && validarDetalle()) {
                 if ($('#tblDocumento').length) {
@@ -306,13 +307,16 @@
             maxFileCount: 1,
             validateInitialCount: true,
             browseClass: "btn btn-default",
-            allowedFileTypes: ['image', 'text', 'audio', 'object']
+            allowedFileExtensions: ["pdf", "zip", "rar"],
+            allowedPreviewMimeTypes: ["application/pdf"]
         }).on('fileselect', function(event, numFiles, label) {
             RedimensionarColumnas();
             $('#txtDetalle').prop('rows', '18');
         }).on('filecleared', function(event) {
             $('#txtDetalle').prop('rows', '6');
             RedimensionarColumnas();
+        }).on('filebatchselected', function (event, files) {
+            var result = validarExtensionArchivo();
         });
 
         $('#frmPublicacionSnifa').submit(function () {
@@ -328,23 +332,9 @@
             maxDate: Date.now(),
             locale: 'es'
         });
-
-        $('#flMemoPublicacion').fileinput({
-            showUpload: false,
-            maxFileCount: 1,
-            validateInitialCount: true,
-            browseClass: "btn btn-default",
-            allowedFileExtensions: ["pdf", "zip", "rar"],
-            allowedPreviewMimeTypes: ["application/pdf"]
-        }).on('fileselect', function (event, numFiles, label) {
-        }).on('filecleared', function (event) {
-            //$("#TituloDocumento").val("");
-        }).on('filebatchselected', function (event, files) {
-            var result = validarExtensionArchivo();
-        });
-
+        
         function validarExtensionArchivo() {
-            return extensionArchivo("flMemoPublicacion", false);
+            return extensionArchivo("flDocumento", false);
         }
 
         $("#ckSi").click(function(){
