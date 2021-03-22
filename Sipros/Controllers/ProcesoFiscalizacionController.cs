@@ -9,6 +9,7 @@ using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Sipros.Controllers
 {
@@ -132,18 +133,14 @@ namespace Sipros.Controllers
         /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalización.</param>
         /// <returns></returns>
         [HttpPost, AccesoSma]
-        public JsonResult Publicar(int procesoFiscalizacionId)
+        public async Task<JsonResult> Publicar(int procesoFiscalizacionId)
         {
             try
             {
-                ISisfa sisfaRepository = new RSisfa(); // Se crea una instancia al repositorio del servicio Sisfa.
-                var proceso = sisfaRepository.PublicarProcesoFiscalizacion(procesoFiscalizacionId, SmaSeguridad.UserId); // Se publica el proceso de fiscalización.
-                if (!proceso.Respuesta) // Ocurrió un error.
-                {
-                    TempData["Error"] = proceso.Mensaje; // Se asocia el mensaje de error del servicio.
-                    throw new Exception(proceso.Mensaje); // Se levanta la excepción.
-                }
-                return Json(new { Success = "True" }, JsonRequestBehavior.AllowGet); // Se envía el acuso recibo de la acción.
+                var listadoProcesoFiscalizacionId = new List<int>() { procesoFiscalizacionId };
+                await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
+
+                return Json(new { Success = "True" }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

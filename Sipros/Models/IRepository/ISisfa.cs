@@ -31,13 +31,5 @@ namespace Sipros.Models.IRepository
         /// <param name="fileBytes">Arreglo de bytes que contiene el archivo.</param>
         /// <returns></returns>
         RespuestaProceso DevolucionSancion(int procesoFiscalizacionId, int antecedenteProcesoFiscalizacionId, int preInstruccionDevolucionId, int tipoDevolucionId, int devolucionMotivoId, string descripcion, int usuarioId, Documento documento, byte[] fileBytes);
-
-        /// <summary>
-        /// Función que se encarga de publicar un proceso de fiscalización a SNIFA al publicar un proceso sancionatorio.
-        /// </summary>
-        /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalización.</param>
-        /// <param name="usuarioId">Identificador del usuario.</param>
-        /// <returns></returns>
-        RespuestaProceso PublicarProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId);
     }
 }
