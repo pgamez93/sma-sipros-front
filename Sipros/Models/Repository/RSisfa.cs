@@ -38,20 +38,6 @@ namespace Sipros.Models.Repository
                 throw;
             }
         }
-
-        public RespuestaProceso PublicarProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
-        {
-            try
-            {
-                using (var ws = new SisfaClient("EndPointTcpSisfa"))
-                    return ws.PublicarProcesoFiscalizacion(procesoFiscalizacionId, usuarioId);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
         #endregion
     }
 }
