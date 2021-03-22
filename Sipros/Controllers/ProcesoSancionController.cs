@@ -3034,8 +3034,6 @@ namespace Sipros.Controllers
         {
             try
             {
-                ISisfa sisfaRepository = new RSisfa();
-
                 if (resumenProcesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
                 {
                     var listadoProcesoFiscalizacionId = resumenProcesoSancion.Antecedentes
