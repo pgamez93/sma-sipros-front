@@ -398,7 +398,7 @@ namespace Sipros.Controllers
         /// <param name="hdnProcesoSancion">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Publicar(int hdnProcesoSancion)
+        public async Task<ActionResult> Publicar(int hdnProcesoSancion)
         {
             try
             {
@@ -413,7 +413,7 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 var resumenProcesoSancion = procesoSancionRepository.Resumen(hdnProcesoSancion); // Se obtiene un resumen del proceso sancionatorio.
-                PublicarProcesoFiscalizacion(resumenProcesoSancion); // Se publican en SNIFA los procesos de fiscalización asociados al proceso sancionatorio.
+                await PublicarProcesoFiscalizacion(resumenProcesoSancion); // Se publican en SNIFA los procesos de fiscalización asociados al proceso sancionatorio.
                 PublicarProcesoSancion(resumenProcesoSancion.ProcesoSancion); // Se publica en SNIFA el proceso sancionatorio.
                 PublicarDocumentoProcesoSancion(resumenProcesoSancion.ProcesoSancion); // Se publican los documentos a SNIFA.
                 if (!resumenProcesoSancion.ProcesoSancion.ProcesoPublico) // Proceso sancionatorio no publicado en SNIFA.
@@ -3030,22 +3030,20 @@ namespace Sipros.Controllers
         /// Método que se encarga de publicar en SNIFA los procesos de fiscalización asociados a un procedimiento sancionatorio determinado.
         /// </summary>
         /// <param name="resumenProcesoSancion">Objeto DatoProcesoSancion.</param>
-        private void PublicarProcesoFiscalizacion(DatoProcesoSancion resumenProcesoSancion)
+        private async Task PublicarProcesoFiscalizacion(DatoProcesoSancion resumenProcesoSancion)
         {
             try
             {
-                ISisfa sisfaRepository = new RSisfa(); // Se crea una instancia al repositorio del servicio Sisfa.
-                if (resumenProcesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen procesos de fiscalización asociados al sancionatorio.
-                    foreach (var procesoFiscalizacion in resumenProcesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado.
-                        if (!procesoFiscalizacion.ProcesoPublico) // No está publicado.
-                        {
-                            var proceso = sisfaRepository.PublicarProcesoFiscalizacion(procesoFiscalizacion.AntecedenteId, SmaSeguridad.UserId); // Se publica el proceso de fiscalización.
-                            if (!proceso.Respuesta) // Ocurrió un error.
-                            {
-                                TempData["Error"] = proceso.Mensaje; // Se asocia el mensaje de error del servicio.
-                                throw new Exception(proceso.Mensaje); // Se levanta la excepción.
-                            }
-                        }
+                ISisfa sisfaRepository = new RSisfa();
+
+                if (resumenProcesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                {
+                    var listadoProcesoFiscalizacionId = resumenProcesoSancion.Antecedentes
+                        .Where(a => a.Tipo.Equals("DFZ") && !a.ProcesoPublico)
+                        .Select(a => a.AntecedenteId).ToList();
+
+                    await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
+                }
             }
             catch (Exception)
             {
