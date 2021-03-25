@@ -22,7 +22,7 @@ namespace Sipros.Controllers
 
         #region ActionResult
      
-        public ActionResult ProcesoFiscalizacion()
+        public ActionResult Index()
         {
             try
             {
