@@ -234,6 +234,7 @@
     <Compile Include="Controllers\DenunciaController.cs" />
     <Compile Include="Controllers\General\DocumentoController.cs" />
     <Compile Include="Controllers\ReporteSeguimientoController.cs" />
+    <Compile Include="Controllers\RuidosController.cs" />
     <Compile Include="Controllers\Universal\FichaController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\Universal\InstrumentoController.cs" />
@@ -1183,6 +1184,7 @@
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
     <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
     <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\Ruidos\ProcesosFiscalizacion.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

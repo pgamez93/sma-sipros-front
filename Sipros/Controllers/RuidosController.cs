@@ -25,12 +25,8 @@ namespace Sipros.Controllers
         public ActionResult ProcesosFiscalizacion()
         {
             try
-            {
-               // var procesosFiscalizacionRuidos =  // se llama al ws que retorna los procesos de fiscalizacion derivados asociados la norma ds38
-                var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
-                ViewBag.ddlInstructor = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
-                ViewBag.ddlSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores suplentes.
-                ViewBag.ddlTecnico = new SelectList(SmaHelper.ObtenerTecnicos(), "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores que son técnicos.
+            {              
+              
                 return View();
             }
             catch (Exception ex)

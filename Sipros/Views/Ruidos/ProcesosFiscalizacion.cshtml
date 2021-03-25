@@ -39,8 +39,10 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
-                                    <div class="col-md-8">
-                                        @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
+                                    <div class="col-md-8">                                   
+                                        <select name="ddlInstructor" id="ddlInstructor" class="selectpicker justified-selection" data-width="100%" data-size="10">
+                                            <option value="">-</option>                                           
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -48,15 +50,19 @@
                                 <div class="form-group">
                                     @Html.Label("ddlSuplente", "Suplente", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
-                                        @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
+                                        <select name="ddlSuplente" id="ddlSuplente" class="selectpicker justified-selection" data-width="100%" data-size="10">
+                                            <option value="">-</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
+                                        @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
-                                        @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
+                                        <select name="ddlTecnico" id="ddlTecnico" class="selectpicker justified-selection" data-width="100%" data-size="10">
+                                            <option value="">-</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -85,11 +91,11 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <ul class="nav nav-tabs responsive">
-                                        <li class="active"><a data-toggle="tab" href="#rca">Procesos Fiscalización Derivados</a></li>                                     
+                                        <li class="active"><a data-toggle="tab" href="#rca">Procesos de Fiscalización</a></li>                                     
                                     </ul>
                                     <div class="tab-content responsive">
                                         <div id="rca" class="tab-pane fade in active">
-                                           <!--Model.Any()--> @if (true)
+                                            @if (true)//  Model.Any
                                             {
                                                 <div class="top-buffer">
                                                     <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -166,4 +172,5 @@
             }
         });
     });
+
 </script>
