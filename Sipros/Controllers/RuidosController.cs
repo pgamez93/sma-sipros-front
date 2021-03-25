@@ -25,8 +25,11 @@ namespace Sipros.Controllers
         public ActionResult ProcesoFiscalizacion()
         {
             try
-            {              
-              
+            {
+                var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
+                ViewBag.ddlInstructor = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
+                ViewBag.ddlSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores suplentes.
+                ViewBag.ddlTecnico = new SelectList(SmaHelper.ObtenerTecnicos(), "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores que son técnicos.
                 return View();
             }
             catch (Exception ex)

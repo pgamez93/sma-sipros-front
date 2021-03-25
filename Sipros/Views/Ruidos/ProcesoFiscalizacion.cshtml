@@ -40,9 +40,7 @@
                                 <div class="form-group">
                                     @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">                                   
-                                        <select name="ddlInstructor" id="ddlInstructor" class="selectpicker justified-selection" data-width="100%" data-size="10">
-                                            <option value="">-</option>                                           
-                                        </select>
+                                        @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
                                     </div>
                                 </div>
                             </div>
@@ -50,9 +48,7 @@
                                 <div class="form-group">
                                     @Html.Label("ddlSuplente", "Suplente", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
-                                        <select name="ddlSuplente" id="ddlSuplente" class="selectpicker justified-selection" data-width="100%" data-size="10">
-                                            <option value="">-</option>
-                                        </select>
+                                        @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
                                     </div>
                                 </div>
                             </div>
@@ -60,9 +56,7 @@
                                 <div class="form-group">
                                         @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
-                                        <select name="ddlTecnico" id="ddlTecnico" class="selectpicker justified-selection" data-width="100%" data-size="10">
-                                            <option value="">-</option>
-                                        </select>
+                                        @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
                                     </div>
                                 </div>
                             </div>
