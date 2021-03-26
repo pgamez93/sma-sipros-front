@@ -95,7 +95,17 @@
                                                             <td>@i</td>
                                                             <td>@item.Expediente</td>
                                                             <td>@item.FechaDerivacion.ToShortDateString()</td>
-                                                            <td>[Titular]</td>
+                                                            <td>
+                                                                @if (item.Titulares?.Any(t=>t.NombreRazonSocial != null) ?? false)
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var titular in item.Titulares)
+                                                                        {
+                                                                            <li><i class="fa fa-user"></i> @titular.NombreRazonSocial</li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                            </td>
                                                             <td>@item.UnidadFiscalizableNombre</td>
                                                             <td>@item.RegionNombre</td>
                                                             <td>@item.ComunaNombre</td>

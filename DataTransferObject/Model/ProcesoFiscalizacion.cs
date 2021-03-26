@@ -34,9 +34,16 @@ namespace DataTransferObject.Model
         public string UnidadFiscalizableNombre { get; set; }
         public int? RegionId { get; set; }
         public string RegionNombre { get; set; }
-        public List<Persona> Titulares { get; set; }
+        public List<Titular> Titulares { get; set; }
         public DateTime FechaDerivacion { get; set; }
         public int? ComunaId { get; set; }
         public string ComunaNombre { get; set; }
+    }
+
+    public class Titular
+    {
+        public int PersonaId { get; set; }
+        public string RutOriginal { get; set; }
+        public string NombreRazonSocial { get; set; }
     }
 }
