@@ -1,4 +1,6 @@
 ﻿using LibreriaBaseSma.SisfaService;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Sipros.Models.IRepository
 {
@@ -31,5 +33,12 @@ namespace Sipros.Models.IRepository
         /// <param name="fileBytes">Arreglo de bytes que contiene el archivo.</param>
         /// <returns></returns>
         RespuestaProceso DevolucionSancion(int procesoFiscalizacionId, int antecedenteProcesoFiscalizacionId, int preInstruccionDevolucionId, int tipoDevolucionId, int devolucionMotivoId, string descripcion, int usuarioId, Documento documento, byte[] fileBytes);
+
+        /// <summary>
+        /// Función que retorna los procesos de fiscalizacion derivados a sancion filtrados por el identificador instrumento sma
+        /// </summary>
+        /// <param name="instrumentoSmaId">Identificador del Instrumento Sma</param>
+        /// <returns></returns>
+        Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesosFiscalizacionDerivadosPorIntrumento(int instrumentoSmaId);
     }
 }

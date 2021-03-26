@@ -25,4 +25,18 @@ namespace DataTransferObject.Model
         public int ExpedienteFiscalizacionId { get; set; }
         public string Expediente { get; set; }
     }
+
+    public class ProcesoFiscalizacionDerivado
+    {
+        public int ProcesoFiscalizacionId { get; set; }
+        public string Expediente { get; set; }
+        public int UnidadFiscalizableId { get; set; }
+        public string UnidadFiscalizableNombre { get; set; }
+        public int? RegionId { get; set; }
+        public string RegionNombre { get; set; }
+        public List<Persona> Titulares { get; set; }
+        public DateTime FechaDerivacion { get; set; }
+        public int? ComunaId { get; set; }
+        public string ComunaNombre { get; set; }
+    }
 }
