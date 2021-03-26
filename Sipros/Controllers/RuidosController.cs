@@ -1,15 +1,12 @@
 ﻿using System;
-using System.Web;
-using System.Linq;
 using System.Web.Mvc;
 using AutenticacionSma;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
-using LibreriaBaseSma.Servicios;
-using System.Collections.Generic;
 using System.Threading.Tasks;
+using Sipros.Models.Constante;
 
 namespace Sipros.Controllers
 {
@@ -19,18 +16,23 @@ namespace Sipros.Controllers
     [AccesoSma]
     public class RuidosController : Controller
     {
-
         #region ActionResult
-     
-        public ActionResult Index()
+
+        public async Task<ActionResult> Index()
         {
             try
             {
+                ISisfa rSisfa = new RSisfa();
+                int instrumentoSmaId = InstrumentoSmaId.NormaEmisiónRuidos;
+
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
                 ViewBag.ddlInstructor = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
                 ViewBag.ddlSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores suplentes.
                 ViewBag.ddlTecnico = new SelectList(SmaHelper.ObtenerTecnicos(), "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores que son técnicos.
-                return View();
+
+                var ProcesoFiscalizacionDerivadoList = await rSisfa.GetProcesosFiscalizacionDerivadosPorIntrumento(instrumentoSmaId);
+
+                return View(ProcesoFiscalizacionDerivadoList);
             }
             catch (Exception ex)
             {
@@ -39,8 +41,5 @@ namespace Sipros.Controllers
             }
         }
         #endregion
-
-      
-        
     }
 }
