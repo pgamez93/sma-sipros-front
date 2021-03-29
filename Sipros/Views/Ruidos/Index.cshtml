@@ -1,7 +1,8 @@
 ﻿@using DataTransferObject.Model;
-@model List<ProcesoFiscalizacionDerivado>
+@model List<ProcesoFiscalizacionRuido>
 @{
     ViewBag.Title = "Propuestas de creación de Pre-Instrucción";
+
     int contadorProcesos = 1;
 }
 
@@ -70,7 +71,6 @@
                                 <div class="col-md-12">
                                     @if (Model.Any())
                                     {
-                                        int i = 1;
                                         <div class="top-buffer">
                                             <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                 <thead>
@@ -92,7 +92,7 @@
                                                     @foreach (var item in Model)
                                                     {
                                                         <tr>
-                                                            <td>@i</td>
+                                                            <td>@contadorProcesos</td>
                                                             <td>@item.Expediente</td>
                                                             <td>@item.FechaDerivacion.ToShortDateString()</td>
                                                             <td>
@@ -109,13 +109,13 @@
                                                             <td>@item.UnidadFiscalizableNombre</td>
                                                             <td>@item.RegionNombre</td>
                                                             <td>@item.ComunaNombre</td>
-                                                            <td>[Superación Máxima]</td>
+                                                            <td>@(item.InformeResultado?.MaximaSuperacion.ToString() ?? string.Empty)</td>
                                                             <td>[PreInstrucción en Curso]</td>
                                                             <td>[Sancionatorio en Curso]</td>
                                                             <td><a href='#'><i class='fa fa-plus-square'></i> Crear pre-instrucción</a></td>
                                                         </tr>
 
-                                                        i++;
+                                                        contadorProcesos++;
                                                     }
                                                 </tbody>
                                             </table>
