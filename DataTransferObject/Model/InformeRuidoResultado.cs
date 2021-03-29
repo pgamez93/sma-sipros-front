@@ -13,5 +13,7 @@
         public bool? SuperacionNorma { get; set; }
 
         public int? MaximaSuperacion { get; set; }
+
+        public int? ProcesoFiscalizacionId { get; set; }
     }
 }
