@@ -23,7 +23,7 @@ namespace Sipros.Controllers
             try
             {
                 ISisfa rSisfa = new RSisfa();
-                int instrumentoSmaId = InstrumentoSmaId.NormaEmisiónRuidos;
+                int instrumentoSmaId = InstrumentoSmaId.NormaEmisionRuidos;
 
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
                 ViewBag.ddlInstructor = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
