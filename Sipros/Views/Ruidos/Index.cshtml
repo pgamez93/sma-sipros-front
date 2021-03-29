@@ -1,4 +1,6 @@
-﻿@{
+﻿@using DataTransferObject.Model;
+@model List<ProcesoFiscalizacionDerivado>
+@{
     ViewBag.Title = "Propuestas de creación de Pre-Instrucción";
     int contadorProcesos = 1;
 }
@@ -66,8 +68,9 @@
                             @Html.Hidden("hdnTecnico")                          
                             <div class="row">
                                 <div class="col-md-12">
-                                    @if (true)//  Model.Any
+                                    @if (Model.Any())
                                     {
+                                        int i = 1;
                                         <div class="top-buffer">
                                             <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                 <thead>
@@ -75,7 +78,7 @@
                                                         <th>#</th>
                                                         <th class="col-xs-2">Expediente</th>
                                                         <th class="col-xs-2">Fecha Derivación</th>
-                                                        <th class="col-xs-3">Titular</th>
+                                                        <th class="col-xs-3">Titular/es</th>
                                                         <th class="col-xs-3">Unidad Fiscalizable</th>
                                                         <th class="col-xs-1">Región</th>
                                                         <th class="col-xs-1">Comuna</th>
@@ -85,7 +88,36 @@
                                                         <th class="col-xs-1">Acciones</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody></tbody>
+                                                <tbody>
+                                                    @foreach (var item in Model)
+                                                    {
+                                                        <tr>
+                                                            <td>@i</td>
+                                                            <td>@item.Expediente</td>
+                                                            <td>@item.FechaDerivacion.ToShortDateString()</td>
+                                                            <td>
+                                                                @if (item.Titulares?.Any(t=>t.NombreRazonSocial != null) ?? false)
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var titular in item.Titulares)
+                                                                        {
+                                                                            <li><i class="fa fa-user"></i> @titular.NombreRazonSocial</li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                            </td>
+                                                            <td>@item.UnidadFiscalizableNombre</td>
+                                                            <td>@item.RegionNombre</td>
+                                                            <td>@item.ComunaNombre</td>
+                                                            <td>[Superación Máxima]</td>
+                                                            <td>[PreInstrucción en Curso]</td>
+                                                            <td>[Sancionatorio en Curso]</td>
+                                                            <td><a href='#'><i class='fa fa-plus-square'></i> Crear pre-instrucción</a></td>
+                                                        </tr>
+
+                                                        i++;
+                                                    }
+                                                </tbody>
                                             </table>
                                         </div>
                                     }

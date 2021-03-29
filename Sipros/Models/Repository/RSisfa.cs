@@ -2,6 +2,8 @@
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using LibreriaBaseSma.SisfaService;
+using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace Sipros.Models.Repository
 {
@@ -37,6 +39,12 @@ namespace Sipros.Models.Repository
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
             }
+        }
+
+        public async Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesosFiscalizacionDerivadosPorIntrumento(int instrumentoSmaId)
+        {
+            var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionDerivadosByInstrumento").Replace("{instrumentoSmaId}", instrumentoSmaId.ToString());
+            return await SmaHelper.ConsumeGetRestService<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>>(url);
         }
         #endregion
     }
