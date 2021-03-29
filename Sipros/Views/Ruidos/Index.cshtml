@@ -110,8 +110,8 @@
                                                             <td>@item.RegionNombre</td>
                                                             <td>@item.ComunaNombre</td>
                                                             <td>@(item.InformeResultado?.MaximaSuperacion.ToString() ?? string.Empty)</td>
-                                                            <td>[PreInstrucción en Curso]</td>
-                                                            <td>[Sancionatorio en Curso]</td>
+                                                            <td>@(item.PreInstruccionEnCurso ? "Si" : "No")</td>
+                                                            <td>@(item.SancionatorioEnCurso ? "Si" : "No")</td>
                                                             <td><a href='#'><i class='fa fa-plus-square'></i> Crear pre-instrucción</a></td>
                                                         </tr>
 
