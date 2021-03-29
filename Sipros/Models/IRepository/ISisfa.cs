@@ -39,6 +39,6 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="instrumentoSmaId">Identificador del Instrumento Sma</param>
         /// <returns></returns>
-        Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesosFiscalizacionDerivadosPorIntrumento(int instrumentoSmaId);
+        Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesoFiscalizacionDerivadoPorIntrumento(int instrumentoSmaId);
     }
 }
