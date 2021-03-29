@@ -38,14 +38,11 @@ namespace Sipros.Controllers
                 ViewBag.ddlTecnico = new SelectList(listadoTecnicos, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores que son técnicos.
 
                 var procesoFiscalizacionDerivadoList = await rSisfa.GetProcesoFiscalizacionDerivadoPorIntrumento(instrumentoSmaId);
-                //var informeResultadoRuidoList = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionDerivadoList.Select(pd=>pd.ProcesoFiscalizacionId).ToList());
+                var informeResultadoRuidoList = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionDerivadoList.Select(pd=>pd.ProcesoFiscalizacionId).ToList());
 
                 var procesoFiscalizacionRuidoList = new List<ProcesoFiscalizacionRuido>();
                 foreach (var item in procesoFiscalizacionDerivadoList)
                 {
-                    var informeResultadoRuidosList = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(new List<int>() { item.ProcesoFiscalizacionId });
-                    var informeResultado = informeResultadoRuidosList.FirstOrDefault();
-
                     ProcesoFiscalizacionRuido procesoFiscalizacionRuido = new ProcesoFiscalizacionRuido();
                     procesoFiscalizacionRuido.ProcesoFiscalizacionId = item.ProcesoFiscalizacionId;
                     procesoFiscalizacionRuido.Expediente = item.Expediente;
@@ -58,8 +55,7 @@ namespace Sipros.Controllers
                     procesoFiscalizacionRuido.ComunaId = item.ComunaId;
                     procesoFiscalizacionRuido.ComunaNombre = item.ComunaNombre;
 
-                    //procesoFiscalizacionRuido.InformeResultado = informeResultadoRuidosList.FirstOrDefault(ir => ir.ProcesoFiscalizacionId == item.ProcesoFiscalizacionId)
-                    procesoFiscalizacionRuido.InformeResultado = informeResultado;
+                    procesoFiscalizacionRuido.InformeResultado = informeResultadoRuidoList.FirstOrDefault(ir => ir.ProcesoFiscalizacionId == item.ProcesoFiscalizacionId) ?? new InformeResultadoRuido();
 
                     procesoFiscalizacionRuido.PreInstruccionEnCurso = false;
                     procesoFiscalizacionRuido.SancionatorioEnCurso = false;
