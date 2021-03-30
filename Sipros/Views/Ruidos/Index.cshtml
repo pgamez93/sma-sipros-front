@@ -1,7 +1,7 @@
 ﻿@using DataTransferObject.Model;
 @model List<ProcesoFiscalizacionRuido>
 @{
-    ViewBag.Title = "Propuestas de creación de Pre-Instrucción";
+    ViewBag.Title = "Propuestas de creación de Pre-Instrucción de Ruidos";
 
     int contadorProcesos = 1;
 }
@@ -105,11 +105,16 @@
                                                                         }
                                                                     </ul>
                                                                 }
+                                                                else
+                                                                {
+                                                                    <span>Sin información</span>
+                                                                }
                                                             </td>
                                                             <td>@item.UnidadFiscalizableNombre</td>
                                                             <td>@item.RegionNombre</td>
                                                             <td>@item.ComunaNombre</td>
-                                                            <td>@(item.InformeResultado?.MaximaSuperacion.ToString() ?? "Sin información")</td>
+                                                            <td>@((item.InformeResultado?.MaximaSuperacion.ToString() ?? "Sin información"))
+                                                            </td>
                                                             <td>@(item.PreInstruccionEnCurso ? "Si" : "")</td>
                                                             <td>@(item.SancionatorioEnCurso ? "Si" : "")</td>
                                                             <td>

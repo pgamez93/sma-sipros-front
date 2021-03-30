@@ -55,7 +55,7 @@ namespace Sipros.Controllers
                     procesoFiscalizacionRuido.ComunaId = item.ComunaId;
                     procesoFiscalizacionRuido.ComunaNombre = item.ComunaNombre;
 
-                    procesoFiscalizacionRuido.InformeResultado = informeResultadoRuidoList.FirstOrDefault(ir => ir.ProcesoFiscalizacionId == item.ProcesoFiscalizacionId) ?? new InformeResultadoRuido();
+                    procesoFiscalizacionRuido.InformeResultado = informeResultadoRuidoList.FirstOrDefault(ir => ir.ProcesoFiscalizacionId == item.ProcesoFiscalizacionId);
 
                     procesoFiscalizacionRuido.PreInstruccionEnCurso = false;
                     procesoFiscalizacionRuido.SancionatorioEnCurso = false;
