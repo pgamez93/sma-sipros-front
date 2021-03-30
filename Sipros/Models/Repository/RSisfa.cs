@@ -41,9 +41,9 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public async Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesosFiscalizacionDerivadosPorIntrumento(int instrumentoSmaId)
+        public async Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesoFiscalizacionDerivadoPorIntrumento(int instrumentoSmaId)
         {
-            var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionDerivadosByInstrumento").Replace("{instrumentoSmaId}", instrumentoSmaId.ToString());
+            var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionDerivadoPorIntrumento").Replace("{instrumentoSmaId}", instrumentoSmaId.ToString());
             return await SmaHelper.ConsumeGetRestService<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>>(url);
         }
         #endregion
