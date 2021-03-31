@@ -82,7 +82,7 @@
                                                         <th class="col-xs-3">Unidad Fiscalizable</th>
                                                         <th class="col-xs-1">Región</th>
                                                         <th class="col-xs-1">Comuna</th>
-                                                        <th class="col-xs-1">Superación Máxima</th>
+                                                        <th class="col-xs-1">Superación Máxima dB</th>
                                                         <th class="col-xs-1">PreInstrucción en Curso</th>
                                                         <th class="col-xs-1">Sancionatorio en Curso</th>
                                                         <th class="col-xs-1">Acciones</th>
@@ -122,7 +122,7 @@
                                                             <td>
                                                             @if ((item.InformeResultado?.MaximaSuperacion ?? 0) >= 5)
                                                             {
-                                                                <a href='#'><i class='fa fa-plus-square'></i> Crear pre-instrucción</a>
+                                                                <a href="#"><i class="fa fa-gavel"></i> Formular Cargos</a>
                                                             }
                                                             </td>
                                                         </tr>
