@@ -377,6 +377,7 @@
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccion.cs" />
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\IRepository\IRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\IRepository\IRuidos.cs" />
     <Compile Include="Models\IRepository\ISisfa.cs" />
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
@@ -464,6 +465,7 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccion.cs" />
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\Repository\RRuidos.cs" />
     <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\DenunciaService.cs" />
     <Compile Include="Services\ICommonService.cs" />

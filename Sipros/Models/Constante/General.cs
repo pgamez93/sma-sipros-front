@@ -14,4 +14,9 @@ namespace Sipros.Models.Constante
         public const int SIF = 9;
         public const int SPdC = 10;
     }
+
+    public class InstrumentoSmaId
+    {
+        public const int NormaEmisionRuidos = 15072;
+    }
 }
