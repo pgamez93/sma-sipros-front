@@ -31,7 +31,7 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
-                                    <div class="col-md-8">                                   
+                                    <div class="col-md-8">
                                         @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
                                     </div>
                                 </div>
@@ -63,10 +63,10 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <h4>Listado de Procesos de Fiscalización</h4>                      
+                        <h4>Listado de Procesos de Fiscalización</h4>
                             @Html.Hidden("hdnIntructor")
                             @Html.Hidden("hdnSuplente")
-                            @Html.Hidden("hdnTecnico")                          
+                            @Html.Hidden("hdnTecnico")
                             <div class="row">
                                 <div class="col-md-12">
                                     @if (Model.Any())
@@ -93,7 +93,9 @@
                                                     {
                                                         <tr>
                                                             <td>@contadorProcesos</td>
-                                                            <td>@item.Expediente</td>
+                                                            <td>
+                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.ProcesoFiscalizacionId })" target="_blank">@item.Expediente</a>
+                                                            </td>
                                                             <td>@item.FechaDerivacion.ToShortDateString()</td>
                                                             <td>
                                                                 @if (item.Titulares?.Any(t => t.NombreRazonSocial != null) ?? false)
@@ -139,7 +141,7 @@
                                     }
                                 </div>
                             </div>
-                       
+
                     </div>
                 </div>
             </div>
