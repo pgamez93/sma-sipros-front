@@ -2900,13 +2900,13 @@
         function validarClasificacionRangoMulta(clasificacionInfraccion, totalMulta) {
             switch (clasificacionInfraccion) {
                 case "Gravísimas":
-                    totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
+                    totalMulta = totalMulta < 3 ? 3 : (totalMulta > 10000 ? 10000 : totalMulta);
                     break;
                 case "Graves":
-                    totalMulta = (5000 < totalMulta) ? 5000 : totalMulta;
+                    totalMulta = totalMulta < 2 ? 2 : (totalMulta > 5000 ? 5000 : totalMulta);
                     break;
                 case "Leves":
-                    totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
+                    totalMulta = totalMulta < 1 ? 1 : (totalMulta > 1000 ? 1000 : totalMulta);
                     break;
             }
             return parseFloat(totalMulta).toFixed(0);
