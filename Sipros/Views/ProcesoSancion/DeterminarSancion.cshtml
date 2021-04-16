@@ -2900,19 +2900,20 @@
         function validarClasificacionRangoMulta(clasificacionInfraccion, totalMulta) {
             switch (clasificacionInfraccion) {
                 case "Gravísimas":
-                    totalMulta = (10000 < totalMulta) ? 10000 : totalMulta;
+                    totalMulta = totalMulta < 3 ? 3 : (totalMulta > 10000 ? 10000 : totalMulta);
                     break;
                 case "Graves":
-                    totalMulta = (5000 < totalMulta) ? 5000 : totalMulta;
+                    totalMulta = totalMulta < 2 ? 2 : (totalMulta > 5000 ? 5000 : totalMulta);
                     break;
                 case "Leves":
-                    totalMulta = (1000 < totalMulta) ? 1000 : totalMulta;
+                    totalMulta = totalMulta < 1 ? 1 : (totalMulta > 1000 ? 1000 : totalMulta);
                     break;
             }
-            return parseFloat(totalMulta).toFixed(0);
+            return parseFloat(totalMulta);
         }
         function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
-            return ((multaUta >= 10) ? validarClasificacionRangoMulta(clasificacionInfraccion, multaUta.toFixed(0)) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaUta) : (Math.round(parseFloat(multaUta) * 10) / 10).toFixed(1)));
+            var multaFinalHecho = validarClasificacionRangoMulta(clasificacionInfraccion, (multaUta >= 10) ? multaUta.toFixed(0) : multaUta);
+            return ((multaFinalHecho >= 10) ? multaFinalHecho.toFixed(0) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaFinalHecho) : (Math.round(multaFinalHecho * 10) / 10).toFixed(1)));
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));

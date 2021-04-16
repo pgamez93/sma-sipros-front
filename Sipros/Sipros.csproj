@@ -234,6 +234,7 @@
     <Compile Include="Controllers\DenunciaController.cs" />
     <Compile Include="Controllers\General\DocumentoController.cs" />
     <Compile Include="Controllers\ReporteSeguimientoController.cs" />
+    <Compile Include="Controllers\RuidosController.cs" />
     <Compile Include="Controllers\Universal\FichaController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\Universal\InstrumentoController.cs" />
@@ -376,6 +377,7 @@
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccion.cs" />
     <Compile Include="Models\IRepository\IRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\IRepository\IRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\IRepository\IRuidos.cs" />
     <Compile Include="Models\IRepository\ISisfa.cs" />
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
@@ -463,6 +465,7 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccion.cs" />
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
+    <Compile Include="Models\Repository\RRuidos.cs" />
     <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\DenunciaService.cs" />
     <Compile Include="Services\ICommonService.cs" />
@@ -1183,6 +1186,7 @@
     <Content Include="Views\Propuesta\_PropuestaMasiva.cshtml" />
     <Content Include="Views\Propuesta\_DocumentoDevolucion.cshtml" />
     <Content Include="Views\Propuesta\Respuesta.cshtml" />
+    <Content Include="Views\Ruidos\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -1237,6 +1241,13 @@
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <Target Name="CopyRoslynFiles" AfterTargets="AfterBuild" Condition="!$(Disable_CopyWebApplication) And '$(OutDir)' != '$(OutputPath)'">
+    <ItemGroup>
+      <RoslynFiles Include="$(CscToolPath)\*" />
+    </ItemGroup>
+    <MakeDir Directories="$(WebProjectOutputDir)\bin\roslyn" />
+    <Copy SourceFiles="@(RoslynFiles)" DestinationFolder="$(WebProjectOutputDir)\bin\roslyn" SkipUnchangedFiles="true" Retries="$(CopyRetryCount)" RetryDelayMilliseconds="$(CopyRetryDelayMilliseconds)" />
   </Target>
   <ProjectExtensions>
     <VisualStudio>
