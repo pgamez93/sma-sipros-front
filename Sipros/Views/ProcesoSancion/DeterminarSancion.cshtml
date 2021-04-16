@@ -2913,7 +2913,7 @@
         }
         function aproximarValorMultaUta(clasificacionInfraccion, multaUta, redondearMultaAbajo) {
             var multaFinalHecho = validarClasificacionRangoMulta(clasificacionInfraccion, (multaUta >= 10) ? multaUta.toFixed(0) : multaUta);
-            return ((multaUta >= 10) ? multaFinalHecho.toFixed(0) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaFinalHecho) : (Math.round(multaFinalHecho * 10) / 10).toFixed(1)));
+            return ((multaFinalHecho >= 10) ? multaFinalHecho.toFixed(0) : (redondearMultaAbajo ? redondearMultaHaciaAbajo(multaFinalHecho) : (Math.round(multaFinalHecho * 10) / 10).toFixed(1)));
         }
         function calcularMulta(numHecho) {
             var multaOriginal = parseFloat(obtenerComponenteAfectacion(numHecho) + obtenerBeneficioEconomico(numHecho));
