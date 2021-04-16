@@ -168,7 +168,9 @@
                 }
             },
             error: function(e) {
-                mostrarVentanaError("Ha ocurrido un error al obtener los procesos de fiscalización asociados a la denuncia #"+ idDenuncia +". Si el problema persiste, contactar a DGI.");
+                if(e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los procesos de fiscalización asociados a la denuncia #"+ denunciaId +". Si el problema persiste, contactar a DGI.");
+                }
             }
         });
     }
