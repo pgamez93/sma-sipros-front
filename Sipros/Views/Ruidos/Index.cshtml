@@ -2,7 +2,6 @@
 @model List<ProcesoFiscalizacionRuido>
 @{
     ViewBag.Title = "Propuestas de creación de Pre-Instrucción de Ruidos";
-
     int contadorProcesos = 1;
 }
 
@@ -20,7 +19,15 @@
             </div>
         </div>
     </div>
-
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para asignar los procesos de fiscalización y crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente, ya que se generará el memorándum que asigna el fiscal instructor de manera automática.
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="row">
         <div class="col-md-12">
             <div class="row">
@@ -46,7 +53,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                        @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
+                                    @Html.Label("ddlTecnico", "Técnico", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
                                         @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
                                     </div>
@@ -64,83 +71,80 @@
                 <div class="panel panel-default">
                     <div class="panel-body">
                         <h4>Listado de Procesos de Fiscalización</h4>
-                            @Html.Hidden("hdnIntructor")
-                            @Html.Hidden("hdnSuplente")
-                            @Html.Hidden("hdnTecnico")
-                            <div class="row">
-                                <div class="col-md-12">
-                                    @if (Model.Any())
-                                    {
-                                        <div class="top-buffer">
-                                            <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th class="col-xs-2">Expediente</th>
-                                                        <th class="col-xs-2">Fecha Derivación</th>
-                                                        <th class="col-xs-3">Titular/es</th>
-                                                        <th class="col-xs-3">Unidad Fiscalizable</th>
-                                                        <th class="col-xs-1">Región</th>
-                                                        <th class="col-xs-1">Comuna</th>
-                                                        <th class="col-xs-1">Superación Máxima dB</th>
-                                                        <th class="col-xs-1">PreInstrucción en Curso</th>
-                                                        <th class="col-xs-1">Sancionatorio en Curso</th>
-                                                        <th class="col-xs-1">Acciones</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach (var item in Model)
-                                                    {
-                                                        <tr>
-                                                            <td>@contadorProcesos</td>
-                                                            <td>
-                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.ProcesoFiscalizacionId })" target="_blank">@item.Expediente</a>
-                                                            </td>
-                                                            <td>@item.FechaDerivacion.ToShortDateString()</td>
-                                                            <td>
-                                                                @if (item.Titulares?.Any(t => t.NombreRazonSocial != null) ?? false)
-                                                                {
-                                                                    <ul class="sin-orden">
-                                                                        @foreach (var titular in item.Titulares)
-                                                                        {
-                                                                            <li><i class="fa fa-user"></i> @titular.NombreRazonSocial</li>
-                                                                        }
-                                                                    </ul>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <span>Sin información</span>
-                                                                }
-                                                            </td>
-                                                            <td>@item.UnidadFiscalizableNombre</td>
-                                                            <td>@item.RegionNombre</td>
-                                                            <td>@item.ComunaNombre</td>
-                                                            <td>@((item.InformeResultado?.MaximaSuperacion.ToString() ?? "Sin información"))
-                                                            </td>
-                                                            <td>@(item.PreInstruccionEnCurso ? "Si" : "")</td>
-                                                            <td>@(item.SancionatorioEnCurso ? "Si" : "")</td>
-                                                            <td>
+                        <div class="row">
+                            <div class="col-md-12">
+                                @if (Model.Any())
+                                {
+                                    <div class="top-buffer">
+                                        <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th class="col-xs-2">Expediente</th>
+                                                    <th class="col-xs-2">Fecha Derivación</th>
+                                                    <th class="col-xs-3">Titular/es</th>
+                                                    <th class="col-xs-3">Unidad Fiscalizable</th>
+                                                    <th class="col-xs-1">Región</th>
+                                                    <th class="col-xs-1">Comuna</th>
+                                                    <th class="col-xs-1">Superación Máxima dB</th>
+                                                    <th class="col-xs-1">PreInstrucción en Curso</th>
+                                                    <th class="col-xs-1">Sancionatorio en Curso</th>
+                                                    <th class="col-xs-1">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model)
+                                                {
+                                                    <tr id="@item.ProcesoFiscalizacionId">
+                                                        <td>@contadorProcesos</td>
+                                                        <td>
+                                                            <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.ProcesoFiscalizacionId })" target="_blank">@item.Expediente</a>
+                                                        </td>
+                                                        <td>@item.FechaDerivacion.ToShortDateString()</td>
+                                                        <td>
+                                                            @if (item.Titulares?.Any(t => t.NombreRazonSocial != null) ?? false)
+                                                            {
+                                                                <ul class="sin-orden">
+                                                                    @foreach (var titular in item.Titulares)
+                                                                    {
+                                                                        <li><i class="fa fa-user"></i> @titular.NombreRazonSocial</li>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>Sin información</span>
+                                                            }
+                                                        </td>
+                                                        <td>@item.UnidadFiscalizableNombre</td>
+                                                        <td>@item.RegionNombre</td>
+                                                        <td>@item.ComunaNombre</td>
+                                                        <td>
+                                                            @((item.InformeResultado?.MaximaSuperacion.ToString() ?? "Sin información"))
+                                                        </td>
+                                                        <td>@(item.PreInstruccionEnCurso ? "Si" : "")</td>
+                                                        <td>@(item.SancionatorioEnCurso ? "Si" : "")</td>
+                                                        <td>
                                                             @if ((item.InformeResultado?.MaximaSuperacion ?? 0) >= 5)
                                                             {
-                                                                <a href="#"><i class="fa fa-gavel"></i> Formular Cargos</a>
+                                                                <a class="cursor-pointer formularCargos"><i class="fa fa-gavel"></i> Formular Cargos</a>
                                                             }
-                                                            </td>
-                                                        </tr>
-
-                                                        contadorProcesos++;
-                                                    }
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="alert alert-info top-buffer" role="alert">
-                                            No existen procesos de fiscalización disponibles para proponer preInstrucciones.
-                                        </div>
-                                    }
-                                </div>
+                                                        </td>
+                                                    </tr>
+                                                    contadorProcesos++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-info top-buffer" role="alert">
+                                        No existen procesos de fiscalización disponibles para proponer preInstrucciones.
+                                    </div>
+                                }
                             </div>
+                        </div>
 
                     </div>
                 </div>
@@ -150,37 +154,29 @@
 </div>
 
 <script type="text/javascript">
-    $(document).ready(function () {
-        function validarSelectInstructor() {
-            var ewin = parseInt($('#ddlInstructor').val());
-            if (isNaN(ewin))
-                return false;
-            else
-                return true;
+    function validarInstructorTitular() {
+        if (isNaN(parseInt($('#ddlInstructor').val())))
+            return false;
+        else
+            return true;
+    }
+    function validarInstructorSuplente() {
+        if (isNaN(parseInt($('#ddlSuplente').val())))
+            return false;
+        else
+            return true;
+    }
+    function crearPreInstruccion(procesoFiscalizacionId) {
+        console.log('crear pre-instrucción: ' + procesoFiscalizacionId);
+        //llamada ajax
+        //$('.js-loading-bar').modal('show');
+    }
+    $('.formularCargos').click(function () {
+        var $tr = $(this).closest('tr');
+        if (validarInstructorTitular() && validarInstructorSuplente()) {
+            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización " + $tr.find('td:eq(1)').text().trim() + "?", "crearPreInstruccion(" + $tr.attr('id') + ")");
+        } else {
+            mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
         }
-        function validarSelectTecnico() {
-            var ewin = parseInt($('#ddlTecnico').val());
-            if (isNaN(ewin))
-                return false;
-            else
-                return true;
-        }
-        $('#frmAsignarProcesoFiscalizacion').submit(function (e) {
-            if (validarSelectInstructor() || validarSelectTecnico()) {
-                if ($("input[name='chbProcesoFiscalizacion']:checked").length) {
-                    $('#hdnIntructor').val($('#ddlInstructor').val());
-                    $('#hdnSuplente').val($('#ddlSuplente').val());
-                    $('#hdnTecnico').val($('#ddlTecnico').val());
-                    $('.js-loading-bar').modal('show');
-                } else {
-                    mostrarVentanaInformacion("Debe seleccionar al menos un proceso de fiscalización para asignarle un instructor y/o técnico.");
-                    e.preventDefault();
-                }
-            } else {
-                mostrarVentanaInformacion("Debe seleccionar un instructor o un técnico obligatoriamente.");
-                e.preventDefault();
-            }
-        });
     });
-
 </script>
