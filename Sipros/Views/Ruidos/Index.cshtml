@@ -1,8 +1,7 @@
 ﻿@using DataTransferObject.Model;
 @model List<ProcesoFiscalizacionRuido>
 @{
-    ViewBag.Title = "Propuestas de creación de Pre-Instrucción de Ruidos";
-    int contadorProcesos = 1;
+    ViewBag.Title = "Propuestas de Creación de Pre-Instrucción de Ruidos";
 }
 
 <div class="container contenido">
@@ -76,17 +75,16 @@
                                 @if (Model.Any())
                                 {
                                     <div class="top-buffer">
-                                        <table id="tblRca" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <table id="tblRuido" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
-                                                    <th>#</th>
                                                     <th class="col-xs-2">Expediente</th>
                                                     <th class="col-xs-2">Fecha Derivación</th>
-                                                    <th class="col-xs-3">Titular/es</th>
+                                                    <th class="col-xs-3">Titular</th>
                                                     <th class="col-xs-3">Unidad Fiscalizable</th>
                                                     <th class="col-xs-1">Región</th>
                                                     <th class="col-xs-1">Comuna</th>
-                                                    <th class="col-xs-1">Superación Máxima dB</th>
+                                                    <th class="col-xs-1">Superación Máxima dBA</th>
                                                     <th class="col-xs-1">PreInstrucción en Curso</th>
                                                     <th class="col-xs-1">Sancionatorio en Curso</th>
                                                     <th class="col-xs-1">Acciones</th>
@@ -96,7 +94,6 @@
                                                 @foreach (var item in Model)
                                                 {
                                                     <tr id="@item.ProcesoFiscalizacionId">
-                                                        <td>@contadorProcesos</td>
                                                         <td>
                                                             <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.ProcesoFiscalizacionId })" target="_blank">@item.Expediente</a>
                                                         </td>
@@ -131,7 +128,6 @@
                                                             }
                                                         </td>
                                                     </tr>
-                                                    contadorProcesos++;
                                                 }
                                             </tbody>
                                         </table>
@@ -154,6 +150,9 @@
 </div>
 
 <script type="text/javascript">
+    var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
+    var urlPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+    var urlFormularCargos = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostRuidosFdc")';
     function validarInstructorTitular() {
         if (isNaN(parseInt($('#ddlInstructor').val())))
             return false;
@@ -167,14 +166,49 @@
             return true;
     }
     function crearPreInstruccion(procesoFiscalizacionId) {
-        console.log('crear pre-instrucción: ' + procesoFiscalizacionId);
-        //llamada ajax
-        //$('.js-loading-bar').modal('show');
+        var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(1)').text().trim();
+        var dataForm = JSON.stringify({
+            'procesoFiscalizacionId': procesoFiscalizacionId,
+            'encargados': {
+                'titularId': $('#ddlInstructor').val(),
+                'suplenteId': $('#ddlSuplente').val(),
+                'tecnicoId': $('#ddlTecnico').val() === "" ? 0 : $('#ddlTecnico').val()
+            },
+            'usuarioId': usuarioId
+        });
+        $.ajax({
+            type: "POST",
+            url: urlFormularCargos,
+            data: dataForm,
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                var html = "La pre-instrucción asociada al proceso de fiscalización <b>" + expediente + "</b> se ha creado satisfactoriamente. ";
+                html += "Para revisar la información, clic <a href='" + urlPreInstruccion + "/" + data.data + "' target='_blank'>aquí</a>.";
+                setTimeout(function () {
+                    mostrarVentanaInformacion(html);
+                }, 250);
+            },
+            complete: function () {
+                $('#tblRuido').DataTable().row('#' + procesoFiscalizacionId).remove().draw(false);
+                RedimensionarColumnas();
+            },
+            error: function (xhr, status, error) {
+                setTimeout(function () {
+                    if (xhr.responseJSON != null && xhr.responseJSON.message != "")
+                        mostrarVentanaError("Se produjo un error al procesar la solicitud. El detalle del error es el siguiente:<br>" + xhr.responseJSON.message);
+                    else
+                        mostrarError(xhr, status, error);
+                }, 500);
+            }
+        });
     }
     $('.formularCargos').click(function () {
         var $tr = $(this).closest('tr');
         if (validarInstructorTitular() && validarInstructorSuplente()) {
-            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización " + $tr.find('td:eq(1)').text().trim() + "?", "crearPreInstruccion(" + $tr.attr('id') + ")");
+            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(1)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ")");
         } else {
             mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
         }
