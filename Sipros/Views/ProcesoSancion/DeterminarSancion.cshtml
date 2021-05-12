@@ -2794,7 +2794,7 @@
                 'usuarioId': usuarioId,
                 'personas': buildJsonPersona(),
                 'hechos': buildJsonHecho()
-            });
+        });
         $.ajax({
             type: "POST",
             url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostModeloSancion"))'.replace("{id}", $('#hdnProcesoSancion').val()),
@@ -2831,7 +2831,7 @@
     $(document).ready(function () {
         var $template = $(".template");
         var urlMateriaReceptor = '@Url.Action("GetMateriaAmbientalReceptorByTipoReceptorId", "Home")';
-        @if (Model.Estado.EstadoId == (byte)EnumModeloSancionEstado.Nuevo) {
+        @if (Model.ModeloSancionId == 0) {
             @:actualizarTamanoEconomico();
             @:actualizarPonderacionFactorCrisis();
         }
@@ -3925,8 +3925,22 @@
         });
 		function validarRangoTamanoEconomico(tipoPersonaTamanoId, factorTamanoEconomico) {
 			var resp = false;
-			switch (tipoPersonaTamanoId) {
-				case "2": // MICRO 1
+            switch (tipoPersonaTamanoId) {
+                case "2":
+                case "3":
+                case "4":
+                case "5":
+                case "6":
+                case "7":
+                case "8":
+                case "9":
+                case "10":
+                case "11":
+                case "12":
+                case "13":
+                    resp = true;
+                    break;
+				/*case "2": // MICRO 1
 					if (factorTamanoEconomico >= 0.03 && factorTamanoEconomico <= 0.15)
 						resp = true;
 					break;
@@ -3967,9 +3981,10 @@
 				case "13": // GRANDE 4
 					if (factorTamanoEconomico >= 100.00 && factorTamanoEconomico <= 100.00)
 						resp = true;
-					break;
-				default:
-					resp = false;
+					break;*/
+                default:
+                    resp = false;
+                    break;
 			}
 			return resp;
 		}
