@@ -2474,7 +2474,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmSuspender').submit()"><i class="fa fa-check"></i> Aceptar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="$('#frmSuspender').submit();$('.js-loading-bar').modal('show');"><i class="fa fa-check"></i> Aceptar</button>
                 </div>
             }
         </div>
@@ -2533,7 +2533,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                    <button type="button" class="btn btn-default" onclick="$('#frmArchivar').submit()"><i class="fa fa-check"></i> Aceptar</button>
+                    <button type="button" class="btn btn-default" onclick="$('#frmArchivar').submit();$('.js-loading-bar').modal('show');"><i class="fa fa-check"></i> Aceptar</button>
                 </div>
             }
         </div>
@@ -2757,7 +2757,7 @@
                     }
                 },
                 error: function (e) {
-                    mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DGI.");
+                    mostrarVentanaError("Ha ocurrido un error al eliminar el documento. Si el problema persiste, contactar a DSI.");
                 }
             });
         });
@@ -2798,7 +2798,7 @@
                         }
                     },
                     error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al publicar el documento. Si el problema persiste, contactar a DGI.");
+                        mostrarVentanaError("Ha ocurrido un error al publicar el documento. Si el problema persiste, contactar a DSI.");
                     }
                 });
             } else if ($('#hdnPublicar').val() == "False") {
@@ -2824,7 +2824,7 @@
                         }
                     },
                     error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al despublicar el documento. Si el problema persiste, contactar a DGI.");
+                        mostrarVentanaError("Ha ocurrido un error al despublicar el documento. Si el problema persiste, contactar a DSI.");
                     }
                 });
             }
@@ -3107,7 +3107,7 @@
                     }
                 },
                 error: function (e) {
-                    mostrarVentanaError("Ha ocurrido un error al publicar el proceso de fiscalización. Si el problema persiste, contactar a DGI.");
+                    mostrarVentanaError("Ha ocurrido un error al publicar el proceso de fiscalización. Si el problema persiste, contactar a DSI.");
                 }
             });
         });
