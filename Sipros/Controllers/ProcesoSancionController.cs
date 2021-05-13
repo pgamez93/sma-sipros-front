@@ -1614,7 +1614,7 @@ namespace Sipros.Controllers
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 return proceso;
@@ -2330,7 +2330,7 @@ namespace Sipros.Controllers
                     }
                 }
                 else // Caso contrario.
-                    throw new Exception("Ha ocurrido un error al bifurcar el procedimiento sancionatorio. Contacte a DGI.");
+                    throw new Exception("Ha ocurrido un error al bifurcar el procedimiento sancionatorio. Contacte a DSI.");
             }
             catch (Exception)
             {
@@ -3298,7 +3298,7 @@ namespace Sipros.Controllers
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 return proceso;
@@ -3706,7 +3706,7 @@ namespace Sipros.Controllers
                     if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento[i].FileName).ToLower()))
                     {
                         proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                        proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento[i].FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                        proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento[i].FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                         return proceso;
                     }
                 }
@@ -4700,7 +4700,7 @@ namespace Sipros.Controllers
                     if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                     {
                         proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                        proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                        proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                         return proceso;
                     }
                 }
@@ -5018,7 +5018,7 @@ namespace Sipros.Controllers
             if (procesoSancionPersonaRepository.FetchAll(procesoSancionId).Count > 1)
             {
                 proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                proceso.Mensaje = "Ha ocurrido un error al cargar la página. Si el problema persiste, contacte a DGI.";
+                proceso.Mensaje = "Ha ocurrido un error al cargar la página. Si el problema persiste, contacte a DSI.";
                 return proceso;
             }
             return proceso;
@@ -5122,7 +5122,7 @@ namespace Sipros.Controllers
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoNotificacionFdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoNotificacionFdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoNotificacionFdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 return proceso;
@@ -5212,7 +5212,7 @@ namespace Sipros.Controllers
                 if (rdoEntregaDocumentoPdC == 1 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoAmpliacionPlazoPdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoAmpliacionPlazoPdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoAmpliacionPlazoPdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 if (rdoEntregaDocumentoPdC == 2 && string.IsNullOrEmpty(formCollection["rdoAsistenciaTitular"])) // Se valida la asistencia del titular.
@@ -5248,7 +5248,7 @@ namespace Sipros.Controllers
                 if (rdoEntregaDocumentoPdC == 2 && !listadoArchivoPermitido.Contains(Path.GetExtension(flDocumentoEntregaPdC.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoEntregaPdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumentoEntregaPdC.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 return proceso;
@@ -5312,7 +5312,7 @@ namespace Sipros.Controllers
                 if (!listadoArchivoPermitido.Contains(Path.GetExtension(flDocumento.FileName).ToLower()))
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DGI para solucionar el problema.";
+                    proceso.Mensaje = "El tipo de documento (" + Path.GetExtension(flDocumento.FileName).ToLower() + ") no es compatible para subirlo al sistema. Contacte a DSI para solucionar el problema.";
                     return proceso;
                 }
                 return proceso;
