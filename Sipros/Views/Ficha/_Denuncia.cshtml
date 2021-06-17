@@ -732,9 +732,9 @@
             });
         }
 
-        function mostrarResumenDenunciaDigital(data) {            
+        function mostrarResumenDenunciaDigital(data) {
             mostrarInformacionMotivoDenunciaDigital(data.ingresoDenunciaTipoDTO);
-            if (data.representante != null)
+            if (data.representante != null && data.representante.representanteId > 0)
                 mostrarInformacionRepresentanteDenunciaDigital(data.representante, data);
             else
                 $('#accordion div.panel.panel-default:eq(1)').remove();
