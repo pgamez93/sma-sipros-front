@@ -2457,7 +2457,7 @@ namespace Sipros.Controllers
                 var listadoSistemaDestino = new List<SelectListItem>
                 {
                     new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ", Selected = true},
-                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "FCL"}
+                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "DJU"}
                 };
 
                 ViewBag.PreInstruccionId = id;
