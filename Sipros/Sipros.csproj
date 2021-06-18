@@ -526,8 +526,6 @@
     <Content Include="Images\LogoGobierno.jpg" />
     <Content Include="Images\logoSMA_memo.png" />
     <Content Include="Images\mapa-expediente.png" />
-    <Content Include="Images\mapa-full.png" />
-    <Content Include="Images\mapa.png" />
     <Content Include="Images\mapa_no_disponible.png" />
     <Content Include="Images\perfil.png" />
     <Content Include="Images\sello-dsc.png" />
