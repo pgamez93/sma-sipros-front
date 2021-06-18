@@ -1070,7 +1070,7 @@ namespace Sipros.Controllers
             return new List<SelectListItem>()
             {
                 new SelectListItem() {Text = "Sancionatorios en DSC", Value = "1"},
-                new SelectListItem() {Text = "Sancionatorios en Fiscalía", Value = "2"},
+                new SelectListItem() {Text = "Sancionatorios en DJU", Value = "2"},
                 new SelectListItem() {Text = "Sancionatorios PdC en Ejecución", Value = "3"},
                 new SelectListItem() {Text = "Sancionatorios Terminados", Value = "4"},
 
@@ -1906,7 +1906,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a DJU.", true);
                         RegistrarProcesoSancionNotificacion(procesoSancionDto.ProcesoSancionId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC, fechaNotificacionFdC);
                         actualizarSancionatorio = false;
                         break;
@@ -1975,7 +1975,7 @@ namespace Sipros.Controllers
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Aprobación de PdC", "Se aprueba el programa de cumplimiento presentado por el infractor, por lo que se suspende el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaAproximadaTerminoEjecucionPdC"]), "Término Aproximado de Ejecución Programa de Cumplimiento", "Fecha estimada de término de ejecución del programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             GenerarNotificacionApruebaProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDto.Expediente); // Se genera una notificación a jefatura de la aprobación del programa de cumplimiento.
-                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a Fiscalía informando la aprobación del programa de cumplimiento.
+                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a DJU informando la aprobación del programa de cumplimiento.
                         }
                         else // Caso contrario.
                         {
@@ -2606,7 +2606,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado a la División de Fiscalía. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
+                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado al Departamento Jurídico. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
                 var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.Dictamen, descripcion, procesoSancionId); // Se genera la notificación de la asignación de encargados.
                 notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
                 foreach (var item in SmaHelper.ObtenerJefatura()) // Se recorre el listado. TODO añadir jefatura de fiscalía.
