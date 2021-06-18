@@ -1070,7 +1070,7 @@ namespace Sipros.Controllers
             return new List<SelectListItem>()
             {
                 new SelectListItem() {Text = "Sancionatorios en DSC", Value = "1"},
-                new SelectListItem() {Text = "Sancionatorios en Fiscalía", Value = "2"},
+                new SelectListItem() {Text = "Sancionatorios en DJU", Value = "2"},
                 new SelectListItem() {Text = "Sancionatorios PdC en Ejecución", Value = "3"},
                 new SelectListItem() {Text = "Sancionatorios Terminados", Value = "4"},
 
@@ -1906,7 +1906,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a DJU.", true);
                         RegistrarProcesoSancionNotificacion(procesoSancionDto.ProcesoSancionId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC, fechaNotificacionFdC);
                         actualizarSancionatorio = false;
                         break;
@@ -1975,7 +1975,7 @@ namespace Sipros.Controllers
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Aprobación de PdC", "Se aprueba el programa de cumplimiento presentado por el infractor, por lo que se suspende el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaAproximadaTerminoEjecucionPdC"]), "Término Aproximado de Ejecución Programa de Cumplimiento", "Fecha estimada de término de ejecución del programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             GenerarNotificacionApruebaProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDto.Expediente); // Se genera una notificación a jefatura de la aprobación del programa de cumplimiento.
-                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a Fiscalía informando la aprobación del programa de cumplimiento.
+                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a DJU informando la aprobación del programa de cumplimiento.
                         }
                         else // Caso contrario.
                         {
@@ -2606,7 +2606,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado a la División de Fiscalía. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
+                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado al Departamento Jurídico. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
                 var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.Dictamen, descripcion, procesoSancionId); // Se genera la notificación de la asignación de encargados.
                 notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
                 foreach (var item in SmaHelper.ObtenerJefatura()) // Se recorre el listado. TODO añadir jefatura de fiscalía.
@@ -2641,306 +2641,284 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que genera el memo derivación DSC a Fiscalia entrega Dictamen.
-        /// TODO: Hay que cambiar dicha función a la que se dispuso en liberria base sma.
+        /// Método que genera el memorándum de derivación de Dictamen a DJU
         /// </summary>
-        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
-        /// <param name="rutaDocumento">Ruta del documento a generar.</param>
-        /// <param name="numeroMemo">Número del memo.</param>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
+        /// <param name="rutaDocumento">Ruta del documento a generar</param>
+        /// <param name="numeroMemo">Número del memo</param>
         public void GenerarDocumentoMemoDictamen(int procesoSancionId, string rutaDocumento, short numeroMemo)
         {
-            try
+            #region Declaración de Variables
+            var rutaLogoSma = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "logoComprobante.png"); // Se obtiene la ruta de la imagen del logo de la sma.
+            var rutaLogoGobierno = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "logo-gob_memo.png"); // Se obtiene la ruta de la imagen del logo del gobierno.
+            var rutaLogoTimbre = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "sello-dsc.png"); // Se obtiene la ruta de la imagen del logo de timbre enviado.
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen del proceso sancionatorio.
+            #endregion
+
+            #region Se aplican las fuentes, colores y estilos
+            Font verdana = FontFactory.GetFont("Verdana", 10, Font.NORMAL, BaseColor.BLACK);
+            Font arial = FontFactory.GetFont("Arial", 12, Font.BOLD, BaseColor.BLACK);
+            Font arialNegrita = FontFactory.GetFont("Arial", 10, Font.BOLD, BaseColor.BLACK);
+            Font arialNormal = FontFactory.GetFont("Arial", 10, Font.NORMAL, BaseColor.BLACK);
+            #endregion
+
+            #region Definición del documento
+            Document documentoMemo = new Document((procesoSancion.Personas.Count > 1) ? PageSize.A4 : PageSize.LETTER); // Documento tamaño Carta.
+            PdfWriter writer = PdfWriter.GetInstance(documentoMemo, new FileStream(rutaDocumento, FileMode.Create)); // Se crea la instancia del documento.
+            documentoMemo.Open(); // Se abre el documento.
+            #endregion
+
+            #region Logo Sma
+            Image logoSma = Image.GetInstance(rutaLogoSma); // Se crea la instancia de la imagen.
+            logoSma.SetAbsolutePosition(40, ((procesoSancion.Personas.Count > 1) ? 735 : 700)); // Se define la posición del logo.
+            logoSma.ScaleToFit(190, 190); // Se define el tamaño del logo
+            documentoMemo.Add(logoSma); // Se ingresa el logo al documento.
+            #endregion
+
+            #region Logo Gobierno
+            Image logoGob = Image.GetInstance(rutaLogoGobierno); // Se crea la instancia de la imagen.
+            logoGob.SetAbsolutePosition(511, ((procesoSancion.Personas.Count > 1) ? 735 : 685)); // Se define la posición del logo.
+            logoGob.ScaleToFit(60, 60); // Se define el tamaño del logo
+            documentoMemo.Add(logoGob); // Se ingresa el logo al documento.
+            #endregion
+
+            #region Título
+            documentoMemo.Add(new Paragraph("\n\n\n\n"));
+            Paragraph titulo = new Paragraph(new Chunk("MEMORÁNDUM D.S.C. - Dictamen Nº " + String.Format("{0} / {1}", numeroMemo, DateTime.Today.Year), arial));
+            titulo.Alignment = Element.ALIGN_CENTER; // Se define la alineación del párrafo.
+            documentoMemo.Add(titulo); // Se añade el párrafo al documento.
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            #endregion
+
+            #region Tabla Encabezado
+            PdfPTable tablaEncabezado = new PdfPTable(2); // Se genera una tabla con 2 columnas.
+            tablaEncabezado.TotalWidth = 530f; // Se define el ancho de la tabla.
+            tablaEncabezado.LockedWidth = true; // Para que tome el cambio anterior.
+            tablaEncabezado.SetWidths(new float[] { 80f, 450f }); // Se define en proporciones el ancho de las columnas.
+
+            PdfPCell cell1 = new PdfPCell(new Paragraph(new Chunk("A:", arialNegrita)));
+            cell1.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell1.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell1.Border = 0;
+            tablaEncabezado.AddCell(cell1); // Se añade la celda a la tabla.
+
+            PdfPCell cell2 = new PdfPCell(new Paragraph(new Chunk("SUPERINTENDENTE DEL MEDIO AMBIENTE", arialNegrita)));
+            cell2.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell2.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell2.Border = 0;
+            tablaEncabezado.AddCell(cell2); // Se añade la celda a la tabla.
+
+            PdfPCell cell3 = new PdfPCell(new Paragraph(new Chunk("DE:", arialNegrita)));
+            cell3.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell3.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell3.Border = 0;
+            tablaEncabezado.AddCell(cell3); // Se añade la celda a la tabla.
+
+            PdfPCell cell4 = new PdfPCell();
+            cell4.AddElement(new Paragraph(new Chunk(procesoSancion.EncargadoSancion.Titular.ToUpper(), arialNegrita)));
+            cell4.AddElement(new Paragraph(new Chunk("INSTRUCTOR(A)", arialNegrita)));
+            cell4.AddElement(new Paragraph(new Chunk("DEPARTAMENTO DE SANCIÓN Y CUMPLIMIENTO", arialNegrita)));
+            cell4.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell4.Border = 0;
+            tablaEncabezado.AddCell(cell4); // Se añade la celda a la tabla.
+
+            PdfPCell cell6 = new PdfPCell(new Paragraph(new Chunk("MAT.", arialNegrita)));
+            cell6.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell6.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell6.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell6.Border = 0;
+            tablaEncabezado.AddCell(cell6); // Se añade la celda a la tabla.
+
+            PdfPCell cell7 = new PdfPCell(new Paragraph(new Chunk("REMITE DICTAMEN ROL: " + procesoSancion.ProcesoSancion.Expediente, arialNegrita)));
+            cell7.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell7.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell7.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell7.Border = 0;
+            tablaEncabezado.AddCell(cell7); // Se añade la celda a la tabla.
+
+            PdfPCell cell8 = new PdfPCell(new Paragraph(new Chunk("FECHA:", arialNegrita)));
+            cell8.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell8.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell8.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell8.Border = 0;
+            tablaEncabezado.AddCell(cell8); // Se añade la celda a la tabla.
+
+            PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper(), arialNegrita)));
+            cell9.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
+            cell9.PaddingTop = 4f; // Se define el padding top de la celda.
+            cell9.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cell9.Border = 0;
+            tablaEncabezado.AddCell(cell9); // Se añade la celda a la tabla.
+
+            documentoMemo.Add(tablaEncabezado); // Se añade la tabla al documento.
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+
+            // Genera línea
+            var y = writer.GetVerticalPosition(true);
+            PdfContentByte linea = writer.DirectContent;
+            linea.SetLineWidth(0.85f);
+            linea.MoveTo(documentoMemo.Left, y);
+            linea.LineTo(documentoMemo.Right, y);
+            linea.Stroke();
+            #endregion
+
+            #region Cuerpo
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            Paragraph cuerpo; // Se declara la instancia al objeto Paragraph.
+            if (procesoSancion.Personas.Count > 1) // Existe más de un titular.
             {
-                #region Declaración de Variables
-                var rutaLogoSma = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "logoSMA_memo.png"); // Se obtiene la ruta de la imagen del logo de la sma.
-                var rutaLogoGobierno = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "logo-gob_memo.png"); // Se obtiene la ruta de la imagen del logo del gobierno.
-                var rutaLogoTimbre = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "sello-enviado-dsc.png"); // Se obtiene la ruta de la imagen del logo de timbre enviado.
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen del proceso sancionatorio.
-                #endregion
+                cuerpo = new Paragraph("De conformidad a lo dispuesto en el artículo 53 de la Ley Orgánica de la Superintendencia del Medio Ambiente, se remite dictamen del procedimiento administrativo sancionatorio Rol " + procesoSancion.ProcesoSancion.Expediente + ", seguido contra:\n\n", arialNormal);
+                cuerpo.Alignment = Element.ALIGN_JUSTIFIED;
+                documentoMemo.Add(cuerpo);
 
-                #region Se aplican las fuentes, colores y estilos
-                Font verdana = FontFactory.GetFont("Verdana", 10, Font.NORMAL, BaseColor.BLACK);
-                Font arial = FontFactory.GetFont("Arial", 12, Font.BOLD, BaseColor.BLACK);
-                Font arialNegrita = FontFactory.GetFont("Arial", 10, Font.BOLD, BaseColor.BLACK);
-                Font arialNormal = FontFactory.GetFont("Arial", 10, Font.NORMAL, BaseColor.BLACK);
-                #endregion
+                List numeracion = new List(List.ORDERED, 20f);
+                numeracion.SetListSymbol("\u2022");
+                numeracion.IndentationLeft = 20f;
 
-                #region Definición del documento
-                Document documentoMemo = new Document((procesoSancion.Personas.Count > 1) ? PageSize.A4 : PageSize.LETTER); // Documento tamaño Carta.
-                PdfWriter.GetInstance(documentoMemo, new FileStream(rutaDocumento, FileMode.Create)); // Se crea la instancia del documento.
-                documentoMemo.Open(); // Se abre el documento.
-                #endregion
-
-                #region Logo Sma
-                Image logoSma = Image.GetInstance(rutaLogoSma); // Se crea la instancia de la imagen.
-                logoSma.SetAbsolutePosition(40, ((procesoSancion.Personas.Count > 1) ? 735 : 685)); // Se define la posición del logo.
-                logoSma.ScaleToFit(65, 65); // Se define el tamaño del logo
-                documentoMemo.Add(logoSma); // Se ingresa el logo al documento.
-                #endregion
-
-                #region Cabecera
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                Paragraph logoSma_1 = new Paragraph(new Chunk("Superintendencia", verdana));
-                logoSma_1.IndentationLeft = 80;
-                logoSma_1.Leading = 7;
-                documentoMemo.Add(logoSma_1); // Se añade el párrafo al documento.
-                Paragraph logoSma_2 = new Paragraph(new Chunk("del Medio Ambiente", verdana));
-                logoSma_2.IndentationLeft = 80;
-                logoSma_2.Leading = 12;
-                documentoMemo.Add(logoSma_2); // Se añade el párrafo al documento.
-                Paragraph logoSma_3 = new Paragraph(new Chunk("Gobierno de Chile", verdana));
-                logoSma_3.IndentationLeft = 80;
-                logoSma_3.Leading = 12;
-                documentoMemo.Add(logoSma_3); // Se añade el párrafo al documento.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                #endregion
-
-                #region Logo Gobierno
-                Image logoGob = Image.GetInstance(rutaLogoGobierno); // Se crea la instancia de la imagen.
-                logoGob.SetAbsolutePosition(511, ((procesoSancion.Personas.Count > 1) ? 735 : 685)); // Se define la posición del logo.
-                logoGob.ScaleToFit(60, 60); // Se define el tamaño del logo
-                documentoMemo.Add(logoGob); // Se ingresa el logo al documento.
-                #endregion
-
-                #region Título
-                Paragraph titulo = new Paragraph(new Chunk(" MEMORANDUM D.S.C. - Dictamen Nº " + String.Format("{0} / {1}", numeroMemo, DateTime.Today.Year), arial));
-                titulo.Alignment = Element.ALIGN_CENTER; // Se define la alineación del párrafo.
-                documentoMemo.Add(titulo); // Se añade el párrafo al documento.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                #endregion
-
-                #region Tabla Encabezado
-                PdfPTable tablaEncabezado = new PdfPTable(2); // Se genera una tabla con 2 columnas.
-                tablaEncabezado.TotalWidth = 530f; // Se define el ancho de la tabla.
-                tablaEncabezado.LockedWidth = true; // Para que tome el cambio anterior.
-                tablaEncabezado.SetWidths(new float[] { 80f, 450f }); // Se define en proporciones el ancho de las columnas.
-
-                PdfPCell cell1 = new PdfPCell(new Paragraph(new Chunk("A:", arialNegrita)));
-                cell1.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell1.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell1.Border = 0;
-                tablaEncabezado.AddCell(cell1); // Se añade la celda a la tabla.
-
-                PdfPCell cell2 = new PdfPCell(new Paragraph(new Chunk("SUPERINTENDENTE DEL MEDIO AMBIENTE", arialNegrita)));
-                cell2.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell2.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell2.Border = 0;
-                tablaEncabezado.AddCell(cell2); // Se añade la celda a la tabla.
-
-                PdfPCell cell3 = new PdfPCell(new Paragraph(new Chunk("DE:", arialNegrita)));
-                cell3.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell3.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell3.Border = 0;
-                tablaEncabezado.AddCell(cell3); // Se añade la celda a la tabla.
-
-                PdfPCell cell4 = new PdfPCell();
-                cell4.AddElement(new Paragraph(new Chunk(procesoSancion.EncargadoSancion.Titular.ToUpper(), arialNegrita)));
-                cell4.AddElement(new Paragraph(new Chunk("FISCAL INSTRUCTOR(A)", arialNegrita)));
-                cell4.AddElement(new Paragraph(new Chunk("DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO", arialNegrita)));
-                cell4.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell4.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell4.Border = 0;
-                tablaEncabezado.AddCell(cell4); // Se añade la celda a la tabla.
-
-                PdfPCell cell6 = new PdfPCell(new Paragraph(new Chunk("MAT.", arialNegrita)));
-                cell6.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell6.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell6.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell6.Border = 0;
-                tablaEncabezado.AddCell(cell6); // Se añade la celda a la tabla.
-
-                PdfPCell cell7 = new PdfPCell(new Paragraph(new Chunk("REMITE DICTAMEN ROL: " + procesoSancion.ProcesoSancion.Expediente, arialNegrita)));
-                cell7.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell7.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell7.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell7.Border = 0;
-                tablaEncabezado.AddCell(cell7); // Se añade la celda a la tabla.
-
-                PdfPCell cell8 = new PdfPCell(new Paragraph(new Chunk("FECHA:", arialNegrita)));
-                cell8.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell8.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell8.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell8.Border = 0;
-                tablaEncabezado.AddCell(cell8); // Se añade la celda a la tabla.
-
-                PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper(), arialNegrita)));
-                cell9.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
-                cell9.PaddingTop = 4f; // Se define el padding top de la celda.
-                cell9.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cell9.Border = 0;
-                tablaEncabezado.AddCell(cell9); // Se añade la celda a la tabla.
-
-                documentoMemo.Add(tablaEncabezado); // Se añade la tabla al documento.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                #endregion
-
-                #region Cuerpo
-                Paragraph cuerpo; // Se declara la instancia al objeto Paragraph.
-                if (procesoSancion.Personas.Count > 1) // Existe más de un titular.
+                foreach (var item in procesoSancion.Personas) // Se recorre el listado.
                 {
-                    cuerpo = new Paragraph("De conformidad a lo dispuesto en el artículo 53 de la Ley Orgánica de la Superintendencia del Medio Ambiente, se remite dictamen del procedimiento administrativo sancionatorio Rol " + procesoSancion.ProcesoSancion.Expediente + ", seguido contra:\n\n", arialNormal);
-                    cuerpo.Alignment = Element.ALIGN_JUSTIFIED;
-                    documentoMemo.Add(cuerpo);
-
-                    List numeracion = new List(List.ORDERED, 20f);
-                    numeracion.SetListSymbol("\u2022");
-                    numeracion.IndentationLeft = 20f;
-
-                    foreach (var item in procesoSancion.Personas) // Se recorre el listado.
-                    {
-                        var listadoUnidadFiscalizable = procesoSancion.UnidadesFiscalizables.Where(u => LibreriaBaseSma.Servicios.UnidadFiscalizable.GetUnidadFiscalizablePorPersona(item.PersonaId).Contains(u.UnidadFiscalizableId)).ToList(); // Se obtiene un listado de las unidades fiscalizables asociadas al titular.
-                        var unidadFiscalizable = string.Empty; // Se declara variable string que contendrá el consolidado de unidades fiscalizables del memo del dictamen.
-                        if (listadoUnidadFiscalizable.Count > 1) // Existe más de una unidad fiscalizable.
-                        {
-                            foreach (var uf in listadoUnidadFiscalizable) // Se recorre el listado.
-                            {
-                                if (uf == listadoUnidadFiscalizable.LastOrDefault()) // Ultimo item.
-                                    unidadFiscalizable = unidadFiscalizable.Substring(0, unidadFiscalizable.Length - 1) + " y " + uf.Nombre;
-                                else // Caso contrario.
-                                    unidadFiscalizable += uf.Nombre + ",";
-                            }
-                        }
-                        else // Caso contrario.
-                            unidadFiscalizable = listadoUnidadFiscalizable[0].Nombre;
-                        numeracion.Add(new ListItem(String.Format("{0}, Rol Único Tributario Nº {1}, titular del proyecto {2}\n", item.Nombre, item.Rut, unidadFiscalizable), arialNormal));
-                    }
-                    documentoMemo.Add(numeracion);
-                    cuerpo = new Paragraph("\nEl expediente sancionatorio se encuentra disponible en el sitio SNIFA.\n\nSaluda atentamente.", arialNormal);
-                    documentoMemo.Add(cuerpo);
-                }
-                else // Caso contrario.
-                {
+                    var listadoUnidadFiscalizable = procesoSancion.UnidadesFiscalizables.Where(u => LibreriaBaseSma.Servicios.UnidadFiscalizable.GetUnidadFiscalizablePorPersona(item.PersonaId).Contains(u.UnidadFiscalizableId)).ToList(); // Se obtiene un listado de las unidades fiscalizables asociadas al titular.
                     var unidadFiscalizable = string.Empty; // Se declara variable string que contendrá el consolidado de unidades fiscalizables del memo del dictamen.
-                    if (procesoSancion.UnidadesFiscalizables.Count > 1) // Existe más de una unidad fiscalizable.
+                    if (listadoUnidadFiscalizable.Count > 1) // Existe más de una unidad fiscalizable.
                     {
-                        foreach (var item in procesoSancion.UnidadesFiscalizables) // Se recorre el listado.
+                        foreach (var uf in listadoUnidadFiscalizable) // Se recorre el listado.
                         {
-                            if (item == procesoSancion.UnidadesFiscalizables.LastOrDefault()) // Ultimo item.
-                                unidadFiscalizable = unidadFiscalizable.Substring(0, unidadFiscalizable.Length - 1) + " y " + item.Nombre;
+                            if (uf == listadoUnidadFiscalizable.LastOrDefault()) // Ultimo item.
+                                unidadFiscalizable = unidadFiscalizable.Substring(0, unidadFiscalizable.Length - 1) + " y " + uf.Nombre;
                             else // Caso contrario.
-                                unidadFiscalizable += item.Nombre + ",";
+                                unidadFiscalizable += uf.Nombre + ",";
                         }
                     }
                     else // Caso contrario.
-                        unidadFiscalizable = procesoSancion.UnidadesFiscalizables[0].Nombre;
-                    cuerpo = new Paragraph("De conformidad a lo dispuesto en el artículo 53 de la Ley Orgánica de la Superintendencia del Medio Ambiente, " +
-                                                 "se remite dictamen del procedimiento administrativo sancionatorio Rol " +
-                                                 procesoSancion.ProcesoSancion.Expediente + ", seguido contra " + procesoSancion.Personas[0].Nombre +
-                                                 ", Rol Único Tributario Nº " + procesoSancion.Personas[0].Rut + ", titular del proyecto " +
-                                                 unidadFiscalizable + ".\n" +
-                                                 "El expediente sancionatorio se encuentra disponible en el sitio SNIFA.\n\n" +
-                                                 "Saluda atentamente.", arialNormal);
-                    cuerpo.Alignment = Element.ALIGN_JUSTIFIED;
-                    documentoMemo.Add(cuerpo);
+                        unidadFiscalizable = listadoUnidadFiscalizable.Any() ? listadoUnidadFiscalizable[0].Nombre : string.Empty;
+                    numeracion.Add(new ListItem(String.Format("{0}, Rol Único Tributario Nº {1}, titular del proyecto {2}\n", item.Nombre, item.Rut, unidadFiscalizable), arialNormal));
                 }
-
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                #endregion
-
-                #region Logo Timbre
-                Image logoTimbre = Image.GetInstance(rutaLogoTimbre); // Se crea la instancia de la imagen.
-                logoTimbre.SetAbsolutePosition(260, ((procesoSancion.Personas.Count > 1) ? 218 : 290)); // Se define la posición del logo.
-                logoTimbre.ScaleToFit(80, 80); // Se define el tamaño del logo
-                documentoMemo.Add(logoTimbre); // Se ingresa el logo al documento.
-                #endregion
-
-                #region Tabla Firma
-                if (procesoSancion.Personas.Count > 1)
-                {
-                    documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                    documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                }
-                PdfPTable firma = new PdfPTable(1); // Se genera una tabla con 1 columna.
-                firma.TotalWidth = 300f; // Se define el ancho de la tabla.
-                firma.LockedWidth = true; // Para que tome el cambio anterior.
-
-                PdfPCell cellfirma1 = new PdfPCell(new Paragraph(new Chunk(ObtenerNombreInstructorMemoDictamen(procesoSancion.EncargadoSancion).ToUpper(), arialNormal)));
-                cellfirma1.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma1.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma1.Border = 0;
-                cellfirma1.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma1); // Se añade la celda a la tabla.
-
-                PdfPCell cellfirma2 = new PdfPCell(new Paragraph(new Chunk("FISCAL INSTRUCTOR(A)", arialNormal)));
-                cellfirma2.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma2.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma2.Border = 0;
-                cellfirma2.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma2); // Se añade la celda a la tabla.
-
-                PdfPCell cellfirma3 = new PdfPCell(new Paragraph(new Chunk("DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO", arialNormal)));
-                cellfirma3.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma3.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma3.Border = 0;
-                cellfirma3.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma3); // Se añade la celda a la tabla.
-
-                PdfPCell cellfirma4 = new PdfPCell(new Paragraph(new Chunk("SUPERINTENDENCIA DEL MEDIO AMBIENTE", arialNormal)));
-                cellfirma4.HorizontalAlignment = 50; // Se define el alineamiento al centro.
-                cellfirma4.PaddingTop = 4f; // Se define el padding top de la celda.
-                cellfirma4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                cellfirma4.Border = 0;
-                cellfirma4.HorizontalAlignment = Element.ALIGN_CENTER;
-                firma.AddCell(cellfirma4); // Se añade la celda a la tabla.
-
-                documentoMemo.Add(firma);
-
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                if (procesoSancion.Personas.Count == 1)
-                    documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
-                #endregion
-
-                #region Tabla copias
-                PdfPTable copias = new PdfPTable(1); // Se genera una tabla con 1 columna.
-                copias.TotalWidth = 300f; // Se define el ancho de la tabla.
-                copias.LockedWidth = true; // Para que tome el cambio anterior.
-
-                PdfPCell copias1 = new PdfPCell(new Paragraph(new Chunk("CC:", arialNormal)));
-                copias1.HorizontalAlignment = 0; // Se define el alineamiento al centro.
-                copias1.PaddingTop = 4f; // Se define el padding top de la celda.
-                copias1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                copias1.Border = 0;
-                copias.AddCell(copias1); // Se añade la celda a la tabla.
-
-                PdfPCell copias2 = new PdfPCell(new Paragraph(new Chunk("1.- Fiscalía", arialNormal)));
-                copias2.HorizontalAlignment = 0; // Se define el alineamiento al centro.
-                copias2.PaddingTop = 4f; // Se define el padding top de la celda.
-                copias2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                copias2.Border = 0;
-                copias.AddCell(copias2); // Se añade la celda a la tabla.
-
-                PdfPCell copias3 = new PdfPCell(new Paragraph(new Chunk("2.- División de Sanción y Cumplimiento", arialNormal)));
-                copias3.HorizontalAlignment = 0; // Se define el alineamiento al centro.
-                copias3.PaddingTop = 4f; // Se define el padding top de la celda.
-                copias3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
-                copias3.Border = 0;
-                copias.AddCell(copias3); // Se añade la celda a la tabla.
-
-                copias.HorizontalAlignment = Element.ALIGN_LEFT;
-                documentoMemo.Add(copias);
-                documentoMemo.Close(); // Se cierra el documento.
-                #endregion
+                documentoMemo.Add(numeracion);
+                cuerpo = new Paragraph("\nEl expediente sancionatorio se encuentra disponible en el sitio SNIFA.\n\nSaluda atentamente.", arialNormal);
+                documentoMemo.Add(cuerpo);
             }
-            catch (Exception)
+            else // Caso contrario.
             {
-                throw;
+                var unidadFiscalizable = string.Empty; // Se declara variable string que contendrá el consolidado de unidades fiscalizables del memo del dictamen.
+                if (procesoSancion.UnidadesFiscalizables.Count > 1) // Existe más de una unidad fiscalizable.
+                {
+                    foreach (var item in procesoSancion.UnidadesFiscalizables) // Se recorre el listado.
+                    {
+                        if (item == procesoSancion.UnidadesFiscalizables.LastOrDefault()) // Ultimo item.
+                            unidadFiscalizable = unidadFiscalizable.Substring(0, unidadFiscalizable.Length - 1) + " y " + item.Nombre;
+                        else // Caso contrario.
+                            unidadFiscalizable += item.Nombre + ",";
+                    }
+                }
+                else // Caso contrario.
+                    unidadFiscalizable = procesoSancion.UnidadesFiscalizables[0].Nombre;
+                cuerpo = new Paragraph("De conformidad a lo dispuesto en el artículo 53 de la Ley Orgánica de la Superintendencia del Medio Ambiente, " +
+                                             "se remite dictamen del procedimiento administrativo sancionatorio Rol " +
+                                             procesoSancion.ProcesoSancion.Expediente + ", seguido contra " + procesoSancion.Personas[0].Nombre +
+                                             ", Rol Único Tributario Nº " + procesoSancion.Personas[0].Rut + ", titular del proyecto " +
+                                             unidadFiscalizable + ".\n" +
+                                             "El expediente sancionatorio se encuentra disponible en el sitio SNIFA.\n\n" +
+                                             "Saluda atentamente.", arialNormal);
+                cuerpo.Alignment = Element.ALIGN_JUSTIFIED;
+                documentoMemo.Add(cuerpo);
             }
+
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            #endregion
+
+            #region Logo Timbre
+            Image logoTimbre = Image.GetInstance(rutaLogoTimbre); // Se crea la instancia de la imagen.
+            logoTimbre.SetAbsolutePosition(200, ((procesoSancion.Personas.Count > 1) ? 218 : 290)); // Se define la posición del logo.
+            logoTimbre.ScaleToFit(110, 110); // Se define el tamaño del logo
+            #endregion
+
+            #region Tabla Firma
+            PdfPTable firma = new PdfPTable(1); // Se genera una tabla con 1 columna.
+            firma.TotalWidth = 300f; // Se define el ancho de la tabla.
+            firma.LockedWidth = true; // Para que tome el cambio anterior.
+
+            PdfPCell cellImage = new PdfPCell(logoTimbre);
+            cellImage.Border = 0;
+            cellImage.HorizontalAlignment = Element.ALIGN_CENTER;
+            cellImage.VerticalAlignment = Element.ALIGN_MIDDLE;
+            firma.AddCell(cellImage);
+
+            PdfPCell cellfirma1 = new PdfPCell(new Paragraph(new Chunk(ObtenerNombreInstructorMemoDictamen(procesoSancion.EncargadoSancion).ToUpper(), arialNormal)));
+            cellfirma1.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+            cellfirma1.PaddingTop = 4f; // Se define el padding top de la celda.
+            cellfirma1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cellfirma1.Border = 0;
+            cellfirma1.HorizontalAlignment = Element.ALIGN_CENTER;
+            firma.AddCell(cellfirma1); // Se añade la celda a la tabla.
+
+            PdfPCell cellfirma2 = new PdfPCell(new Paragraph(new Chunk("INSTRUCTOR(A)", arialNormal)));
+            cellfirma2.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+            cellfirma2.PaddingTop = 4f; // Se define el padding top de la celda.
+            cellfirma2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cellfirma2.Border = 0;
+            cellfirma2.HorizontalAlignment = Element.ALIGN_CENTER;
+            firma.AddCell(cellfirma2); // Se añade la celda a la tabla.
+
+            PdfPCell cellfirma3 = new PdfPCell(new Paragraph(new Chunk("DEPARTAMENTO DE SANCIÓN Y CUMPLIMIENTO", arialNormal)));
+            cellfirma3.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+            cellfirma3.PaddingTop = 4f; // Se define el padding top de la celda.
+            cellfirma3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cellfirma3.Border = 0;
+            cellfirma3.HorizontalAlignment = Element.ALIGN_CENTER;
+            firma.AddCell(cellfirma3); // Se añade la celda a la tabla.
+
+            PdfPCell cellfirma4 = new PdfPCell(new Paragraph(new Chunk("SUPERINTENDENCIA DEL MEDIO AMBIENTE", arialNormal)));
+            cellfirma4.HorizontalAlignment = 50; // Se define el alineamiento al centro.
+            cellfirma4.PaddingTop = 4f; // Se define el padding top de la celda.
+            cellfirma4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            cellfirma4.Border = 0;
+            cellfirma4.HorizontalAlignment = Element.ALIGN_CENTER;
+            firma.AddCell(cellfirma4); // Se añade la celda a la tabla.
+
+            documentoMemo.Add(firma);
+
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            if (procesoSancion.Personas.Count == 1)
+                documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
+            #endregion
+
+            #region Tabla copias
+            PdfPTable copias = new PdfPTable(1); // Se genera una tabla con 1 columna.
+            copias.TotalWidth = 300f; // Se define el ancho de la tabla.
+            copias.LockedWidth = true; // Para que tome el cambio anterior.
+
+            PdfPCell copias1 = new PdfPCell(new Paragraph(new Chunk("CC:", arialNormal)));
+            copias1.HorizontalAlignment = 0; // Se define el alineamiento al centro.
+            copias1.PaddingTop = 4f; // Se define el padding top de la celda.
+            copias1.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            copias1.Border = 0;
+            copias.AddCell(copias1); // Se añade la celda a la tabla.
+
+            PdfPCell copias2 = new PdfPCell(new Paragraph(new Chunk("1.- Departamento Jurídico", arialNormal)));
+            copias2.HorizontalAlignment = 0; // Se define el alineamiento al centro.
+            copias2.PaddingTop = 4f; // Se define el padding top de la celda.
+            copias2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            copias2.Border = 0;
+            copias.AddCell(copias2); // Se añade la celda a la tabla.
+
+            PdfPCell copias3 = new PdfPCell(new Paragraph(new Chunk("2.- Departamento de Sanción y Cumplimiento", arialNormal)));
+            copias3.HorizontalAlignment = 0; // Se define el alineamiento al centro.
+            copias3.PaddingTop = 4f; // Se define el padding top de la celda.
+            copias3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
+            copias3.Border = 0;
+            copias.AddCell(copias3); // Se añade la celda a la tabla.
+
+            copias.HorizontalAlignment = Element.ALIGN_LEFT;
+            documentoMemo.Add(copias);
+            documentoMemo.Close(); // Se cierra el documento.
+            #endregion
         }
 
         /// <summary>
@@ -2949,16 +2927,15 @@ namespace Sipros.Controllers
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         private void EnviarCorreoElectronicoDictamen(int procesoSancionId)
         {
-            const string subject = "Derivación de Procedimiento Sancionatorio a Fiscalía - SIPROS";
+            const string subject = "Derivación de Procedimiento Sancionatorio a DJU - SIPROS";
             var sb = new StringBuilder();
             try
             {
                 var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
                 sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
                 sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que se ha subido el dictamen a un procedimiento sancionatorio, por lo que ha sido derivado a la División de Fiscalía. ");
+                sb.Append($"<p>Desde SIPROS se comunica que se ha subido el dictamen asociado al procedimiento sancionatorio <b>{procesoSancion.ProcesoSancion.Expediente}</b>, por lo que éste se ha sido derivado al Departamento Jurídico. ");
                 sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
                 sb.Append("<ul>");
                 if (procesoSancion.Personas.Any()) // Existen personas asociadas.
                 {

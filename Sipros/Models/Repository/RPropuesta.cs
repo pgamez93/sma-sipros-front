@@ -99,7 +99,7 @@ namespace Sipros.Models.Repository
 
             var destinoAntecedenteId = propuesta.PropuestaAntecedente.Where(p => !p.Origen && p.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion).Select(p => p.AntecedenteId).ToList();
             var destinoTipoAntecedenteId = (byte)EnumAntecedenteTipo.ProcesoFiscalizacion;
-           
+
             var motivosDerivacionId = propuesta.PropuestaMotivo.Select(propuestaMotivo => propuestaMotivo.DevolucionMotivoId).ToList();
 
             var parrafosMemorandum = new List<dynamic>();
@@ -146,7 +146,7 @@ namespace Sipros.Models.Repository
                     AntecedenteId = origenAntecedenteId,
                     TipoAntecedenteId = EnumAntecedenteTipo.PreInstruccion,
                 },
-                
+
                 AntecedenteDestino = listaAntecedenteDestino,
 
                 InformacionDocumento = new
@@ -185,7 +185,7 @@ namespace Sipros.Models.Repository
                         Firmante = encabezado.Remitente,
                         Cargo = encabezado.CargoRemitente,
                         Departamento = string.Empty,
-                        Organismo = string.Empty,
+                        Organismo = "SUPERINTENDENCIA DEL MEDIO AMBIENTE",
                         Sigla = string.Empty,
                     },
                     Siglas = new
@@ -200,7 +200,7 @@ namespace Sipros.Models.Repository
                         Adjunto = new List<string>()
                     }
                 }
-            };            
+            };
 
             var result = await SmaHelper.ConsumePostRestService<bool>(url, derivacion);
             return result;

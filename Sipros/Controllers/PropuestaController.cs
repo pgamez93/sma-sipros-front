@@ -217,7 +217,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
                     return View("Error");
                 }
-              
+
                 switch (preInstruccionPropuesta.TipoPropuestaId) // Se valida el tipo de propuesta.
                 {
                     case (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción:
@@ -592,7 +592,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
                     return proceso;
                 }
-              
+
                 if (string.IsNullOrEmpty(txtDetalle)) // Se valida el detalle del requerimiento de información.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -1009,7 +1009,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Método que ingresa un nuevo registro en la tabla PreInstruccionAccion, PreInstruccionDevolucion y PreInstruccionDocumento.
         /// </summary>
@@ -1028,7 +1028,7 @@ namespace Sipros.Controllers
                 _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.DevoluciónDefinitivaInforme, fechaDocumento, SmaSeguridad.UserId);
                 GuardarMemorandumPreInstruccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme, preInstruccionAccion.PreInstruccionAccionId, fechaDocumento, numeroMemorandum, "MEMO DEVOLUCIÓN", nombreInternoDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
                 _preInstruccionService.ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion, fechaDocumento, SmaSeguridad.UserId);
-                _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se realiza una devolución definitiva de informe a DFZ.", SmaSeguridad.UserId);                
+                _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se realiza una devolución definitiva de informe a DFZ.", SmaSeguridad.UserId);
             }
             catch (Exception)
             {
@@ -1171,7 +1171,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Método que actualiza el estado de un listado de antecedentes de procesos de fiscalización a "Devolución Definitiva".
         /// </summary>
@@ -1183,7 +1183,7 @@ namespace Sipros.Controllers
                 IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
                 {
-                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la AntecedenteProcesoFiscalizacion.  
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la AntecedenteProcesoFiscalizacion.
                     if (antecedenteProcesoFiscalizacion != null) // Existe el registro.
                     {
                         antecedenteProcesoFiscalizacion.AntecedenteEstadoId = (byte)EnumAntecedenteEstado.DevoluciónDefinitiva; // Se cambia el estado del antecedente.
@@ -1478,7 +1478,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que retorna un objeto con el identificador y correo de un usuario determinado.
         /// </summary>
@@ -1555,7 +1555,7 @@ namespace Sipros.Controllers
                                 Agrupada = Functions.GetValorString(Xml.GetValorElemento(x, "Agrupada")), // Se obtiene el flag que indica si la pre-instrucción se encuentra agrupada.
                             }).ToList();
                 }
-                
+
                 return new List<Models.Xml.Antecedente>();
             }
             catch (Exception)
@@ -2457,7 +2457,7 @@ namespace Sipros.Controllers
                 var listadoSistemaDestino = new List<SelectListItem>
                 {
                     new SelectListItem() {Value = ((int) EnumSistema.Sisfa).ToString(), Text = "DFZ", Selected = true},
-                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "FCL"}
+                    new SelectListItem() {Value = ((int) EnumSistema.Sif).ToString(), Text = "DJU"}
                 };
 
                 ViewBag.PreInstruccionId = id;
@@ -2496,7 +2496,7 @@ namespace Sipros.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
-		
+
         public async Task<PartialViewResult> _DocumentoDevolucion(int id = 0, string textoPorDefecto = "")
         {
             try
@@ -2518,7 +2518,7 @@ namespace Sipros.Controllers
                 return PartialView("Error");
             }
         }
-		
+
 		/// <summary>
         /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
         /// </summary>
@@ -2617,7 +2617,7 @@ namespace Sipros.Controllers
 
             var sistemaId = Functions.ObtenerSistemaId();
             byte sistemaDestinoId = formCollection["ddlSistemaDestino"] == string.Empty ? Convert.ToByte(0) : Convert.ToByte(formCollection["ddlSistemaDestino"]);
-            
+
             var tipoPublicacionId = int.Parse(formCollection["hdnTipoPublicacionId"]);
             var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
 
@@ -2998,7 +2998,7 @@ namespace Sipros.Controllers
                     destino = "DFZ";
                     break;
                 case (int)EnumSistema.Sif:
-                    destino = "FCL";
+                    destino = "DJU";
                     break;
             }
             return destino;
@@ -3134,7 +3134,7 @@ namespace Sipros.Controllers
                         propuestaDto.DetalleResolucion = detalle;
                         propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
                         propuestaDto.Resolucion = true;
-                        rPropuesta.Update(propuestaDto);                        
+                        rPropuesta.Update(propuestaDto);
                         await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccionId, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
                         await NotificacionRespuestaPropuesta(propuesta.PropuestaId);
                     }
@@ -3175,7 +3175,7 @@ namespace Sipros.Controllers
 
                 #region Resolutor Propuesta
                 dynamic resolutor = await SmaHelper.ConsumeGetRestService<dynamic>(Functions.ObtenerValorAppSettings("GetUserInformation") + propuesta.ResolucionUsuarioId);
-                string nombreResolutor = resolutor["nombreCompleto"] != null ? Functions.CambiarPrimeraLetraMayusculaPorPalabra(Convert.ToString(resolutor["nombreCompleto"])) : string.Empty;                
+                string nombreResolutor = resolutor["nombreCompleto"] != null ? Functions.CambiarPrimeraLetraMayusculaPorPalabra(Convert.ToString(resolutor["nombreCompleto"])) : string.Empty;
                 #endregion
 
                 #region CorreosConCopia
@@ -3233,7 +3233,7 @@ namespace Sipros.Controllers
                     sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
                     sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
                     sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                    
+
                     var correoDto = new CorreoDTO
                     {
                         idSistema = sistemaOrigenId,
