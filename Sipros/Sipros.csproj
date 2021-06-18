@@ -530,8 +530,7 @@
     <Content Include="Images\mapa.png" />
     <Content Include="Images\mapa_no_disponible.png" />
     <Content Include="Images\perfil.png" />
-    <Content Include="Images\sello-3.png" />
-    <Content Include="Images\sello-enviado-dsc.png" />
+    <Content Include="Images\sello-dsc.png" />
     <Content Include="Images\sello-sma.png" />
     <Content Include="Images\sipros-logo.png" />
     <Content Include="Images\switch.png" />
