@@ -2864,7 +2864,7 @@
             } else {
                 componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
             }
-            return (componenteAfectacion <= 1 ? 1 : componenteAfectacion);
+            return (componenteAfectacion <= 1 ? 1 : parseFloat(componenteAfectacion.toFixed(1)));
         }
         function obtenerComponenteAfectacion(numHecho) {
             var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($('#tab-vs-' + numHecho).find('select[name="ddlCategoriaAfectacion"]').val()), parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'))));
