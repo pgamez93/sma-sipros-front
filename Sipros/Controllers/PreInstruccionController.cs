@@ -67,7 +67,7 @@ namespace Sipros.Controllers
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
 
         #endregion
-        
+
         private readonly IPreInstruccionService _preInstruccionService;
 
         public PreInstruccionController(IPreInstruccionService preInstruccionService)
@@ -208,7 +208,7 @@ namespace Sipros.Controllers
         public ActionResult Nuevo(FormCollection formCollection)
         {
             try
-            {                
+            {
                 var proceso = ValidarFormularioNuevo(formCollection); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
@@ -243,7 +243,7 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
-        
+
         /// <summary>
         /// Función que retorna un formulario con un listado de procesos de fiscalización no asignados a ninguna pre-instrucción.
         /// </summary>
@@ -562,7 +562,7 @@ namespace Sipros.Controllers
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
-                }                
+                }
                 AnularPropuestaSinRespuesta(preInstruccionId); // Se anulan las propuestas sin respuesta asociadas a la pre-instrucción.
                 var preInstruccionPropuesta = IngresarPreInstruccionPropuesta(preInstruccionId, tipoPropuestaId, listSubtipoPropuestaId, detalle); // Se ingresa un nuevo registro en la tabla PreInstruccionPropuesta.
                 GenerarNotificacionPropuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, tipoPropuestaId); // Se genera la notificación a jefatura de la propuesta.
@@ -1677,9 +1677,9 @@ namespace Sipros.Controllers
                     preInstruccionRepository.Update(preInstruccion);
                 }
 
-                // una vez se realiza el cambio de estado de la pre-instruccion, se agrega el motivo de la eliminacion a pre-instruccion-bitacora 
+                // una vez se realiza el cambio de estado de la pre-instruccion, se agrega el motivo de la eliminacion a pre-instruccion-bitacora
                 _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, observacion, SmaSeguridad.UserId);
-                 
+
                 return View("Success");
             }
             catch (Exception ex)
@@ -1700,7 +1700,7 @@ namespace Sipros.Controllers
                 {
                     ControlExcepcion.Save(e, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 }
-                
+
             }
         }
         #endregion
@@ -1838,7 +1838,7 @@ namespace Sipros.Controllers
         {
             return PartialView(preInstruccion);
         }
-        
+
         public PartialViewResult _Denuncias(List<DataTransferObject.Model.Antecedente> antecedentes, int denunciaEstadoId = 0)
         {
             try
@@ -2302,7 +2302,7 @@ namespace Sipros.Controllers
                     return proceso;
                 }
                 var limiteTamañoDocumento = Functions.ObtenerValorAppSettingsInt("LimiteTamañoDocumento"); // Se obtiene el límite del tamaño del documento.
-                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo. 
+                if (flDocumento.ContentLength > limiteTamañoDocumento) // Se valida el tamaño del archivo.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = $"El archivo adjunto no debe superar los {SmaHelper.ConvertBytesToMegabytes(limiteTamañoDocumento)}MB.";
@@ -2458,7 +2458,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta 
+                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta
                 {
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Detalle = detalle.Trim(), // Se asocia el detalle de la propuesta.
@@ -2534,7 +2534,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta 
+                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta
                 {
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Detalle = detalle.Trim(), // Se asocia el detalle de la propuesta.
@@ -2579,7 +2579,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta 
+                var preInstruccionPropuesta = new PreInstruccionPropuestaDto // Se crea una instancia del objeto PreInstruccionPropuesta
                 {
                     FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
                     Detalle = detalle.Trim(), // Se asocia el detalle de la propuesta.
@@ -3564,7 +3564,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                
+
                 if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-instrucción se encuentra agrupada.
                 {
                     var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
@@ -4034,7 +4034,7 @@ namespace Sipros.Controllers
                         else
                         {
                             System.IO.File.Copy(documentoFilePath, pathNewFileName, true);
-                        }                        
+                        }
                         var pathZip = Path.Combine(pathDocumentoTemp, procesoSancionDocumentoDto.InternalFileName); // Se genera el path temporal del archivo.
                         System.IO.File.Copy(pathNewFileName, pathZip); // Se copia el archivo.
                         if (!IonicZip.ComprimirArchivo(pathZip, procesoSancionDocumentoDto.InternalFileName, procesoSancionDirectory + @"\")) // Se comprime el archivo y se copia a la carpeta final.
@@ -4065,7 +4065,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Método que ingresa la fecha de formulación de cargos de un procedimiento sancionatorio determinado.
         /// </summary>
@@ -4257,7 +4257,7 @@ namespace Sipros.Controllers
                 {
                     var listadoDenuncia = listadoAntecedente.Where(p => p.Tipo.Equals("DEN")).ToList(); // Se obtienen las denuncias que son antecedentes de la formulación de cargos.
                     AsociarDenunciadoPorFormulacionCargos(procesoSancionDto.ProcesoSancionId, listadoDenuncia.Select(a => a.AntecedenteId).ToList()); // Se asocian los titulares al listado de denuncias.
-                    FinalizarDenunciaPorFormulacionCargos(procesoSancionDto, listadoDenuncia.Select(a => a.AntecedenteId).ToList()); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
+                    SmaHelper.FinalizarDenunciaPorFormulacionCargos(procesoSancionDto, listadoDenuncia.Select(a => a.AntecedenteId).ToList()); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
                     EnviarCorreoDenunciasFormulacionCargos(procesoSancionDto.Expediente, listadoDenuncia); // Se envía un correo al equipo de denuncias, informando de las denuncias que se han terminado al formular cargos.
                 }
             }
@@ -4280,49 +4280,6 @@ namespace Sipros.Controllers
                 IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona(); // Se crea una instancia al repositorio de la tabla ProcesoSancionPersona.
                 var personaId = procesoSancionPersonaRepository.FetchAll(procesoSancionId).Select(p => p.PersonaId).ToList(); // Se obtienen los titulares asociados al proceso sancionatorio.
                 sidenRepository.AsociarDenunciadoPorFormulacionCargos(denunciaId, personaId, SmaSeguridad.UserId); // Se asocian los titulares al listado de denuncias.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Función que se encarga de dar termino a las denuncias asociadas a una formulación de cargos determinada.
-        /// </summary>
-        /// <param name="procesoSancionDto">Objeto procesoSancionDto.</param>
-        /// <param name="denunciaId">Listado que contiene las denuncias asociadas a la formulación de cargos.</param>
-        private void FinalizarDenunciaPorFormulacionCargos(ProcesoSancionDto procesoSancionDto, List<int> denunciaId)
-        {
-            try
-            {
-                ISiden sidenRepository = new RSiden(); // Se crea una instancia al repositorio al webservice de SIDEN.
-                IProcesoSancionVersion procesoSancionVersionRepository = new RProcesoSancionVersion(); // Se crea una instancia al repositorio de la tabla ProcesoSancionVersion.
-                IProcesoSancionDocumento procesoSancionDocumentoRepository = new RProcesoSancionDocumento(); // Se crea una instancia al repositorio de la tabla ProcesoSancionDocumento.
-                var procesoSancionDocumento = procesoSancionDocumentoRepository.Get(procesoSancionDto.ProcesoSancionId, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId).ProcesoSancionVersionId, (byte) EnumProcesoSancionTipoDocumento.FormulaciónCargos); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
-                if (procesoSancionDocumento != null) // Existe el registro.
-                {
-                    var rutaDocumento = String.Format("{0}.zip", Path.Combine(SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancionDto.Expediente), procesoSancionDocumento.InternalFileName)); // Se genera el path donde se aloja el documento.
-                    var rutaDocumentoTemporal = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se descomprimirá el archivo temporalmente.
-                    if (!IonicZip.DescomprimirArchivo(rutaDocumento, rutaDocumentoTemporal)) // Se descomprime el archivo en la carpeta temporal.
-                        throw new Exception(); // En caso de error genera una excepción.
-                    foreach (var item in denunciaId) // Se recorre el listado.
-                    {
-                        var nuevaRutaDocumento = SmaHelper.ObtenerDirectorioDocumentoDenuncia(item); // Se genera la ruta donde se guardará el archivo finalmente.
-                        var pathZip = Path.Combine(rutaDocumentoTemporal, procesoSancionDocumento.InternalFileName); // Se obtiene el path temporal donde se subirá el archivo.
-                        if (!IonicZip.ComprimirArchivo(pathZip, procesoSancionDocumento.InternalFileName, nuevaRutaDocumento + @"\")) // Se comprime el archivo y se copia a la carpeta final.
-                            throw new Exception(); // En caso de error genera una excepción.
-                    }
-                    LibreriaBaseSma.SidenService.Documento documentoFormulacionCargo = new LibreriaBaseSma.SidenService.Documento // Se crea una instancia del objeto Documento.
-                    {
-                        InternalFileName = procesoSancionDocumento.InternalFileName, // Se asocia el nombre interno del archivo.
-                        ContentLength = procesoSancionDocumento.ContentLength, // Se asocia el tamaño del archivo.
-                        ContentType = procesoSancionDocumento.ContentType, // Se asocia el tipo de archivo.
-                        ExtensionDocumento = procesoSancionDocumento.ExtensionName, // Se asocia la extensión del archivo.
-                        FechaDocumento = procesoSancionDocumento.FechaDocumento, // Se asocia la fecha del documento.
-                    };
-                    sidenRepository.FinalizarDenunciaPorFormulacionCargos(denunciaId, documentoFormulacionCargo, SmaSeguridad.UserId); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
-                }
             }
             catch (Exception)
             {
@@ -4898,7 +4855,7 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión 
+                if (SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión
                     && SmaHelper.UltimaPropuestaPreInstruccion(preInstruccionId) != (byte)EnumPreInstruccionTipoPropuesta.Derivacion) // Se valida la última propuesta.
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
@@ -5240,7 +5197,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa }; // Se declaran los estados no disponibles para filtrarlos.              
+                var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa }; // Se declaran los estados no disponibles para filtrarlos.
                 var listadoProcesoFiscalizacionId = antecedenteRepository.GetProcesoFiscalizacionById(listadoProcesosId.ToList()).Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).Select(e => e.AntecedenteId); // Se obtienen los proceso de fiscalización que no esten devueltos ni publicados en SNIFA.
                 return listadoProcesoFiscalizacionId.ToList();
             }
@@ -5277,7 +5234,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-                
+
         /// <summary>
         /// Método que se encarga de realizar la publicación de los procesos de fiscalización de una pre-instrucción determinada.
         /// </summary>
@@ -5320,7 +5277,7 @@ namespace Sipros.Controllers
                 IAntecedenteProcesoFiscalizacion antecedenteProcesoFiscalizacionRepository = new RAntecedenteProcesoFiscalizacion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 foreach (var procesoFiscalizacionId in listadoProcesoFiscalizacionId) // Se recorre el listado.
                 {
-                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la AntecedenteProcesoFiscalizacion.  
+                    var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetByProcesoFiscalizacionId(procesoFiscalizacionId); // Se obtiene un registro de la AntecedenteProcesoFiscalizacion.
                     if (antecedenteProcesoFiscalizacion != null) // Existe el registro.
                     {
                         antecedenteProcesoFiscalizacion.AntecedenteEstadoId = (byte)EnumAntecedenteEstado.DevoluciónDefinitiva; // Se cambia el estado del antecedente.
@@ -5364,7 +5321,7 @@ namespace Sipros.Controllers
             _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.PublicaciónEnSnifa, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
             return _preInstruccionService.RegistrarPreInstruccionAccionDocumento(preInstruccionId, (byte)EnumPreInstruccionTipoDocumento.MemorandumPublicacion, preInstruccionAccion.PreInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, flDocumento, SmaSeguridad.UserId, true);
         }
-        
+
         /// <summary>
         /// Función que se encarga de generar una notificación al subir el informe de anális publicación de una pre-instrucción determinada.
         /// </summary>
@@ -5383,7 +5340,7 @@ namespace Sipros.Controllers
             foreach (var item in listadoUsuario.Distinct()) // Se recorre el listado.
                 notificacionPersonaRepository.Add(SmaHelper.GenerarNotificacionPersona(notificacion.NotificacionId, item.UsuarioId)); // Se ingresa un nuevo registro en la tabla NotificacionPersona.
         }
-        
+
         /// <summary>
         /// Función que válida las condiciones mínimos para subir un documento en etapa de asistencia para corrección temprana de una pre-instrucción determinada.
         /// </summary>
@@ -5728,7 +5685,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que válida las condiciones mínimos para realizar subir una solicitud de revisión de informe a DFZ de una pre-instrucción determinada.
         /// </summary>
@@ -6013,7 +5970,7 @@ namespace Sipros.Controllers
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que retorna la jefatura y el subrogrante de un elemento determinado para cargarse en un dropdownlist.
         /// </summary>

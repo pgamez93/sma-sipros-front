@@ -286,7 +286,7 @@ namespace Sipros
             };
             return listadoInstrumento.Where(i => instrumentoDisponible.Contains(i.InstrumentoTipoId)).ToList();
         }
-        
+
         /// <summary>
         /// Función que retorna un listado de años desde el 2013 hasta el año actual.
         /// </summary>
@@ -366,7 +366,7 @@ namespace Sipros
                                 .Select(c => c.Nombre)
                                 .FirstOrDefault(),
                         Text = (m.Nombre.Length > 50) ? m.Nombre.Substring(0, 50) + "..." : m.Nombre,
-                        Value = m.ActividadEconomicaSubCategoriaId.ToString() 
+                        Value = m.ActividadEconomicaSubCategoriaId.ToString()
                     }).ToList();
             }
             catch (Exception)
@@ -658,7 +658,7 @@ namespace Sipros
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Método que se encarga de actualizar el estado de los procesos de fiscalización asociados a un proceso sancionatorio determinado.
         /// </summary>
@@ -798,7 +798,7 @@ namespace Sipros
                         usuarioId = usuarioId
                     };
                     var respuesta = await Functions.ConsumePostRestService<bool>(uri, sendObj);
-                    if (!respuesta) { 
+                    if (!respuesta) {
                             throw new Exception($"ProcesoFiscalizacionId #{procesoFiscalizacionId} : {respuesta.message}");
                     }
                 }
@@ -888,7 +888,7 @@ namespace Sipros
                     return proceso;
                 }
 
-                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb). 
+                if (flDocumento.ContentLength > 314572800) // Se valida el tamaño del archivo (300 mb).
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "El archivo adjunto no debe superar los 300MB.";
@@ -938,6 +938,49 @@ namespace Sipros
         public static byte[] ConvertirArchivoEnBytes(string pathFile)
         {
             return File.ReadAllBytes(pathFile);
+        }
+
+        /// <summary>
+        /// Función que se encarga de dar termino a las denuncias asociadas a una formulación de cargos determinada.
+        /// </summary>
+        /// <param name="procesoSancionDto">Objeto procesoSancionDto.</param>
+        /// <param name="denunciaId">Listado que contiene las denuncias asociadas a la formulación de cargos.</param>
+        public static void FinalizarDenunciaPorFormulacionCargos(ProcesoSancionDto procesoSancionDto, List<int> denunciaId)
+        {
+            try
+            {
+                ISiden sidenRepository = new RSiden(); // Se crea una instancia al repositorio al webservice de SIDEN.
+                IProcesoSancionVersion procesoSancionVersionRepository = new RProcesoSancionVersion(); // Se crea una instancia al repositorio de la tabla ProcesoSancionVersion.
+                IProcesoSancionDocumento procesoSancionDocumentoRepository = new RProcesoSancionDocumento(); // Se crea una instancia al repositorio de la tabla ProcesoSancionDocumento.
+                var procesoSancionDocumento = procesoSancionDocumentoRepository.Get(procesoSancionDto.ProcesoSancionId, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId).ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos); // Se obtiene un registro de la tabla ProcesoSancionDocumento.
+                if (procesoSancionDocumento != null) // Existe el registro.
+                {
+                    var rutaDocumento = String.Format("{0}.zip", Path.Combine(SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancionDto.Expediente), procesoSancionDocumento.InternalFileName)); // Se genera el path donde se aloja el documento.
+                    var rutaDocumentoTemporal = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se descomprimirá el archivo temporalmente.
+                    if (!IonicZip.DescomprimirArchivo(rutaDocumento, rutaDocumentoTemporal)) // Se descomprime el archivo en la carpeta temporal.
+                        throw new Exception(); // En caso de error genera una excepción.
+                    foreach (var item in denunciaId) // Se recorre el listado.
+                    {
+                        var nuevaRutaDocumento = SmaHelper.ObtenerDirectorioDocumentoDenuncia(item); // Se genera la ruta donde se guardará el archivo finalmente.
+                        var pathZip = Path.Combine(rutaDocumentoTemporal, procesoSancionDocumento.InternalFileName); // Se obtiene el path temporal donde se subirá el archivo.
+                        if (!IonicZip.ComprimirArchivo(pathZip, procesoSancionDocumento.InternalFileName, nuevaRutaDocumento + @"\")) // Se comprime el archivo y se copia a la carpeta final.
+                            throw new Exception(); // En caso de error genera una excepción.
+                    }
+                    LibreriaBaseSma.SidenService.Documento documentoFormulacionCargo = new LibreriaBaseSma.SidenService.Documento // Se crea una instancia del objeto Documento.
+                    {
+                        InternalFileName = procesoSancionDocumento.InternalFileName, // Se asocia el nombre interno del archivo.
+                        ContentLength = procesoSancionDocumento.ContentLength, // Se asocia el tamaño del archivo.
+                        ContentType = procesoSancionDocumento.ContentType, // Se asocia el tipo de archivo.
+                        ExtensionDocumento = procesoSancionDocumento.ExtensionName, // Se asocia la extensión del archivo.
+                        FechaDocumento = procesoSancionDocumento.FechaDocumento, // Se asocia la fecha del documento.
+                    };
+                    sidenRepository.FinalizarDenunciaPorFormulacionCargos(denunciaId, documentoFormulacionCargo, SmaSeguridad.UserId); // Se cambia el estado de la denuncia a terminado y se guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         /// <summary>
