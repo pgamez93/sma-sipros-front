@@ -598,7 +598,10 @@ namespace Sipros.Controllers
                     return View("Error"); // Redirecciona a la página de error.
                 }
                 if (hdnDenuncia != null && hdnDenuncia.Count > 0) // Existen denuncias que se agregaron.
-                    IngresarProcesoSancionAntecedente(hdnProcesoSancion, (byte)EnumPreInstruccionAntecedenteTipo.Denuncia, hdnDenuncia); // Se asocia el antecedente al proceso sancionatorio.
+                {
+                    IngresarProcesoSancionAntecedente(hdnProcesoSancion, (byte)EnumPreInstruccionAntecedenteTipo.Denuncia, hdnDenuncia); // Asocia el antecedente al proceso sancionatorio.
+                    SmaHelper.FinalizarDenunciaPorFormulacionCargos(procesoSancionRepository.GetById(hdnProcesoSancion), (List<int>)hdnDenuncia); // Cambia el estado de la denuncia a terminado y guarda el documento de formulación de cargos como respuesta de las denuncias asociadas.
+                }
                 if (hdnProcesoFiscalizacion != null && hdnProcesoFiscalizacion.Count > 0) // Existen procesos de fiscalización que se agregaron.
                 {
                     IngresarProcesoSancionAntecedente(hdnProcesoSancion, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, hdnProcesoFiscalizacion); // Se asocia el antecedente al proceso sancionatorio.
