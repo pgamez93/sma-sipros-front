@@ -12,25 +12,24 @@ using Sipros.Models.Enum;
 using System.Globalization;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
+using System.Threading.Tasks;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using DataTransferObject.General;
 using AutenticacionSma.Models.ViewModel;
-using DataTransferObject.Model;
-using Antecedente = Sipros.Models.Xml.Antecedente;
 using Encargado = Sipros.Models.Xml.Encargado;
-using EnumAntecedenteEstado = Sipros.Models.Enum.EnumAntecedenteEstado;
+using Antecedente = Sipros.Models.Xml.Antecedente;
+using Persona = LibreriaBaseSma.Servicios.Persona;
+using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
 using EnumNotificacionTipo = Sipros.Models.Enum.EnumNotificacionTipo;
-using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
+using EnumAntecedenteEstado = Sipros.Models.Enum.EnumAntecedenteEstado;
+using UnidadFiscalizable = LibreriaBaseSma.Servicios.UnidadFiscalizable;
 using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
 using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
 using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
-using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
-using Persona = LibreriaBaseSma.Servicios.Persona;
-using UnidadFiscalizable = LibreriaBaseSma.Servicios.UnidadFiscalizable;
+using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
 
 namespace Sipros.Controllers
 {
@@ -3614,31 +3613,25 @@ namespace Sipros.Controllers
         /// <param name="listadoAntecedente">Listado de antecedentes asociadas al sancionatorio.</param>
         private void IngresarAntecedenteSancionatorio(int procesoSancionId, List<DataTransferObject.Model.Antecedente> listadoAntecedente)
         {
-            try
-            {
-                foreach (var antecedente in listadoAntecedente) // Se recorre el listado.
+            foreach (var antecedente in listadoAntecedente)
+                switch (antecedente.Tipo)
                 {
-                    switch (antecedente.Tipo) // Se valida el tipo de antecedente.
-                    {
-                        case "DEN": // Denuncia.
-                            IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.Denuncia, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
-                            break;
-                        case "DFZ": // Proceso de Fiscalización.
-                            IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
-                            break;
-                        case "MP": // Medida Provisional.
-                            IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.MedidaProvisional, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
-                            break;
-                        case "SSA": // Reporte de Seguimiento.
-                            IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ReporteSeguimiento, antecedente.AntecedenteId); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
-                            break;
-                    }
+                    case "DEN": // Denuncia.
+                        IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.Denuncia, antecedente.AntecedenteId);
+                        break;
+                    case "DFZ": // Proceso de Fiscalización.
+                        IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización, antecedente.AntecedenteId);
+                        break;
+                    case "MP": // Medida Provisional.
+                        IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.MedidaProvisional, antecedente.AntecedenteId);
+                        break;
+                    case "SSA": // Reporte de Seguimiento.
+                        IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.ReporteSeguimiento, antecedente.AntecedenteId);
+                        break;
+                    case "REQ": // Requerimiento Ingreso.
+                        IngresarProcesoSancionAntecedente(procesoSancionId, (byte)EnumProcesoSancionTipoAntecedente.RequerimientoIngreso, antecedente.AntecedenteId);
+                        break;
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         /// <summary>
