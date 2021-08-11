@@ -5,8 +5,8 @@
 @model DatoPreInstruccion
 
 @{
-    ViewBag.Title = "Pre-Instrucción";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorPublicacionSnifa = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
+    ViewBag.Title = $"Pre-Instrucción #{Model.PreInstruccion.PreInstruccionId}";
+    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorPublicacionSnifa = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<SPS_PreInstruccionHistorialEstado_ResultDto> historialEstados = ViewBag.HistorialEstados;
@@ -99,7 +99,7 @@
                     <div class="titulo-pagina">
                         <div class="row">
                             <div class="col-md-6">
-                                <h4>@ViewBag.Title: #@Model.PreInstruccion.PreInstruccionId</h4>
+                                <h4>@ViewBag.Title</h4>
                             </div>
                             <div class="col-md-6">
                                 @if (esJefatura)
@@ -499,6 +499,36 @@
                                                                 </td>
                                                             </tr>
                                                             contadorMedida++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (Model.Antecedentes.Any(a => a.Tipo.Equals("REQ")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-folder"></i> Requerimientos de Información (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("REQ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorRequerimiento</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Link">
+                                                                    <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorRequerimiento++;
                                                         }
                                                     </tbody>
                                                 </table>
