@@ -1509,8 +1509,8 @@ namespace Sipros.Controllers.Universal
 
             #region Obtención
             safaRepositorioDto = SolicitudActividad.ObtenerSafaPorId(id);
-            safaBitacoraDto = safaRepositorioDto.SafaBitacora != null ? safaRepositorioDto.SafaBitacora.Where(b => b.BitacoraTipoId == SAFABitacora.CreacionSAFA).FirstOrDefault() : null;
-            etapaCod = safaRepositorioDto.SafaRepositorioEtapa != null ? safaRepositorioDto.SafaRepositorioEtapa.OrderByDescending(s => s.FechaRegistro).FirstOrDefault().SafaEtapa.CodigoSafaEtapa : string.Empty;
+            safaBitacoraDto = safaRepositorioDto.SafaBitacora?.FirstOrDefault(b => b.BitacoraTipoId == SAFABitacora.CreacionSAFA);
+            etapaCod = (safaRepositorioDto.SafaRepositorioEtapa != null ? safaRepositorioDto.SafaRepositorioEtapa.Where(s=>s.EstadoRegistroId).OrderByDescending(s => s.FechaRegistro).FirstOrDefault()?.SafaEtapa.CodigoSafaEtapa : string.Empty) ?? string.Empty;
 
             listadoUFId.AddRange(safaRepositorioDto.SafaRepositorioUnidadFiscalizable.Select(uf => uf.UnidadFiscalizableId).ToList());
             listadoUFId = listadoUFId.Distinct().ToList();
