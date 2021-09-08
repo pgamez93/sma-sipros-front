@@ -5332,24 +5332,16 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private DateTime CalcularFechaNotificacionFdC(byte procesoSancionTipoNotificacionId, DateTime fechaNotificacionFdC)
         {
-            try
+            switch (procesoSancionTipoNotificacionId)
             {
-                switch (procesoSancionTipoNotificacionId)
-                {
-                    case (byte)EnumProcesoSancionTipoNotificacion.CartaCertificada:
-                        fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 3);
-                        break;
-                    case (byte)EnumProcesoSancionTipoNotificacion.DiarioOficial:
-                    case (byte)EnumProcesoSancionTipoNotificacion.CorreoElectrónico:
-                        fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 1);
-                        break;
-                }
-                return fechaNotificacionFdC;
+                case (byte)EnumProcesoSancionTipoNotificacion.CartaCertificada:
+                    fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 3);
+                    break;
+                case (byte)EnumProcesoSancionTipoNotificacion.DiarioOficial:
+                    fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 1);
+                    break;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return fechaNotificacionFdC;
         }
 
         /// <summary>
