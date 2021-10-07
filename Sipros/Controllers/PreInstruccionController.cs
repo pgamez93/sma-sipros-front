@@ -140,7 +140,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult Ficha(int id = 0)
+        public async Task<ActionResult> Ficha(int id = 0)
         {
             try
             {
@@ -150,7 +150,9 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
 
+                IRuidos rRuidos = new RRuidos();
                 IPropuesta rPropuesta = new RPropuesta();
+
                 var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
                 var sinPropuestasPendientes = !rPropuesta.ObtenerPropuestasPendientes(antecedenteTipoId, id).Any();
 
@@ -166,8 +168,20 @@ namespace Sipros.Controllers
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
+                ViewBag.SuperacionNorma = string.Empty;
 
-                return View(preInstruccionRepository.ResumenCompleto(id)); // Se obtiene un resumen completo de la pre-instrucción.
+                var resumen = preInstruccionRepository.ResumenCompleto(id);
+                var procesoFiscalizacionList = resumen.Antecedentes.Where(a => a.Tipo == "DFZ").ToList();
+                if (procesoFiscalizacionList.Any())
+                {
+                    var informesRuido = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
+                    if (informesRuido.Any(i => i.SuperacionNorma ?? false))
+                    {
+                        ViewBag.SuperacionNorma = $"Supera en {informesRuido.Max(i => (int)i.MaximaSuperacion).ToString()} dBA";
+                    }
+                }
+
+                return View(resumen); // Se obtiene un resumen completo de la pre-instrucción.
             }
             catch (Exception ex)
             {
