@@ -169,7 +169,7 @@ namespace Sipros.Controllers
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
-                ViewBag.SuperacionNormaRuido = await ObtieneSuperacionNormaRuido(resumen.Antecedentes);
+                ViewBag.SuperacionNormaRuido = await ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
 
                 return View(resumen);
             }
@@ -6395,7 +6395,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="antecedentes"></param>
         /// <returns></returns>
-        private async Task<string> ObtieneSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        private async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
         {
             IRuidos rRuidos = new RRuidos();
 
@@ -6405,7 +6405,7 @@ namespace Sipros.Controllers
                 var informesRuido = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
                 if (informesRuido.Any(i => i.SuperacionNorma ?? false))
                 {
-                    return $"Supera en {informesRuido.Max(i => (int)i.MaximaSuperacion).ToString()} dBA";
+                    return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
                 }
             }
 
