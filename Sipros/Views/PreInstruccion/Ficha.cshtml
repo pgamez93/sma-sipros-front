@@ -23,6 +23,7 @@
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
 
     bool sinPropuestasPendientes = ViewBag.SinPropuestasPendientes;
+    string superacionNormaRuido = ViewBag.SuperacionNormaRuido;
 }
 
 @functions {
@@ -122,6 +123,11 @@
                     <div class="panel-body sin-padding">
                         <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                         <h4><i class="fa fa-calendar"></i> <b>Fecha Último Estado:</b> @Model.PreInstruccion.FechaRegistro.ToShortDateString()</h4>
+
+                        @if (!string.IsNullOrEmpty(superacionNormaRuido))
+                        {
+                            <h4><i class="fa fa-volume-up"></i> <b>Superación máxima norma de ruido :</b> @superacionNormaRuido</h4>
+                        }
                         @if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio)
                         {
                             <h4><i class="fa fa-flag"></i> <b>Expediente:</b> <span title="Rol Reservado">@ViewBag.ReservaRol</span></h4>
