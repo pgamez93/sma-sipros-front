@@ -150,7 +150,6 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
 
-                IRuidos rRuidos = new RRuidos();
                 IPropuesta rPropuesta = new RPropuesta();
 
                 var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
@@ -168,20 +167,11 @@ namespace Sipros.Controllers
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
-                ViewBag.SuperacionNorma = string.Empty;
 
-                var resumen = preInstruccionRepository.ResumenCompleto(id);
-                var procesoFiscalizacionList = resumen.Antecedentes.Where(a => a.Tipo == "DFZ").ToList();
-                if (procesoFiscalizacionList.Any())
-                {
-                    var informesRuido = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
-                    if (informesRuido.Any(i => i.SuperacionNorma ?? false))
-                    {
-                        ViewBag.SuperacionNorma = $"Supera en {informesRuido.Max(i => (int)i.MaximaSuperacion).ToString()} dBA";
-                    }
-                }
+                var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
+                ViewBag.SuperacionNormaRuido = await ObtieneSuperacionNormaRuido(resumen.Antecedentes);
 
-                return View(resumen); // Se obtiene un resumen completo de la pre-instrucción.
+                return View(resumen);
             }
             catch (Exception ex)
             {
@@ -6321,7 +6311,6 @@ namespace Sipros.Controllers
             }
         }
 
-
         private void EnviarEmailEliminacionPreInstruccion(DataTransferObject.Model.DatoPreInstruccion preInstruccion, string to, string observacion)
         {
             const string subject = "Eliminacion de Pre-Instrucción - SIPROS";
@@ -6399,6 +6388,28 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Función que obtiene la maxima superacion de la norma de ruido
+        /// </summary>
+        /// <param name="antecedentes"></param>
+        /// <returns></returns>
+        private async Task<string> ObtieneSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            IRuidos rRuidos = new RRuidos();
+
+            var procesoFiscalizacionList = antecedentes.Where(a => a.Tipo == "DFZ").ToList();
+            if (procesoFiscalizacionList.Any())
+            {
+                var informesRuido = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
+                if (informesRuido.Any(i => i.SuperacionNorma ?? false))
+                {
+                    return $"Supera en {informesRuido.Max(i => (int)i.MaximaSuperacion).ToString()} dBA";
+                }
+            }
+
+            return string.Empty;
         }
         #endregion
     }
