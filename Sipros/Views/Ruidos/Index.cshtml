@@ -208,7 +208,7 @@
     $('.formularCargos').click(function () {
         var $tr = $(this).closest('tr');
         if (validarInstructorTitular() && validarInstructorSuplente()) {
-            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(1)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ")");
+            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(0)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ")");
         } else {
             mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
         }
