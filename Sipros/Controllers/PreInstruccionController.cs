@@ -878,7 +878,7 @@ namespace Sipros.Controllers
         /// <param name="hdnDocumento">Objeto que contiene los documentos enviados por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
+        public async Task<ActionResult> FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
         {
             try
             {
@@ -907,6 +907,13 @@ namespace Sipros.Controllers
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+
+                var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
+                if (informesRuido != null && informesRuido.Any())
+                {
+                    //Generar memorándum
+                }
+
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
             }
             catch (Exception ex)
@@ -6397,19 +6404,27 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
         {
-            IRuidos rRuidos = new RRuidos();
-
-            var procesoFiscalizacionList = antecedentes.Where(a => a.Tipo == "DFZ").ToList();
-            if (procesoFiscalizacionList.Any())
+            var informesRuido = await ObtieneInformesRuido(antecedentes);
+            if (informesRuido != null && informesRuido.Any(i => i.SuperacionNorma ?? false))
             {
-                var informesRuido = await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
-                if (informesRuido.Any(i => i.SuperacionNorma ?? false))
-                {
-                    return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
-                }
+                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
             }
 
             return string.Empty;
+        }
+
+        private async Task<List<DataTransferObject.Model.InformeResultadoRuido>> ObtieneInformesRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            IRuidos rRuidos = new RRuidos();
+
+            var procesoFiscalizacionList = antecedentes.Where(a => a.Tipo == "DFZ").ToList();
+
+            if (procesoFiscalizacionList.Any())
+            {
+                return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
+            }
+
+            return null;
         }
         #endregion
     }
