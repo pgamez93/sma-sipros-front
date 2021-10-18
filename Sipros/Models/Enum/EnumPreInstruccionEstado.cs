@@ -13,6 +13,7 @@ namespace Sipros.Models.Enum
         PerteneceSancionatorio = 8,
         PublicadoEnSnifa = 10,
         AntecedentesDerivadosDesdeFiscalía = 12,
-        CorrecciónPreProcedimental = 13
+        CorrecciónPreProcedimental = 13,
+        CorreccionPreProcedimientalTerminado = 14
     }
 }

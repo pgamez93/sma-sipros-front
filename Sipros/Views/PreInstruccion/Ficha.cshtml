@@ -261,7 +261,7 @@
             </div>
         </div>
     </div>
-    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
+    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.CorreccionPreProcedimientalTerminado))
     {
         <div class="row">
             <div class="col-md-12">
