@@ -29,6 +29,9 @@ namespace Sipros.Models.Enum
         PronunciamientoSobreAmpliaciónPlazo = 24,
         MemorandumPublicacion = 25,
         ResoluciónArchivoDenuncia = 26,
-        MemorandumDerivacion = 27
+        MemorandumDerivacion = 27,
+        FormularioSolicitudAsistencia = 28,
+        PresentaRespuestaRequerimiento = 29,
+        DeclaraConformidad = 30
     }
 }

@@ -2187,9 +2187,7 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
         {
-            try
-            {
-                var listadoDocumento = new List<byte>(new byte[]
+            var listadoDocumento = new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.Otro,
                     (byte) EnumPreInstruccionTipoDocumento.MinutaAnálisisCaso,
@@ -2202,35 +2200,31 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
                 });
 
-                var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
-                if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
-                {
-                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
-                }
-                if (preInstruccionEstadoId == (byte) EnumPreInstruccionEstado.RequerimientoInformación)
-                {
-                    listadoDocumento.AddRange(
-                        new List<byte>(new byte[]
-                        {
+            var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+            if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
+            {
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
+            }
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.RequerimientoInformación)
+            {
+                listadoDocumento.AddRange(
+                    new List<byte>(new byte[]
+                    {
                             (byte) EnumPreInstruccionTipoDocumento.SolicitudAmpliaciónPlazo,
                             (byte) EnumPreInstruccionTipoDocumento.PronunciamientoSobreAmpliaciónPlazo
-                        }));
-                }
-                if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.ArchivoProvisional)
-                {
-                    //listadoDocumento.AddRange(
-                    //    new List<byte>(new byte[]
-                    //    {
-                    //        (byte) EnumPreInstruccionTipoDocumento.SolicitudAmpliaciónPlazo,
-                    //        (byte) EnumPreInstruccionTipoDocumento.PronunciamientoSobreAmpliaciónPlazo
-                    //    }));
-                }
-                return listadoDocumento;
+                    }));
             }
-            catch (Exception)
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
             {
-                throw;
+                listadoDocumento.AddRange(
+                    new List<byte>(new byte[]
+                    {
+                            (byte) EnumPreInstruccionTipoDocumento.DeclaraConformidad,
+                            (byte) EnumPreInstruccionTipoDocumento.FormularioSolicitudAsistencia,
+                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento
+                    }));
             }
+            return listadoDocumento;
         }
 
         /// <summary>
