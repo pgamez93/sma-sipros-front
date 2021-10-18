@@ -66,11 +66,13 @@
     }
     public List<byte> ObtenerEstadosDisponibles()
     {
-        return new List<byte>(new byte[] { (byte)EnumPreInstruccionEstado.EnCurso,
-            (byte)EnumPreInstruccionEstado.ArchivoProvisional,
-            (byte)EnumPreInstruccionEstado.RequerimientoInformación,
+        return new List<byte>(new byte[] {
+            (byte)EnumPreInstruccionEstado.EnCurso,
             (byte)EnumPreInstruccionEstado.RevisiónInforme,
             (byte)EnumPreInstruccionEstado.InformeRevisado,
+            (byte)EnumPreInstruccionEstado.ArchivoProvisional,
+            (byte)EnumPreInstruccionEstado.RequerimientoInformación,
+            (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental,
             (byte)EnumPreInstruccionEstado.AsistenciaCorrecciónTemprana,
             (byte)EnumPreInstruccionEstado.AntecedentesDerivadosDesdeFiscalía
         });
@@ -123,10 +125,9 @@
                     <div class="panel-body sin-padding">
                         <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                         <h4><i class="fa fa-calendar"></i> <b>Fecha Último Estado:</b> @Model.PreInstruccion.FechaRegistro.ToShortDateString()</h4>
-
                         @if (!string.IsNullOrEmpty(superacionNormaRuido))
                         {
-                            <h4><i class="fa fa-volume-up"></i> <b>Superación máxima de ruido :</b> @superacionNormaRuido dBA</h4>
+                            <h4><i class="fa fa-volume-up"></i> <b>Superación máxima de ruido:</b> @superacionNormaRuido dB(A)</h4>
                         }
                         @if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio)
                         {
