@@ -12,6 +12,8 @@ namespace Sipros.Models.Enum
         AsistenciaCorrecciónTemprana = 7,
         PerteneceSancionatorio = 8,
         PublicadoEnSnifa = 10,
-        AntecedentesDerivadosDesdeFiscalía = 12
+        AntecedentesDerivadosDesdeFiscalía = 12,
+        CorrecciónPreProcedimental = 13,
+        CorreccionPreProcedimientalTerminado = 14
     }
 }

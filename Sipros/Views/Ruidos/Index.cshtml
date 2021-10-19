@@ -1,7 +1,7 @@
 ﻿@using DataTransferObject.Model;
 @model List<ProcesoFiscalizacionRuido>
 @{
-    ViewBag.Title = "Propuestas de Creación de Pre-Instrucción de Ruidos";
+    ViewBag.Title = "Creación de Pre-Instrucción asociado a D.S. 38/2011";
 }
 
 <div class="container contenido">
@@ -22,7 +22,7 @@
         <div class="col-md-12">
             <div class="row">
                 <div class="alert alert-warning" role="alert">
-                    <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para asignar los procesos de fiscalización y crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente, ya que se generará el memorándum que asigna el fiscal instructor de manera automática.
+                    <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente obligatoriamente.
                 </div>
             </div>
         </div>
@@ -126,6 +126,10 @@
                                                             {
                                                                 <a class="cursor-pointer formularCargos"><i class="fa fa-gavel"></i> Formular Cargos</a>
                                                             }
+                                                            else if ((item.InformeResultado?.MaximaSuperacion ?? 0) < 5 && (item.InformeResultado?.MaximaSuperacion ?? 0) > 0)
+                                                            {
+                                                                <a class="cursor-pointer cpp"><i class="fa fa-clipboard"></i> CPP</a>
+                                                            }
                                                         </td>
                                                     </tr>
                                                 }
@@ -141,7 +145,6 @@
                                 }
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -153,6 +156,7 @@
     var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
     var urlPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
     var urlFormularCargos = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostRuidosFdc")';
+    var urlCpp = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostRuidosCpp")';
     function validarInstructorTitular() {
         if (isNaN(parseInt($('#ddlInstructor').val())))
             return false;
@@ -165,8 +169,8 @@
         else
             return true;
     }
-    function crearPreInstruccion(procesoFiscalizacionId) {
-        var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(1)').text().trim();
+    function crearPreInstruccion(procesoFiscalizacionId, endpoint) {
+        var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(0)').text().trim();
         var dataForm = JSON.stringify({
             'procesoFiscalizacionId': procesoFiscalizacionId,
             'encargados': {
@@ -178,7 +182,7 @@
         });
         $.ajax({
             type: "POST",
-            url: urlFormularCargos,
+            url: endpoint,
             data: dataForm,
             async: true,
             global: true,
@@ -205,12 +209,17 @@
             }
         });
     }
-    $('.formularCargos').click(function () {
-        var $tr = $(this).closest('tr');
+    function confirmCrearPreInstruccion($tr, endpoint) {
         if (validarInstructorTitular() && validarInstructorSuplente()) {
-            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(0)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ")");
+            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(0)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ", '" + endpoint + "')");
         } else {
             mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
         }
+    }
+    $('.formularCargos').click(function () {
+        confirmCrearPreInstruccion($(this).closest('tr'), urlFormularCargos);
+    });
+    $('.cpp').click(function () {
+        confirmCrearPreInstruccion($(this).closest('tr'), urlCpp);
     });
 </script>
