@@ -2856,7 +2856,7 @@
                 }
             }
         }
-        function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
+        function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {          
             var componenteAfectacion = 0;
             var reglaFormula = valorSeriedad * tamanoEconomico;
             if (reglaFormula <= 1) {
@@ -2864,7 +2864,7 @@
             } else {
                 componenteAfectacion = ((valorSeriedad * (1 + factorIncremento - factorDisminucion)) * tamanoEconomico);
             }
-            return (componenteAfectacion <= 1 ? 1 : parseFloat(componenteAfectacion.toFixed(1)));
+            return (componenteAfectacion <= 1 ? 1 : parseFloat((Math.round(componenteAfectacion * 10) / 10).toFixed(1)));
         }
         function obtenerComponenteAfectacion(numHecho) {
             var valorSeriedad = parseFloat(determinarValorSeriedad(parseInt($('#tab-vs-' + numHecho).find('select[name="ddlCategoriaAfectacion"]').val()), parseFloat($('#tab-vs-' + numHecho).find('input[name="txtPuntajeSeriedad"]').val().replace(',', '.'))));
