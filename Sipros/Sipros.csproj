@@ -251,7 +251,10 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\ApiRest\Ruido\InformeResultado.cs" />
+    <Compile Include="Models\ApiRest\Sipros\ProcesoFiscalizacionRuidoNoAsignado.cs" />
     <Compile Include="Models\Constante\General.cs" />
+    <Compile Include="Models\DataTableAjaxPostModel.cs" />
     <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoCategoria.cs" />
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
@@ -381,6 +384,7 @@
     <Compile Include="Models\IRepository\ISisfa.cs" />
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
+    <Compile Include="Models\PagedResult.cs" />
     <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RMotivoDevolucion.cs" />
     <Compile Include="Models\Repository\RPreInstruccionDevolucionMotivo.cs" />
