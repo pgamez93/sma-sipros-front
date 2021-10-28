@@ -1,15 +1,15 @@
 ﻿using System;
+using System.Linq;
 using DataAccessLayer;
+using Sipros.Models.Xml;
+using Sipros.Models.Enum;
+using LibreriaBaseSma.Enum;
+using LibreriaBaseSma.Base;
+using System.Threading.Tasks;
 using DataTransferObject.Dto;
 using DataTransferObject.Model;
-using LibreriaBaseSma.Base;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Sipros.Models.Xml;
-using LibreriaBaseSma.Enum;
-using Sipros.Models.Enum;
-using System.Linq;
 using AutenticacionSma.Models.ViewModel;
 
 namespace Sipros.Models.Repository
@@ -56,22 +56,14 @@ namespace Sipros.Models.Repository
             return propuestaDal.Resumen(id);
         }
 
-        public async Task<int> ObtenerNumeroMemorandum(int anio)
+        public async Task<int> ObtenerNumeroMemorandum(int tipoId, int anio)
         {
             var url = Functions.ObtenerValorAppSettings("GetNumeroMemorandum");
-
-            dynamic getNumeroMemorandum = new
-            {
-                Anio = anio,
-                ProcesoId = 0,
-                MemorandumOrigenId = 0,
-                UsuarioId = 0,
-            };
-
-            return await SmaHelper.ConsumePostRestService<int>(url, getNumeroMemorandum);
+            url = url.Replace("{tipoId}", tipoId.ToString()).Replace("{anio}", anio.ToString());
+            return await SmaHelper.ConsumeGetRestService<int>(url);
         }
 
-        public async Task<int> SumarNumeroMemorandum(int numeroMemorandum, int anio, int procesoId, int memorandumOrigenId, int usuarioId)
+        public async Task<int> SumarNumeroMemorandum(int numeroMemorandum, int anio, int procesoId, int memorandumOrigenId, int memorandumTipoId, int usuarioId)
         {
             var url = Functions.ObtenerValorAppSettings("SumarNumeroMemorandum");
 
@@ -80,6 +72,7 @@ namespace Sipros.Models.Repository
                 Anio = anio,
                 ProcesoId = procesoId,
                 MemorandumOrigenId = memorandumOrigenId,
+                MemorandumTipoId = memorandumTipoId,
                 UsuarioId = usuarioId,
                 Numero = numeroMemorandum
             };
