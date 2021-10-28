@@ -1,8 +1,8 @@
-﻿using DataTransferObject.Dto;
+﻿using Sipros.Models.Xml;
+using DataTransferObject.Dto;
+using System.Threading.Tasks;
 using DataTransferObject.Model;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Sipros.Models.Xml;
 
 namespace Sipros.Models.IRepository
 {
@@ -11,7 +11,6 @@ namespace Sipros.Models.IRepository
     /// </summary>
     interface IPropuesta
     {
-
         /// <summary>
         /// Función que retorna un registro de la tabla Propuesta.
         /// </summary>
@@ -53,21 +52,24 @@ namespace Sipros.Models.IRepository
         Propuesta Resumen(int id);
 
         /// <summary>
-        /// Función que retorna un numero de memorandum para ser utilizado en una propuesta.
+        /// Función que retorna el número correlativo disponible de un memorándum determinado
         /// </summary>
-        /// <param name="anio"></param>
+        /// <param name="tipoId">Tipo de memorándum</param>
+        /// <param name="anio">Año del memorándum</param>
         /// <returns></returns>
-        Task<int> ObtenerNumeroMemorandum(int anio);
+        Task<int> ObtenerNumeroMemorandum(int tipoId, int anio);
 
         /// <summary>
-        /// Función que suma un numero de memorandum para ser utilizado en una nueva propuesta.
+        /// Función que ingresa el número de memorándum utilizado en un documento
         /// </summary>
-        /// <param name="anio"></param>
-        /// <param name="procesoId"></param>
-        /// <param name="memorandumOrigenId"></param>
-        /// <param name="usuarioId"></param>
+        /// <param name="numeroMemorandum">Número del memorándum</param>
+        /// <param name="anio">Año del memorándum</param>
+        /// <param name="procesoId">Identificador de la pre-instrucción o proceso sancionatorio</param>
+        /// <param name="memorandumOrigenId">Identificador del origen del memorándum</param>
+        /// <param name="memorandumTipoId">Identificador del tipo de memorándum</param>
+        /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
         /// <returns></returns>
-        Task<int> SumarNumeroMemorandum(int numeroMemorandum,int anio, int procesoId, int memorandumOrigenId, int usuarioId);
+        Task<int> SumarNumeroMemorandum(int numeroMemorandum, int anio, int procesoId, int memorandumOrigenId, int memorandumTipoId, int usuarioId);
 
         /// <summary>
         /// Funcion que permite enviar la propuesta aprobada al servicio que genera los documentos
