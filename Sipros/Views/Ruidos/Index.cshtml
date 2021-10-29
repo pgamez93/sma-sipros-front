@@ -19,19 +19,13 @@
     <div class="row">
         <div class="col-md-12">
             <div class="row">
-                <div class="alert alert-warning" role="alert">
-                    <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente obligatoriamente.
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <h4>Asignar Encargados</h4>
-                        <div class="form-horizontal" style="margin-top: 20px;">
+                        <h4>Paso N°1: Asignar Encargados</h4>
+                        <div class="alert alert-info top-buffer" role="alert">
+                            <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente obligatoriamente.
+                        </div>
+                        <div class="form-horizontal">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
@@ -67,30 +61,28 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <h4>Listado de Procesos de Fiscalización</h4>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="top-buffer">
-                                    <table id="tblRuido" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                        <thead>
-                                            <tr>
-                                                <th class="col-xs-2">Expediente</th>
-                                                <th class="col-xs-2">Fecha Derivación</th>
-                                                <th class="col-xs-3">Titular</th>
-                                                <th class="col-xs-3">Unidad Fiscalizable</th>
-                                                <th class="col-xs-1">Región</th>
-                                                <th class="col-xs-1">Comuna</th>
-                                                <th class="col-xs-1">Superación Máxima dB(A)</th>
-                                                <th class="col-xs-1">PreInstrucción en Curso</th>
-                                                <th class="col-xs-1">Sancionatorio en Curso</th>
-                                                <th class="col-xs-1">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody></tbody>
-                                    </table>
-                                </div>
-                            </div>
+                        <h4>Paso N°2: Listado de Procesos de Fiscalización</h4>
+                        <div class="alert alert-warning top-buffer" role="alert">
+                            <i class="fa fa-info-circle"></i> El listado de procesos de fiscalización que se muestra a continuación se encuentra actualizado al día @(DateTime.Now.AddDays(-1).ToShortDateString())
                         </div>
+                        <table id="tblRuido" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                            <thead>
+                                <tr>
+                                    <th class="col-xs-1">Expediente</th>
+                                    <th class="col-xs-1">Fecha Derivación</th>
+                                    <th class="col-xs-1">Titular</th>
+                                    <th class="col-xs-2">Unidad Fiscalizable</th>
+                                    <th class="col-xs-1">Región</th>
+                                    <th class="col-xs-1">Comuna</th>
+                                    <th class="col-xs-1">Superación Máxima dB(A)</th>
+                                    <th class="col-xs-1">Días para que prescriba el IFA</th>
+                                    <th class="col-xs-1">PreInstrucción en Curso</th>
+                                    <th class="col-xs-1">Sancionatorio en Curso</th>
+                                    <th class="col-xs-1">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -219,7 +211,12 @@
                     searchable: true,
                     orderable: false
                 },
-                { data: 'UnidadFiscalizableNombre' },
+                {
+                    data: 'UnidadFiscalizableNombre',
+                    name: 'UnidadFiscalizableNombre',
+                    searchable: true,
+                    orderable: false
+                },
                 {
                     data: 'RegionNombre',
                     name: 'RegionNombre',
@@ -234,6 +231,7 @@
                 },
                 {
                     data: null,
+                    name: 'MaximaSuperacion',
                     render: function (data, type, item) {
                         if (data.ResultadoNormaRuido != null && data.ResultadoNormaRuido.length > 0) {
                             var arraySuperacionNorma = data.ResultadoNormaRuido.filter(function (resultado) {
@@ -253,6 +251,20 @@
                 },
                 {
                     data: null,
+                    name: 'Dias',
+                    render: function (data, type, item) {
+                        if (data.Dias != null && data.Dias > 0) {
+                            return data.Dias
+                        } else {
+                            return 0;
+                        }
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'PreInstruccionEnCurso',
                     render: function (data, type, item) {
                         if (data.PreInstruccionEnCurso != null && data.PreInstruccionEnCurso != '') {
                             var preinstrucciones = '';
@@ -269,6 +281,7 @@
                 },
                 {
                     data: null,
+                    name: 'SancionatorioEnCurso',
                     render: function (data, type, item) {
                         if (data.SancionatorioEnCurso != null && data.SancionatorioEnCurso != '') {
                             var sancionatorios = '';
@@ -297,7 +310,7 @@
                                 if (maxSuperacion >= 5) {
                                     return '<a class="cursor-pointer" onclick=formularCargos("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-gavel"></i> Formular Cargos</a>';
                                 } else if (maxSuperacion > 0 && maxSuperacion < 5) {
-                                    if (diasRestantes > 400)
+                                    if (diasRestantes > 100)
                                         return '<a class="cursor-pointer" onclick=cpp("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-clipboard"></i> CPP</a>';
                                     else
                                         return '<a class="cursor-pointer" onclick=formularCargos("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-gavel"></i> Formular Cargos</a>';
