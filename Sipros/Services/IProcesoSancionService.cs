@@ -21,6 +21,6 @@ namespace Sipros.Services
         /// <param name="procesoSancionId">Identificador del proceso de sanción</param>
         /// <param name="usuarioId">Identificador del usuario</param>
         /// <returns></returns>
-        Task<ProcesoSancionDocumentoDto> PostDocumentoMemorandumFiscalInstructor(int procesoSancionId, int usuarioId);
+        Task<ProcesoSancionDocumentoDto> PostDocumentoMemorandumFiscalInstructorAsync(int procesoSancionId, int usuarioId);
     }
 }

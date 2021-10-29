@@ -913,7 +913,7 @@ namespace Sipros.Controllers
                 var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
                 if (informesRuido != null && informesRuido.Any())
                 {
-                   await _procesoSancionService.PostDocumentoMemorandumFiscalInstructor(procesoSancion.ProcesoSancionId, SmaSeguridad.UserId);
+                   await _procesoSancionService.PostDocumentoMemorandumFiscalInstructorAsync(procesoSancion.ProcesoSancionId, SmaSeguridad.UserId);
                 }
 
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.

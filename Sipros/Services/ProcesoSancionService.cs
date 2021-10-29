@@ -23,7 +23,7 @@ namespace Sipros.Services
             }
         }
 
-        public async Task<ProcesoSancionDocumentoDto> PostDocumentoMemorandumFiscalInstructor(int procesoSancionId, int usuarioId)
+        public async Task<ProcesoSancionDocumentoDto> PostDocumentoMemorandumFiscalInstructorAsync(int procesoSancionId, int usuarioId)
         {
             var url = Functions.ObtenerValorAppSettings("MemorandumFiscalInstructor");
             url = url.Replace("{procesoSancionId}", procesoSancionId.ToString());
