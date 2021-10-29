@@ -1,0 +1,91 @@
+﻿@using DataTransferObject.Model;
+@model List<PreInstruccionRuidoAsignado>
+@{
+    ViewBag.Title = "Gestión de Procesos Asignados Asociados a D.S. 38/2011";
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-files-o"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <h4>Listado de PreInstrucciones</h4>
+                        <div class="row">
+                            <div class="col-md-12">
+                                @if (Model.Any())
+                                {
+                                    <div class="top-buffer">
+                                        <table id="tblRuido" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-xs-2">PreInstrucción</th>
+                                                    <th class="col-xs-2">Expediente FDC</th>
+                                                    <th class="col-xs-3">Unidad Fiscalizable</th>
+                                                    <th class="col-xs-1">Región</th>
+                                                    <th class="col-xs-1">Superación Máxima dBA</th>
+                                                    <th class="col-xs-3">Titular</th>
+                                                    <th class="col-xs-3">Suplente</th>
+                                                    <th class="col-xs-3">Técnico</th>
+                                                    <th class="col-xs-1">Fecha PreInstrucción</th>
+                                                    <th class="col-xs-1">Fecha FDC</th>
+                                                    <th class="col-xs-1">Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model)
+                                                {
+                                                    <tr id="@item.PreInstruccionId">
+                                                        <td>
+                                                            <a href="@Url.Action("Ficha", "PreInstruccion" , new { id=item.PreInstruccionId })" target="_blank"><i class="fa fa-book"></i> @item.PreInstruccionId</a>
+                                                        </td>
+                                                        <td>
+                                                            @if (item.ProcesoSancionId != null)
+                                                            {
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion" , new { id=item.ProcesoSancionId })" target="_blank"><i class="fa fa-gavel"></i> @item.Expediente</a>
+                                                            }
+                                                        </td>
+                                                        <td>@item.UnidadFiscalizable</td>
+                                                        <td>@item.RegionNombre</td>
+                                                        <td>
+                                                            @((item.MaximaSuperacion?.ToString() ?? "Sin información"))
+                                                        </td>
+                                                        <td>@item.Instructor</td>
+                                                        <td>@item.Suplente</td>
+                                                        <td>@item.Tecnico</td>
+                                                        <td>@(item.FechaPreInstruccion != null ? item.FechaPreInstruccion.Value.ToShortDateString() : "")</td>
+                                                        <td>@(item.FechaFDC != null ? item.FechaFDC.Value.ToShortDateString() : "")</td>
+                                                        <td>@item.Estado</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-info top-buffer" role="alert">
+                                        No existen pre-instrucciones y/o procesos sancinatorios asociadas al D.S. 38/2011.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
