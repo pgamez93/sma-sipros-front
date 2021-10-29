@@ -68,10 +68,12 @@ namespace Sipros.Controllers
         #endregion
 
         private readonly IPreInstruccionService _preInstruccionService;
+        private readonly IProcesoSancionService _procesoSancionService;
 
-        public PreInstruccionController(IPreInstruccionService preInstruccionService)
+        public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService)
         {
             _preInstruccionService = preInstruccionService;
+            _procesoSancionService = procesoSancionService;
         }
 
         #region ActionResult
@@ -911,7 +913,7 @@ namespace Sipros.Controllers
                 var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
                 if (informesRuido != null && informesRuido.Any())
                 {
-                    //Generar memorándum
+                   await _procesoSancionService.PostDocumentoMemorandumFiscalInstructor(procesoSancion.ProcesoSancionId, SmaSeguridad.UserId);
                 }
 
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
