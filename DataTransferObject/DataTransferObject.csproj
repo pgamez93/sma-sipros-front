@@ -346,6 +346,7 @@
     <Compile Include="Model\Persona.cs" />
     <Compile Include="Model\PreInstruccion.cs" />
     <Compile Include="Model\InformeRuidoResultado.cs" />
+    <Compile Include="Model\ProcesoFiscalizacionRuidoAsignado.cs" />
     <Compile Include="Model\ProcesoFiscalizacionRuido.cs" />
     <Compile Include="Model\ProcesoFiscalizacion.cs" />
     <Compile Include="Model\ProcesoSancionatorio.cs" />
