@@ -1,13 +1,19 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
+using DataTransferObject.Model;
+using System.Collections.Generic;
 
 namespace Sipros.Models.IRepository
 {
     /// <summary>
     /// Interfaz que contiene las funciones pertenecientes al rest de RUIDOS.
     /// </summary>
-    interface IRuidos
+    public interface IRuidos
     {
-        Task<List<DataTransferObject.Model.InformeResultadoRuido>> GetInformeResultadoRuidoPorProcesoFiscalizacion(List<int> listProcesosFiscalizacionId);
+        /// <summary>
+        /// Función que retorna los resultados de los reportes de ruido asociado a un listado de procesos de fiscalización
+        /// </summary>
+        /// <param name="listProcesosFiscalizacionId">Listado de identificadores de procesos de fiscalización</param>
+        /// <returns></returns>
+        Task<List<InformeResultadoRuido>> GetInformeResultadoRuidoPorProcesoFiscalizacion(List<int> listProcesosFiscalizacionId);
     }
 }

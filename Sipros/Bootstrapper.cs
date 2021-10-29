@@ -11,11 +11,9 @@ namespace Sipros
     {
         public static IUnityContainer Initialise()
         {
-          var container = BuildUnityContainer();
-
-          DependencyResolver.SetResolver(new UnityDependencyResolver(container));
-
-          return container;
+            var container = BuildUnityContainer();
+            DependencyResolver.SetResolver(new UnityDependencyResolver(container));
+            return container;
         }
 
         private static IUnityContainer BuildUnityContainer()
@@ -23,11 +21,13 @@ namespace Sipros
             var container = new UnityContainer();
 
             container.RegisterType<ICommonService, CommonService>();
+            container.RegisterType<IGestionService, GestionService>();
             container.RegisterType<IDenunciaService, DenunciaService>();
             container.RegisterType<IModeloSancionService, ModeloSancionService>();
             container.RegisterType<IProcesoSancionService, ProcesoSancionService>();
             container.RegisterType<IPreInstruccionService, PreInstruccionService>();
 
+            container.RegisterType<IRuidos, RRuidos>();
             container.RegisterType<IPreInstruccion, RPreInstruccion>();
             container.RegisterType<IPreInstruccionFecha, RPreInstruccionFecha>();
             container.RegisterType<IPreInstruccionAccion, RPreInstruccionAccion>();
@@ -41,7 +41,7 @@ namespace Sipros
 
         public static void RegisterTypes(IUnityContainer container)
         {
-        
+
         }
     }
 }
