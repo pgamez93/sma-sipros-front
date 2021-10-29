@@ -20,7 +20,7 @@ namespace Sipros.Controllers
     [AccesoSma]
     public class RuidosController : Controller
     {
-        private IRuidos _ruidos;
+        private readonly IRuidos _ruidos;
         private readonly IGestionService _gestionService;
 
         public RuidosController(IRuidos ruidos, IGestionService gestionService)
