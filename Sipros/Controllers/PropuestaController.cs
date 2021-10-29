@@ -3119,7 +3119,7 @@ namespace Sipros.Controllers
 
                 foreach (var propuestaId in propuestasId)
                 {
-                    var numeroMemorandum = await rPropuesta.ObtenerNumeroMemorandum(DateTime.Now.Year);
+                    var numeroMemorandum = await rPropuesta.ObtenerNumeroMemorandum((int)EnumMemorandumTipo.MemorandumDerivacion, DateTime.Now.Year);
                     var propuesta = rPropuesta.Resumen(propuestaId) ?? new DataTransferObject.Model.Propuesta();
                     var encabezado = ObtenerEncabezadoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.EncabezadoXml);
                     var parrafos = ObtenerParrafoPropuestaDevolucion(propuesta.PropuestaDerivacion?.FirstOrDefault()?.ParrafoXml);
@@ -3135,7 +3135,7 @@ namespace Sipros.Controllers
                         propuestaDto.ResolucionUsuarioId = SmaSeguridad.UserId;
                         propuestaDto.Resolucion = true;
                         rPropuesta.Update(propuestaDto);
-                        await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccionId, (int)EnumMemorandumOrigen.PreInstruccion, usuarioId);
+                        await rPropuesta.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, preInstruccionId, (int)EnumMemorandumOrigen.PreInstruccion, (int)EnumMemorandumTipo.MemorandumDerivacion, usuarioId);
                         await NotificacionRespuestaPropuesta(propuesta.PropuestaId);
                     }
 
