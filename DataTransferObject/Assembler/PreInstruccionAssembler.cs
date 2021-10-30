@@ -50,6 +50,7 @@ namespace DataTransferObject.Assembler
             entity.ProcesoPublico = dto.ProcesoPublico;
             entity.EstadoRegistroId = dto.EstadoRegistroId;
             entity.UsuarioId = dto.UsuarioId;
+            entity.FlujoRuido = dto.FlujoRuido;
 
             dto.OnEntity(entity);
 
@@ -72,6 +73,7 @@ namespace DataTransferObject.Assembler
             dto.ProcesoPublico = entity.ProcesoPublico;
             dto.EstadoRegistroId = entity.EstadoRegistroId;
             dto.UsuarioId = entity.UsuarioId;
+            dto.FlujoRuido = entity.FlujoRuido;
 
             entity.OnDTO(dto);
 

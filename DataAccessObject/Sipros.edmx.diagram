@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="82">
+      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="72">
         <EntityTypeShape EntityType="SiprosModel.AntecedenteDenuncia" Width="1.875" PointX="44.125" PointY="11" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteEstado" Width="2.375" PointX="41.625" PointY="12.625" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteMedidaProvisional" Width="2.375" PointX="44.125" PointY="14.375" IsExpanded="true" />
@@ -107,23 +107,11 @@
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_SANCION" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionHechoMateriaReceptor" Width="2.875" PointX="48.625" PointY="23" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_741" />
-        <EntityTypeShape EntityType="SiprosModel.PreInstruccion" Width="1.5" PointX="44.5" PointY="47.25" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_1" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_22" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_31" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_4" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_42" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_89" />
-        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_40" />
-        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_41" />
-        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_51" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionBitacora" Width="2" PointX="45.875" PointY="38.875" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoAntecedente" Width="1.75" PointX="43.875" PointY="33.375" />
         <EntityTypeShape EntityType="SiprosModel.RelProcesoSancionPreInstruccion" Width="1.5" PointX="56.375" PointY="54.875" />
-        <AssociationConnector Association="SiprosModel.FK_RELPROCE_REFERENCE_PREINSTR" />
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionAntecedente" Width="1.5" PointX="57.75" PointY="42.5" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionAntecedente" Width="1.5" PointX="46.375" PointY="42.625" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_46" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_47" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_74" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionUnidadFiscalizable" Width="2" PointX="51.375" PointY="37.25" />
@@ -144,7 +132,6 @@
         <AssociationConnector Association="SiprosModel.FK_ANTECEDE_REFERENCE_ANTECEDE" />
         <EntityTypeShape EntityType="SiprosModel.EstadoProcesoFiscalizacionSancion" Width="1.5" PointX="38.875" PointY="16" />
         <EntityTypeShape EntityType="SiprosModel.RelPropuestaPreInstruccion" Width="1.5" PointX="54.375" PointY="42.125" />
-        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_44" />
         <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_43" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancion" Width="1.5" PointX="49.125" PointY="38.5" />
         <AssociationConnector Association="SiprosModel.FK_MODELOSA_REFERENCE_PROCESOS_12" />
@@ -176,7 +163,6 @@
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_18" />
         <AssociationConnector Association="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_32" />
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionDocumento" Width="2.5" PointX="60.5" PointY="41.375" />
-        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_11" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" />
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
@@ -185,11 +171,11 @@
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion" />
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" />
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
-        <EntityTypeShape EntityType="SiprosModel.PropuestaDerivacion" Width="1.5" PointX="5.25" PointY="4.375" />
-        <EntityTypeShape EntityType="SiprosModel.PropuestaMotivo" Width="1.5" PointX="5.25" PointY="1.25" />
-        <EntityTypeShape EntityType="SiprosModel.PropuestaOrigen" Width="1.5" PointX="0.75" PointY="2.125" />
-        <EntityTypeShape EntityType="SiprosModel.PropuestaTipo" Width="1.5" PointX="0.75" PointY="5.125" />
-        <EntityTypeShape EntityType="SiprosModel.Propuesta" Width="1.5" PointX="3" PointY="2.5" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaDerivacion" Width="1.5" PointX="29.625" PointY="11" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaMotivo" Width="1.5" PointX="29.625" PointY="7.875" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaOrigen" Width="1.5" PointX="25.125" PointY="8.75" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaTipo" Width="1.5" PointX="25.125" PointY="11.75" />
+        <EntityTypeShape EntityType="SiprosModel.Propuesta" Width="1.5" PointX="27.375" PointY="9.125" />
         <AssociationConnector Association="SiprosModel.FK_DERIVACION_REFERENCE_PROPUESTA" />
         <AssociationConnector Association="SiprosModel.FK_MOTIVO_REFERENCE_PROPUESTA" />
         <AssociationConnector Association="SiprosModel.FK_PROPUES_REFERENCE_PROPORIGE" />
@@ -206,9 +192,23 @@
         <AssociationConnector Association="SiprosModel.FK_PREINSDEV_REFERENCE" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_785" />
         <AssociationConnector Association="SiprosModel.FK_PREINSDOC_REFERENCE" />
-        <EntityTypeShape EntityType="SiprosModel.PropuestaAntecedente" Width="1.5" PointX="5.25" PointY="9.125" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaAntecedente" Width="1.5" PointX="29.625" PointY="15.75" />
         <AssociationConnector Association="SiprosModel.FK_PROPUESTA_ANTECEDENTE_REFERENCE" />
         <AssociationConnector Association="SiprosModel.FK_ANTECEDEN_REFERENCE_PROPUESTA" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccion" Width="1.5" PointX="43.875" PointY="62.875" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_1" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_11" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_22" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_31" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_4" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_42" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_46" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_89" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_40" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_41" />
+        <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_51" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROCE_REFERENCE_PREINSTR" />
+        <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_44" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

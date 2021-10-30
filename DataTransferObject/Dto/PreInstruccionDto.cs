@@ -34,11 +34,14 @@ namespace DataTransferObject.Dto
         [DataMember()]
         public int UsuarioId { get; set; }
 
+        [DataMember()]
+        public bool FlujoRuido { get; set; }
+
         public PreInstruccionDto()
         {
         }
 
-        public PreInstruccionDto(int preInstruccionId, byte preInstruccionEstadoId, DateTime fechaRegistro, bool procesoPublico, bool estadoRegistroId, int usuarioId)
+        public PreInstruccionDto(int preInstruccionId, byte preInstruccionEstadoId, DateTime fechaRegistro, bool procesoPublico, bool estadoRegistroId, int usuarioId, bool flujoRuido)
         {
 			this.PreInstruccionId = preInstruccionId;
 			this.PreInstruccionEstadoId = preInstruccionEstadoId;
@@ -46,6 +49,7 @@ namespace DataTransferObject.Dto
 			this.ProcesoPublico = procesoPublico;
 			this.EstadoRegistroId = estadoRegistroId;
 			this.UsuarioId = usuarioId;
+            this.FlujoRuido = flujoRuido;
         }
     }
 }
