@@ -288,7 +288,7 @@ namespace Sipros.Controllers
         /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult AgregarDocumento(FormCollection formCollection, HttpPostedFileBase flDocumento)
+        public async Task<ActionResult> AgregarDocumento(FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
             {
@@ -302,7 +302,7 @@ namespace Sipros.Controllers
                 var procesoSancion = procesoSancionRepository.GetById(procesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
                 DesactivarDocumentoProgramaCumplimiento(procesoSancionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim())); // Se desactiva el documento previo marcado como programa de cumplimiento.
                 IngresarProcesoSancionDocumento(procesoSancion, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
-                CambiarEstadoSancionatorio(procesoSancion, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
+                await CambiarEstadoSancionatorio(procesoSancion, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
                 return RedirectToAction("Ficha", new { id = procesoSancionId }); // Redirecciona a la ficha del proceso sancionatorio.
             }
             catch (Exception ex)
@@ -944,7 +944,7 @@ namespace Sipros.Controllers
         /// <param name="flDocumentoNotificacionFdC">Documento de notificación de formulación de cargos.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult ConfirmaEntregaNotificacionFdC(int hdnProcesoSancion, FormCollection formCollection, HttpPostedFileBase flDocumentoNotificacionFdC)
+        public async Task<ActionResult> ConfirmaEntregaNotificacionFdC(int hdnProcesoSancion, FormCollection formCollection, HttpPostedFileBase flDocumentoNotificacionFdC)
         {
             try
             {
@@ -956,7 +956,7 @@ namespace Sipros.Controllers
                 }
                 var procesoSancion = procesoSancionRepository.GetById(hdnProcesoSancion); // Se obtiene un registro de la tabla ProcesoSancion.
                 IngresarProcesoSancionDocumento(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, Convert.ToDateTime(formCollection["txtFechaNotificacionFdC"].Trim()), formCollection["txtNombreNotificacionFdC"].Trim(), null, null, flDocumentoNotificacionFdC); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
-                CambiarEstadoSancionatorio(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, Convert.ToDateTime(formCollection["txtFechaNotificacionFdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
+                await CambiarEstadoSancionatorio(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos, Convert.ToDateTime(formCollection["txtFechaNotificacionFdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
                 return RedirectToAction("Ficha", new { id = hdnProcesoSancion }); // Redirecciona a la ficha del proceso sancionatorio.
             }
             catch (Exception ex)
@@ -986,7 +986,7 @@ namespace Sipros.Controllers
         /// <param name="flDocumentoEntregaPdC">Documento de Presentación del Programa de Cumplimiento.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult ConfirmaEntregaDocumentoPdc(int hdnProcesoSancion, byte rdoEntregaDocumentoPdC, FormCollection formCollection, HttpPostedFileBase flDocumentoAmpliacionPlazoPdC = null, HttpPostedFileBase flDocumentoEntregaPdC = null)
+        public async Task<ActionResult> ConfirmaEntregaDocumentoPdc(int hdnProcesoSancion, byte rdoEntregaDocumentoPdC, FormCollection formCollection, HttpPostedFileBase flDocumentoAmpliacionPlazoPdC = null, HttpPostedFileBase flDocumentoEntregaPdC = null)
         {
             try
             {
@@ -1001,11 +1001,11 @@ namespace Sipros.Controllers
                 {
                     case 1: // Ampliación de plazo.
                         IngresarProcesoSancionDocumento(procesoSancion, Convert.ToByte(formCollection["ddlTipoDocumentoAmpliacionPlazoPdc"].Trim()), Convert.ToDateTime(formCollection["txtFechaAmpliacionPlazoPdC"].Trim()), formCollection["txtNombreAmpliacionPlazoPdC"].Trim(), formCollection["txtNumDocumento"], formCollection["txtAñoDocumento"], flDocumentoAmpliacionPlazoPdC); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
-                        CambiarEstadoSancionatorio(procesoSancion, Convert.ToByte(formCollection["ddlTipoDocumentoAmpliacionPlazoPdc"].Trim()), Convert.ToDateTime(formCollection["txtFechaAmpliacionPlazoPdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
+                        await CambiarEstadoSancionatorio(procesoSancion, Convert.ToByte(formCollection["ddlTipoDocumentoAmpliacionPlazoPdc"].Trim()), Convert.ToDateTime(formCollection["txtFechaAmpliacionPlazoPdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
                         break;
                     case 2: // Entrega de documento de programa de cumplimiento.
                         IngresarProcesoSancionDocumento(procesoSancion, (byte) EnumProcesoSancionTipoDocumento.PresentaciónPdC, Convert.ToDateTime(formCollection["txtFechaEntregaPdC"].Trim()), formCollection["txtNombreEntregaPdC"].Trim(), null, null, flDocumentoEntregaPdC); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
-                        CambiarEstadoSancionatorio(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC, Convert.ToDateTime(formCollection["txtFechaEntregaPdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
+                        await CambiarEstadoSancionatorio(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC, Convert.ToDateTime(formCollection["txtFechaEntregaPdC"].Trim()), formCollection); // Se cambia el estado del sancionatorio según corresponda.
                         break;
                     case 3: // No fue entregado el programa de cumplimiento.
                         procesoSancion.ProcesoSancionEstadoId = (byte) EnumProcesoSancionEstado.DictamenProceso; // Se cambia el estado del proceso sancionatorio.
@@ -1887,7 +1887,7 @@ namespace Sipros.Controllers
         /// <param name="procesoSancionTipoDocumentoId">Identificador del tipo de documento.</param>
         /// <param name="fechaDocumento">Fecha del documento.</param>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
-        private void CambiarEstadoSancionatorio(ProcesoSancionDto procesoSancionDto, byte procesoSancionTipoDocumentoId, DateTime fechaDocumento, FormCollection formCollection)
+        private async Task CambiarEstadoSancionatorio(ProcesoSancionDto procesoSancionDto, byte procesoSancionTipoDocumentoId, DateTime fechaDocumento, FormCollection formCollection)
         {
             try
             {
@@ -2098,7 +2098,7 @@ namespace Sipros.Controllers
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.Dictamen, procesoSancionVersion.ProcesoSancionVersionId, procesoSancionDto.FechaRegistro); // Se ingresa la fecha del dictamen.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Dictamen", "Se sube el dictamen del procedimiento sancionatorio, el cual propone la sanción del caso al Superintendente.", true); // Se genera una bitácora en el proceso sancionatorio.
                         GenerarNotificacionDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionDto.Expediente); // Se genera una notificación a jefatura comunicando la derivación del proceso sancionatorio a fiscalía.
-                        GenerarMemoDerivacionDictamenFiscalia(procesoSancionDto); // Se genera el memo de derivación del dictamen.
+                        await GenerarMemoDerivacionDictamenFiscaliaAsync(procesoSancionDto, SmaSeguridad.UserId); // Se genera el memo de derivación del dictamen.
                         EnviarCorreoElectronicoDictamen(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a Fiscalía informando la aprobación del programa de cumplimiento.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido:
@@ -2555,49 +2555,48 @@ namespace Sipros.Controllers
         /// Método que se encarga de generar un memo en formato pdf y de registrarlo en un proceso sancionatorio determinado.
         /// </summary>
         /// <param name="procesoSancionDto">Objeto ProcesoSancionDto.</param>
-        private void GenerarMemoDerivacionDictamenFiscalia(ProcesoSancionDto procesoSancionDto)
+        /// <param name="usuarioId">Identificador del usuario que realiza la acción</param>
+        /// <returns></returns>
+        private async Task GenerarMemoDerivacionDictamenFiscaliaAsync(ProcesoSancionDto procesoSancionDto, int usuarioId)
         {
-            try
+            IPropuesta propuestaRepository = new RPropuesta();
+            var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se guardará el archivo temporalmente.
+            var nombreInternoDocumento = Guid.NewGuid().ToString(); // Se asocia el nombre interno que tendrá el archivo.
+            var rutaDocumento = Path.Combine(pathDocumentoTemp, nombreInternoDocumento); // Se obtiene la ruta del archivo.
+            var procesoSancionDirectory = SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancionDto.Expediente); // Se genera el path donde se guardará el documento.
+            var numeroMemorandum = await propuestaRepository.ObtenerNumeroMemorandum((int)EnumMemorandumTipo.DerivacionDictamenSuperintendente, DateTime.Now.Year);
+            GenerarDocumentoMemoDictamen(procesoSancionDto.ProcesoSancionId, rutaDocumento, (short)numeroMemorandum); // Se genera el memo del dictamen en formato pdf.
+            var procesoSancionDocumento = new ProcesoSancionDocumentoDto // Se crea una instancia del objeto ProcesoSancionDocumentoDto.
             {
-                var pathDocumentoTemp = SmaHelper.ObtenerDirectorioTemporalDocumento(); // Se obtiene la ruta donde se guardará el archivo temporalmente.
-                var nombreInternoDocumento = Guid.NewGuid().ToString(); // Se asocia el nombre interno que tendrá el archivo.
-                var rutaDocumento = Path.Combine(pathDocumentoTemp, nombreInternoDocumento); // Se obtiene la ruta del archivo.
-                var procesoSancionDirectory = SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancionDto.Expediente); // Se genera el path donde se guardará el documento.
-                var numeroMemo = procesoSancionDocumentoRepository.ObtenerProximoNumeroMemoDsc(); // Se obtiene el número del memo a asignar al documento.
-                GenerarDocumentoMemoDictamen(procesoSancionDto.ProcesoSancionId, rutaDocumento, numeroMemo); // Se genera el memo del dictamen en formato pdf.
-                var procesoSancionDocumento = new ProcesoSancionDocumentoDto // Se crea una instancia del objeto ProcesoSancionDocumentoDto.
-                {
-                    ProcesoSancionId = procesoSancionDto.ProcesoSancionId, // Se asocia el identificador del proceso sancionatorio.
-                    ProcesoSancionTipoDocumentoId = (byte)EnumProcesoSancionTipoDocumento.MemoDsc, // Se asocia el identificador del tipo de documento.
-                    ProcesoSancionVersionId = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId).ProcesoSancionVersionId, // Se asocia la versión actual del proceso sancionatorio.
-                    Orden = procesoSancionDocumentoRepository.ObtenerProximoOrden(procesoSancionDto.ProcesoSancionId), // Se asocia el orden del documento.
-                    FechaDocumento = DateTime.Today, // Se asocia la fecha del documento.
-                    Nombre = "MEMO DERIVACIÓN DICTAMEN A SUPERINTENDENTE", // Se asocia el nombre del documento.
-                    Numero = numeroMemo, // Se asocia el número del documento.
-                    Año = Convert.ToInt16(DateTime.Today.Year), // Se asocia el año del documento.
-                    InternalFileName = nombreInternoDocumento, // Se asocia el nombre interno que tendrá el archivo.
-                    ContentType = "application/pdf", // Se asocia el tipo de archivo del documento.
-                    ContentLength = 1, // Se asocia el tamaño del documento.
-                    ExtensionName = ".pdf", // Se obtiene la extensión del documento.
-                    Comprimido = true, // Se asocia el flag de archivo comprimido.
-                    UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
-                    FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    Reservado = false, // Se asocia el flag de documento reservado.
-                    ProcesoPublico = false, // Se asocia el flag de documento público.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
-                };
-                if (!IonicZip.ComprimirArchivo(rutaDocumento, nombreInternoDocumento, procesoSancionDirectory + @"\")) // Se comprime el archivo y se copia a la carpeta final.
-                {
-                    TempData["Error"] = String.Format("Ha ocurrido un error al comprimir el archivo {0}.", procesoSancionDocumento.Nombre); // Se asigna un mensaje de error personalizado.
-                    throw new Exception(TempData["Error"].ToString()); // Se genera una excepción con un mensaje personalizado del error.
-                }
-                procesoSancionDocumentoRepository.Add(procesoSancionDocumento); // Se ingresa un registro en la tabla ProcesoSancionDocumento.
-            }
-            catch (Exception)
+                ProcesoSancionId = procesoSancionDto.ProcesoSancionId, // Se asocia el identificador del proceso sancionatorio.
+                ProcesoSancionTipoDocumentoId = (byte)EnumProcesoSancionTipoDocumento.MemoDsc, // Se asocia el identificador del tipo de documento.
+                ProcesoSancionVersionId = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId).ProcesoSancionVersionId, // Se asocia la versión actual del proceso sancionatorio.
+                Orden = procesoSancionDocumentoRepository.ObtenerProximoOrden(procesoSancionDto.ProcesoSancionId), // Se asocia el orden del documento.
+                FechaDocumento = DateTime.Today, // Se asocia la fecha del documento.
+                Nombre = "MEMO DERIVACIÓN DICTAMEN A SUPERINTENDENTE", // Se asocia el nombre del documento.
+                Numero = (short)numeroMemorandum, // Se asocia el número del documento.
+                Año = Convert.ToInt16(DateTime.Today.Year), // Se asocia el año del documento.
+                InternalFileName = nombreInternoDocumento, // Se asocia el nombre interno que tendrá el archivo.
+                ContentType = "application/pdf", // Se asocia el tipo de archivo del documento.
+                ContentLength = 1, // Se asocia el tamaño del documento.
+                ExtensionName = ".pdf", // Se obtiene la extensión del documento.
+                Comprimido = true, // Se asocia el flag de archivo comprimido.
+                UsuarioIdEdicion = SmaSeguridad.UserId, // Se asocia el identificador del usuario que realizó la acción.
+                FechaRegistroEdicion = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                Reservado = false, // Se asocia el flag de documento reservado.
+                ProcesoPublico = false, // Se asocia el flag de documento público.
+                EstadoRegistroId = true, // Se asocia el flag de registro activo.
+                UsuarioId = usuarioId // Se asocia el id del usuario que realizó la acción.
+            };
+            if (!IonicZip.ComprimirArchivo(rutaDocumento, nombreInternoDocumento, procesoSancionDirectory + @"\")) // Se comprime el archivo y se copia a la carpeta final.
             {
-                throw;
+                TempData["Error"] = String.Format("Ha ocurrido un error al comprimir el archivo {0}.", procesoSancionDocumento.Nombre); // Se asigna un mensaje de error personalizado.
+                throw new Exception(TempData["Error"].ToString()); // Se genera una excepción con un mensaje personalizado del error.
             }
+            procesoSancionDocumento = procesoSancionDocumentoRepository.Add(procesoSancionDocumento); // Se ingresa un registro en la tabla ProcesoSancionDocumento.
+
+            if (procesoSancionDocumento.ProcesoSancionDocumentoId > 0)
+                await propuestaRepository.SumarNumeroMemorandum(numeroMemorandum, DateTime.Now.Year, procesoSancionDto.ProcesoSancionId, (int)EnumMemorandumOrigen.ProcesoSancion, (int)EnumMemorandumTipo.DerivacionDictamenSuperintendente, usuarioId);
         }
 
         /// <summary>
