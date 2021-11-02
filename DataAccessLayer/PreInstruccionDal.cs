@@ -424,43 +424,30 @@ namespace DataAccessLayer
 
         private IList<DatoPreInstruccion> MapearListadoObjeto(XDocument xDocument)
         {
-            try
-            {
-                return (from x in xDocument.Elements("PreInstruccionCollection").Elements("PreInstruccion")
-                        select new DatoPreInstruccion
-                        {
-                            PreInstruccion = ObtenerInformacion(x), // Se obtiene la información básica de la pre-instrucción.
-                            Estado = ObtenerEstado(x.Descendants("Estado").LastOrDefault()), // Se obtiene el estado de la pre-instrucción.
-                            Encargado = ObtenerEncargado(x.Descendants("Encargados").FirstOrDefault()), // Se obtienen los encargados de la pre-instrucción.
-                            Personas = ObtenerPersonas(x.Descendants("Personas").FirstOrDefault()), // Se obtienen los titulares asociados a la pre-instrucción.
-                            UnidadesFiscalizables = ObtenerUnidadesFiscalizables(x.Descendants("UnidadesFiscalizables").FirstOrDefault()), // Se obtienen las unidades fiscalizables asociadas a la pre-instrucción.
-                            Antecedentes = ObtenerAntecedentes(x.Descendants("Antecedentes").FirstOrDefault()), // Se obtienen antecedentes asociados a la pre-instrucción.
-                        }).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return (from x in xDocument.Elements("PreInstruccionCollection").Elements("PreInstruccion")
+                    select new DatoPreInstruccion
+                    {
+                        PreInstruccion = ObtenerInformacion(x), // Se obtiene la información básica de la pre-instrucción.
+                        Estado = ObtenerEstado(x.Descendants("Estado").LastOrDefault()), // Se obtiene el estado de la pre-instrucción.
+                        Encargado = ObtenerEncargado(x.Descendants("Encargados").FirstOrDefault()), // Se obtienen los encargados de la pre-instrucción.
+                        Personas = ObtenerPersonas(x.Descendants("Personas").FirstOrDefault()), // Se obtienen los titulares asociados a la pre-instrucción.
+                        UnidadesFiscalizables = ObtenerUnidadesFiscalizables(x.Descendants("UnidadesFiscalizables").FirstOrDefault()), // Se obtienen las unidades fiscalizables asociadas a la pre-instrucción.
+                        Antecedentes = ObtenerAntecedentes(x.Descendants("Antecedentes").FirstOrDefault()), // Se obtienen antecedentes asociados a la pre-instrucción.
+                    }).ToList();
         }
 
         private DataTransferObject.Model.PreInstruccion ObtenerInformacion(XElement xElement)
         {
-            try
+            if (xElement == null)
+                return null;
+            return new DataTransferObject.Model.PreInstruccion
             {
-                if (xElement == null)
-                    return null;
-                return new DataTransferObject.Model.PreInstruccion
-                {
-                    PreInstruccionId = Convert.ToInt32(Xml.GetValorElemento(xElement, "PreInstruccionId")), // Se obtiene el identificador de la pre-instrucción.
-                    FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaRegistro")), // Se obtiene la fecha de registro de la pre-instrucción.
-                    ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(xElement, "ProcesoPublico")), // Se obtiene el flag que indica si la pre-instrucción está publicada en SNIFA.
-                    UsuarioId = Convert.ToInt32(Xml.GetValorElemento(xElement, "UsuarioId")) // Se obtiene el identificador del usuario que realizó modificaciones en la pre-instrucción.
-                };
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                PreInstruccionId = Convert.ToInt32(Xml.GetValorElemento(xElement, "PreInstruccionId")),
+                FlujoRuido = Convert.ToBoolean(Xml.GetValorElemento(xElement, "FlujoRuido")),
+                FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(xElement, "FechaRegistro")),
+                ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(xElement, "ProcesoPublico")),
+                UsuarioId = Convert.ToInt32(Xml.GetValorElemento(xElement, "UsuarioId"))
+            };
         }
 
         private Estado ObtenerEstado(XElement xElement)
