@@ -1270,6 +1270,7 @@
 <script type="text/javascript">
 
     $(document).ready(function () {
+        $('.nav-tabs a[href="#antecedente"]').tab('show');
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
         @if (Model.UnidadesFiscalizables.Any())
         {
