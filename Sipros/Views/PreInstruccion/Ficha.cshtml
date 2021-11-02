@@ -585,7 +585,7 @@
                                     }
 
                                 </div>
-                                <div id="infraccion" class="tab-pane fade in">
+                                <div id="infraccion" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("Infraccion", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar/Modificar Infracciones</a>
@@ -663,7 +663,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="accion" class="tab-pane fade in">
+                                <div id="accion" class="tab-pane fade">
                                     <div class="top-buffer"></div>
                                     @if (listadoRequerimientoInformacion.Any())
                                     {
@@ -847,7 +847,7 @@
                                 </div>
                                 @if (cantidadDevolucion > 0)
                                 {
-                                    <div id="derivacion" class="tab-pane fade in">
+                                    <div id="derivacion" class="tab-pane fade">
                                         <div class="top-buffer"></div>
                                         @foreach (var devolucionId in listadoDevolucion.Select(d => d.PreInstruccionDevolucionId).Distinct().ToList())
                                         {
@@ -923,7 +923,7 @@
                                         }
                                     </div>
                                 }
-                                <div id="documento" class="tab-pane fade in">
+                                <div id="documento" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
                                     {
                                         <a href="@Url.Action("AgregarDocumento", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
@@ -999,7 +999,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="bitacora" class="tab-pane fade in">
+                                <div id="bitacora" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("IngresarBitacora", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar Bitácora</a>
@@ -1037,7 +1037,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="historial" class="tab-pane fade in">
+                                <div id="historial" class="tab-pane fade">
                                     <div class="top-buffer"></div>
                                     <fieldset class="panel-accion-ficha">
                                         <legend class="panel-accion-ficha">Historial de Estados</legend>
@@ -1270,7 +1270,7 @@
 <script type="text/javascript">
 
     $(document).ready(function () {
-        $('.nav-tabs a[href="#antecedente"]').tab('show');
+        setTimeout(function () { $('.nav-tabs a[href="#antecedente"]').tab('show'); }, 250);
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
         @if (Model.UnidadesFiscalizables.Any())
         {
