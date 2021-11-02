@@ -12,24 +12,33 @@ namespace SiprosUnitTest.PreInstruccion
     [TestClass]
     public class PublicarEnSnifaTest
     {
+        PreInstruccionController preInstruccionController;
+        Mock<IPreInstruccionService> mockPreInstruccionService;
+        Mock<IProcesoSancionService> mockProcesoSancionService;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            mockPreInstruccionService = new Mock<IPreInstruccionService>();
+            mockProcesoSancionService = new Mock<IProcesoSancionService>();
+            preInstruccionController = new PreInstruccionController(mockPreInstruccionService.Object, mockProcesoSancionService.Object);
+        }
+
         [TestMethod]
         public void RetornaFalsoCuandoLaPreinstruccionNoPuedeActualizar()
         {
             int preinstruccionId = 114, usuarioId = 191;
             bool resp = false;
 
-            var mock = new Mock<IPreInstruccionService>();
-            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
-            
+            mockPreInstruccionService.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
+
             var mockFile = new Mock<HttpPostedFileBase>();
             mockFile.Setup(x => x.FileName).Returns("test.pdf");
 
             var mockFile2 = new Mock<HttpPostedFileBase>();
             mockFile2.Setup(x => x.FileName).Returns("test2.pdf");
 
-            var controlador = new PreInstruccionController(mock.Object);
-
-            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
+            var resultado = preInstruccionController.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
 
             Assert.IsNotNull(resultado);
             //Assert.IsFalse(resultado);
@@ -41,8 +50,7 @@ namespace SiprosUnitTest.PreInstruccion
             int preinstruccionId = 114, usuarioId = 191;
             bool resp = true;
 
-            var mock = new Mock<IPreInstruccionService>();
-            mock.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
+            mockPreInstruccionService.Setup(x => x.ActualizarPreInstruccion(preinstruccionId, (byte)EnumPreInstruccionEstado.PublicadoEnSnifa, DateTime.Now, usuarioId, true)).Returns(resp);
 
             var mockFile = new Mock<HttpPostedFileBase>();
             mockFile.Setup(x => x.FileName).Returns("test.pdf");
@@ -50,9 +58,7 @@ namespace SiprosUnitTest.PreInstruccion
             var mockFile2 = new Mock<HttpPostedFileBase>();
             mockFile2.Setup(x => x.FileName).Returns("test2.pdf");
 
-            var controlador = new PreInstruccionController(mock.Object);
-
-            var resultado = controlador.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
+            var resultado = preInstruccionController.PublicacionSnifa(preinstruccionId, new FormCollection(), mockFile.Object, mockFile2.Object);
 
             Assert.IsNotNull(resultado);
             //Assert.IsTrue(resultado);
