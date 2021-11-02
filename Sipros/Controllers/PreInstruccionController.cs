@@ -902,6 +902,7 @@ namespace Sipros.Controllers
                 IngresarHechoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los hechos del sancionatorio.
                 IngresarInstrumentoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los instrumentos del sancionatorio.
                 IngresarDocumentoSancionatorio(procesoSancion.ProcesoSancionId, procesoSancion.Expediente, formCollection, hdnDocumento); // Se ingresan los documentos a la base de datos y repositorio de almacenamiento.
+                await GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(procesoSancion.ProcesoSancionId, preInstruccion);
                 IngresarFechaSancionatorio(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim())); // Se ingresan las fechas asociadas a la formulación de cargos.
                 IngresarBitacoraFormulacionCargos(preInstruccionId, procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()), procesoSancion.Expediente); // Se ingresan bitácoras de formulación de cargos en la pre-instrucción y procedimiento sancionatorio generado.
                 GenerarNotificacionFormulacionCargos(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se generan notificaciones a los usuarios con perfil de jefatura.
@@ -909,13 +910,6 @@ namespace Sipros.Controllers
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
-
-                var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
-                if (informesRuido != null && informesRuido.Any())
-                {
-                   await _procesoSancionService.PostDocumentoMemorandumFiscalInstructorAsync(procesoSancion.ProcesoSancionId, SmaSeguridad.UserId);
-                }
-
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
             }
             catch (Exception ex)
@@ -4064,6 +4058,19 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Función que genera y guarda el memorándum asignación fiscal instructor de los casos de ruido
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del procedimiento sancionatorio</param>
+        /// <param name="preInstruccion">DTO que contiene toda la información de la pre-instrucción</param>
+        /// <returns></returns>
+        private async Task GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(int procesoSancionId, DataTransferObject.Model.DatoPreInstruccion preInstruccion)
+        {
+            var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
+            if (preInstruccion.PreInstruccion.FlujoRuido && (informesRuido != null && informesRuido.Any()))
+                await _procesoSancionService.PostDocumentoMemorandumFiscalInstructorAsync(procesoSancionId, SmaSeguridad.UserId);
         }
 
         /// <summary>
