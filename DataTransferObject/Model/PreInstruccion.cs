@@ -20,6 +20,7 @@ namespace DataTransferObject.Model
     public class PreInstruccion
     {
         public int PreInstruccionId { get; set; }
+        public bool FlujoRuido { get; set; }
         public DateTime FechaRegistro { get; set; }
         public bool ProcesoPublico { get; set; }
         public int UsuarioId { get; set; }
@@ -39,7 +40,7 @@ namespace DataTransferObject.Model
         public string DetalleResolucion { get; set; }
         public bool? Resolucion { get; set; }
     }
-    
+
     public class RequerimientoInformacion
     {
         public int Id { get; set; }

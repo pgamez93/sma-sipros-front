@@ -1,7 +1,5 @@
-﻿@using DataTransferObject.Model;
-@model List<ProcesoFiscalizacionRuido>
-@{
-    ViewBag.Title = "Propuestas de Creación de Pre-Instrucción de Ruidos";
+﻿@{
+    ViewBag.Title = "Creación de Pre-Instrucción asociado a D.S. 38/2011";
 }
 
 <div class="container contenido">
@@ -21,19 +19,13 @@
     <div class="row">
         <div class="col-md-12">
             <div class="row">
-                <div class="alert alert-warning" role="alert">
-                    <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para asignar los procesos de fiscalización y crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente, ya que se generará el memorándum que asigna el fiscal instructor de manera automática.
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <h4>Asignar Encargados</h4>
-                        <div class="form-horizontal" style="margin-top: 20px;">
+                        <h4>Paso N°1: Asignar Encargados</h4>
+                        <div class="alert alert-info top-buffer" role="alert">
+                            <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente obligatoriamente.
+                        </div>
+                        <div class="form-horizontal">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
@@ -69,79 +61,28 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <h4>Listado de Procesos de Fiscalización</h4>
-                        <div class="row">
-                            <div class="col-md-12">
-                                @if (Model.Any())
-                                {
-                                    <div class="top-buffer">
-                                        <table id="tblRuido" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                            <thead>
-                                                <tr>
-                                                    <th class="col-xs-2">Expediente</th>
-                                                    <th class="col-xs-2">Fecha Derivación</th>
-                                                    <th class="col-xs-3">Titular</th>
-                                                    <th class="col-xs-3">Unidad Fiscalizable</th>
-                                                    <th class="col-xs-1">Región</th>
-                                                    <th class="col-xs-1">Comuna</th>
-                                                    <th class="col-xs-1">Superación Máxima dBA</th>
-                                                    <th class="col-xs-1">PreInstrucción en Curso</th>
-                                                    <th class="col-xs-1">Sancionatorio en Curso</th>
-                                                    <th class="col-xs-1">Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model)
-                                                {
-                                                    <tr id="@item.ProcesoFiscalizacionId">
-                                                        <td>
-                                                            <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.ProcesoFiscalizacionId })" target="_blank">@item.Expediente</a>
-                                                        </td>
-                                                        <td>@item.FechaDerivacion.ToShortDateString()</td>
-                                                        <td>
-                                                            @if (item.Titulares?.Any(t => t.NombreRazonSocial != null) ?? false)
-                                                            {
-                                                                <ul class="sin-orden">
-                                                                    @foreach (var titular in item.Titulares)
-                                                                    {
-                                                                        <li><i class="fa fa-user"></i> @titular.NombreRazonSocial</li>
-                                                                    }
-                                                                </ul>
-                                                            }
-                                                            else
-                                                            {
-                                                                <span>Sin información</span>
-                                                            }
-                                                        </td>
-                                                        <td>@item.UnidadFiscalizableNombre</td>
-                                                        <td>@item.RegionNombre</td>
-                                                        <td>@item.ComunaNombre</td>
-                                                        <td>
-                                                            @((item.InformeResultado?.MaximaSuperacion.ToString() ?? "Sin información"))
-                                                        </td>
-                                                        <td>@(item.PreInstruccionEnCurso ? "Si" : "")</td>
-                                                        <td>@(item.SancionatorioEnCurso ? "Si" : "")</td>
-                                                        <td>
-                                                            @if ((item.InformeResultado?.MaximaSuperacion ?? 0) >= 5)
-                                                            {
-                                                                <a class="cursor-pointer formularCargos"><i class="fa fa-gavel"></i> Formular Cargos</a>
-                                                            }
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div class="alert alert-info top-buffer" role="alert">
-                                        No existen procesos de fiscalización disponibles para proponer preInstrucciones.
-                                    </div>
-                                }
-                            </div>
+                        <h4>Paso N°2: Listado de Procesos de Fiscalización</h4>
+                        <div class="alert alert-warning top-buffer" role="alert">
+                            <i class="fa fa-info-circle"></i> El listado de procesos de fiscalización que se muestra a continuación se encuentra actualizado al día @(DateTime.Now.AddDays(-1).ToShortDateString())
                         </div>
-
+                        <table id="tblRuido" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                            <thead>
+                                <tr>
+                                    <th class="col-xs-1">Expediente</th>
+                                    <th class="col-xs-1">Fecha Derivación</th>
+                                    <th class="col-xs-1">Titular</th>
+                                    <th class="col-xs-2">Unidad Fiscalizable</th>
+                                    <th class="col-xs-1">Región</th>
+                                    <th class="col-xs-1">Comuna</th>
+                                    <th class="col-xs-1">Superación Máxima dB(A)</th>
+                                    <th class="col-xs-1">Días para que prescriba el IFA</th>
+                                    <th class="col-xs-1">PreInstrucción en Curso</th>
+                                    <th class="col-xs-1">Sancionatorio en Curso</th>
+                                    <th class="col-xs-1">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -151,22 +92,21 @@
 
 <script type="text/javascript">
     var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
-    var urlPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+    var urlData = '@Url.Action("CustomServerSideSearchAction", "Ruidos")'
+    var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+    var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
+    var urlFichaProcesoFiscalizacion = '@Url.Action("ProcesoFiscalizacion", "Ficha")';
+    var urlCpp = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostRuidosCpp")';
     var urlFormularCargos = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostRuidosFdc")';
+
     function validarInstructorTitular() {
-        if (isNaN(parseInt($('#ddlInstructor').val())))
-            return false;
-        else
-            return true;
+        return !isNaN(parseInt($('#ddlInstructor').val()));
     }
     function validarInstructorSuplente() {
-        if (isNaN(parseInt($('#ddlSuplente').val())))
-            return false;
-        else
-            return true;
+        return !isNaN(parseInt($('#ddlSuplente').val()));
     }
-    function crearPreInstruccion(procesoFiscalizacionId) {
-        var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(1)').text().trim();
+    function crearPreInstruccion(procesoFiscalizacionId, endpoint) {
+        var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(0)').text().trim();
         var dataForm = JSON.stringify({
             'procesoFiscalizacionId': procesoFiscalizacionId,
             'encargados': {
@@ -178,7 +118,7 @@
         });
         $.ajax({
             type: "POST",
-            url: urlFormularCargos,
+            url: endpoint,
             data: dataForm,
             async: true,
             global: true,
@@ -186,13 +126,13 @@
             contentType: 'application/json',
             success: function (data) {
                 var html = "La pre-instrucción asociada al proceso de fiscalización <b>" + expediente + "</b> se ha creado satisfactoriamente. ";
-                html += "Para revisar la información, clic <a href='" + urlPreInstruccion + "/" + data.data + "' target='_blank'>aquí</a>.";
+                html += "Para revisar la información, clic <a href='" + urlFichaPreInstruccion + "/" + data.data + "' target='_blank'>aquí</a>.";
                 setTimeout(function () {
                     mostrarVentanaInformacion(html);
                 }, 250);
             },
             complete: function () {
-                $('#tblRuido').DataTable().row('#' + procesoFiscalizacionId).remove().draw(false);
+                $('#tblRuido').DataTable().draw(true);
                 RedimensionarColumnas();
             },
             error: function (xhr, status, error) {
@@ -205,12 +145,208 @@
             }
         });
     }
-    $('.formularCargos').click(function () {
-        var $tr = $(this).closest('tr');
+    function confirmCrearPreInstruccion($tr, endpoint) {
         if (validarInstructorTitular() && validarInstructorSuplente()) {
-            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(1)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ")");
+            mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(0)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ", '" + endpoint + "')");
         } else {
             mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
         }
+    }
+    function formularCargos(procesoFiscalizacionId) {
+        confirmCrearPreInstruccion($('#tblRuido tbody tr#' + procesoFiscalizacionId), urlFormularCargos);
+    }
+    function cpp(procesoFiscalizacionId) {
+        confirmCrearPreInstruccion($('#tblRuido tbody tr#' + procesoFiscalizacionId), urlCpp);
+    }
+    function bindDatatable() {
+        $('#tblRuido').DataTable({
+            'serverSide': true,
+            "lengthChange": true,
+            "sScrollY": "600px",
+            "sScrollX": "100%",
+            "sScrollXInner": "100%",
+            "bScrollCollapse": true,
+            "searching": false,
+            "orderMulti": false,
+            "pageLength": 25,
+            'ajax': {
+                url: urlData,
+                type: 'POST',
+                dataType: "json"
+            },
+            rowId: 'ProcesoFiscalizacionId',
+            columns: [
+                {
+                    data: null,
+                    name: 'Expediente',
+                    render: function (data, type, item) {
+                        return '<a href="' + urlFichaProcesoFiscalizacion + '/' + data.ProcesoFiscalizacionId + '" target="_blank"><i class="fa fa-search"></i> ' + data.Expediente + '</a>';
+                    },
+                    searchable: true,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'FechaDerivacion',
+                    render: function (data, type, item) {
+                        return convertJsonToDate(data.FechaDerivacion);
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'Titulares',
+                    render: function (data, type, item) {
+                        if (data.Titulares != null && data.Titulares != '') {
+                            var regulados = '';
+                            $.each(data.Titulares.split(','), function (i, titular) {
+                                regulados += '<li><i class="fa fa-user"></i> ' + titular + '</li>';
+                            });
+                            return '<ul class="sin-orden">' + regulados + '</ul>';
+                        } else {
+                            return '<span>Sin información</span>';
+                        }
+                    },
+                    searchable: true,
+                    orderable: false
+                },
+                {
+                    data: 'UnidadFiscalizableNombre',
+                    name: 'UnidadFiscalizableNombre',
+                    searchable: true,
+                    orderable: false
+                },
+                {
+                    data: 'RegionNombre',
+                    name: 'RegionNombre',
+                    searchable: true,
+                    orderable: false
+                },
+                {
+                    data: 'ComunaNombre',
+                    name: 'ComunaNombre',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'MaximaSuperacion',
+                    render: function (data, type, item) {
+                        if (data.ResultadoNormaRuido != null && data.ResultadoNormaRuido.length > 0) {
+                            var arraySuperacionNorma = data.ResultadoNormaRuido.filter(function (resultado) {
+                                return resultado.SuperacionNorma == true;
+                            });
+                            if (arraySuperacionNorma.length > 0) {
+                                return Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion; }));
+                            } else {
+                                return 'Sin Superación';
+                            }
+                        } else {
+                            return 'Sin Información';
+                        }
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'Dias',
+                    render: function (data, type, item) {
+                        if (data.Dias != null && data.Dias > 0) {
+                            return data.Dias
+                        } else {
+                            return 0;
+                        }
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'PreInstruccionEnCurso',
+                    render: function (data, type, item) {
+                        if (data.PreInstruccionEnCurso != null && data.PreInstruccionEnCurso != '') {
+                            var preinstrucciones = '';
+                            $.each(data.PreInstruccionEnCurso.split(','), function (i, preId) {
+                                preinstrucciones += '<li><a href="' + urlFichaPreInstruccion + '/' + preId + '" target="_blank"><i class="fa-li fa fa-book"></i> ' + preId + '</a></li>';
+                            });
+                            return '<ul class="fa-ul">' + preinstrucciones + '</ul>';
+                        } else {
+                            return '<span>Sin información</span>';
+                        }
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    name: 'SancionatorioEnCurso',
+                    render: function (data, type, item) {
+                        if (data.SancionatorioEnCurso != null && data.SancionatorioEnCurso != '') {
+                            var sancionatorios = '';
+                            $.each(data.SancionatorioEnCurso.split(','), function (i, psId) {
+                                var ps = psId.split(':');
+                                sancionatorios += '<li><a href="' + urlFichaProcesoSancion + '/' + ps[0] + '" target="_blank"><i class="fa-li fa fa-gavel"></i> ' + ps[1] + '</a></li>';
+                            });
+                            return '<ul class="fa-ul">' + sancionatorios + '</ul>';
+                        } else {
+                            return '<span>Sin información</span>';
+                        }
+                    },
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: null,
+                    render: function (data, type, item) {
+                        if (data.ResultadoNormaRuido != null && data.ResultadoNormaRuido.length > 0) {
+                            var diasRestantes = data.Dias;
+                            var arraySuperacionNorma = data.ResultadoNormaRuido.filter(function (resultado) {
+                                return resultado.SuperacionNorma == true;
+                            });
+                            if (arraySuperacionNorma.length > 0) {
+                                var maxSuperacion = Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion; }));
+                                if (maxSuperacion >= 5) {
+                                    return '<a class="cursor-pointer" onclick=formularCargos("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-gavel"></i> Formular Cargos</a>';
+                                } else if (maxSuperacion > 0 && maxSuperacion < 5) {
+                                    if (diasRestantes > 100)
+                                        return '<a class="cursor-pointer" onclick=cpp("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-clipboard"></i> CPP</a>';
+                                    else
+                                        return '<a class="cursor-pointer" onclick=formularCargos("' + data.ProcesoFiscalizacionId + '")><i class="fa fa-gavel"></i> Formular Cargos</a>';
+                                }
+                            } else
+                                return '&nbsp;';
+                        } else
+                            return '&nbsp;';
+                    },
+                    searchable: false,
+                    orderable: false
+                }
+            ],
+            language: {
+                "sLengthMenu": "Mostrar _MENU_ registros",
+                "sZeroRecords": "No se encontraron resultados",
+                "sEmptyTable": "Ning&uacute;n dato disponible en esta tabla",
+                "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                "sInfoPostFix": "",
+                "sSearch": "Buscar:",
+                "oPaginate": {
+                    "sFirst": "Primero",
+                    "sLast": "&Uacute;ltimo",
+                    "sNext": "Siguiente",
+                    "sPrevious": "Anterior"
+                },
+                "oAria": {
+                    "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                    "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                }
+            }
+        });
+    }
+    $(document).ready(function () {
+        setTimeout(function () { bindDatatable(); }, 250);
     });
 </script>

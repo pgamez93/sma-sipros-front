@@ -539,6 +539,7 @@ namespace Sipros
                 new List<byte>(new byte[]
                 {
                     (byte) EnumProcesoSancionTipoDocumento.Otros,
+                    (byte) EnumProcesoSancionTipoDocumento.MemoDsc,
                     (byte) EnumProcesoSancionTipoDocumento.Dictamen,
                     (byte) EnumProcesoSancionTipoDocumento.Descargos,
                     (byte) EnumProcesoSancionTipoDocumento.RechazoPdC,

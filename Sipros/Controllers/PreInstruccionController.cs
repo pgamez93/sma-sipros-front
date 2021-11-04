@@ -68,10 +68,12 @@ namespace Sipros.Controllers
         #endregion
 
         private readonly IPreInstruccionService _preInstruccionService;
+        private readonly IProcesoSancionService _procesoSancionService;
 
-        public PreInstruccionController(IPreInstruccionService preInstruccionService)
+        public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService)
         {
             _preInstruccionService = preInstruccionService;
+            _procesoSancionService = procesoSancionService;
         }
 
         #region ActionResult
@@ -140,7 +142,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
-        public ActionResult Ficha(int id = 0)
+        public async Task<ActionResult> Ficha(int id = 0)
         {
             try
             {
@@ -151,6 +153,7 @@ namespace Sipros.Controllers
                 }
 
                 IPropuesta rPropuesta = new RPropuesta();
+
                 var antecedenteTipoId = (int)EnumAntecedenteTipo.PreInstruccion;
                 var sinPropuestasPendientes = !rPropuesta.ObtenerPropuestasPendientes(antecedenteTipoId, id).Any();
 
@@ -167,7 +170,10 @@ namespace Sipros.Controllers
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
-                return View(preInstruccionRepository.ResumenCompleto(id)); // Se obtiene un resumen completo de la pre-instrucción.
+                var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
+                ViewBag.SuperacionNormaRuido = await ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
+
+                return View(resumen);
             }
             catch (Exception ex)
             {
@@ -874,7 +880,7 @@ namespace Sipros.Controllers
         /// <param name="hdnDocumento">Objeto que contiene los documentos enviados por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
+        public async Task<ActionResult> FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
         {
             try
             {
@@ -896,6 +902,7 @@ namespace Sipros.Controllers
                 IngresarHechoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los hechos del sancionatorio.
                 IngresarInstrumentoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los instrumentos del sancionatorio.
                 IngresarDocumentoSancionatorio(procesoSancion.ProcesoSancionId, procesoSancion.Expediente, formCollection, hdnDocumento); // Se ingresan los documentos a la base de datos y repositorio de almacenamiento.
+                await GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(procesoSancion.ProcesoSancionId, preInstruccion);
                 IngresarFechaSancionatorio(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim())); // Se ingresan las fechas asociadas a la formulación de cargos.
                 IngresarBitacoraFormulacionCargos(preInstruccionId, procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()), procesoSancion.Expediente); // Se ingresan bitácoras de formulación de cargos en la pre-instrucción y procedimiento sancionatorio generado.
                 GenerarNotificacionFormulacionCargos(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se generan notificaciones a los usuarios con perfil de jefatura.
@@ -2183,9 +2190,7 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
         {
-            try
-            {
-                var listadoDocumento = new List<byte>(new byte[]
+            var listadoDocumento = new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.Otro,
                     (byte) EnumPreInstruccionTipoDocumento.MinutaAnálisisCaso,
@@ -2198,35 +2203,31 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
                 });
 
-                var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
-                if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
-                {
-                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
-                }
-                if (preInstruccionEstadoId == (byte) EnumPreInstruccionEstado.RequerimientoInformación)
-                {
-                    listadoDocumento.AddRange(
-                        new List<byte>(new byte[]
-                        {
+            var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+            if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
+            {
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
+            }
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.RequerimientoInformación)
+            {
+                listadoDocumento.AddRange(
+                    new List<byte>(new byte[]
+                    {
                             (byte) EnumPreInstruccionTipoDocumento.SolicitudAmpliaciónPlazo,
                             (byte) EnumPreInstruccionTipoDocumento.PronunciamientoSobreAmpliaciónPlazo
-                        }));
-                }
-                if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.ArchivoProvisional)
-                {
-                    //listadoDocumento.AddRange(
-                    //    new List<byte>(new byte[]
-                    //    {
-                    //        (byte) EnumPreInstruccionTipoDocumento.SolicitudAmpliaciónPlazo,
-                    //        (byte) EnumPreInstruccionTipoDocumento.PronunciamientoSobreAmpliaciónPlazo
-                    //    }));
-                }
-                return listadoDocumento;
+                    }));
             }
-            catch (Exception)
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
             {
-                throw;
+                listadoDocumento.AddRange(
+                    new List<byte>(new byte[]
+                    {
+                            (byte) EnumPreInstruccionTipoDocumento.DeclaraConformidad,
+                            (byte) EnumPreInstruccionTipoDocumento.FormularioSolicitudAsistencia,
+                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento
+                    }));
             }
+            return listadoDocumento;
         }
 
         /// <summary>
@@ -4057,6 +4058,19 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Función que genera y guarda el memorándum asignación fiscal instructor de los casos de ruido
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del procedimiento sancionatorio</param>
+        /// <param name="preInstruccion">DTO que contiene toda la información de la pre-instrucción</param>
+        /// <returns></returns>
+        private async Task GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(int procesoSancionId, DataTransferObject.Model.DatoPreInstruccion preInstruccion)
+        {
+            var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
+            if (preInstruccion.PreInstruccion.FlujoRuido && (informesRuido != null && informesRuido.Any()))
+                await _procesoSancionService.PostDocumentoMemorandumFiscalInstructorAsync(procesoSancionId, SmaSeguridad.UserId);
         }
 
         /// <summary>
@@ -6307,7 +6321,6 @@ namespace Sipros.Controllers
             }
         }
 
-
         private void EnviarEmailEliminacionPreInstruccion(DataTransferObject.Model.DatoPreInstruccion preInstruccion, string to, string observacion)
         {
             const string subject = "Eliminacion de Pre-Instrucción - SIPROS";
@@ -6385,6 +6398,36 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Función que obtiene la maxima superacion de la norma de ruido
+        /// </summary>
+        /// <param name="antecedentes"></param>
+        /// <returns></returns>
+        private async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            var informesRuido = await ObtieneInformesRuido(antecedentes);
+            if (informesRuido != null && informesRuido.Any(i => i.SuperacionNorma ?? false))
+            {
+                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
+            }
+
+            return string.Empty;
+        }
+
+        private async Task<List<DataTransferObject.Model.InformeResultadoRuido>> ObtieneInformesRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            IRuidos rRuidos = new RRuidos();
+
+            var procesoFiscalizacionList = antecedentes.Where(a => a.Tipo == "DFZ").ToList();
+
+            if (procesoFiscalizacionList.Any())
+            {
+                return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
+            }
+
+            return null;
         }
         #endregion
     }

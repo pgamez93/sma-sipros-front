@@ -23,6 +23,7 @@
     var dibujarMapa = Model.UnidadesFiscalizables.Any(uf => !string.IsNullOrEmpty(uf.Latitud) && !string.IsNullOrEmpty(uf.Longitud));
 
     bool sinPropuestasPendientes = ViewBag.SinPropuestasPendientes;
+    string superacionNormaRuido = ViewBag.SuperacionNormaRuido;
 }
 
 @functions {
@@ -65,11 +66,13 @@
     }
     public List<byte> ObtenerEstadosDisponibles()
     {
-        return new List<byte>(new byte[] { (byte)EnumPreInstruccionEstado.EnCurso,
-            (byte)EnumPreInstruccionEstado.ArchivoProvisional,
-            (byte)EnumPreInstruccionEstado.RequerimientoInformación,
+        return new List<byte>(new byte[] {
+            (byte)EnumPreInstruccionEstado.EnCurso,
             (byte)EnumPreInstruccionEstado.RevisiónInforme,
             (byte)EnumPreInstruccionEstado.InformeRevisado,
+            (byte)EnumPreInstruccionEstado.ArchivoProvisional,
+            (byte)EnumPreInstruccionEstado.RequerimientoInformación,
+            (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental,
             (byte)EnumPreInstruccionEstado.AsistenciaCorrecciónTemprana,
             (byte)EnumPreInstruccionEstado.AntecedentesDerivadosDesdeFiscalía
         });
@@ -122,6 +125,10 @@
                     <div class="panel-body sin-padding">
                         <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                         <h4><i class="fa fa-calendar"></i> <b>Fecha Último Estado:</b> @Model.PreInstruccion.FechaRegistro.ToShortDateString()</h4>
+                        @if (!string.IsNullOrEmpty(superacionNormaRuido))
+                        {
+                            <h4><i class="fa fa-volume-up"></i> <b>Superación máxima de ruido:</b> @superacionNormaRuido dB(A)</h4>
+                        }
                         @if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio)
                         {
                             <h4><i class="fa fa-flag"></i> <b>Expediente:</b> <span title="Rol Reservado">@ViewBag.ReservaRol</span></h4>
@@ -254,7 +261,7 @@
             </div>
         </div>
     </div>
-    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
+    @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.CorreccionPreProcedimientalTerminado))
     {
         <div class="row">
             <div class="col-md-12">
@@ -578,7 +585,7 @@
                                     }
 
                                 </div>
-                                <div id="infraccion" class="tab-pane fade in">
+                                <div id="infraccion" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("Infraccion", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar/Modificar Infracciones</a>
@@ -656,7 +663,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="accion" class="tab-pane fade in">
+                                <div id="accion" class="tab-pane fade">
                                     <div class="top-buffer"></div>
                                     @if (listadoRequerimientoInformacion.Any())
                                     {
@@ -840,7 +847,7 @@
                                 </div>
                                 @if (cantidadDevolucion > 0)
                                 {
-                                    <div id="derivacion" class="tab-pane fade in">
+                                    <div id="derivacion" class="tab-pane fade">
                                         <div class="top-buffer"></div>
                                         @foreach (var devolucionId in listadoDevolucion.Select(d => d.PreInstruccionDevolucionId).Distinct().ToList())
                                         {
@@ -916,7 +923,7 @@
                                         }
                                     </div>
                                 }
-                                <div id="documento" class="tab-pane fade in">
+                                <div id="documento" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion))
                                     {
                                         <a href="@Url.Action("AgregarDocumento", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Agregar Documento</a>
@@ -992,7 +999,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="bitacora" class="tab-pane fade in">
+                                <div id="bitacora" class="tab-pane fade">
                                     @if ((esJefatura || EsEncargadoPreInstruccion()) && (Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PerteneceSancionatorio && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.DevueltoFiscalizacion && Model.Estado.EstadoId != (byte)EnumPreInstruccionEstado.PublicadoEnSnifa))
                                     {
                                         <a href="@Url.Action("IngresarBitacora", new { id = Model.PreInstruccion.PreInstruccionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar Bitácora</a>
@@ -1030,7 +1037,7 @@
                                         </div>
                                     }
                                 </div>
-                                <div id="historial" class="tab-pane fade in">
+                                <div id="historial" class="tab-pane fade">
                                     <div class="top-buffer"></div>
                                     <fieldset class="panel-accion-ficha">
                                         <legend class="panel-accion-ficha">Historial de Estados</legend>
@@ -1263,6 +1270,7 @@
 <script type="text/javascript">
 
     $(document).ready(function () {
+        setTimeout(function () { $('.nav-tabs a[href="#antecedente"]').tab('show'); }, 250);
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
         @if (Model.UnidadesFiscalizables.Any())
         {

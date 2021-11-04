@@ -9,7 +9,6 @@ namespace Sipros.Models.Enum
         ReporteSeguimiento = 4,
         ActividadAdministrativa = 5,
         PreInstruccion = 6
-       
     }
 
     public enum EnumPropuestaOrigen
@@ -25,6 +24,7 @@ namespace Sipros.Models.Enum
     public enum EnumMemorandumOrigen
     {
         PreInstruccion = 1,
+        ProcesoSancion = 2
     }
 
     public enum EnumDocumentoTipo
