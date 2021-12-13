@@ -2767,22 +2767,14 @@ namespace Sipros.Controllers
 
             foreach (var parrafo in parrafoSplit)
             {
-                var isHtml = parrafo.Contains("<li>") || parrafo.Contains("<table");
-                var text = parrafo.Trim();
-                if (isHtml)
-                {
-                    text = text.Replace('"', '\'');
-                }
-
                 var parrafoMemorandum = new ParrafoMemorandum
                 {
                     Numero = i.ToString(),
-                    Texto = text.Replace("<br>", string.Empty),
-                    Tipo = isHtml ? "H" : "P"
+                    Texto = parrafo,
+                    Tipo = SmaHelper.ContainsHTML(parrafo) ? "H" : "P"
                 };
 
                 parrafoMemorandumCollection.Add(parrafoMemorandum);
-
                 i++;
             }
         }
