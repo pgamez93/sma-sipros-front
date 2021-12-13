@@ -156,6 +156,17 @@ function formatearEnteroSeparadorMil(entero) {
 
 //FUNCIONES GENERICAS
 var zIndexModal = 1030;
+
+function isNumberKey(evt) {
+    var code = (evt.which) ? evt.which : evt.keyCode;
+    if ((code >= 48 && code <= 57)) { // is a number
+        return true;
+    } else { // other keys.
+        evt.preventDefault();
+    }
+}
+
+
 $(document).on("show.bs.modal", ".modal", function () {
     //var zIndex = 1040 + (10 * $(".modal:visible").length);
     //var zIndex = 1040 + (10 * $(".modal:visible:not(div[id=cargandoInformacion])").length);
@@ -188,7 +199,7 @@ $(document).ready(function () {
 
     abrirCargando();
     dibujarTablas();
-    
+
     $("ul.nav.navbar-nav li a:not([href='#'],[href^='http://'])").click(function () {
         abrirCargando();
     });
@@ -348,6 +359,68 @@ function activarMenuBuscarItem(menu, tag, nivel, idx, item) {
     }
 }
 
+function crearInstanciaDataTable(tag, exp) {
+    var btns = [];
+    var row = $(tag + 'tbody tr').length;
+
+    if (row <= 10000 && exp) {
+        btns = [
+            {
+                extend: 'pdf',
+                orientation: 'landscape',
+                exportOptions: {
+                    columns: [':visible']
+                }
+            },
+            {
+                extend: 'excel',
+                exportOptions: {
+                    columns: [':visible']
+                }
+            },
+            'colvis'
+        ];
+    }
+
+    $(tag).DataTable({
+        retrieve: true,
+        "aLengthMenu": [[50, 100, 500, -1], [50, 100, 500, "Todos"]],
+        "pageLength": 50,
+        language: {
+            "sProcessing": "Procesando...",
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ning&uacute;n dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar:",
+            "sUrl": "",
+            "sInfoThousands": ",",
+            "sLoadingRecords": "Cargando...",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "&Uacute;ltimo",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            }
+        },
+        "sScrollY": "600px",
+        "sScrollX": "100%",
+        "sScrollXInner": "100%",
+        "bScrollCollapse": true,
+        "deferRender": true,
+        scrollCollapse: true,
+        buttons: btns
+    }).columns.adjust().draw().buttons().container().appendTo(tag + "_wrapper .col-sm-6:eq(0)");
+
+    $("a.buttons-colvis > span").html("Mostrar Columna");
+}
 
 function dibujarTablas() {
     $("table[data-dataTable='true']").each(function () {
@@ -363,63 +436,7 @@ function dibujarTablas() {
                 $.fn.dataTable.moment('DD-MM-YYYY HH:mm:ss');
                 $.fn.dataTable.moment('DD-MM-YYYY H:mm:ss');
 
-                var row = $(tag + ' tr').length;
-                var btns = [];
-                if (row <= 10000 && exp) {
-                    btns = [
-                        {
-                            extend: 'pdf',
-                            orientation: 'landscape',
-                            exportOptions: {
-                                columns: [':visible']
-                            }
-                        },
-                        {
-                            extend: 'excel',
-                            exportOptions: {
-                                columns: [':visible']
-                            }
-                        },
-                        'colvis'
-                    ];
-                }
-
-                $(tag).DataTable({
-                    retrieve: true,
-                    "aLengthMenu": [[50, 100, 500, -1], [50, 100, 500, "Todos"]],
-                    "pageLength": 50,
-                    language: {
-                        "sProcessing": "Procesando...",
-                        "sLengthMenu": "Mostrar _MENU_ registros",
-                        "sZeroRecords": "No se encontraron resultados",
-                        "sEmptyTable": "Ning&uacute;n dato disponible en esta tabla",
-                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
-                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
-                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
-                        "sInfoPostFix": "",
-                        "sSearch": "Buscar:",
-                        "sUrl": "",
-                        "sInfoThousands": ",",
-                        "sLoadingRecords": "Cargando...",
-                        "oPaginate": {
-                            "sFirst": "Primero",
-                            "sLast": "&Uacute;ltimo",
-                            "sNext": "Siguiente",
-                            "sPrevious": "Anterior"
-                        },
-                        "oAria": {
-                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
-                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
-                        }
-                    },
-                    "sScrollY": "600px",
-                    "sScrollX": "100%",
-                    "sScrollXInner": "100%",
-                    "bScrollCollapse": true,
-                    "deferRender": true,
-                    scrollCollapse: true,
-                    buttons: btns
-                }).columns.adjust().draw().buttons().container().appendTo("#" + $(this).attr('id') + "_wrapper .col-sm-6:eq(0)");
+                crearInstanciaDataTable(tag, exp);
             }
         }
     }).on('sort.bs.table', function (e) {
@@ -558,7 +575,7 @@ function mostrarError(xhr, status, error) {
     console.log(xhr.responseText);
 
     /*
-    La diferencia entre el parámetro error de jQuery.ajax() y .fail() es que error es un evento ajax y .fail() es una función diferida. 
+    La diferencia entre el parámetro error de jQuery.ajax() y .fail() es que error es un evento ajax y .fail() es una función diferida.
     Por tanto, la función callback definida en error no se ejecutará para solicitudes cross-domain pero si lo hará la definida en .fail().
     */
 }
@@ -569,6 +586,7 @@ function mostrarModal(nModal) {
 /******************FIN MODAL GENERIC******************/
 
 /********************VALIDACION CAMPOS********************/
+
 function vnumero(e) {
     var tecla = (document.all) ? e.keyCode : e.which;
     if (tecla == 0 || tecla == 8) return true;
@@ -720,12 +738,13 @@ function desmarcarTabla(tabla) {
 }
 /****************FIN RECORRER TABLA****************/
 
+// DateTime (string) a date formato local. Ex: 01/12/2021
 function getDateTimeToDate(datetime) {
     var currentTime = new Date(datetime);
     var month = currentTime.getMonth() + 1;
     var day = currentTime.getDate();
     var year = currentTime.getFullYear();
-    var date = day + "/" + month + "/" + year;
+    var date = day.toString().padStart(2, "0") + "/" + month.toString().padStart(2, "0") + "/" + year;
     return date;
 }
 
@@ -758,8 +777,141 @@ function extensionArchivo(inputDocumento, esTipoOtros) {
     }
 
     if (!permitirExtension) {
-        mostrarVentanaInformacion("La extensión de archivo no es válido. Sólo se permiten archivos .pdf.");
+        mostrarVentanaInformacion("La extensión de archivo no es válido. Sólo se permiten archivos con extensión PDF");
     }
 
     return permitirExtension;
+}
+
+function bytesToMegabytes(bytes) {
+    return ((bytes / 1024) / 1024);
+}
+
+/**
+ * FUNCIONES TRANSFORMACIÓN DE TEXTO (HTML)
+ * @param {any} texto
+ */
+function transformarSignoNumeralListado(texto) {
+
+    var contador = 0;
+    var separadorLista = "<ul style='padding-left: 5em;'><li>";
+
+    for (var i = 0; i < texto.length; i++) {
+        if (texto[i] === "#") {
+
+            if (i > 0 && contador > 0) {
+                separadorLista = "</li><li>";
+            }
+
+            texto = texto.substr(0, i).trim() + separadorLista + texto.substr(i + 1).trim();
+
+            contador++;
+        }
+    }
+
+    if (contador > 0) {
+        texto = texto + "</li></ul>";
+    }
+
+    return texto;
+}
+
+function transformarTexto(texto) {
+
+    texto = texto.replace("/\n/gi", "");
+
+    var i;
+    var regExp = "/\*\*[^]+\*\*/gi";
+    var matchesHead = texto.match(regExp);
+
+    regExp = "/\|[^]+\|/gi";
+    var textoSinHead = texto.replace(matchesHead, '');
+    var matchesBody = textoSinHead.match(regExp);
+
+    var textoSobrante = texto.replace(matchesHead, '').replace(matchesBody, '');
+    textoSobrante = transformarSignoNumeralListado(textoSobrante);
+
+    var shead = "";
+    var headSplit = [];
+    if (matchesHead != null) {
+        for (i = 0; i < matchesHead.length; i++) {
+            var strHead = matchesHead[i];
+            shead = shead + strHead.substring(0, strHead.length);
+        }
+        headSplit = shead.replace("/\*/gi", '').split('|').filter(Boolean);
+    }
+
+    var sbody = "";
+    var bodySplit = [];
+    if (matchesBody != null) {
+        for (i = 0; i < matchesBody.length; i++) {
+            var strBody = matchesBody[i];
+            sbody = sbody + strBody.substring(0, strBody.length);
+
+        }
+        bodySplit = sbody.replace("/\*/gi", '').split('|').filter(Boolean);
+    }
+
+    var thead = "";
+    var tbody = "";
+    var ttable = "";
+
+    var theadCount = headSplit.length;
+
+    if (theadCount > 0) {
+
+        thead = "<thead><tr><th><b>" + headSplit.join('</b></th><th><b>') + "</b></th></tr></thead>";
+
+        tbody = "<tbody><tr>";
+        bodySplit.forEach(function (text, index) {
+            tbody = tbody + "<td>" + text + "</td>";
+
+            if (index > 0 && ((index + 1) % theadCount === 0) && (index + 1) < bodySplit.length) {
+                tbody = tbody + "</tr><tr>";
+            }
+        });
+        tbody = tbody + "</tr></tbody>";
+
+        ttable = "<table border=1 width=100%>" + thead + tbody + "</table>";
+    }
+
+    if (textoSobrante !== "") {
+        textoSobrante = textoSobrante + "<br />";
+    }
+
+    var resultado = textoSobrante + ttable;
+
+    return resultado;
+}
+
+function eliminarFormatoListado(texto) {
+    texto = texto.replace("<ul style='padding-left: 5em;'>", "");
+    texto = texto.replace('<ul style="padding-left: 5em;">', "");
+    texto = texto.replace('</ul>', "");
+    texto = texto.replace(/<\/li>/g, "");
+    texto = texto.replace(/<li>/g, "\n#");
+
+    texto = texto.replace(/<thead>/gi, "");
+    texto = texto.replace(/<b>/gi, "");
+    texto = texto.replace(/<tr><th>/gi, "**");
+    texto = texto.replace(/<\/th><th>/gi, "|");
+    texto = texto.replace(/<\/th><\/tr>/gi, "**\n");
+    texto = texto.replace(/<\/b>/gi, "");
+    texto = texto.replace(/<\/thead>/gi, "");
+
+    texto = texto.replace(/<tbody>/gi, "");
+    texto = texto.replace(/<tr><td>/gi, "|");
+    texto = texto.replace(/<\/td><td>/gi, "|");
+    texto = texto.replace(/<\/td><\/tr>/gi, "|\n");
+    texto = texto.replace(/<\/tbody>/gi, "");
+
+    texto = texto.replace(/<table border=1 width=100%>/gi, "");
+    texto = texto.replace(/<table border='1' width='100%'>/gi, "");
+    texto = texto.replace(/<table border="1" width="100%">/gi, "");
+    texto = texto.replace(/<\/table>/gi, "\n");
+
+    texto = texto.replace(/<br>/gi, "\n");
+    texto = texto.replace(/<br \/>/gi, "\n");
+
+    return texto;
 }
