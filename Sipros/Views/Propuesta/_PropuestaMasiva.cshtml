@@ -32,7 +32,8 @@
         cursor: pointer;
     }
 </style>
-
+<script src="~/Scripts/ckeditor/ckeditor.js"></script>
+<script src="~/Scripts/local/ckeditor-sma-config.js"></script>
 <div class="modal fade" id="modalPropuestaMasiva" data-backdrop="static" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
     <div class="modal-dialog" style="width: 50%; min-height: 90vh" role="document">
         <div class="modal-content">
@@ -81,7 +82,7 @@
                                                                         <div class="form-group top-buffer">
                                                                             @Html.Label("ddlMotivoDevolucion", "Tipo de Propuesta", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
-                                                                                <select name="ddlMotivoDevolucion" id="ddlMotivoDevolucion" class="selectpicker show-tick justified-selection" @*data-live-search="true"*@ data-width="100%" data-size="10" multiple="multiple" data-actions-box="true" data-selected-text-format="count > 2" title = "Seleccione"></select>
+                                                                                <select name="ddlMotivoDevolucion" id="ddlMotivoDevolucion" class="selectpicker show-tick justified-selection" @*data-live-search="true"*@ data-width="100%" data-size="10" multiple="multiple" data-actions-box="true" data-selected-text-format="count > 2" title="Seleccione"></select>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -111,7 +112,7 @@
                                                             <div class="row">
                                                                 <div class="panel panel-default">
                                                                     <div class="panel-body">
-                                                                        <h4>Propuesta a Jefatura de Sanción</h4>
+                                                                        <h4>Propuesta a Jefatura de DSC</h4>
                                                                         <div class="form-group top-buffer">
                                                                             @Html.Label("txtPropuestaDetalle", "Motivo/Razón Propuesta", new { @class = "col-sm-5 control-label" })
                                                                             <div class="col-sm-7">
@@ -137,7 +138,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                                                        }
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -206,35 +207,8 @@
                                 <div class="row">
                                     <div class="form-group padding-left-right-25">
                                         @Html.Hidden("hdnParrafoId")
-                                        @Html.TextArea("txtParrafo", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
-                                    </div>
-                                </div>
-                                <div id="nota-listado-crear" class="row">
-                                    <div class="nota-buscador col-md-4 text-left" style="font-size: 12px;">
-                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado. Ejemplo: 
-                                        <br/>#Texto1#Texto2
-                                        <br/>Se convertirá en:
-                                        <br/>
-                                        <ul class="pull-left"><li>Texto1</li><li>Texto2</li></ul>
-                                    </div>
-                                    <div class="nota-buscador col-md-7 text-right pull-right" style="font-size: 12px;">
-                                        Todo texto que se encuentre entre <b>**</b> (signo asterisco) y ademas esté separado por <b>|</b> (barra vertical) 
-                                        se convertirá en un elemento de tipo tabla. Para cada nueva fila se debe iniciar, separar y finalizar 
-                                        con <b>|</b> (barra vertical). Ejemplo: 
-                                        <br/>**Primera Columna|Segunda Columna**
-                                        <br/>|Texto A|Texto B|
-                                        <br/>|Texto C|Texto D|
-                                        <br/>Se convertirá en:
-                                        <br />
-                                        <table border="1" width="50%" class="pull-right text-left">
-                                            <thead>
-                                                <tr><th><b>Primera Columna</b></th><th><b>Segunda Columna</b></th></tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr><td>Texto A</td><td>Texto B</td></tr>
-                                                <tr><td>Texto C</td><td>Texto D</td></tr>
-                                            </tbody>
-                                        </table>
+                                        @Html.TextArea("txtParrafo", null, new { @id = "txtParrafo", @class = "form-control", rows = "4", placeholder = "Ingrese datos", maxlength = 10000 })
+                                        <script>CKEDITOR.replace("txtParrafo", { customConfig: "custom/ckeditor_config.js", height: '400px' });</script>
                                     </div>
                                 </div>
                             </div>
@@ -263,35 +237,8 @@
                             <div class="padding-left-right-25 margin-top-10">
                                 <div class="row">
                                     <div class="form-group padding-left-right-25">
-                                        @Html.TextArea("txtParrafoEditar", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos", onkeypress = "return vsololetrasnumerossignonumeralbarralateral(event)", maxlength = 10000 })
-                                    </div>
-                                </div>
-                                <div id="nota-listado-editar" class="row">
-                                    <div class="nota-buscador col-md-4 text-left" style="font-size: 12px;">
-                                        Todo texto que se encuentre después de un <b>#</b> (signo numeral) se convertirá en un elemento de tipo listado. Ejemplo:
-                                        <br />#Texto1#Texto2
-                                        <br />Se convertirá en:
-                                        <br />
-                                        <ul class="pull-left"><li>Texto1</li><li>Texto2</li></ul>
-                                    </div>
-                                    <div class="nota-buscador col-md-7 text-right pull-right" style="font-size: 12px;">
-                                        Todo texto que se encuentre entre <b>**</b> (signo asterisco) y ademas esté separado por <b>|</b> (barra vertical)
-                                        se convertirá en un elemento de tipo tabla. Para cada nueva fila se debe iniciar, separar y finalizar
-                                        con <b>|</b> (barra vertical). Ejemplo:
-                                        <br />**Primera Columna|Segunda Columna**
-                                        <br />|Texto A|Texto B|
-                                        <br />|Texto C|Texto D|
-                                        <br />Se convertirá en:
-                                        <br />
-                                        <table border="1" width="50%" class="pull-right text-left">
-                                            <thead>
-                                                <tr><th><b>Primera Columna</b></th><th><b>Segunda Columna</b></th></tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr><td>Texto A</td><td>Texto B</td></tr>
-                                                <tr><td>Texto C</td><td>Texto D</td></tr>
-                                            </tbody>
-                                        </table>
+                                        @Html.TextArea("txtParrafoEditar", null, new { @id = "txtParrafoEditar", @class = "form-control", rows = "4", placeholder = "Ingrese datos", maxlength = 10000 })
+                                        <script>CKEDITOR.replace("txtParrafoEditar", { customConfig: "custom/ckeditor_config.js", height: '400px' });</script>
                                     </div>
                                 </div>
                             </div>
@@ -308,7 +255,7 @@
 </div>
 
 <div id="estructuraParrafoClon" hidden>
-    <p id="parrafoClon" class="top-buffer text-justify parrafo-documento"></p>
+    <div id="parrafoClon" class="top-buffer text-justify parrafo-documento"></div>
     <button type="button" class="btn btn-danger btn-xs pull-right" onclick="eliminarParrafo(this.id)"><i class="fa fa-trash-o"></i></button>
     <br />
 </div>
@@ -317,9 +264,7 @@
     $(document).ready(function () {
 
         $('#ddlSistemaDestino').selectpicker('val', @sistemaDefectoId);
-
         cargarMotivosDevolucionFiltrado(@sistemaDefectoId);
-        cargarDestinatarioSegunSistema(@sistemaDefectoId);
 
         activateTab('#myTab a:first');
         function activateTab(selector) {
@@ -351,6 +296,7 @@
 
         $('#btnCancelarParrafo').click(function () {
             $('#txtParrafo').val('');
+            CKEDITOR.instances['txtParrafo'].setData('');
             $("#modalAgregarParrafo").modal('hide');
         });
 
@@ -361,7 +307,8 @@
         });
 
         $('#btnAceptarParrafo').click(function () {
-            var texto = transformarTexto($('#txtParrafo').val());
+            updateValueInstanceCkeditor();
+            var texto = $("#txtParrafo").val();
             var nroParrafo = $("#hdnParrafos").val();
 
             if ($("#txtParrafo").val().trim().length <= 3) {
@@ -371,21 +318,22 @@
                 var cloned = $divParrafo.clone(true);
                 cloned.appendTo($('#divParrafos:last'));
                 cloned.attr("id", "parrafoClon");
-                cloned.find("p").append(texto);
-                cloned.find("p").attr("id", "parrafo_" + nroParrafo);
+                cloned.find("div").append(texto);
+                cloned.find("div").attr("id", "parrafo_" + nroParrafo);
                 cloned.find("button").attr("id", "btn_" + nroParrafo);
                 cloned.show();
                 nroParrafo++;
 
-                $("#txtParrafo").val('');
+                CKEDITOR.instances['txtParrafo'].setData('');
                 $("#hdnParrafos").val(nroParrafo);
                 $("#modalAgregarParrafo").modal('hide');
             }
         });
 
         $('#btnAceptarParrafoEditar').click(function () {
+            updateValueInstanceCkeditor();
             var id = $("#hdnParrafoId").val();
-            var texto = transformarTexto($("#txtParrafoEditar").val());
+            var texto = $("#txtParrafoEditar").val();
 
             if ($("#txtParrafoEditar").val().trim().length <= 3) {
                 mostrarVentanaInformacion("Debe ingresar al menos 3 caracteres.");
@@ -393,7 +341,7 @@
                 $("#" + id).html(texto);
 
                 $("#hdnParrafoId").val('');
-                $("#txtParrafoEditar").val('');
+                CKEDITOR.instances['txtParrafoEditar'].setData('');
                 $("#modalEditarParrafo").modal('hide');
             }
         });
@@ -528,13 +476,13 @@
 
     function validarPropuestaDetalle() {
         if ($('#txtPropuestaDetalle').val().length === 0) {
-            mostrarVentanaInformacion("Falta declarar el motivo/razón de la propuesta a jefatura de Sanción.");
+            mostrarVentanaInformacion("Falta declarar el motivo/razón de la propuesta a jefatura de DSC");
             return false;
         } else if ($('#txtPropuestaDetalle').val().length < 10) {
-            mostrarVentanaInformacion('Propuesta a Jefatura de Sanción: Mínimo 10 caracteres.');
+            mostrarVentanaInformacion('Propuesta a Jefatura de DSC: Mínimo 10 caracteres');
             return false;
         } else if ($('#txtPropuestaDetalle').val().length > 2500) {
-            mostrarVentanaInformacion('Propuesta a Jefatura de Sanción: Máximo 2500 caracteres.');
+            mostrarVentanaInformacion('Propuesta a Jefatura de DSC: Máximo 2500 caracteres');
             return false;
         } else {
             return true;
@@ -569,137 +517,10 @@
     }
 
     function editarParrafo(id) {
-        var texto = eliminarFormatoListado($("#" + id).html().trim());
-
+        var texto = $("#" + id).html().trim();
         $("#hdnParrafoId").val(id);
-        $("#txtParrafoEditar").val(texto);
+        CKEDITOR.instances['txtParrafoEditar'].setData(texto);
         $("#modalEditarParrafo").modal('show');
-    }
-
-    function transformarSignoNumeralListado(texto) {
-
-        var contador = 0;
-        var separadorLista = "<ul style='padding-left: 5em;'><li>";
-
-        for (var i = 0; i < texto.length; i++) {
-            if (texto[i] === "#") {
-
-                if (i > 0 && contador > 0) {
-                    separadorLista = "</li><li>";
-                }
-
-                texto = texto.substr(0, i).trim() + separadorLista + texto.substr(i + 1).trim();
-
-                contador++;
-            }
-        }
-
-        if (contador > 0) {
-            texto = texto + "</li></ul>";
-        }
-
-        return texto;
-    }
-
-    function transformarTexto(texto) {
-
-        texto = texto.replace(/\n/gi, "");
-
-        var i;
-        var regExp = /\*\*[^]+\*\*/gi;
-        var matchesHead = texto.match(regExp);
-
-        regExp = /\|[^]+\|/gi;
-        var textoSinHead = texto.replace(matchesHead, '');
-        var matchesBody = textoSinHead.match(regExp);
-
-        var textoSobrante = texto.replace(matchesHead, '').replace(matchesBody, '');
-        textoSobrante = transformarSignoNumeralListado(textoSobrante);
-
-        var shead = "";
-        var headSplit = [];
-        if(matchesHead!=null){
-            for (i = 0; i < matchesHead.length; i++) {
-                var strHead = matchesHead[i];
-                shead = shead + strHead.substring(0, strHead.length);
-            }
-            headSplit = shead.replace(/\*/gi,'').split('|').filter(Boolean);
-        }
-
-        var sbody = "";
-        var bodySplit = [];
-        if(matchesBody!=null){
-            for (i = 0; i < matchesBody.length; i++) {
-                var strBody = matchesBody[i];
-                sbody = sbody + strBody.substring(0, strBody.length);
-
-            }
-            bodySplit = sbody.replace(/\*/gi,'').split('|').filter(Boolean);
-        }
-
-        var thead = "";
-        var tbody = "";
-        var ttable = "";
-
-        var theadCount = headSplit.length;
-
-        if (theadCount > 0) {
-
-            thead = "<thead><tr><th><b>" + headSplit.join('</b></th><th><b>') + "</b></th></tr></thead>";
-
-            tbody = "<tbody><tr>";
-            bodySplit.forEach(function(text, index) {
-                tbody = tbody + "<td>" + text + "</td>";
-
-                if(index > 0 && ((index+1)%theadCount === 0) && (index+1) < bodySplit.length)
-                {
-                    tbody = tbody + "</tr><tr>";
-                }
-            });
-            tbody = tbody + "</tr></tbody>";
-
-            ttable = "<table border=1 width=100%>" + thead + tbody + "</table>";
-        }
-
-        if (textoSobrante !== "") {
-            textoSobrante = textoSobrante + "<br />";
-        }
-
-        var resultado = textoSobrante + ttable;
-
-        return resultado;
-    }
-
-    function eliminarFormatoListado(texto) {
-        texto = texto.replace("<ul style='padding-left: 5em;'>", "");
-        texto = texto.replace('<ul style="padding-left: 5em;">', "");
-        texto = texto.replace('</ul>', "");
-        texto = texto.replace(/<\/li>/g, "");
-        texto = texto.replace(/<li>/g, "\n#");
-        
-        texto = texto.replace(/<thead>/gi, "");
-        texto = texto.replace(/<b>/gi, "");
-        texto = texto.replace(/<tr><th>/gi, "**");
-        texto = texto.replace(/<\/th><th>/gi, "|");
-        texto = texto.replace(/<\/th><\/tr>/gi, "**\n");
-        texto = texto.replace(/<\/b>/gi, "");
-        texto = texto.replace(/<\/thead>/gi, "");
-
-        texto = texto.replace(/<tbody>/gi, "");
-        texto = texto.replace(/<tr><td>/gi, "|");
-        texto = texto.replace(/<\/td><td>/gi, "|");
-        texto = texto.replace(/<\/td><\/tr>/gi, "|\n");
-        texto = texto.replace(/<\/tbody>/gi, "");
-
-        texto = texto.replace(/<table border=1 width=100%>/gi, "");
-        texto = texto.replace(/<table border='1' width='100%'>/gi, "");
-        texto = texto.replace(/<table border="1" width="100%">/gi, "");
-        texto = texto.replace(/<\/table>/gi, "\n");
-
-        texto = texto.replace(/<br>/gi, "\n");
-        texto = texto.replace(/<br \/>/gi, "\n");
-
-        return texto;
     }
 
     function validarParrafos() {
@@ -712,8 +533,7 @@
     }
 
     function validarDestinatarioRemitente() {
-
-        if ($("#nombre-jefe-firma").text() === 'NOMBRE JEFE FIRMA' || $("#cargo-jefe-firma").text() === 'NOMBRE CARGO') {
+        if ($("#hdnDestinatario").val() == '' || $("#hdnRemitente").val() == '') {
             mostrarVentanaInformacion("Debe seleccionar el destinatario y remitente.");
             return false;
         } else {
@@ -737,8 +557,8 @@
 
         var arreglo = [];
 
-        if ($("#divParrafos p").length > 0) {
-            $("#divParrafos p").each(function () {
+        if ($("#divParrafos div").length > 0) {
+            $("#divParrafos div.parrafo-documento").each(function () {
                 arreglo.push($(this).html());
             });
         }
@@ -781,13 +601,11 @@
                 contentType: "application/json",
                 success: function(data) {
                     if (data.status === 200) {
-
                         $('#ddlMotivoDevolucion').empty();
 
                         var info = "";
                         $.each(data.data,
                             function(i, item) {
-
                                 info += "<option value='" + item.devolucionMotivoId + "'>" + item.glosaDevolucionMotivo + "</option>";
                             });
 
@@ -802,14 +620,10 @@
                         mostrarVentanaError('response ' + data.status);
                     }
                 },
-                beforeSend: function() {
-                    abrirCargando();
-                },
-                complete: function() {
-                    cerrarCargando();
-                },
-                error: function(xhr, status, error) {
-                    mostrarError(xhr, status, error);
+                error: function (xhr, status, error) {
+                    setTimeout(function () {
+                        mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                    }, 250);
                 }
             });
         } else {
@@ -823,7 +637,7 @@
         if (sistemaDestinoId != null && sistemaDestinoId !== "") {
             var url = '@Url.Action("ObtenerOrganigramaPorElementoYCargo", "Propuesta")';
             $.ajax({
-                type: "post",
+                type: "POST",
                 url: url,
                 data: JSON.stringify({
                     "sistemaId": sistemaDestinoId
@@ -831,9 +645,8 @@
                 async: true,
                 global: true,
                 dataType: "json",
-                contentType: "application/json",
+                contentType: 'application/json',
                 success: function(data) {
-
                     if (data.Success) {
 
                         var info = "";
@@ -861,20 +674,19 @@
 
                             $('#ddlDestinatario').html(info);
                             $('#ddlDestinatario').selectpicker('refresh');
+
+                            $("#hdnDestinatario").val('');
+                            $("#destinatario-devolucion").html("<span>NOMBRE DESTINATARIO<br />CARGO DESTINATARIO<br />Superintendencia del Medio Ambiente</span>");
                         }
 
                     } else {
                         mostrarVentanaError('response ' + data.status);
                     }
                 },
-                beforeSend: function() {
-                    abrirCargando();
-                },
-                complete: function() {
-                    cerrarCargando();
-                },
-                error: function(xhr, status, error) {
-                    mostrarError(xhr, status, error);
+                error: function (xhr, status, error) {
+                    setTimeout(function () {
+                        mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                    }, 250);
                 }
             });
         } else {
@@ -882,5 +694,4 @@
             $('#ddlDestinatario').selectpicker('refresh');
         }
     }
-
 </script>
