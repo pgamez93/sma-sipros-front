@@ -266,6 +266,7 @@
     <Compile Include="Models\Enum\EnumDestino.cs" />
     <Compile Include="Models\Enum\EnumDevolucionMotivo.cs" />
     <Compile Include="Models\Enum\EnumEstadoProcesoFiscalizacion.cs" />
+    <Compile Include="Models\Enum\EnumGenero.cs" />
     <Compile Include="Models\Enum\EnumMemorandumTipo.cs" />
     <Compile Include="Models\Enum\EnumModuloTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumMedidaProvisionalTipoDocumento.cs" />
