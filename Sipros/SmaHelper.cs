@@ -1089,6 +1089,16 @@ namespace Sipros
                 Directory.CreateDirectory(preInstruccionDirectory);
             return preInstruccionDirectory;
         }
+
+        /// <summary>
+        /// Función que valida si una cadena de texto contiene código HTML
+        /// </summary>
+        /// <param name="checkString">Texto a validar</param>
+        /// <returns></returns>
+        public static bool ContainsHTML(string checkString)
+        {
+            return Regex.IsMatch(checkString, "<(.|\n)*?>");
+        }
         #endregion
     }
 }
