@@ -98,19 +98,34 @@ namespace Sipros.Models.Repository
             var parrafosMemorandum = new List<dynamic>();
             foreach (var parrafo in parrafos)
             {
-                var isHtml = (parrafo.Tipo == "H");
-
                 parrafosMemorandum.Add(new
                 {
+                    RotatePage = false,
+                    NewPage = false,
+                    IsHtmlForPdf = true,
                     FontFamily = 1,
                     FontColor = "BLACK",
                     FontSize = 10,
                     IsBold = false,
-                    Alignment = 1,
-                    IsHtmlForPdf = isHtml,
-                    Texto = parrafo.Texto
+                    Italic = false,
+                    Alignment = 4,
+                    Text = parrafo.Texto
                 });
             }
+
+            parrafosMemorandum.Add(new
+            {
+                RotatePage = false,
+                NewPage = false,
+                IsHtmlForPdf = false,
+                FontFamily = 1,
+                FontColor = "BLACK",
+                FontSize = 10,
+                IsBold = false,
+                Italic = false,
+                Alignment = 1,
+                Text = "Sin otro particular, le saluda atentamente,"
+            });
 
             /******************Creando lista antecedenteDestinoId*************/
             List<dynamic> listaAntecedenteDestino = new List<dynamic>();
@@ -133,40 +148,48 @@ namespace Sipros.Models.Repository
                 MotivoDerivacionId = motivosDerivacionId,
                 DestinatarioId = encabezado.DestinatarioId,
                 RemitenteId = encabezado.RemitenteId,
-
                 AntecedenteOrigen = new
                 {
                     AntecedenteId = origenAntecedenteId,
                     TipoAntecedenteId = EnumAntecedenteTipo.PreInstruccion,
                 },
-
                 AntecedenteDestino = listaAntecedenteDestino,
-
                 InformacionDocumento = new
                 {
                     NombreArchivo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
                     TipoDocumento = EnumDocumentoTipo.Memorandum,
                     FechaDocumento = DateTime.Now,
-                    TieneOrientacionHorizontal = false,
+                    EsHorizontal = false,
                     TextoCodigoQR = string.Empty,
-                    Numero = numeroMemorandum,
-                    UsuarioId = usuarioId,
                 },
                 ContenidoDocumento = new
                 {
                     DocumentoEncabezado = new
                     {
-                        Titulo = $"Memorándum Derivación DSC N° {numeroMemorandum}/{DateTime.Now.Year}",
-                        Subtitulo = string.Empty,
-                        Destinatario = new
+                        Textos = new List<dynamic>()
                         {
-                            Nombre = encabezado.Destinatario,
-                            Cargo = encabezado.CargoDestinatario
+                            new {
+                                RotatePage = false,
+                                NewPage = false,
+                                IsHtmlForPdf = false,
+                                FontFamily = 1,
+                                FontColor = "BLACK",
+                                FontSize = 14,
+                                IsBold = true,
+                                Italic = false,
+                                Alignment = 2,
+                                Text = $"MEMORÁNDUM DERIVACIÓN DSC N° {numeroMemorandum}/{DateTime.Now.Year}"
+                            }
                         },
                         Remitente = new
                         {
                             Nombre = encabezado.Remitente,
                             Cargo = encabezado.CargoRemitente
+                        },
+                        Destinatario = new
+                        {
+                            Nombre = encabezado.Destinatario,
+                            Cargo = encabezado.CargoDestinatario
                         },
                         Materia = encabezado.Materia,
                         Antecedente = encabezado.Antecedente,
@@ -183,16 +206,23 @@ namespace Sipros.Models.Repository
                     },
                     Siglas = new
                     {
-                        UsuarioGeneraPropuesta = usuarioGeneraPropuesta,
-                        UsuarioApruebaPropuesta = usuarioApruebaPropuesta,
+                        FontSize = 9,
+                        Textos = new List<string>()
+                        {
+                            usuarioGeneraPropuesta,
+                            usuarioApruebaPropuesta
+                        }
                     },
                     FirmaDistribucion = new
                     {
+                        FontSize = 9,
                         Distribucion = new List<string>(),
                         Cc = new List<string>(),
                         Adjunto = new List<string>()
                     }
-                }
+                },
+                NumeroDocumento = numeroMemorandum,
+                UsuarioId = usuarioId
             };
 
             var result = await SmaHelper.ConsumePostRestService<bool>(url, derivacion);
@@ -202,7 +232,7 @@ namespace Sipros.Models.Repository
         private string ObtenerInicialesPorUsuarioId(int? usuarioId)
         {
             var usuario = Functions.ObtenerInformacionUsuario(usuarioId ?? 0) ?? new SmaUsuario();
-            return Functions.ObtenerIniciales(usuario.NombreCompleto, ". ");
+            return Functions.ObtenerIniciales(usuario.NombreCompleto, ".");
         }
         #endregion
     }

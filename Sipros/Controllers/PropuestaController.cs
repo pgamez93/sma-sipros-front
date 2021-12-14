@@ -6,20 +6,20 @@ using System.Linq;
 using System.Web.Mvc;
 using iTextSharp.text;
 using System.Xml.Linq;
+using Sipros.Services;
 using AutenticacionSma;
 using Sipros.Models.Xml;
 using Sipros.Models.Enum;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
+using LibreriaBaseSma.Enum;
 using DataTransferObject.Dto;
+using System.Threading.Tasks;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
-using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
-using System.Threading.Tasks;
 using AutenticacionSma.Models.ViewModel;
-using LibreriaBaseSma.Enum;
-using Sipros.Services;
+using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
 
 namespace Sipros.Controllers
 {
@@ -2519,7 +2519,20 @@ namespace Sipros.Controllers
             }
         }
 
-		/// <summary>
+        /// <summary>
+        /// Función que retorna el nombre del cargo de una jefatura dependiendo del género de la persona
+        /// </summary>
+        /// <param name="generoId">Identificador del género de la persona</param>
+        /// <param name="nombreCargo">Nombre del cargo</param>
+        /// <returns></returns>
+        private String ObtenerCargoJefaturaPorGenero(int? generoId, string nombreCargo)
+        {
+            if (generoId == (int)EnumGenero.Femenino)
+                nombreCargo = nombreCargo.Replace("Jefe", "Jefa");
+            return nombreCargo;
+        }
+
+        /// <summary>
         /// Función que retorna la jefatura y el subrogante de un elemento determinado para cargarse en un dropdownlist.
         /// </summary>
         /// <param name="elementoId"></param>
@@ -2534,18 +2547,20 @@ namespace Sipros.Controllers
 
             foreach (var organigrama in elementosFiltrados)
             {
+                var jefatura = LibreriaBaseSma.Servicios.Persona.GetPersonaById(organigrama.PersonaId);
                 listadoCargos.Add(new SelectListItem()
                 {
-                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
+                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(jefatura.GeneroId, organigrama.CargoNombre)}|Titular",
                     Text = organigrama.NombreCompleto2,
                     Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
                 });
 
                 if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
                 {
+                    var subrogante = organigrama.SubrogantePersonaId != null ? LibreriaBaseSma.Servicios.Persona.GetPersonaById((int)organigrama.SubrogantePersonaId) : null;
                     listadoCargos.Add(new SelectListItem()
                     {
-                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
+                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(subrogante?.GeneroId, organigrama.CargoNombre)}|Subrogante",
                         Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
                         Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
                     });
@@ -2558,53 +2573,28 @@ namespace Sipros.Controllers
         [AnonimoSma, HttpPost]
         public JsonResult ObtenerOrganigramaPorElementoYCargo(int sistemaId)
         {
-            var elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+            var elementoId = 0;
             var cargos = new List<int>();
             switch (sistemaId)
             {
-                case (int)EnumSistema.Sisfa:
-                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional };
-                    break;
                 case (int)EnumSistema.Sif:
                     elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalía;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalia };
+                    cargos.Add((int)EnumCargo.JefeDivisionDeFiscalia);
                     break;
                 case (int)EnumSistema.Sipros:
                     elementoId = (int)EnumOrganigramaElemento.DivisiónSanciónCumplimiento;
-                    cargos = new List<int>() { (int)EnumCargo.JefeDivisionDeSancionYCumplimiento };
+                    cargos.Add((int)EnumCargo.JefeDivisionDeSancionYCumplimiento);
                     break;
                 default:
+                    elementoId = (int)EnumOrganigramaElemento.DivisiónFiscalización;
+                    cargos.AddRange(new List<int>() { (int)EnumCargo.JefeDivisionDeFiscalizacion, (int)EnumCargo.JefeOficinaRegional });
                     break;
             }
 
-            var listadoCargos = new List<SelectListItem>();
+            var listadoCargos = ObtenerOrganigramaPorElementoYCargo(elementoId, cargos);
 
-            var elementos = Organigrama.ObtenerOrganigramaPorOrganigramaElemento(elementoId) ?? new List<LibreriaBaseSma.OrganigramaService.Organigrama>();
-            var elementosFiltrados = elementos.Where(e => e.CargoId != null && cargos.Contains((int)e.CargoId)).ToList();
-
-            foreach (var organigrama in elementosFiltrados)
-            {
-                listadoCargos.Add(new SelectListItem()
-                {
-                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Titular",
-                    Text = organigrama.NombreCompleto2,
-                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                });
-
-                if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
-                {
-                    listadoCargos.Add(new SelectListItem()
-                    {
-                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{organigrama.CargoNombre}|Subrogante",
-                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
-                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                    });
-                }
-            }
             var data = new { Success = "True", listadoCargos };
-            return Json(data, JsonRequestBehavior.AllowGet);
-
+            return Json(data);
         }
 
         /// <summary>
@@ -2695,14 +2685,16 @@ namespace Sipros.Controllers
                 {
                     if (funcionario.PersonaId == personaId)
                     {
+                        var jefatura = LibreriaBaseSma.Servicios.Persona.GetPersonaById(funcionario.PersonaId);
                         personaMemorandum.Nombre = funcionario.NombreCompleto2.ToUpper();
-                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper();
+                        personaMemorandum.Cargo = ObtenerCargoJefaturaPorGenero(jefatura.GeneroId, funcionario.CargoNombre).ToUpper();
                         personaMemorandum.PersonaId = funcionario.PersonaId;
                     }
                     else if (funcionario.SubrogantePersonaId == personaId)
                     {
+                        var subrogante = LibreriaBaseSma.Servicios.Persona.GetPersonaById((int)funcionario.SubrogantePersonaId);
                         personaMemorandum.Nombre = funcionario.SubroganteNombreCompleto2.ToUpper();
-                        personaMemorandum.Cargo = funcionario.CargoNombre.ToUpper() + " (S)";
+                        personaMemorandum.Cargo = ObtenerCargoJefaturaPorGenero(subrogante.GeneroId, funcionario.CargoNombre).ToUpper() + " (S)";
                         personaMemorandum.PersonaId = (int)funcionario.SubrogantePersonaId;
                     }
                 }
@@ -2767,22 +2759,14 @@ namespace Sipros.Controllers
 
             foreach (var parrafo in parrafoSplit)
             {
-                var isHtml = parrafo.Contains("<li>") || parrafo.Contains("<table");
-                var text = parrafo.Trim();
-                if (isHtml)
-                {
-                    text = text.Replace('"', '\'');
-                }
-
                 var parrafoMemorandum = new ParrafoMemorandum
                 {
                     Numero = i.ToString(),
-                    Texto = text.Replace("<br>", string.Empty),
-                    Tipo = isHtml ? "H" : "P"
+                    Texto = parrafo,
+                    Tipo = SmaHelper.ContainsHTML(parrafo) ? "H" : "P"
                 };
 
                 parrafoMemorandumCollection.Add(parrafoMemorandum);
-
                 i++;
             }
         }
