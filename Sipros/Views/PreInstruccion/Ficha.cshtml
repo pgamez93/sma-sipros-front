@@ -514,13 +514,14 @@
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("REQ")))
                                         {
                                             <fieldset class="panel-accion-ficha">
-                                                <legend class="panel-accion-ficha"><i class="fa fa-folder"></i> Requerimientos de Información (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
+                                                <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
                                                             <th>Expediente</th>
-                                                            <th>Fecha Ingreso</th>
+                                                            <th>Tipo</th>
+                                                            <th>Fecha</th>
                                                             <th>Detalle</th>
                                                         </tr>
                                                     </thead>
@@ -530,6 +531,7 @@
                                                             <tr>
                                                                 <td data-label="#">@contadorRequerimiento</td>
                                                                 <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Tipo">@item.Detalle</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                                 <td data-label="Link">
                                                                     <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>

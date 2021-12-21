@@ -605,14 +605,15 @@
                                     @if (Model.Antecedentes.Any(a => a.Tipo.Equals("REQ")))
                                     {
                                         <fieldset class="panel-accion-ficha">
-                                            <legend class="panel-accion-ficha"><i class="fa fa-folder"></i> Requerimientos de Información (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
+                                            <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                 <thead>
                                                     <tr>
-                                                        <th class="col-xs-1">#</th>
-                                                        <th class="col-xs-3">Expediente</th>
-                                                        <th class="col-xs-3">Fecha Ingreso</th>
-                                                        <th class="col-xs-3">Publicado</th>
+                                                        <th class="col-xs-2">#</th>
+                                                        <th class="col-xs-2">Expediente</th>
+                                                        <th class="col-xs-2">Tipo</th>
+                                                        <th class="col-xs-2">Fecha</th>
+                                                        <th class="col-xs-2">Publicado</th>
                                                         <th class="col-xs-2">Detalle</th>
                                                     </tr>
                                                 </thead>
@@ -622,8 +623,11 @@
                                                         <tr>
                                                             <td data-label="#">@contadorRequerimiento</td>
                                                             <td data-label="Expediente">@item.Expediente</td>
+                                                            <td data-label="Tipo">@item.Detalle</td>
                                                             <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Publicado" class="@((item.ProcesoPublico) ? "publicado" : "no-publicado")">
+                                                                <i class="@((item.ProcesoPublico) ? "fa fa-check" : "fa fa-times")"></i>
+                                                            </td>
                                                             <td data-label="Link">
                                                                 <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                             </td>
