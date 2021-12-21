@@ -121,13 +121,13 @@ namespace DataAccessLayer
         /// <param name="reporteSeguimiento">Listado de reportes de seguimiento.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
         /// <returns></returns>
-        public Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, string denuncia, string procesoFiscalizacion, string medidaProvisional, string reporteSeguimiento, int usuarioId)
+        public Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, string denuncia, string procesoFiscalizacion, string medidaProvisional, string requerimientoIngreso, string reporteSeguimiento, int usuarioId)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    var respuesta = ctx.SPI_CrearPreInstruccion(instructorId, suplenteId, tecnicoId, denuncia, procesoFiscalizacion, medidaProvisional, reporteSeguimiento, usuarioId).SingleOrDefault();
+                    var respuesta = ctx.SPI_CrearPreInstruccion(instructorId, suplenteId, tecnicoId, denuncia, procesoFiscalizacion, medidaProvisional, requerimientoIngreso, reporteSeguimiento, usuarioId).SingleOrDefault();
                     if (respuesta == null)
                         return null;
                     return new Proceso
