@@ -88,6 +88,7 @@
                                                     <li class="active"><a data-toggle="tab" href="#denuncia"><i class="fa fa-bullhorn"></i> Denuncias (0)</a></li>
                                                     <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (0)</a></li>
                                                     <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (0)</a></li>
+                                                    <li><a data-toggle="tab" href="#req-ingreso"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (0)</a></li>
                                                     <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (0)</a></li>
                                                     <li><a data-toggle="tab" href="#enCurso"><i class="fa fa-file-o"></i> Antecedentes en Curso (0)</a></li>
                                                 </ul>
@@ -134,6 +135,22 @@
                                                                     <th>Expediente</th>
                                                                     <th>Fecha Derivación</th>
                                                                     <th>Estado</th>
+                                                                    <th>Detalle</th>
+                                                                    <th>Seleccionar</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="req-ingreso" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        <table id="tblRequerimientoIngreso" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Expediente</th>
+                                                                    <th>Tipo</th>
+                                                                    <th>Fecha</th>
                                                                     <th>Detalle</th>
                                                                     <th>Seleccionar</th>
                                                                 </tr>
@@ -203,6 +220,7 @@
         var urlUnidadFiscalizable = '@Url.Action("GetUnidadFiscalizableById", "UnidadFiscalizable")';
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
+        var urlFichaRequerimientoIngreso = 'https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha';
         $('.btnAgregarUnidadFiscalizable').click(function () {
             $('#mBuscarUnidadFiscalizable').modal();
         });
@@ -314,10 +332,37 @@
             }
             return resp;
         }
+        function obtenerRequerimientoIngresoId() {
+            var requerimientoIngresoId = [];
+            if ($('#tblRequerimientoIngreso tbody').find('tr').length) {
+                $('#tblRequerimientoIngreso tbody tr').each(function (i, row) {
+                    requerimientoIngresoId.push($(row).attr('id'));
+                });
+            }
+            return requerimientoIngresoId;
+        }
+        function validarRequerimientoIngresoIngresada(requerimientoIngresoId) {
+            var resp = true, arregloRequerimientoIngreso = obtenerRequerimientoIngresoId();
+            var found = arregloRequerimientoIngreso.some(function (id) {
+                return id === String(requerimientoIngresoId);
+            });
+            if (found) {
+                resp = false;
+            }
+            return resp;
+        }
         function numeracionMedidaProvisional() {
             var contador = 0;
             if ($('#tblMedidaProvisional tbody').find('tr').length) {
                 $('#tblMedidaProvisional tbody tr').each(function (i, row) {
+                    $(row).find('td:eq(0)').text((++contador));
+                });
+            }
+        }
+        function numeracionRequerimientoIngreso() {
+            var contador = 0;
+            if ($('#tblRequerimientoIngreso tbody').find('tr').length) {
+                $('#tblRequerimientoIngreso tbody tr').each(function (i, row) {
                     $(row).find('td:eq(0)').text((++contador));
                 });
             }
@@ -393,7 +438,7 @@
                 async: false,
                 success: function (data) {
                     if (data.Success === "True") {
-                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional = "", htmlReporteSeguimiento = "", htmlEnCurso = "";
+                        var htmlDenuncia = "", htmlProcesoFiscalizacion = "", htmlMedidaProvisional = "", htmlRequerimientoIngreso = "", htmlReporteSeguimiento = "", htmlEnCurso = "";
                         if (data.listadoAntecedente != null && data.listadoAntecedente.length > 0) {
                             $.each(data.listadoAntecedente, function (j, antecedente) {
                                 if (antecedente.Tipo === "DEN") {
@@ -458,6 +503,21 @@
                                         htmlReporteSeguimiento = "";
                                     }
                                 }
+                                if (antecedente.Tipo === "REQ") {
+                                    if (validarRequerimientoIngresoIngresada(antecedente.AntecedenteId)) {
+                                        htmlRequerimientoIngreso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
+                                        htmlRequerimientoIngreso += "<td></td>";
+                                        htmlRequerimientoIngreso += "<td nowrap>" + antecedente.Expediente + "</td>";
+                                        htmlRequerimientoIngreso += "<td>" + antecedente.Detalle + "</td>";
+                                        htmlRequerimientoIngreso += "<td>" + antecedente.Fecha + "</td>";
+                                        htmlRequerimientoIngreso += "<td><a href='" + urlFichaRequerimientoIngreso + "/" + antecedente.AntecedenteId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                                        htmlRequerimientoIngreso += "<td><div class='checkbox'><label><input type='checkbox' name='chbRequerimientoIngreso' value='" + antecedente.AntecedenteId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
+                                        htmlRequerimientoIngreso += "</tr>";
+                                        $('#tblRequerimientoIngreso tbody').append(htmlRequerimientoIngreso);
+                                        numeracionRequerimientoIngreso();
+                                        htmlRequerimientoIngreso = "";
+                                    }
+                                }
                                 if ((antecedente.PreInstruccionId != null && antecedente.PreInstruccionId != undefined) || (antecedente.ProcesoSancionId != null && antecedente.ProcesoSancionId != undefined)) {
                                     htmlEnCurso += "<tr unidadfiscalizable='" + unidadFiscalizableId + "'>";;
                                     htmlEnCurso += "<td></td>";
@@ -471,11 +531,7 @@
                                     htmlEnCurso = "";
                                 }
                             });
-                            $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
-                            $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-file-o'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
+                            updateCountsHeaders();
                         }
                     } else
                         mostrarVentanaError(data.Mensaje);
@@ -547,7 +603,13 @@
                     }
                 });
             }
-
+            if ($('#tblRequerimientoIngreso tbody').find('tr').length) {
+                $('#tblRequerimientoIngreso tbody tr').each(function (i, row) {
+                    if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
+                        $(this).remove();
+                    }
+                });
+            }
             if ($('#tblReporteSeguimiento tbody').find('tr').length) {
                 $('#tblReporteSeguimiento tbody tr').each(function (i, row) {
                     if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
@@ -555,7 +617,6 @@
                     }
                 });
             }
-
             if ($('#tblEnCurso tbody').find('tr').length) {
                 $('#tblEnCurso tbody tr').each(function (i, row) {
                     if ($(row).attr('unidadfiscalizable') === unidadFiscalizableId) {
@@ -567,6 +628,7 @@
             numeracionDenuncia();
             numeracionProcesoFiscalizacion();
             numeracionMedidaProvisional();
+            numeracionRequerimientoIngreso();
             numeracionReporteEnCurso();
             $fila.remove();
             numeracionUnidadFiscalizable();
@@ -664,10 +726,10 @@
         $('#frmCrearPreInstruccion').submit(function (e) {
             if (validarSelectInstructor() || validarSelectTecnico()) {
                 if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
-                    if (($('#tblDenuncia tbody input[name=chbDenuncia]').is(':checked')) || ($('#tblProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]').is(':checked')) || ($('#tblMedidaProvisional tbody input[name=chbMedidaProvisional]').is(':checked')) || ($('#tblReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked'))) {
+                    if (($('#tblDenuncia tbody input[name=chbDenuncia]').is(':checked')) || ($('#tblProcesoFiscalizacion tbody input[name=chbProcesoFiscalizacion]').is(':checked')) || ($('#tblMedidaProvisional tbody input[name=chbMedidaProvisional]').is(':checked')) || ($('#tblRequerimientoIngreso tbody input[name=chbRequerimientoIngreso]').is(':checked')) || ($('#tblReporteSeguimiento tbody input[name=chbReporteSeguimiento]').is(':checked'))) {
                         $('.js-loading-bar').modal('show');
                     } else {
-                        mostrarVentanaInformacion("Se debe seleccionar al menos un antecedente (denuncia, proceso de fiscalización, medida provisional o reporte de seguimiento).");
+                        mostrarVentanaInformacion("Se debe seleccionar al menos un antecedente (denuncia, proceso de fiscalización, medida provisional, requerimiento de ingreso o reporte de seguimiento).");
                         e.preventDefault();
                     }
                 } else {
@@ -685,10 +747,10 @@
         $(".nav.nav-tabs a[href='#denuncia'").html("<i class='fa fa-bullhorn'></i> Denuncias (" + $("#tblDenuncia tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#fiscalizacion'").html("<i class='fa fa-search'></i> Procesos de Fiscalización (" + $("#tblProcesoFiscalizacion tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#medida'").html("<i class='fa fa-hourglass-end'></i> Medidas Provisionales (" + $("#tblMedidaProvisional tbody tr").length + ")");
+        $(".nav.nav-tabs a[href='#req-ingreso'").html("<i class='fa fa-sign-in'></i> Requerimientos de Ingreso (" + $("#tblRequerimientoIngreso tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#reporte'").html("<i class='fa fa-area-chart'></i> Reportes de Seguimiento (" + $("#tblReporteSeguimiento tbody tr").length + ")");
         $(".nav.nav-tabs a[href='#enCurso'").html("<i class='fa fa-file-o'></i> Antecedentes en Curso (" + $("#tblEnCurso tbody tr").length + ")");
     }
-
 
     function nombreTipoReporte(name) {
         var response = '----';
@@ -705,6 +767,9 @@
                 break;
             case 'SSA':
                 response = 'Reporte de Seguimiento';
+                break;
+            case 'REQ':
+                response = 'Requerimiento de Ingreso';
                 break;
             default:
                 break;
