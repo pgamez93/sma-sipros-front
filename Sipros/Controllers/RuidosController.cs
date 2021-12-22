@@ -47,6 +47,12 @@ namespace Sipros.Controllers
             }
         }
 
+        [AnonimoSma]
+        public ActionResult DerivadoNoAsignado()
+        {
+            return View();
+        }
+
         public async Task<ActionResult> Procesos()
         {
             try
