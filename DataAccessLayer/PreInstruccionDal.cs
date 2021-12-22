@@ -121,13 +121,13 @@ namespace DataAccessLayer
         /// <param name="reporteSeguimiento">Listado de reportes de seguimiento.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
         /// <returns></returns>
-        public Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, string denuncia, string procesoFiscalizacion, string medidaProvisional, string reporteSeguimiento, int usuarioId)
+        public Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, string denuncia, string procesoFiscalizacion, string medidaProvisional, string requerimientoIngreso, string reporteSeguimiento, int usuarioId)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    var respuesta = ctx.SPI_CrearPreInstruccion(instructorId, suplenteId, tecnicoId, denuncia, procesoFiscalizacion, medidaProvisional, reporteSeguimiento, usuarioId).SingleOrDefault();
+                    var respuesta = ctx.SPI_CrearPreInstruccion(instructorId, suplenteId, tecnicoId, denuncia, procesoFiscalizacion, medidaProvisional, requerimientoIngreso, reporteSeguimiento, usuarioId).SingleOrDefault();
                     if (respuesta == null)
                         return null;
                     return new Proceso
@@ -721,29 +721,23 @@ namespace DataAccessLayer
 
         private List<Antecedente> ObtenerAntecedentes(XElement xElement)
         {
-            try
-            {
-                if (xElement == null)
-                    return new List<Antecedente>();
-                return (from i in xElement.Elements("Item")
-                        select new Antecedente
-                        {
-                            AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")),
-                            Tipo = Xml.GetValorElemento(i, "Tipo"),
-                            Expediente = Xml.GetValorElemento(i, "Expediente"),
-                            Nombre = Xml.GetValorElemento(i, "Nombre"),
-                            EstadoId = Convert.ToInt32(Xml.GetValorElemento(i, "EstadoId")),
-                            Estado = Xml.GetValorElemento(i, "Estado"),
-                            FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")),
-                            Instrumento = Xml.GetValorElemento(i, "Instrumento"),
-                            UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable")
-                        }
-                       ).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            if (xElement == null)
+                return new List<Antecedente>();
+            return (from i in xElement.Elements("Item")
+                    select new Antecedente
+                    {
+                        AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")),
+                        Tipo = Xml.GetValorElemento(i, "Tipo"),
+                        Expediente = Xml.GetValorElemento(i, "Expediente"),
+                        Detalle = Xml.GetValorElemento(i, "Detalle"),
+                        Nombre = Xml.GetValorElemento(i, "Nombre"),
+                        EstadoId = Convert.ToInt32(Xml.GetValorElemento(i, "EstadoId")),
+                        Estado = Xml.GetValorElemento(i, "Estado"),
+                        FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")),
+                        Instrumento = Xml.GetValorElemento(i, "Instrumento"),
+                        UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable")
+                    }
+                   ).ToList();
         }
         #endregion
     }

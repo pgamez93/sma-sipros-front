@@ -70,11 +70,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public DataTransferObject.General.Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, int[] denuncia, int[] procesoFiscalizacion, int[] medidaProvisional, int[] reporteSeguimiento, int usuarioId)
+        public DataTransferObject.General.Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, int[] denuncia, int[] procesoFiscalizacion, int[] medidaProvisional, int[] requerimientoIngreso, int[] reporteSeguimiento, int usuarioId)
         {
             try
             {
-                return preInstruccionDal.CrearPreInstruccion(instructorId, suplenteId, tecnicoId, (denuncia != null) ? string.Join(",", denuncia) : null, (procesoFiscalizacion != null) ? string.Join(",", procesoFiscalizacion) : null, (medidaProvisional != null) ? string.Join(",", medidaProvisional) : null, (reporteSeguimiento != null) ? string.Join(",", reporteSeguimiento) : null, usuarioId);
+                return preInstruccionDal.CrearPreInstruccion(instructorId, suplenteId, tecnicoId, (denuncia != null) ? string.Join(",", denuncia) : null, (procesoFiscalizacion != null) ? string.Join(",", procesoFiscalizacion) : null, (medidaProvisional != null) ? string.Join(",", medidaProvisional) : null, (requerimientoIngreso != null) ? string.Join(",", requerimientoIngreso) : null, (reporteSeguimiento != null) ? string.Join(",", reporteSeguimiento) : null, usuarioId);
             }
             catch (Exception ex)
             {
