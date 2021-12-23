@@ -1312,6 +1312,37 @@
     var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
     var urlPreInstruccionUnidadFiscalizable = '@Functions.ObtenerValorAppSettings("PreInstruccionUnidadFiscalizable").Replace("{id}", Model.PreInstruccion.PreInstruccionId.ToString())';
 
+    function agregarUnidadFiscalizable(unidadFiscalizableId) {
+        $.ajax({
+            type: 'POST',
+            url: urlPreInstruccionUnidadFiscalizable,
+            data: JSON.stringify({
+                'unidadFiscalizableId': unidadFiscalizableId,
+                'usuarioId': usuarioId
+            }),
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (resp) {
+                setTimeout(function () {
+                    abrirCargando();
+                    location.reload();
+                }, 100);
+            },
+            error: function (xhr, status, error) {
+                setTimeout(function () {
+                    mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                }, 100);
+            }
+        });
+    }
+
+    $('#hdnUnidadFiscalizableId').change(function (e) {
+        var $tr = $('table#tResultadoBusqueda tbody tr input[name="uf"]:checked').closest('tr');
+        mostrarVentanaConfirmacion('¿Desea asociar la unidad fiscalizable <b>' + $tr.find('td:eq(1)').text().trim() + '</b>?', "agregarUnidadFiscalizable(" + $('#hdnUnidadFiscalizableId').val() + ")");
+    });
+
     function eliminarUnidadFiscalizable(unidadFiscalizableId) {
         var urlEliminarUnidadFiscalizable = urlPreInstruccionUnidadFiscalizable + "/" + unidadFiscalizableId;
         $.ajax({
@@ -1329,7 +1360,7 @@
             error: function (xhr, status, error) {
                 setTimeout(function () {
                     mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
-                }, 550);
+                }, 250);
             }
         });
     }
@@ -1349,7 +1380,7 @@
             }
         }
 
-        $('a.btn.btn-default').click(function () {
+        $('a.btn.btn-default:not([data-toggle="modal"])').click(function () {
             $('.js-loading-bar').modal('show');
         });
 
@@ -1408,7 +1439,7 @@
                 $.ajax({
                     url: urlPublicarDocumento,
                     type: 'PATCH',
-                    data: $('#hdnSnifaDocumentoId').val(),
+                    data: usuarioId,
                     dataType: "json",
                     contentType: 'application/json',
                     success: function (data) {
@@ -1432,7 +1463,7 @@
                 $.ajax({
                     url: urlDespublicarDocumento,
                     type: 'PATCH',
-                    data: $('#hdnSnifaDocumentoId').val(),
+                    data: usuarioId,
                     dataType: "json",
                     contentType: 'application/json',
                     success: function (data) {
