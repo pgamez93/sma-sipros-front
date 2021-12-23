@@ -30,11 +30,12 @@
     .box-unidad-fiscalizable h4 span {
         margin-left: 15px;
     }
-
-        .box-unidad-fiscalizable h4 span i {
-            color: #fff;
-        }
-
+    .box-unidad-fiscalizable h4 span i {
+        color: #fff;
+    }
+    .tooltip-inner {
+        min-width: auto;
+    }
     .eliminarUnidadFiscalizable {
         position: absolute;
         margin-left: 15px;
@@ -177,7 +178,7 @@
                                             @if (esJefatura && ObtenerEstadosDisponibles().Contains(Model.Estado.EstadoId))
                                             {
                                                 <span>
-                                                    <a data-toggle="modal" data-target="#mBuscarUnidadFiscalizable" title="Agregar Unidad Fiscalizable" class="btn btn-default btn-xs"><i class="fa fa-plus"></i></a>
+                                                    <a href="#mBuscarUnidadFiscalizable" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Unidad Fiscalizable" class="btn btn-default btn-xs"><i class="fa fa-plus"></i></a>
                                                 </span>
                                             }
                                         </h4>
@@ -188,7 +189,9 @@
                                                 {
                                                     <li id="@item.UnidadFiscalizableId">
                                                         <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})">@item.Nombre</a>
-                                                        <a class="eliminarUnidadFiscalizable"><i class="fa fa-trash"></i></a>
+                                                        <span>
+                                                            <a rel="tooltip" data-placement="top" title="Eliminar Unidad Fiscalizable" class="eliminarUnidadFiscalizable"><i class="fa fa-trash"></i></a>
+                                                        </span>
                                                         <br />@item.Ubicacion
                                                     </li>
                                                 }
@@ -198,15 +201,7 @@
                                     @if (Model.Personas.Any())
                                     {
                                         <div class="box-unidad-fiscalizable">
-                                            <h4>
-                                                <i class="fa fa-user"></i> Titular
-                                                @if ((esJefatura || EsEncargadoPreInstruccion()) && ObtenerEstadosDisponibles().Contains(Model.Estado.EstadoId))
-                                                {
-                                                    <span>
-                                                        <a href="@Url.Action("AsociarTitular", "PreInstruccion", new { id = Model.PreInstruccion.PreInstruccionId })" title="Agregar Titular" class="btn btn-default btn-xs"><i class="fa fa-plus"></i></a>
-                                                    </span>
-                                                }
-                                            </h4>
+                                            <h4><i class="fa fa-user"></i> Titular</h4>
                                             <ul>
                                                 @foreach (Persona item in Model.Personas)
                                                 {
@@ -1333,7 +1328,7 @@
             error: function (xhr, status, error) {
                 setTimeout(function () {
                     mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
-                }, 100);
+                }, 250);
             }
         });
     }
@@ -1379,6 +1374,10 @@
                 }
             }
         }
+
+        $("[rel='tooltip']").tooltip({
+            trigger: 'hover'
+        });
 
         $('a.btn.btn-default:not([data-toggle="modal"])').click(function () {
             $('.js-loading-bar').modal('show');
