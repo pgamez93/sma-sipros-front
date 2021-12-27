@@ -68,6 +68,14 @@ namespace Sipros.Models.IRepository
         IList<SPS_PanelControlSancionatorio_ResultDto> FetchAllByUsuarioId(int usuarioId, byte opcion);
 
         /// <summary>
+        /// Función que retorna un listado de procedimientos sancionatorios por dilación.
+        /// </summary>
+        /// <param name="opcion">1) 3 años en curso y aún no se han terminado; 2) PDC en ejecución más de 1 año; 3) Sin movimiento en 6 meses</param>
+        /// <param name="usuarioId">Identificador del encargado. Nulo si es jefatura para listar todos los casos</param>
+        /// <returns></returns>
+        IList<SPS_PanelControlDilacion_ResultDto> ProcesosSancionatoriosPorDilacion(byte opcion, int? usuarioId);
+
+        /// <summary>
         /// Función que retorna un resumen liviano de un procedimiento sancionatorio determinada.
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancion.</param>

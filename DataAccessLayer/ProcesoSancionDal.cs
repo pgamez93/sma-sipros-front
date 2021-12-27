@@ -198,6 +198,26 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna un listado de procedimientos sancionatorios por dilación.
+        /// </summary>
+        /// <param name="opcion">1) 3 años en curso y aún no se han terminado; 2) PDC en ejecución más de 1 año; 3) Sin movimiento en 6 meses</param>
+        /// <param name="usuarioId">Identificador del encargado. Nulo si es jefatura para listar todos los casos</param>
+        /// <returns></returns>
+        public IList<SPS_PanelControlDilacion_ResultDto> ProcesosSancionatoriosPorDilacion(byte opcion, int? usuarioId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                    return (ctx.SPS_PanelControlDilacion(opcion, usuarioId).ToList().ToDTOs());
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un resumen liviano de un procedimiento sancionatorio determinada.
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancion.</param>
