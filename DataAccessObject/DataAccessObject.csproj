@@ -441,6 +441,9 @@
     <Compile Include="SPS_NotificacionUsuario_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="SPS_PanelControlDilacion_Result.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="SPS_PanelControlSancionatorio_Result.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

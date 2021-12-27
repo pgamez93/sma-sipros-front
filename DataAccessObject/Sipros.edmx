@@ -2550,6 +2550,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="Tipo" Type="char" Mode="In" />
           <Parameter Name="Año" Type="int" Mode="In" />
         </Function>
+        <Function Name="SPS_PanelControlDilacion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="Opcion" Type="tinyint" Mode="In" />
+          <Parameter Name="UsuarioId" Type="int" Mode="In" />
+        </Function>
         <Function Name="SPS_PanelControlSancionatorio" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="UsuarioId" Type="int" Mode="In" />
           <Parameter Name="Opcion" Type="tinyint" Mode="In" />
@@ -4667,6 +4671,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <Parameter Name="ReportesSeguimiento" Mode="In" Type="String" />
             <Parameter Name="UsuarioId" Mode="In" Type="Int32" />
           </FunctionImport>
+          <FunctionImport Name="SPS_PanelControlDilacion" ReturnType="Collection(SiprosModel.SPS_PanelControlDilacion_Result)">
+            <Parameter Name="Opcion" Mode="In" Type="Byte" />
+            <Parameter Name="UsuarioId" Mode="In" Type="Int32" />
+          </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -6660,6 +6668,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="Int32" Name="Estado" Nullable="false" />
           <Property Type="String" Name="Mensaje" Nullable="true" MaxLength="200" />
         </ComplexType>
+        <ComplexType Name="SPS_PanelControlDilacion_Result">
+          <Property Type="Int32" Name="ProcesoSancionId" Nullable="false" />
+          <Property Type="String" Name="Expediente" Nullable="false" MaxLength="15" />
+          <Property Type="DateTime" Name="FechaInicio" Nullable="true" />
+          <Property Type="String" Name="Titular" Nullable="true" />
+          <Property Type="String" Name="UnidadFiscalizable" Nullable="true" />
+          <Property Type="Byte" Name="EstadoId" Nullable="false" />
+          <Property Type="String" Name="Estado" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="Encargados" Nullable="true" MaxLength="310" />
+          <Property Type="DateTime" Name="FechaRegistro" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="DiasDesdeUltimoCambio" Nullable="true" />
+        </ComplexType>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8260,6 +8280,22 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               <ComplexTypeMapping TypeName="SiprosModel.SPI_CrearPreInstruccion_Result">
                 <ScalarProperty Name="Estado" ColumnName="Estado" />
                 <ScalarProperty Name="Mensaje" ColumnName="Mensaje" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SPS_PanelControlDilacion" FunctionName="SiprosModel.Store.SPS_PanelControlDilacion">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="SiprosModel.SPS_PanelControlDilacion_Result">
+                <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
+                <ScalarProperty Name="Expediente" ColumnName="Expediente" />
+                <ScalarProperty Name="FechaInicio" ColumnName="FechaInicio" />
+                <ScalarProperty Name="Titular" ColumnName="Titular" />
+                <ScalarProperty Name="UnidadFiscalizable" ColumnName="UnidadFiscalizable" />
+                <ScalarProperty Name="EstadoId" ColumnName="EstadoId" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="Encargados" ColumnName="Encargados" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="DiasDesdeUltimoCambio" ColumnName="DiasDesdeUltimoCambio" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
