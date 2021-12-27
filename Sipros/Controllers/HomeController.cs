@@ -35,13 +35,19 @@ namespace Sipros.Controllers
         {
             try
             {
+                var jefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
                 ViewBag.ListadoPreInstruccion = preInstruccionRepository.ListadoPreInstruccionAsignado(SmaSeguridad.UserId);
                 ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1);
                 ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2);
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3);
+                ViewBag.ListadoControlDilacion = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(3, jefatura ? (int?)null : SmaSeguridad.UserId);
                 ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId);
-                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })))
+                if (jefatura)
+                {
+                    ViewBag.ListadoDilacionNoTerminado = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(1, (int?)null);
+                    ViewBag.ListadoDilacionPdcEjecucion = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(2, (int?)null);
                     ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
+                }
                 return View();
             }
             catch (Exception ex)
@@ -239,7 +245,7 @@ namespace Sipros.Controllers
                 var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
-           
+
         }
         #endregion
     }
