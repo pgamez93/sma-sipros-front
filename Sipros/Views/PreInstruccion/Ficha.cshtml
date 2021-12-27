@@ -26,6 +26,22 @@
     string superacionNormaRuido = ViewBag.SuperacionNormaRuido;
 }
 
+<style>
+    .box-unidad-fiscalizable h4 span {
+        margin-left: 15px;
+    }
+    .box-unidad-fiscalizable h4 span i {
+        color: #fff;
+    }
+    .tooltip-inner {
+        min-width: auto;
+    }
+    .eliminarUnidadFiscalizable {
+        position: absolute;
+        margin-left: 15px;
+    }
+</style>
+
 @functions {
     public bool EsEncargadoPreInstruccion()
     {
@@ -157,14 +173,26 @@
                             <div class="col-md-6 hidden-mobile">
                                 <div class="row">
                                     <div class="box-unidad-fiscalizable">
-                                        <h4><i class="fa fa-building"></i> Unidad Fiscalizable</h4>
+                                        <h4>
+                                            <i class="fa fa-building"></i> Unidad Fiscalizable
+                                            @if (esJefatura && ObtenerEstadosDisponibles().Contains(Model.Estado.EstadoId))
+                                            {
+                                                <span>
+                                                    <a href="#mBuscarUnidadFiscalizable" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Unidad Fiscalizable" class="btn btn-default btn-xs"><i class="fa fa-plus"></i></a>
+                                                </span>
+                                            }
+                                        </h4>
                                         <ul>
                                             @if (Model.UnidadesFiscalizables.Any())
                                             {
                                                 foreach (var item in Model.UnidadesFiscalizables)
                                                 {
-                                                    <li>
-                                                        <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})">@item.Nombre</a><br />@item.Ubicacion
+                                                    <li id="@item.UnidadFiscalizableId">
+                                                        <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})">@item.Nombre</a>
+                                                        <span>
+                                                            <a rel="tooltip" data-placement="top" title="Eliminar Unidad Fiscalizable" class="eliminarUnidadFiscalizable"><i class="fa fa-trash"></i></a>
+                                                        </span>
+                                                        <br />@item.Ubicacion
                                                     </li>
                                                 }
                                             }
@@ -1192,6 +1220,7 @@
         </div>
     </div>
 </div>
+
 <div class="modal fade" id="modalEliminarDocumento" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -1267,13 +1296,74 @@
     </div>
 </div>
 
-@{ Html.RenderAction("_PropuestaMasiva", "Propuesta", new { id = Model.PreInstruccion.PreInstruccionId }); }
+@if ((esJefatura || EsEncargadoPreInstruccion()))
+{
+    @Html.Hidden("hdnUnidadFiscalizableId")
+    Html.RenderAction("_Modal", "UnidadFiscalizable");
+    Html.RenderAction("_PropuestaMasiva", "Propuesta", new { id = Model.PreInstruccion.PreInstruccionId });
+}
 
 <script type="text/javascript">
+    var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
+    var urlPreInstruccionUnidadFiscalizable = '@Functions.ObtenerValorAppSettings("PreInstruccionUnidadFiscalizable").Replace("{id}", Model.PreInstruccion.PreInstruccionId.ToString())';
+
+    function agregarUnidadFiscalizable(unidadFiscalizableId) {
+        $.ajax({
+            type: 'POST',
+            url: urlPreInstruccionUnidadFiscalizable,
+            data: JSON.stringify({
+                'unidadFiscalizableId': unidadFiscalizableId,
+                'usuarioId': usuarioId
+            }),
+            async: true,
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (resp) {
+                setTimeout(function () {
+                    abrirCargando();
+                    location.reload();
+                }, 100);
+            },
+            error: function (xhr, status, error) {
+                setTimeout(function () {
+                    mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                }, 250);
+            }
+        });
+    }
+
+    $('#hdnUnidadFiscalizableId').change(function (e) {
+        var $tr = $('table#tResultadoBusqueda tbody tr input[name="uf"]:checked').closest('tr');
+        mostrarVentanaConfirmacion('¿Desea asociar la unidad fiscalizable <b>' + $tr.find('td:eq(1)').text().trim() + '</b>?', "agregarUnidadFiscalizable(" + $('#hdnUnidadFiscalizableId').val() + ")");
+    });
+
+    function eliminarUnidadFiscalizable(unidadFiscalizableId) {
+        var urlEliminarUnidadFiscalizable = urlPreInstruccionUnidadFiscalizable + "/" + unidadFiscalizableId;
+        $.ajax({
+            type: 'DELETE',
+            url: urlEliminarUnidadFiscalizable,
+            data: usuarioId,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (resp) {
+                setTimeout(function () {
+                    abrirCargando();
+                    location.reload();
+                }, 250);
+            },
+            error: function (xhr, status, error) {
+                setTimeout(function () {
+                    mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                }, 250);
+            }
+        });
+    }
 
     $(document).ready(function () {
         setTimeout(function () { $('.nav-tabs a[href="#antecedente"]').tab('show'); }, 250);
         var urlEliminarDocumento = '@Url.Action("EliminarDocumentoPreInstruccion", "Documento")';
+
         @if (Model.UnidadesFiscalizables.Any())
         {
             foreach (var item in Model.UnidadesFiscalizables)
@@ -1283,23 +1373,27 @@
                     @:añadirPuntoMapa('@item.Latitud', '@item.Longitud', '@item.Nombre', null, @item.UnidadFiscalizableId);
                 }
             }
-            if (dibujarMapa)
-            {
-                //@:cargarMapa();
-            }
         }
-        $('a.btn.btn-default').click(function () {
+
+        $("[rel='tooltip']").tooltip({
+            trigger: 'hover'
+        });
+
+        $('a.btn.btn-default:not([data-toggle="modal"])').click(function () {
             $('.js-loading-bar').modal('show');
         });
+
         $('#btnLiberarRol').click(function () {
             $('.js-loading-bar').modal('show');
             $('#frmLiberarRol').submit();
         });
+
         $('.linkEliminarDocumento').click(function () {
             $('#hdnDocumentoId').val($(this).closest("tr").attr("id"));
             $('#modalEliminarDocumento p').html('¿Desea realmente eliminar el documento <b>' + $(this).closest("tr").find('td:eq(3)').text() + '</b>?');
             $('#modalEliminarDocumento').modal('show');
         });
+
         $('#btnEliminarDocumento').click(function () {
             $.ajax({
                 url: urlEliminarDocumento,
@@ -1317,7 +1411,6 @@
                 }
             });
         });
-
 
         var urlDespublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
         var urlPublicarDocumento = '@Functions.ObtenerValorAppSettings("PublicarDespublicar")';
@@ -1345,7 +1438,7 @@
                 $.ajax({
                     url: urlPublicarDocumento,
                     type: 'PATCH',
-                    data: $('#hdnSnifaDocumentoId').val(),
+                    data: usuarioId,
                     dataType: "json",
                     contentType: 'application/json',
                     success: function (data) {
@@ -1369,7 +1462,7 @@
                 $.ajax({
                     url: urlDespublicarDocumento,
                     type: 'PATCH',
-                    data: $('#hdnSnifaDocumentoId').val(),
+                    data: usuarioId,
                     dataType: "json",
                     contentType: 'application/json',
                     success: function (data) {
@@ -1392,5 +1485,9 @@
             }
         });
 
+        $('div.box-unidad-fiscalizable').on("click", ".eliminarUnidadFiscalizable", function () {
+            $info = $(this).closest("li");
+            mostrarVentanaConfirmacion('¿Desea eliminar la unidad fiscalizable <b>' + $info.find('a').text().trim() + '</b>?', "eliminarUnidadFiscalizable(" + $info.attr("id") + ")");
+        });
     });
 </script>
