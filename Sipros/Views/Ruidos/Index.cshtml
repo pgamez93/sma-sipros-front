@@ -62,8 +62,8 @@
                 <div class="panel panel-default">
                     <div class="panel-body">
                         <h4>Paso N°2: Listado de Procesos de Fiscalización</h4>
-                        <div class="alert alert-warning top-buffer" role="alert">
-                            <i class="fa fa-info-circle"></i> El listado de procesos de fiscalización que se muestra a continuación se encuentra actualizado al día @(DateTime.Now.AddDays(-1).ToShortDateString())
+                        <div class="alert alert-info top-buffer" role="alert">
+                            <i class="fa fa-search"></i> El filtro del buscador aplica en las siguientes columnas: Expediente del Proceso de Fiscalización, Nombre del Titular, Nombre de la Unidad Fiscalizable, Nombre de la Región y Nombre de la Comuna
                         </div>
                         <table id="tblRuido" class="table table-bordered table-striped table-hover vertical-align-inherit">
                             <thead>
@@ -83,6 +83,9 @@
                             </thead>
                             <tbody></tbody>
                         </table>
+                        <div class="alert alert-warning top-buffer" role="alert">
+                            <i class="fa fa-info-circle"></i> El listado de procesos de fiscalización que se muestra a continuación se encuentra actualizado al día @(DateTime.Now.AddDays(-1).ToShortDateString())
+                        </div>
                     </div>
                 </div>
             </div>
@@ -166,7 +169,7 @@
             "sScrollX": "100%",
             "sScrollXInner": "100%",
             "bScrollCollapse": true,
-            "searching": false,
+            "searching": true,
             "orderMulti": false,
             "pageLength": 25,
             'ajax': {

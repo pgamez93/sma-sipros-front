@@ -87,7 +87,6 @@ namespace Sipros.Controllers.General
             }
             catch (Exception ex)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
         }
@@ -149,8 +148,6 @@ namespace Sipros.Controllers.General
             }
             catch (Exception ex)
             {
-                if (!ex.Message.Equals("Cannot create a file when that file already exists."))
-                    ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
         }
@@ -236,8 +233,6 @@ namespace Sipros.Controllers.General
             }
             catch (Exception ex)
             {
-                if (!ex.Message.Equals("Cannot create a file when that file already exists."))
-                    ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
         }
@@ -289,8 +284,6 @@ namespace Sipros.Controllers.General
             }
             catch (Exception ex)
             {
-                if (!ex.Message.Equals("Cannot create a file when that file already exists."))
-                    ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
         }
@@ -321,7 +314,6 @@ namespace Sipros.Controllers.General
             }
             catch (Exception ex)
             {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 TempData["Error"] = "El sistema no puede continuar con la función requerida. Por favor, contacte al administrador.";
                 return View("Error");
             }

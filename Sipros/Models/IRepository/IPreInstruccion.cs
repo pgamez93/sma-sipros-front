@@ -47,10 +47,11 @@ namespace Sipros.Models.IRepository
         /// <param name="denuncia">Listado de denuncias.</param>
         /// <param name="procesoFiscalizacion">Listado de procesos de fiscalización.</param>
         /// <param name="medidaProvisional">Listado de medidas provisionales.</param>
+        /// <param name="requerimientoIngreso">Listado de requerimientos de ingreso</param>
         /// <param name="reporteSeguimiento">Listado de reportes de seguimiento.</param>
         /// <param name="usuarioId">Identificador del usuario.</param>
         /// <returns></returns>
-        DataTransferObject.General.Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, int[] denuncia, int[] procesoFiscalizacion, int[] medidaProvisional, int[] reporteSeguimiento, int usuarioId);
+        DataTransferObject.General.Proceso CrearPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, int[] denuncia, int[] procesoFiscalizacion, int[] medidaProvisional, int[] requerimientoIngreso, int[] reporteSeguimiento, int usuarioId);
 
         /// <summary>
         /// Función que se encarga de generar pre-instrucciones de un listado determinado de procesos de fiscalización.

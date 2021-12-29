@@ -47,6 +47,11 @@ namespace Sipros.Controllers
             }
         }
 
+        public ActionResult DerivadoNoAsignado()
+        {
+            return View();
+        }
+
         public async Task<ActionResult> Procesos()
         {
             try
@@ -101,17 +106,17 @@ namespace Sipros.Controllers
         {
             var page = (model.start / model.length) + 1;
             var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionNoAsignadosRuido");
-            url = url.Replace("{page}", page.ToString()).Replace("{pageSize}", model.length.ToString());
+            url = url.Replace("{page}", page.ToString()).Replace("{pageSize}", model.length.ToString()).Replace("{search}", model.search.value ?? string.Empty);
 
             var resultRest = await SmaHelper.ConsumeGetRestService<PagedResult<ProcesoFiscalizacionRuidoNoAsignado>>(url);
 
             return Json(new
             {
                 draw = model.draw,
-                recordsTotal = resultRest.RowCount,
-                recordsFiltered = resultRest.RowCount,
-                data = resultRest.Results
-            }, JsonRequestBehavior.AllowGet);
+                recordsTotal = resultRest?.RowCount ?? 0,
+                recordsFiltered = resultRest?.RowCount ?? 0,
+                data = resultRest?.Results ?? new List<ProcesoFiscalizacionRuidoNoAsignado>()
+            });
         }
         #endregion
     }

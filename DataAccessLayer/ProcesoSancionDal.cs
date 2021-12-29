@@ -198,6 +198,26 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que retorna un listado de procedimientos sancionatorios por dilación.
+        /// </summary>
+        /// <param name="opcion">1) 3 años en curso y aún no se han terminado; 2) PDC en ejecución más de 1 año; 3) Sin movimiento en 6 meses</param>
+        /// <param name="usuarioId">Identificador del encargado. Nulo si es jefatura para listar todos los casos</param>
+        /// <returns></returns>
+        public IList<SPS_PanelControlDilacion_ResultDto> ProcesosSancionatoriosPorDilacion(byte opcion, int? usuarioId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                    return (ctx.SPS_PanelControlDilacion(opcion, usuarioId).ToList().ToDTOs());
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un resumen liviano de un procedimiento sancionatorio determinada.
         /// </summary>
         /// <param name="id">Identificador de la tabla ProcesoSancion.</param>
@@ -378,7 +398,7 @@ namespace DataAccessLayer
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que retorna un objeto ProcesosSancion, adecuado para ser utilizado por el sistema PdC.
         /// </summary>
@@ -389,7 +409,7 @@ namespace DataAccessLayer
             try
             {
                 using (var ctx = new SiprosEntities())
-                {    
+                {
                     // Se obtiene el dato
                     string resultadoProcedimiento = ctx.SPS_ProcesoSancionSistemaPdC(id).FirstOrDefault();
 
@@ -414,7 +434,7 @@ namespace DataAccessLayer
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que obtiene los registros de la tabla ProcesoSancion, asociados a la persona. Si el id de la persona es nulo, no se filtra por ese dato.
         /// </summary>
@@ -437,7 +457,7 @@ namespace DataAccessLayer
                     {
                         resultado = resultadoProcedimiento.ToList().ToDTOs();
                     }
-                    
+
                     // Se restorna el resultado obtenido
                     return resultado;
                 }
@@ -542,7 +562,7 @@ namespace DataAccessLayer
                 throw;
             }
         }
-        
+
         private Encargado ObtenerEncargadoSancion(XElement xElement)
         {
             try
@@ -841,29 +861,23 @@ namespace DataAccessLayer
 
         private List<Antecedente> ObtenerAntecedentes(XElement xElement)
         {
-            try
-            {
-                if (xElement == null)
-                    return new List<Antecedente>();
-                return (from i in xElement.Elements("Item")
-                        select new Antecedente
-                        {
-                            AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")), // Se obtiene el identificador del antecedente.
-                            Tipo = Xml.GetValorElemento(i, "Tipo"), // Se obtiene el tipo del antecedente.
-                            Expediente = Xml.GetValorElemento(i, "Expediente"), // Se obtiene el expediente del antecedente.
-                            Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del antecedente.
-                            Estado = Xml.GetValorElemento(i, "Estado"), // Se obtiene el estado del antecedente.
-                            Instrumento = Xml.GetValorElemento(i, "Instrumento"),
-                            UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable"),
-                            FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")), // Se obtiene la fecha de registro del antecedente.
-                            ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(i, "ProcesoPublico")) // Se obtiene el flag que indica si el antecedente está publicado.
-                        }
-                       ).ToList();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            if (xElement == null)
+                return new List<Antecedente>();
+            return (from i in xElement.Elements("Item")
+                    select new Antecedente
+                    {
+                        AntecedenteId = Convert.ToInt32(Xml.GetValorElemento(i, "AntecedenteId")),
+                        Tipo = Xml.GetValorElemento(i, "Tipo"),
+                        Expediente = Xml.GetValorElemento(i, "Expediente"),
+                        Detalle = Xml.GetValorElemento(i, "Detalle"),
+                        Nombre = Xml.GetValorElemento(i, "Nombre"),
+                        Estado = Xml.GetValorElemento(i, "Estado"),
+                        Instrumento = Xml.GetValorElemento(i, "Instrumento"),
+                        UnidadFiscalizable = Xml.GetValorElemento(i, "UnidadFiscalizable"),
+                        FechaRegistro = Convert.ToDateTime(Xml.GetValorElemento(i, "FechaRegistro")),
+                        ProcesoPublico = Convert.ToBoolean(Xml.GetValorElemento(i, "ProcesoPublico"))
+                    }
+                   ).ToList();
         }
         #endregion
     }

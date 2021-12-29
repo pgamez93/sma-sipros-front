@@ -3,12 +3,15 @@
 
 @{
     ViewBag.Title = "Inicio";
-    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1, cont5 = 1;
+    int cont1 = 1, cont2 = 1, cont3 = 1, cont4 = 1, cont5 = 1, cont6 = 1, cont7 = 1, cont8 = 1;
     IList<SPS_NotificacionUsuario_ResultDto> listadoNotificacion = ViewBag.Notificacion;
     IList<SPS_PreInstruccionAsignado_ResultDto> listadoPreInstruccion = ViewBag.ListadoPreInstruccion;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorio = ViewBag.ListadoSancionatorio;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioTerminado = ViewBag.ListadoSancionatorioTerminado;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoSancionatorioPdcAprobado = ViewBag.ListadoSancionatorioPdcAprobado;
+    IList<SPS_PanelControlDilacion_ResultDto> listadoControlDilacion = ViewBag.ListadoControlDilacion;
+    IList<SPS_PanelControlDilacion_ResultDto> listadoDilacionNoTerminado = ViewBag.ListadoDilacionNoTerminado;
+    IList<SPS_PanelControlDilacion_ResultDto> listadoDilacionPdcEjecucion = ViewBag.ListadoDilacionPdcEjecucion;
     IList<SPS_PanelControlSancionatorio_ResultDto> listadoControlPlazos = ViewBag.ListadoControlPlazos;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
@@ -29,6 +32,7 @@
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
+                                    <li><a data-toggle="tab" href="#control-dilacion"><i class="fa fa-calendar-times-o"></i> Control de Dilación @(esJefatura ? "" : $"({listadoControlDilacion.Count})")</a></li>
                                     @if (esJefatura)
                                     {
                                         <li><a data-toggle="tab" href="#control-plazos"><i class="fa fa-clock-o"></i> Control de Plazos (@listadoControlPlazos.Count())</a></li>
@@ -80,7 +84,7 @@
                                                                 else
                                                                 {
                                                                     @:Sin Información
-                                                            }
+                                                                }
                                                             </td>
                                                             <td data-label="Unidad Fiscalizable">
                                                                 @if (preInstruccion.UnidadFiscalizable != null)
@@ -105,7 +109,7 @@
                                                                 else
                                                                 {
                                                                     @:Sin Información
-                                                            }
+                                                                }
                                                             </td>
                                                             <td data-label="Días desde Último Estado">@preInstruccion.DiasDesdeUltimoEstado</td>
                                                             <td data-label="Encargado(s)">
@@ -396,6 +400,304 @@
                                             </div>
                                         }
                                     </div>
+                                    <div id="control-dilacion" class="tab-pane fade in">
+                                        @if (!esJefatura)
+                                        {
+                                            <div class="alert alert-info top-buffer" role="alert">
+                                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El siguiente listado muestra los procedimientos sancionatorios asignados en los que ha transcurrido 6 meses sin que éste tenga movimiento
+                                            </div>
+                                            if (listadoControlDilacion.Any())
+                                            {
+                                                <table id="tblControlDilacion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Titular</th>
+                                                            <th>Unidad Fiscalizable</th>
+                                                            <th>Estado</th>
+                                                            <th>Fecha Último Cambio Estado</th>
+                                                            <th>Días Transcurridos</th>
+                                                            <th>Acciones</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_PanelControlDilacion_ResultDto procesoSancion in listadoControlDilacion)
+                                                        {
+                                                        <tr>
+                                                            <td data-label="#">@cont6</td>
+                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                            <td data-label="Titular">
+                                                                @if (procesoSancion.Titular.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-user"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                }
+                                                            </td>
+                                                            <td data-label="Unidad Fiscalizable">
+                                                                @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                {
+                                                                    <ul class="sin-orden">
+                                                                        @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                        {
+                                                                            <li>
+                                                                                <i class="fa fa-building"></i> @item
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                }
+                                                            </td>
+                                                            <td data-label="Estado">@procesoSancion.Estado</td>
+                                                            <td data-label="Fecha Último Estado">@procesoSancion.FechaRegistro.Value.ToShortDateString()</td>
+                                                            <td data-label="Días Transcurridos">@procesoSancion.DiasDesdeUltimoCambio</td>
+                                                            <td>
+                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                            </td>
+                                                        </tr>
+                                                            cont6++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info" role="alert">
+                                                    No tiene pendientes en ningún procedimiento sancionatorio asignado.
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <ul class="nav nav-tabs responsive top-buffer">
+                                                <li class="active"><a data-toggle="tab" href="#dilacion-no-terminado"><i class="fa fa-gavel"></i> Procedimientos No Terminados (@listadoDilacionNoTerminado.Count)</a></li>
+                                                <li><a data-toggle="tab" href="#dilacion-pdc-ejecucion"><i class="fa fa-handshake-o"></i> Procedimientos en PDC Ejecución (@listadoDilacionPdcEjecucion.Count)</a></li>
+                                                <li><a data-toggle="tab" href="#dilacion-sin-cambios"><i class="fa fa-hourglass-o"></i> Procedimientos Sin Movimiento (@listadoControlDilacion.Count)</a></li>
+                                            </ul>
+                                            <div class="tab-content responsive">
+                                                <div id="dilacion-no-terminado" class="tab-pane fade in active">
+                                                    <div class="alert alert-info top-buffer" role="alert">
+                                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El siguiente listado muestra los procedimientos sancionatorios iniciados hace 3 años y que todavía no se han terminado
+                                                    </div>
+                                                    <table id="tblControlDilacionNoTerminado" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Titular</th>
+                                                                <th>Unidad Fiscalizable</th>
+                                                                <th>Estado</th>
+                                                                <th>Fecha Último Cambio Estado</th>
+                                                                <th>Días Transcurridos</th>
+                                                                <th>Acciones</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (SPS_PanelControlDilacion_ResultDto procesoSancion in listadoDilacionNoTerminado)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@cont7</td>
+                                                                    <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                                    <td data-label="Titular">
+                                                                        @if (procesoSancion.Titular.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-user"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Unidad Fiscalizable">
+                                                                        @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-building"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Estado">@procesoSancion.Estado</td>
+                                                                    <td data-label="Fecha Último Cambio Estado">@procesoSancion.FechaRegistro.Value.ToShortDateString()</td>
+                                                                    <td data-label="Días Transcurridos">@procesoSancion.DiasDesdeUltimoCambio</td>
+                                                                    <td>
+                                                                        <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                                    </td>
+                                                                </tr>
+                                                                cont7++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div id="dilacion-pdc-ejecucion" class="tab-pane fade in">
+                                                    <div class="alert alert-info top-buffer" role="alert">
+                                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El siguiente listado muestra los procedimientos sancionatorios que se encuentran con PDC en ejecución después de 1 año
+                                                    </div>
+                                                    <table id="tblControlDilacionPdcEjecucion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Titular</th>
+                                                                <th>Unidad Fiscalizable</th>
+                                                                <th>Estado</th>
+                                                                <th>Fecha Último Cambio Estado</th>
+                                                                <th>Días Transcurridos</th>
+                                                                <th>Acciones</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (SPS_PanelControlDilacion_ResultDto procesoSancion in listadoDilacionPdcEjecucion)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@cont8</td>
+                                                                    <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                                    <td data-label="Titular">
+                                                                        @if (procesoSancion.Titular.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-user"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Unidad Fiscalizable">
+                                                                        @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-building"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Estado">@procesoSancion.Estado</td>
+                                                                    <td data-label="Fecha Último Cambio Estado">@procesoSancion.FechaRegistro.Value.ToShortDateString()</td>
+                                                                    <td data-label="Días Transcurridos">@procesoSancion.DiasDesdeUltimoCambio</td>
+                                                                    <td>
+                                                                        <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                                    </td>
+                                                                </tr>
+                                                                cont8++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div id="dilacion-sin-cambios" class="tab-pane fade in">
+                                                    <div class="alert alert-info top-buffer" role="alert">
+                                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> El siguiente listado muestra los procedimientos sancionatorios en los que ha transcurrido 6 meses sin que éste tenga movimiento
+                                                    </div>
+                                                    <table id="tblControlDilacion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Expediente</th>
+                                                                <th>Titular</th>
+                                                                <th>Unidad Fiscalizable</th>
+                                                                <th>Estado</th>
+                                                                <th>Fecha Último Cambio Estado</th>
+                                                                <th>Días Transcurridos</th>
+                                                                <th>Acciones</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (SPS_PanelControlDilacion_ResultDto procesoSancion in listadoControlDilacion)
+                                                            {
+                                                                <tr>
+                                                                    <td data-label="#">@cont6</td>
+                                                                    <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                                    <td data-label="Titular">
+                                                                        @if (procesoSancion.Titular.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.Titular.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-user"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-user"></i> @procesoSancion.Titular
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Unidad Fiscalizable">
+                                                                        @if (procesoSancion.UnidadFiscalizable.Contains(";"))
+                                                                        {
+                                                                            <ul class="sin-orden">
+                                                                                @foreach (var item in procesoSancion.UnidadFiscalizable.Split(';'))
+                                                                                {
+                                                                                    <li>
+                                                                                        <i class="fa fa-building"></i> @item
+                                                                                    </li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="fa fa-building"></i> @procesoSancion.UnidadFiscalizable
+                                                                        }
+                                                                    </td>
+                                                                    <td data-label="Estado">@procesoSancion.Estado</td>
+                                                                    <td data-label="Fecha Último Cambio Estado">@procesoSancion.FechaRegistro.Value.ToShortDateString()</td>
+                                                                    <td data-label="Días Transcurridos">@procesoSancion.DiasDesdeUltimoCambio</td>
+                                                                    <td>
+                                                                        <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                                    </td>
+                                                                </tr>
+                                                                cont6++;
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
                                     @if (esJefatura)
                                     {
                                         <div id="control-plazos" class="tab-pane fade in">
@@ -404,48 +706,48 @@
                                             {
                                                 <table id="tblControlPlazo" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Expediente</th>
-                                                        <th>Estado</th>
-                                                        <th>Unidad Fiscalizable</th>
-                                                        <th>Titular</th>
-                                                        <th>Encargados</th>
-                                                        <th>Fecha Formulación de Cargo</th>
-                                                        <th>Fecha Notificación Formulación de Cargos</th>
-                                                        <th>Fecha Límite Dictamen</th>
-                                                        <th>Días restantes para Dictamen</th>
-                                                        <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
-                                                        <th>Días restantes para PDC</th>
-                                                        <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
-                                                        <th>Suspensión</th>
-                                                        <th>Detalles</th>
-                                                    </tr>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Estado</th>
+                                                            <th>Unidad Fiscalizable</th>
+                                                            <th>Titular</th>
+                                                            <th>Encargados</th>
+                                                            <th>Fecha Formulación de Cargo</th>
+                                                            <th>Fecha Notificación Formulación de Cargos</th>
+                                                            <th>Fecha Límite Dictamen</th>
+                                                            <th>Días restantes para Dictamen</th>
+                                                            <th>Fecha Límite PDC (Aprobación o Rechazo)</th>
+                                                            <th>Días restantes para PDC</th>
+                                                            <th>Días hábiles desde recepción IFA de Ejecución PDC</th>
+                                                            <th>Suspensión</th>
+                                                            <th>Detalles</th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazos)
-                                                    {
-                                                        <tr>
-                                                            <td data-label="#">@cont5</td>
-                                                            <td data-label="Expediente">@procesoSancion.Expediente</td>
-                                                            <td data-label="Estado">@procesoSancion.Estado</td>
-                                                            <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
-                                                            <td data-label="Titular">@procesoSancion.Titular</td>
-                                                            <td data-label="Encargados">@(new HtmlString(LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados)))</td>
-                                                            <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
-                                                            <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
-                                                            <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
-                                                            <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
-                                                            <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
-                                                            <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
-                                                            <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
-                                                            <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
-                                                            <td>
-                                                                <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
-                                                            </td>
-                                                        </tr>
-                                                        cont5++;
-                                                    }
+                                                        @foreach (SPS_PanelControlSancionatorio_ResultDto procesoSancion in listadoControlPlazos)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@cont5</td>
+                                                                <td data-label="Expediente">@procesoSancion.Expediente</td>
+                                                                <td data-label="Estado">@procesoSancion.Estado</td>
+                                                                <td data-label="Unidad Fiscalizable">@procesoSancion.UnidadFiscalizable</td>
+                                                                <td data-label="Titular">@procesoSancion.Titular</td>
+                                                                <td data-label="Encargados">@(new HtmlString(LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.Encargados)))</td>
+                                                                <td data-label="Fecha Formulación de Cargo">@procesoSancion.FechaInicio.Value.ToShortDateString()</td>
+                                                                <td data-label="Fecha Notificación Formulación de Cargos">@(procesoSancion.FechaNotifFormulacionCargos?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Fecha Límite Dictamen">@(procesoSancion.FechaLimiteDictamen?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Días restantes para Dictamen" class="@((procesoSancion.DiasRestantesDictamen > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesDictamen?.ToString() ?? "")</td>
+                                                                <td data-label="Fecha Límite PDC (Aprobación o Rechazo)">@(procesoSancion.FechaLimitePDC?.ToShortDateString() ?? "")</td>
+                                                                <td data-label="Días restantes para PDC" class="@((procesoSancion.DiasRestantesPDC > 0) ? "columna-dentro-plazo" : "columna-fuera-plazo")">@(procesoSancion.DiasRestantesPDC?.ToString() ?? "")</td>
+                                                                <td data-label="Días hábiles desde recepción IFA de Ejecución PDC">@(procesoSancion.DiasHabilesFAPDC?.ToString() ?? "")</td>
+                                                                <td data-label="Suspensión">@(procesoSancion.Suspencion == true ? "SI" : "NO")</td>
+                                                                <td>
+                                                                    <a href="@Url.Action("Ficha", "ProcesoSancion", new {id = procesoSancion.ProcesoSancionId})"><i class="fa fa-plus-square"></i> Ver detalles</a>
+                                                                </td>
+                                                            </tr>
+                                                            cont5++;
+                                                        }
                                                     </tbody>
                                                 </table>
                                                 <div class="alert alert-warning margin-top-10" role="alert">

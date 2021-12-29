@@ -393,43 +393,6 @@ namespace DataAccessObject
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_AntecedenteMedidaProvisionalByUnidadFiscalizableId_Result>("SPS_AntecedenteMedidaProvisionalByUnidadFiscalizableId", unidadFiscalizableIdParameter);
         }
     
-        public virtual ObjectResult<SPI_CrearPreInstruccion_Result> SPI_CrearPreInstruccion(Nullable<int> instructorId, Nullable<int> suplenteId, Nullable<int> tecnicoId, string denuncias, string procesosFiscalizacion, string medidasProvisionales, string reportesSeguimiento, Nullable<int> usuarioId)
-        {
-            var instructorIdParameter = instructorId.HasValue ?
-                new ObjectParameter("InstructorId", instructorId) :
-                new ObjectParameter("InstructorId", typeof(int));
-    
-            var suplenteIdParameter = suplenteId.HasValue ?
-                new ObjectParameter("SuplenteId", suplenteId) :
-                new ObjectParameter("SuplenteId", typeof(int));
-    
-            var tecnicoIdParameter = tecnicoId.HasValue ?
-                new ObjectParameter("TecnicoId", tecnicoId) :
-                new ObjectParameter("TecnicoId", typeof(int));
-    
-            var denunciasParameter = denuncias != null ?
-                new ObjectParameter("Denuncias", denuncias) :
-                new ObjectParameter("Denuncias", typeof(string));
-    
-            var procesosFiscalizacionParameter = procesosFiscalizacion != null ?
-                new ObjectParameter("ProcesosFiscalizacion", procesosFiscalizacion) :
-                new ObjectParameter("ProcesosFiscalizacion", typeof(string));
-    
-            var medidasProvisionalesParameter = medidasProvisionales != null ?
-                new ObjectParameter("MedidasProvisionales", medidasProvisionales) :
-                new ObjectParameter("MedidasProvisionales", typeof(string));
-    
-            var reportesSeguimientoParameter = reportesSeguimiento != null ?
-                new ObjectParameter("ReportesSeguimiento", reportesSeguimiento) :
-                new ObjectParameter("ReportesSeguimiento", typeof(string));
-    
-            var usuarioIdParameter = usuarioId.HasValue ?
-                new ObjectParameter("UsuarioId", usuarioId) :
-                new ObjectParameter("UsuarioId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_CrearPreInstruccion_Result>("SPI_CrearPreInstruccion", instructorIdParameter, suplenteIdParameter, tecnicoIdParameter, denunciasParameter, procesosFiscalizacionParameter, medidasProvisionalesParameter, reportesSeguimientoParameter, usuarioIdParameter);
-        }
-    
         public virtual ObjectResult<Nullable<int>> SPS_AntecedenteDenunciaByUnidadFiscalizableId(Nullable<int> unidadFiscalizableId)
         {
             var unidadFiscalizableIdParameter = unidadFiscalizableId.HasValue ?
@@ -751,6 +714,60 @@ namespace DataAccessObject
                 new ObjectParameter("PreInstruccionId", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_PreInstruccionLiviano", preInstruccionIdParameter);
+        }
+    
+        public virtual ObjectResult<SPI_CrearPreInstruccion_Result> SPI_CrearPreInstruccion(Nullable<int> instructorId, Nullable<int> suplenteId, Nullable<int> tecnicoId, string denuncias, string procesosFiscalizacion, string medidasProvisionales, string requerimientosIngreso, string reportesSeguimiento, Nullable<int> usuarioId)
+        {
+            var instructorIdParameter = instructorId.HasValue ?
+                new ObjectParameter("InstructorId", instructorId) :
+                new ObjectParameter("InstructorId", typeof(int));
+    
+            var suplenteIdParameter = suplenteId.HasValue ?
+                new ObjectParameter("SuplenteId", suplenteId) :
+                new ObjectParameter("SuplenteId", typeof(int));
+    
+            var tecnicoIdParameter = tecnicoId.HasValue ?
+                new ObjectParameter("TecnicoId", tecnicoId) :
+                new ObjectParameter("TecnicoId", typeof(int));
+    
+            var denunciasParameter = denuncias != null ?
+                new ObjectParameter("Denuncias", denuncias) :
+                new ObjectParameter("Denuncias", typeof(string));
+    
+            var procesosFiscalizacionParameter = procesosFiscalizacion != null ?
+                new ObjectParameter("ProcesosFiscalizacion", procesosFiscalizacion) :
+                new ObjectParameter("ProcesosFiscalizacion", typeof(string));
+    
+            var medidasProvisionalesParameter = medidasProvisionales != null ?
+                new ObjectParameter("MedidasProvisionales", medidasProvisionales) :
+                new ObjectParameter("MedidasProvisionales", typeof(string));
+    
+            var requerimientosIngresoParameter = requerimientosIngreso != null ?
+                new ObjectParameter("RequerimientosIngreso", requerimientosIngreso) :
+                new ObjectParameter("RequerimientosIngreso", typeof(string));
+    
+            var reportesSeguimientoParameter = reportesSeguimiento != null ?
+                new ObjectParameter("ReportesSeguimiento", reportesSeguimiento) :
+                new ObjectParameter("ReportesSeguimiento", typeof(string));
+    
+            var usuarioIdParameter = usuarioId.HasValue ?
+                new ObjectParameter("UsuarioId", usuarioId) :
+                new ObjectParameter("UsuarioId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_CrearPreInstruccion_Result>("SPI_CrearPreInstruccion", instructorIdParameter, suplenteIdParameter, tecnicoIdParameter, denunciasParameter, procesosFiscalizacionParameter, medidasProvisionalesParameter, requerimientosIngresoParameter, reportesSeguimientoParameter, usuarioIdParameter);
+        }
+    
+        public virtual ObjectResult<SPS_PanelControlDilacion_Result> SPS_PanelControlDilacion(Nullable<byte> opcion, Nullable<int> usuarioId)
+        {
+            var opcionParameter = opcion.HasValue ?
+                new ObjectParameter("Opcion", opcion) :
+                new ObjectParameter("Opcion", typeof(byte));
+    
+            var usuarioIdParameter = usuarioId.HasValue ?
+                new ObjectParameter("UsuarioId", usuarioId) :
+                new ObjectParameter("UsuarioId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_PanelControlDilacion_Result>("SPS_PanelControlDilacion", opcionParameter, usuarioIdParameter);
         }
     }
 }

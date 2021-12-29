@@ -226,8 +226,9 @@ namespace Sipros.Controllers
                 var chbDenuncia = !string.IsNullOrEmpty(formCollection["chbDenuncia"]) ? (int[])formCollection.GetValue("chbDenuncia").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de las denuncias a asignar como antecedentes de pre-instrucción.
                 var chbProcesoFiscalizacion = !string.IsNullOrEmpty(formCollection["chbProcesoFiscalizacion"]) ? (int[])formCollection.GetValue("chbProcesoFiscalizacion").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de los procesos de fiscalización a asignar como antecedentes de pre-instrucción.
                 var chbMedidaProvisional = !string.IsNullOrEmpty(formCollection["chbMedidaProvisional"]) ? (int[])formCollection.GetValue("chbMedidaProvisional").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de las medidas provisionales a asignar como antecedentes de pre-instrucción.
+                var chbRequerimientoIngreso = !string.IsNullOrEmpty(formCollection["chbRequerimientoIngreso"]) ? (int[])formCollection.GetValue("chbRequerimientoIngreso").ConvertTo(typeof(int[])) : (int[])null;
                 var chbReporteSeguimiento = !string.IsNullOrEmpty(formCollection["chbReporteSeguimiento"]) ? (int[])formCollection.GetValue("chbReporteSeguimiento").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de los reportes de seguimiento a asignar como antecedentes de pre-instrucción.
-                var respuesta = preInstruccionRepository.CrearPreInstruccion(hdnIntructor, hdnSuplente, hdnTecnico, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbReporteSeguimiento, SmaSeguridad.UserId); // Se genera la pre-instrucción.
+                var respuesta = preInstruccionRepository.CrearPreInstruccion(hdnIntructor, hdnSuplente, hdnTecnico, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento, SmaSeguridad.UserId); // Se genera la pre-instrucción.
                 if (!respuesta.Respuesta) // Ocurrió un problema al ejecutar el procedimiento almacenado.
                 {
                     TempData["Error"] = respuesta.Mensaje; // Se parametriza el mensaje de error.
@@ -240,7 +241,6 @@ namespace Sipros.Controllers
                 GenerarNotificacionEncargados(preInstruccionId, listadoUsuario); // Se genera una notificación en cada usuario.
                 EnviarEmailAsignarEncargadoMasivo(new List<int>{ preInstruccionId }, listadoUsuario, hdnIntructor, hdnSuplente, hdnTecnico); // Se envía un correo electrónico a los encargados y jefatura informando la creación y asignación de la pre-instrucción.
                 return RedirectToAction("Ficha", new {id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
-                //return View("Success"); -> Aplicar cuando sea masivo.
             }
             catch (Exception ex)
             {
@@ -1897,33 +1897,26 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private Proceso ValidarFormularioNuevo(FormCollection formCollection)
         {
-            try
+            var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
+            if (string.IsNullOrEmpty(formCollection["ddlInstructor"]) && string.IsNullOrEmpty(formCollection["ddlTecnico"])) // Se validan los encargados de la pre-instrucción.
             {
-                var proceso = new Proceso { Respuesta = true }; // Se crea una instancia del objeto Proceso.
-                if (string.IsNullOrEmpty(formCollection["ddlInstructor"]) && string.IsNullOrEmpty(formCollection["ddlTecnico"])) // Se validan los encargados de la pre-instrucción.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe asignar un instructor o un técnico obligatoriamente.";
-                    return proceso;
-                }
-                if (string.IsNullOrEmpty(formCollection["hdnUnidadFiscalizable"])) // Se valida el listado de unidades fiscalizables.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe seleccionar al menos una unidad fiscalizable para crear la pre-instrucción.";
-                    return proceso;
-                }
-                if (string.IsNullOrEmpty(formCollection["chbDenuncia"]) && string.IsNullOrEmpty(formCollection["chbProcesoFiscalizacion"]) && string.IsNullOrEmpty(formCollection["chbMedidaProvisional"]) && string.IsNullOrEmpty(formCollection["chbReporteSeguimiento"])) // Se valida el listado de antecedentes.
-                {
-                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
-                    proceso.Mensaje = "Se debe seleccionar al menos un antecedente (denuncia, proceso de fiscalización, medida provisional o reporte de seguimiento) para crear la pre-instrucción.";
-                    return proceso;
-                }
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe asignar un instructor o un técnico obligatoriamente.";
                 return proceso;
             }
-            catch (Exception)
+            if (string.IsNullOrEmpty(formCollection["hdnUnidadFiscalizable"])) // Se valida el listado de unidades fiscalizables.
             {
-                throw;
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe seleccionar al menos una unidad fiscalizable para crear la pre-instrucción.";
+                return proceso;
             }
+            if (string.IsNullOrEmpty(formCollection["chbDenuncia"]) && string.IsNullOrEmpty(formCollection["chbProcesoFiscalizacion"]) && string.IsNullOrEmpty(formCollection["chbMedidaProvisional"]) && string.IsNullOrEmpty(formCollection["chbRequerimientoIngreso"]) && string.IsNullOrEmpty(formCollection["chbReporteSeguimiento"])) // Se valida el listado de antecedentes.
+            {
+                proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                proceso.Mensaje = "Se debe seleccionar al menos un antecedente (denuncia, proceso de fiscalización, medida provisional, requerimiento de ingreso o reporte de seguimiento) para crear la pre-instrucción.";
+                return proceso;
+            }
+            return proceso;
         }
 
         /// <summary>
