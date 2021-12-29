@@ -756,5 +756,18 @@ namespace DataAccessObject
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPI_CrearPreInstruccion_Result>("SPI_CrearPreInstruccion", instructorIdParameter, suplenteIdParameter, tecnicoIdParameter, denunciasParameter, procesosFiscalizacionParameter, medidasProvisionalesParameter, requerimientosIngresoParameter, reportesSeguimientoParameter, usuarioIdParameter);
         }
+    
+        public virtual ObjectResult<SPS_PanelControlDilacion_Result> SPS_PanelControlDilacion(Nullable<byte> opcion, Nullable<int> usuarioId)
+        {
+            var opcionParameter = opcion.HasValue ?
+                new ObjectParameter("Opcion", opcion) :
+                new ObjectParameter("Opcion", typeof(byte));
+    
+            var usuarioIdParameter = usuarioId.HasValue ?
+                new ObjectParameter("UsuarioId", usuarioId) :
+                new ObjectParameter("UsuarioId", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_PanelControlDilacion_Result>("SPS_PanelControlDilacion", opcionParameter, usuarioIdParameter);
+        }
     }
 }

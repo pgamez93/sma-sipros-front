@@ -123,6 +123,11 @@ namespace Sipros.Models.Repository
             }
         }
 
+        public IList<SPS_PanelControlDilacion_ResultDto> ProcesosSancionatoriosPorDilacion(byte opcion, int? usuarioId)
+        {
+            return procesoSancionDal.ProcesosSancionatoriosPorDilacion(opcion, usuarioId);
+        }
+
         public DatoProcesoSancion Resumen(int id)
         {
             try
