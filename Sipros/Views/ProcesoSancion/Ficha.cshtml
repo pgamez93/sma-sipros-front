@@ -13,7 +13,7 @@
     var noMostrarSancion = (new List<byte>(new byte[] { (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, (byte)EnumProcesoSancionEstado.PdcAnálisis, (byte)EnumProcesoSancionEstado.PdcEjecución, (byte)EnumProcesoSancionEstado.PdcEjecutado })).Contains(Model.ProcesoSancion.Estado.EstadoId);
     ModelosSancionatorios modeloSancionList = ViewBag.ModeloSancionatorio;
     var valorUta = (int)ViewBag.ValorUta;
-    var mostrarArchivoConsolidado = true;
+    var mostrarArchivoConsolidado = false;
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime) ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
 }
@@ -309,12 +309,11 @@
                             }
                             @if (esJefatura || EsEncargadoSancionatorio())
                             {
-                                if (esJefatura && ViewBag.FechaNotificacionFdC != null && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.FormulaciónDeCargos || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis))
+                                if (ViewBag.FechaNotificacionFdC != null)
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calendar-plus-o"></i> <a data-toggle="modal" data-target="#modalEditarFechaNotificacionFdC" class="cursor-pointer">Editar Fecha Notificación FdC</a>
                                     </div>
-                                    mostrarArchivoConsolidado = false;
                                 }
                                 if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso && esJefatura)
                                 {
