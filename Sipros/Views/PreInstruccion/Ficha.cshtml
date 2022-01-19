@@ -328,7 +328,7 @@
                                                 <i class="fa fa-unlock"></i> <a data-toggle="modal" data-target="#modalLiberarRol" style="cursor: pointer;">Liberar Rol</a>
                                             </div>
                                         }
-                                        if (!string.IsNullOrEmpty(ViewBag.ReservaRol) && ViewBag.FlujoRuido && EsEncargadoPreInstruccion())
+                                        if (ViewBag.FlujoRuido)
                                         {
                                             <div class="col-md-@mdTamaño">
                                                 <i class="fa fa-send-o"></i> <a onclick="mostrarVentanaConfirmacion('¿Está segura(o) de solicitar la creación de la formulación de cargos para esta pre-instrucción?', 'solicitarResolucionFDC();')" title="Solicitar Resolución de Formulación de Cargos">Solicitar Res. FDC</a>
