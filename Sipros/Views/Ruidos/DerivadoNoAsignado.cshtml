@@ -152,10 +152,11 @@
 
                             var maxSuperacionNorma = Math.max(maxSuperacion, maxSuperacionHomologado);
 
-                            if (maxSuperacionNorma > 0)
+                            if (maxSuperacionNorma > 0) {
                                 return maxSuperacionNorma;
-                            else
+                            } else {
                                 return 'Sin Superación';
+                            }
                         } else {
                             return 'Sin Información';
                         }
