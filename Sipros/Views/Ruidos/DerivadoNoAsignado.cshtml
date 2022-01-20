@@ -138,11 +138,24 @@
                             var arraySuperacionNorma = data.ResultadoNormaRuido.filter(function (resultado) {
                                 return resultado.SuperacionNorma == true;
                             });
-                            if (arraySuperacionNorma.length > 0) {
-                                return Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion; }));
-                            } else {
+                            var arraySuperacionNormaHomologado = data.ResultadoNormaRuido.filter(function (resultado) {
+                                return resultado.SuperacionNormaHomologado == true;
+                            });
+
+                            var maxSuperacion = 0;
+                            var maxSuperacionHomologado = 0;
+
+                            if (arraySuperacionNorma.length > 0)
+                                maxSuperacion = Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion ??= 0; }));
+                            if (arraySuperacionNormaHomologado.length > 0)
+                                maxSuperacionHomologado = Math.max.apply(Math, arraySuperacionNormaHomologado.map(function (o) { return o.MaximaSuperacion ??= 0; }));
+
+                            var maxSuperacionNorma = Math.max(maxSuperacion, maxSuperacionHomologado);
+
+                            if (maxSuperacionNorma > 0)
+                                return maxSuperacionNorma;
+                            else
                                 return 'Sin Superación';
-                            }
                         } else {
                             return 'Sin Información';
                         }
@@ -203,19 +216,30 @@
                     render: function (data, type, item) {
                         if (data.ResultadoNormaRuido != null && data.ResultadoNormaRuido.length > 0) {
                             var diasRestantes = data.Dias;
+
                             var arraySuperacionNorma = data.ResultadoNormaRuido.filter(function (resultado) {
                                 return resultado.SuperacionNorma == true;
                             });
-                            if (arraySuperacionNorma.length > 0) {
-                                var maxSuperacion = Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion; }));
-                                if (maxSuperacion >= 5) {
+                            var arraySuperacionNormaHomologado = data.ResultadoNormaRuido.filter(function (resultado) {
+                                return resultado.SuperacionNormaHomologado == true;
+                            });
+
+                            var maxSuperacion = 0;
+                            var maxSuperacionHomologado = 0;
+
+                            if (arraySuperacionNorma.length > 0)
+                                maxSuperacion = Math.max.apply(Math, arraySuperacionNorma.map(function (o) { return o.MaximaSuperacion ??= 0; }));
+                            if (arraySuperacionNormaHomologado.length > 0)
+                                maxSuperacionHomologado = Math.max.apply(Math, arraySuperacionNormaHomologado.map(function (o) { return o.MaximaSuperacion ??= 0; }));
+
+                            var maxSuperacionNorma = Math.max(maxSuperacion, maxSuperacionHomologado);
+                            if (maxSuperacionNorma >= 5) {
+                                return '<i class="fa fa-gavel"></i> Formular Cargos';
+                            } else if (maxSuperacionNorma > 0 && maxSuperacionNorma < 5) {
+                                if (diasRestantes > 100)
+                                    return '<i class="fa fa-clipboard"></i> CPP';
+                                else
                                     return '<i class="fa fa-gavel"></i> Formular Cargos';
-                                } else if (maxSuperacion > 0 && maxSuperacion < 5) {
-                                    if (diasRestantes > 100)
-                                        return '<i class="fa fa-clipboard"></i> CPP';
-                                    else
-                                        return '<i class="fa fa-gavel"></i> Formular Cargos';
-                                }
                             } else
                                 return '&nbsp;';
                         } else
