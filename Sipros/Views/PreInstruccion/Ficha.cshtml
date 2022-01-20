@@ -1381,7 +1381,7 @@
                 }
             },
             error: function (xhr, status, error) {
-                setTimeout(function () { mostrarVentanaError("Ha ocurrido un problema al solicitar la resolución"); }, 250);
+                setTimeout(function () { mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name); }, 250);
             }
         });
     }

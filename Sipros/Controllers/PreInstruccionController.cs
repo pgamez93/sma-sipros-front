@@ -1927,7 +1927,7 @@ namespace Sipros.Controllers
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                var result = new { Success = "False", Mensaje = ex.Message };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
