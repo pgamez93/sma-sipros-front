@@ -1844,7 +1844,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
         /// <returns></returns>
-        [HttpPost][AnonimoSma]
+        [HttpPost]
         public JsonResult SolicitarResolucionFDC(int preInstruccionId)
         {
             const string subject = "Solicitud de Creación de Resolución de Formulación de Cargos D.S. 38/2011";
@@ -1852,10 +1852,12 @@ namespace Sipros.Controllers
             try
             {
                 var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId); // Se obtiene el resumen de una pre-instrucción.
+                var reservaRol = preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(preInstruccionId);
                 sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
                 sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
                 sb.Append("<p>Desde SIPROS se ha solicitado la creación de la resolución de formulación de cargos para la siguiente pre-instrucción:</p>");
                 sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+                sb.Append(reservaRol != null ? String.Format("<li>Rol Reservado: <b>{0}</b></li>", reservaRol?.Expediente) : "");
                 if (preInstruccion.Personas.Any()) // Existen personas asociadas.
                 {
                     sb.Append("<li>Titular(es)<ul>");
