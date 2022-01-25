@@ -1853,7 +1853,7 @@ namespace Sipros.Controllers
             {
                 var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId); // Se obtiene el resumen de una pre-instrucción.
                 var reservaRol = preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(preInstruccionId);
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimada(o),</strong></td></tr>");
                 sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
                 sb.Append("<p>Desde SIPROS se ha solicitado la creación de la resolución de formulación de cargos para la siguiente pre-instrucción:</p>");
                 sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
@@ -1906,15 +1906,12 @@ namespace Sipros.Controllers
                     sb.Append("</ul></li>");
                 }
                 sb.Append("</ul>");
-                
                 sb.Append("<p>Para revisar los detalles, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "'>aquí</a>.</p>");
-
                 sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
                 sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
                 sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
                 sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                
-                var usuarioId = SmaSeguridad.UserId;
+
                 List<int> listadoDestinatarios = ObtenerListaEncargado(preInstruccion.Encargado.TitularId, preInstruccion.Encargado.SuplenteId, preInstruccion.Encargado.TecnicoId).ToList();
                 listadoDestinatarios.Add(SmaSeguridad.UserId);
                 var listadoUsuario = SmaSeguridad.ObtenerUsuario(listadoDestinatarios).ToList(); // Se obtienen los identificadores de los encargados.
