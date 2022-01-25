@@ -6494,11 +6494,8 @@ namespace Sipros.Controllers
         private async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
         {
             var informesRuido = await ObtieneInformesRuido(antecedentes);
-            if (informesRuido != null && informesRuido.Any(i => i.SuperacionNorma ?? false))
-            {
+            if (informesRuido != null && informesRuido.Any(i => (i.SuperacionNorma ?? false) || (i.SuperacionNormaHomologado ?? false)))
                 return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
-            }
-
             return string.Empty;
         }
 
