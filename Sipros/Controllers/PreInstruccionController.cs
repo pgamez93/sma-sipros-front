@@ -172,6 +172,7 @@ namespace Sipros.Controllers
 
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SuperacionNormaRuido = await ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
+                ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
 
                 return View(resumen);
             }
@@ -1834,6 +1835,98 @@ namespace Sipros.Controllers
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Función que envía un email solicitando la creación de una resolución de formulación de cargos.
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult SolicitarResolucionFDC(int preInstruccionId)
+        {
+            const string subject = "Solicitud de Creación de Resolución de Formulación de Cargos D.S. 38/2011";
+            var sb = new StringBuilder();
+            try
+            {
+                var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId); // Se obtiene el resumen de una pre-instrucción.
+                var reservaRol = preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(preInstruccionId);
+                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimada(o),</strong></td></tr>");
+                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+                sb.Append("<p>Desde SIPROS se ha solicitado la creación de la resolución de formulación de cargos para la siguiente pre-instrucción:</p>");
+                sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+                sb.Append(reservaRol != null ? String.Format("<li>Rol Reservado: <b>{0}</b></li>", reservaRol?.Expediente) : "");
+                if (preInstruccion.Personas.Any()) // Existen personas asociadas.
+                {
+                    sb.Append("<li>Titular(es)<ul>");
+                    foreach (var persona in preInstruccion.Personas) // Se recorre el listado de titulares.
+                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
+                {
+                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                    foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
+                {
+                    sb.Append("<li>Antecedente(s)<ul>");
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                    {
+                        sb.Append("<li>Informes de Fiscalización<ul>");
+                        foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                    {
+                        sb.Append("<li>Denuncias<ul>");
+                        foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                    {
+                        sb.Append("<li>Medidas Provisionales<ul>");
+                        foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                    {
+                        sb.Append("<li>Reportes de Seguimiento<ul>");
+                        foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                        sb.Append("</ul></li>");
+                    }
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul>");
+                sb.Append("<p>Para revisar los detalles, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "PreInstruccion", new { id = preInstruccionId }) + "'>aquí</a>.</p>");
+                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+
+                List<int> listadoDestinatarios = ObtenerListaEncargado(preInstruccion.Encargado.TitularId, preInstruccion.Encargado.SuplenteId, preInstruccion.Encargado.TecnicoId).ToList();
+                listadoDestinatarios.Add(SmaSeguridad.UserId);
+                var listadoUsuario = SmaSeguridad.ObtenerUsuario(listadoDestinatarios).ToList(); // Se obtienen los identificadores de los encargados.
+                var to = Functions.ObtenerValorAppSettings("GenerarDocumentoFdcRuido");
+                var cc = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se asocian los destinatarios que se copian en el correo.
+                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
+
+                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                var result = new { Success = "True", Mensaje = ""};
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = ex.Message };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
