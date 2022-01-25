@@ -328,6 +328,12 @@
                                                 <i class="fa fa-unlock"></i> <a data-toggle="modal" data-target="#modalLiberarRol" style="cursor: pointer;">Liberar Rol</a>
                                             </div>
                                         }
+                                        if (ViewBag.FlujoRuido)
+                                        {
+                                            <div class="col-md-@mdTamaño">
+                                                <i class="fa fa-send-o"></i> <a onclick="mostrarVentanaConfirmacion('¿Está segura(o) de solicitar la creación de la formulación de cargos para esta pre-instrucción?', 'solicitarResolucionFDC();')" title="Solicitar Resolución de Formulación de Cargos">Solicitar Res. FDC</a>
+                                            </div>
+                                        }
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-file-text-o"></i> @Html.ActionLink("Formular Cargos", "FormularCargos", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
@@ -1356,6 +1362,26 @@
                 setTimeout(function () {
                     mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
                 }, 250);
+            }
+        });
+    }
+
+    function solicitarResolucionFDC() {
+        var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("SolicitarResolucionFDC", "PreInstruccion")',
+            data: JSON.stringify({ 'preInstruccionId': preInstruccionId }),
+            contentType: 'application/json',
+            success: function (resp) {
+                if (resp.Success == "True") {
+                    setTimeout(function () { mostrarVentanaInformacion('Se ha enviado un correo electrónico con la información de la pre-instrucción para la creación del documento'); }, 250);
+                } else {
+                    setTimeout(function () { mostrarVentanaError(resp.Mensaje); }, 250);
+                }
+            },
+            error: function (xhr, status, error) {
+                setTimeout(function () { mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name); }, 250);
             }
         });
     }
