@@ -1869,7 +1869,7 @@ namespace Sipros.Controllers
                 {
                     sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
                     foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                        sb.Append(String.Format("<li><b>{0} #{1}</b></li>", unidadFiscalizable.Nombre, unidadFiscalizable.UnidadFiscalizableId));
                     sb.Append("</ul></li>");
                 }
                 if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
