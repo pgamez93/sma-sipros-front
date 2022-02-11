@@ -16,6 +16,7 @@
     var mostrarArchivoConsolidado = false;
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime) ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
+    bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
 }
 
 @functions {
@@ -286,7 +287,7 @@
                     <fieldset id="accion-sancionatorio" class="panel-accion-ficha">
                         <legend class="panel-accion-ficha">Acciones Procedimiento Sancionatorio</legend>
                         <div class="row">
-                            @if (ViewBag.FechaNotificacionFdC != null && (esJefatura || EsEncargadoSancionatorio()))
+                            @if ((ViewBag.FechaNotificacionFdC != null || existeNotificacionFallidaFdC) && (esJefatura || EsEncargadoSancionatorio()))
                             {
                                 <div class="col-md-@mdTamaño">
                                     @if (Model.ProcesoSancion.ProcesoPublico)
@@ -3147,7 +3148,7 @@
             });
         });
     });
-    @if (TempData["ModalNotificacionFdC"] != null) {
+    @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
     }
     @if (TempData["ExcedeFechaLimitePdC"] != null) {

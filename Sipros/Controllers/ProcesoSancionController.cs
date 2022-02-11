@@ -172,6 +172,10 @@ namespace Sipros.Controllers
                         ViewBag.ddlTipoDocumentoAmpliacionPlazoPdc = new SelectList(ObtenerListadoAmpliacionPlazoPdc(), "ProcesoSancionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documento.
                     }
                 }
+
+                var procesoSancionDocumentos = procesoSancionDocumentoRepository.FetchAll(id);
+                ViewBag.ExisteNotificacionFallidaFdC = procesoSancionDocumentos?.Any(d => d.ProcesoSancionTipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC) ?? false;
+
                 return View(procesoSancionRepository.ResumenCompleto(id)); // Se obtiene un resumen completo del procedimiento sancionatorio.
             }
             catch (Exception ex)
@@ -1329,6 +1333,7 @@ namespace Sipros.Controllers
                         if (!procesoSancionFechaRepository.Exists(procesoSancionId, (byte) EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId)) // No existe fecha de notificación de formulación de cargos.
                         {
                             listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos); // Se añade el tipo de documento.
+                            listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC); // Se añade el tipo de documento.
                         }
                         else // Caso contrario.
                         {
@@ -1896,6 +1901,9 @@ namespace Sipros.Controllers
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancionDto.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 switch (procesoSancionTipoDocumentoId)
                 {
+                    case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC:
+                        actualizarSancionatorio = false;
+                        break;
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
                         var tipoNotificacionFdC = Convert.ToByte(formCollection["sltProcesoSancionTipoNotificacion"].Trim());
                         var fechaNotificacionFdC = CalcularFechaNotificacionFdC(tipoNotificacionFdC, fechaDocumento);
