@@ -1458,7 +1458,8 @@
         $("#txtNombreDocumento").keyup(validarNombreDocumento);
         $("#txtNombreDocumento").blur(validarNombreDocumento);
         function validarFile() {
-            if ($('#flDocumento').val().length == 0) {
+            var filesCount = $("#flDocumento").fileinput('getFilesCount');
+            if (filesCount == 0) {
                 mensajeErrorTooltip('flDocumento', 'Favor de adjuntar un documento.', true);
                 return false;
             } else {
@@ -1472,7 +1473,9 @@
             $("#txtNombreDocumento").val('');
             mensajeErrorTooltip('txtNombreDocumento', '', false);
             $("#txtFechaDocumento").val(fechaActual);
-            mensajeErrorTooltip('flDocumento', '', false);
+            mensajeErrorTooltip('txtFechaDocumento', '', false);
+
+            $('#flDocumento').fileinput('clear');
         }
         $('#btnCancelarDocumento').click(function () {
             setDocumentoDefault();
@@ -1511,11 +1514,10 @@
                 html += "<td data-label='Eliminar Documento' class='text-center'><a class='eliminarDocumento cursor-pointer'><i class='fa fa-trash'></i> Eliminar</a></td></tr>";
                 $('#tblDocumento tbody').append(html);
                 var real = $('#flDocumento');
-                var cloned = real.clone(true);
-                cloned.insertAfter(real);
-                real.attr('name', 'hdnDocumento');
-                real.attr('id', 'hdnDocumento');
-                real.appendTo('#tblDocumento tr:last-child td:eq(5)');
+                var cloned = real.clone();
+                cloned.attr('name', 'hdnDocumento');
+                cloned.attr('id', 'hdnDocumento');
+                cloned.appendTo('#tblDocumento tr:last-child td:eq(5)');
                 if ($("#ddlTipoDocumento").val() == "1")
                     $("#ddlTipoDocumento option[value=1]").css("display", "none");
                 setDocumentoDefault();
