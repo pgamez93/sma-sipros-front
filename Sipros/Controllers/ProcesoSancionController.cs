@@ -1389,6 +1389,15 @@ namespace Sipros.Controllers
                                 (byte) EnumProcesoSancionTipoDocumento.Otros
                             });
                         break;
+                    case (byte)EnumProcesoSancionEstado.PdcEjecutado:
+                        listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Otros);
+                        if (modeloSancionRepository.Exists(procesoSancionId, procesoSancionVersion.ProcesoSancionVersionId))
+                        {
+                            var modeloSancion = modeloSancionRepository.Get(procesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
+                            if (modeloSancion.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Terminado && ((procesoSancionInstructor.InstructorId == SmaSeguridad.UserId || procesoSancionInstructor.InstructorSuplenteId == SmaSeguridad.UserId) || esJefatura))
+                                listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Dictamen);
+                        }
+                        break;
                     case (byte)EnumProcesoSancionEstado.DictamenProceso:
                         var arrayEstadoAnterior = new[] { (byte)EnumProcesoSancionEstado.Reclamación, (byte)EnumProcesoSancionEstado.RespuestaTribunalAmbientalPendiente, (byte)EnumProcesoSancionEstado.EnCasación };
                         var arrayDocumentoAnterior = new[] { (byte)EnumProcesoSancionTipoDocumento.SentenciaTribunalAmbiental, (byte)EnumProcesoSancionTipoDocumento.SentenciaCorteSuprema };
