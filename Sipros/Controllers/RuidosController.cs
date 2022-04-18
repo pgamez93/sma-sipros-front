@@ -59,35 +59,38 @@ namespace Sipros.Controllers
                 List<PreInstruccionRuidoAsignado> listadoProcesosRuidoAsignados = new List<PreInstruccionRuidoAsignado>();
                 List<PreInstruccionRuidoAsignado> procesosRuidoAsignados = await _gestionService.ObtenerProcesosRuidoAsignados();
 
-                foreach (var item in procesosRuidoAsignados)// listado de preinstrucciones
+                if (procesosRuidoAsignados != null)
                 {
-                    List<int> procesoFiscalizacionList = item.Antecedente.Split(';').Select(Int32.Parse).ToList();
-                    var informeResultadoRuidoList = await _ruidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList);
-
-                    PreInstruccionRuidoAsignado procesoAsignado = new PreInstruccionRuidoAsignado();
-                    procesoAsignado.PreInstruccionId = item.PreInstruccionId;
-                    procesoAsignado.ProcesoSancionId = item.ProcesoSancionId;
-                    procesoAsignado.Expediente = item.Expediente;
-                    procesoAsignado.UnidadFiscalizable = item.UnidadFiscalizable;
-                    procesoAsignado.RegionId = item.RegionId;
-                    procesoAsignado.RegionNombre = item.RegionNombre;
-                    procesoAsignado.Instructor = item.Instructor;
-                    procesoAsignado.Suplente = item.Suplente;
-                    procesoAsignado.Tecnico = item.Tecnico;
-                    procesoAsignado.FechaFDC = item.FechaFDC;
-                    procesoAsignado.FechaPreInstruccion = item.FechaPreInstruccion;
-                    procesoAsignado.Estado = item.Estado;
-
-                    if (informeResultadoRuidoList.Count > 1)
+                    foreach (var item in procesosRuidoAsignados)// listado de preinstrucciones
                     {
-                        procesoAsignado.MaximaSuperacion = informeResultadoRuidoList.OrderByDescending(d => d.MaximaSuperacion).Select(d => d.MaximaSuperacion).FirstOrDefault();
-                    }
-                    else
-                    {
-                        procesoAsignado.MaximaSuperacion = informeResultadoRuidoList.OrderByDescending(d => d.MaximaSuperacion).Select(d => d.MaximaSuperacion).FirstOrDefault();
-                    }
+                        List<int> procesoFiscalizacionList = item.Antecedente.Split(';').Select(Int32.Parse).ToList();
+                        var informeResultadoRuidoList = await _ruidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList);
 
-                    listadoProcesosRuidoAsignados.Add(procesoAsignado);
+                        PreInstruccionRuidoAsignado procesoAsignado = new PreInstruccionRuidoAsignado();
+                        procesoAsignado.PreInstruccionId = item.PreInstruccionId;
+                        procesoAsignado.ProcesoSancionId = item.ProcesoSancionId;
+                        procesoAsignado.Expediente = item.Expediente;
+                        procesoAsignado.UnidadFiscalizable = item.UnidadFiscalizable;
+                        procesoAsignado.RegionId = item.RegionId;
+                        procesoAsignado.RegionNombre = item.RegionNombre;
+                        procesoAsignado.Instructor = item.Instructor;
+                        procesoAsignado.Suplente = item.Suplente;
+                        procesoAsignado.Tecnico = item.Tecnico;
+                        procesoAsignado.FechaFDC = item.FechaFDC;
+                        procesoAsignado.FechaPreInstruccion = item.FechaPreInstruccion;
+                        procesoAsignado.Estado = item.Estado;
+
+                        if (informeResultadoRuidoList.Count > 1)
+                        {
+                            procesoAsignado.MaximaSuperacion = informeResultadoRuidoList.OrderByDescending(d => d.MaximaSuperacion).Select(d => d.MaximaSuperacion).FirstOrDefault();
+                        }
+                        else
+                        {
+                            procesoAsignado.MaximaSuperacion = informeResultadoRuidoList.OrderByDescending(d => d.MaximaSuperacion).Select(d => d.MaximaSuperacion).FirstOrDefault();
+                        }
+
+                        listadoProcesosRuidoAsignados.Add(procesoAsignado);
+                    }
                 }
 
                 return View(listadoProcesosRuidoAsignados);
