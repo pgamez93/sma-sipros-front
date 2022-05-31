@@ -9,7 +9,6 @@ using LibreriaBaseSma.Base;
 using LibreriaBaseSma.Servicios;
 using LibreriaBaseSma.BusquedaService;
 using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
-using SSA = LibreriaBaseSma.Servicios.SeguimientoAmbiental;
 
 namespace Sipros.Controllers.Universal
 {
@@ -30,7 +29,7 @@ namespace Sipros.Controllers.Universal
 
         public ActionResult IncidenteAmbiental(int id = 0)
         {
-            if (id > 0 && SSA.ExisteIncidenteAmbiental(id))
+            if (id > 0)
             {
                 TempData["title"] = "Incidente Ambiental";
                 ViewBag.Id = id;
@@ -97,7 +96,7 @@ namespace Sipros.Controllers.Universal
 
         public ActionResult SeguimientoAmbiental(int id = 0)
         {
-            if (id > 0 && SSA.ExisteSeguimientoAmbiental(id))
+            if (id > 0)
             {
                 TempData["title"] = "Seguimiento Ambiental";
                 ViewBag.Id = id;
@@ -294,7 +293,7 @@ namespace Sipros.Controllers.Universal
 
                     string rutaCompleta = documento.Path;
                     string rutaDocumentoTemp = Functions.ObtenerValorAppSettings("ruta-temp");
-                    string docGuid = Functions.GetNombreArchivo(documento.Path); // obtengo GUID del archivo 
+                    string docGuid = Functions.GetNombreArchivo(documento.Path); // obtengo GUID del archivo
 
                     string ruta = DocumentoSharp.DescargarDocumento(rutaCompleta, rutaDocumentoTemp, docGuid, documento.Comprimido ?? false);
 
