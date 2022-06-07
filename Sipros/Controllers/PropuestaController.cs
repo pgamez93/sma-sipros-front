@@ -2548,22 +2548,24 @@ namespace Sipros.Controllers
             foreach (var organigrama in elementosFiltrados)
             {
                 var jefatura = LibreriaBaseSma.Servicios.Persona.GetPersonaById(organigrama.PersonaId);
-                listadoCargos.Add(new SelectListItem()
-                {
-                    Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(jefatura.GeneroId, organigrama.CargoNombre)}|Titular",
-                    Text = organigrama.NombreCompleto2,
-                    Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                });
+                if (jefatura != null)
+                    listadoCargos.Add(new SelectListItem()
+                    {
+                        Value = $"{organigrama.PersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(jefatura.GeneroId, organigrama.CargoNombre)}|Titular",
+                        Text = organigrama.NombreCompleto2,
+                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                    });
 
                 if (organigrama.RutOriginal.ToUpper() != organigrama.SubroganteRutOriginal.ToUpper())
                 {
                     var subrogante = organigrama.SubrogantePersonaId != null ? LibreriaBaseSma.Servicios.Persona.GetPersonaById((int)organigrama.SubrogantePersonaId) : null;
-                    listadoCargos.Add(new SelectListItem()
-                    {
-                        Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(subrogante?.GeneroId, organigrama.CargoNombre)}|Subrogante",
-                        Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
-                        Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
-                    });
+                    if (subrogante != null)
+                        listadoCargos.Add(new SelectListItem()
+                        {
+                            Value = $"{organigrama.SubrogantePersonaId}|{organigrama.CargoId}|{ObtenerCargoJefaturaPorGenero(subrogante?.GeneroId, organigrama.CargoNombre)}|Subrogante",
+                            Text = $"{organigrama.SubroganteNombreCompleto2} (S)",
+                            Group = new SelectListGroup() { Name = organigrama.ElementoNombre }
+                        });
                 }
             }
 
