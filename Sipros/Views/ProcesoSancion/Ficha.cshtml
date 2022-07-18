@@ -322,7 +322,7 @@
                                         <i class="fa fa-handshake-o"></i> <a data-toggle="modal" data-target="#modalActivarCargaPdc" class="cursor-pointer">Activar Carga de PDC</a>
                                     </div>
                                 }
-                                if (((modeloSancionList.ModeloSancion == null || !modeloSancionList.ModeloSancion.Any()) && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
+                                if (PermitirEdicion(Model.Estado.EstadoId) && ((modeloSancionList.ModeloSancion == null || !modeloSancionList.ModeloSancion.Any()) && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || (ViewBag.ModeloSancionEstadoId != null && ViewBag.ModeloSancionEstadoId == (byte)EnumModeloSancionEstado.Edición))
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
@@ -2569,7 +2569,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
-                    <button type="button" class="btn btn-default" onclick="$('#frmArchivar').submit();$('.js-loading-bar').modal('show');"><i class="fa fa-check"></i> Aceptar</button>
+                    <button type="button" class="btn btn-default" onclick="$('#frmArchivar').submit();"><i class="fa fa-check"></i> Aceptar</button>
                 </div>
             }
         </div>
@@ -2966,7 +2966,7 @@
         }
         function validarFile(fileDocumento) {
             if ($('#' + fileDocumento).val().length == 0) {
-                mostrarVentanaInformacion('Favor de adjuntar un documento.');
+                mostrarVentanaInformacion('Debe adjuntar un documento');
                 return false;
             } else
                 return true;
