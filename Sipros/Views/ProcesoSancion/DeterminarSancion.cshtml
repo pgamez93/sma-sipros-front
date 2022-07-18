@@ -2856,7 +2856,7 @@
                 }
             }
         }
-        function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {          
+        function calcularComponenteAfectacion(valorSeriedad, factorIncremento, factorDisminucion, tamanoEconomico) {
             var componenteAfectacion = 0;
             var reglaFormula = valorSeriedad * tamanoEconomico;
             if (reglaFormula <= 1) {
@@ -3919,7 +3919,7 @@
             actualizarResumenComponenteAfectacion();
         });
         $(document).on('blur', 'input[name="txtOtroIncremento"]', function () {
-            validarInputPorcentaje($(this), 0, 20);
+            validarInputPorcentaje($(this), 0, 30);
             validarFactorIncremento($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
@@ -4138,13 +4138,13 @@
                     validarInputPorcentaje($(row).find('input[name="txtIntencionalidad"]'), 0, 50);
                     return false;
                 }
-                resp = validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 20);
+                resp = validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 30);
                 if (!resp) {
                     $('a[href$="#factor-incremento"]').trigger('click');
                     if (!$('#factor-incremento #tab-fi-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fi-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 20);
+                    validarInputPorcentaje($(row).find('input[name="txtOtroIncremento"]'), 0, 30);
                     return false;
                 }
             });
