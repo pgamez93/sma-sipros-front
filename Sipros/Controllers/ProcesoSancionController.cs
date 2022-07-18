@@ -751,22 +751,22 @@ namespace Sipros.Controllers
         /// Se archiva un proceso sancionatorio determinado.
         /// </summary>
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
-        /// <param name="flDocumento">Objeto que contiene el documento enviado por el formulario.</param>
+        /// <param name="flDocumentoArchivo">Contiene el documento enviado por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Archivar(FormCollection formCollection, HttpPostedFileBase flDocumento)
+        public ActionResult Archivar(FormCollection formCollection, HttpPostedFileBase flDocumentoArchivo)
         {
             try
             {
                 var procesoSancionId = Convert.ToInt32(formCollection["hdnProcesoSancion"].Trim()); // Se obtiene el identificador del proceso sancionatorio.
-                var proceso = ValidarFormularioArchivar(procesoSancionId, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
+                var proceso = ValidarFormularioArchivar(procesoSancionId, formCollection, flDocumentoArchivo); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
                     TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
                 var procesoSancion = procesoSancionRepository.GetById(procesoSancionId); // Se obtiene un registro de la tabla ProcesoSancion.
-                IngresarProcesoSancionDocumento(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
+                IngresarProcesoSancionDocumento(procesoSancion, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado, formCollection, flDocumentoArchivo); // Se ingresa un nuevo registro en la tabla ProcesoSancionDocumento.
                 IngresarProcesoSancionFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResoluciónArchivado, procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId).ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())); // Se ingresa la fecha en que se archivó del proceso sancionatorio.
                 IngresarBitacoraProcesoSancion(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), "Proceso Sancionatorio Archivado", String.Format("Se ha archivado el procedimiento sancionatorio {0}", procesoSancion.Expediente), true); // Se genera una bitácora en el proceso sancionatorio.
                 GenerarNotificacionProcesoSancionArchivado(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se genera una notificación a jefatura de la archivación del proceso sancionatorio.
