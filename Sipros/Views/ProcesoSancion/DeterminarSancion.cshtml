@@ -3888,7 +3888,7 @@
             actualizarResumenComponenteAfectacion();
         });
         $(document).on('blur', 'input[name="txtOtroDisminucion"]', function () {
-            validarInputPorcentaje($(this), 0, 20);
+            validarInputPorcentaje($(this), 0, 30);
             validarFactorDisminucion($(this).closest("div.panel-collapse.collapse.in"));
             actualizarResumenComponenteAfectacion();
         });
@@ -4096,13 +4096,13 @@
                     validarInputPorcentaje($(row).find('input[name="txtGradoParticipacion"]'), 0, 30);
                     return false;
                 }
-                resp = validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 20);
+                resp = validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 30);
                 if (!resp) {
                     $('a[href$="#factor-disminucion"]').trigger('click');
                     if (!$('#factor-disminucion #tab-fd-' + (i + 1)).hasClass('in')) {
                         $('a[href$="#tab-fd-' + (i + 1) + '"]').trigger('click');
                     }
-                    validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 20);
+                    validarInputPorcentaje($(row).find('input[name="txtOtroDisminucion"]'), 0, 30);
                     return false;
                 }
             });
