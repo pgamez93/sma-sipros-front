@@ -4043,6 +4043,14 @@
                         validarPuntajeSeriedad($(row).find('input[name="txtPuntajeSeriedad"]'));
                         return false;
                     }
+                    if ($(row).find('textarea[name="txtFundamentacion"]').val().length > 0) {
+                        if ($(row).find('textarea[name="txtFundamentacion"]').val().length > 5000) {
+                            mensajeErrorTooltipInput($(row).find('textarea[name="txtFundamentacion"]'), 'Máximo 5000 caracteres', true);
+                            resp = false;
+                            return false;
+                        } else
+                            mensajeErrorTooltipInput($(row).find('textarea[name="txtFundamentacion"]'), '', false);
+                    }
                 }
             });
             return resp;
