@@ -339,6 +339,10 @@
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calendar-times-o"></i> <a data-toggle="modal" data-target="#modalSuspender" class="cursor-pointer">Suspender</a>
                                     </div>
+
+                                }
+                                if (PermitirEdicion(Model.Estado.EstadoId))
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-archive"></i> <a data-toggle="modal" data-target="#modalArchivar" class="cursor-pointer">Archivar</a>
                                     </div>
