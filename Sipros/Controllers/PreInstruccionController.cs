@@ -442,6 +442,12 @@ namespace Sipros.Controllers
                 }
                 else // Caso contrario.
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+
+                if (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion)
+                {
+                    _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se sube certificado médico con causalidad de afectación", SmaSeguridad.UserId);
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.CertificadoCausalidadAfectacion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
+                }
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -2310,7 +2316,8 @@ namespace Sipros.Controllers
                     {
                             (byte) EnumPreInstruccionTipoDocumento.DeclaraConformidad,
                             (byte) EnumPreInstruccionTipoDocumento.FormularioSolicitudAsistencia,
-                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento
+                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
+                            (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
                     }));
             }
             return listadoDocumento;
