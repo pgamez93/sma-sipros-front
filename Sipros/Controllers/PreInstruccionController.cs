@@ -2281,7 +2281,7 @@ namespace Sipros.Controllers
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
-        {
+        {           
             var listadoDocumento = new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.Otro,
@@ -2311,6 +2311,9 @@ namespace Sipros.Controllers
             }
             if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
             {
+                var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+                var flujoRuido = resumen.PreInstruccion.FlujoRuido;
+
                 listadoDocumento.AddRange(
                     new List<byte>(new byte[]
                     {
@@ -2319,6 +2322,15 @@ namespace Sipros.Controllers
                             (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
                             (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
                     }));
+
+                if (flujoRuido)
+                {
+                    listadoDocumento.AddRange(
+                       new List<byte>(new byte[] 
+                       {       
+                                (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
+                       }));
+                }
             }
             return listadoDocumento;
         }
