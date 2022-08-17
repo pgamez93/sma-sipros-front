@@ -49,7 +49,7 @@ namespace Sipros.Controllers
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IPreInstruccionEstado preInstruccionEstadoRepository = new RPreInstruccionEstado();
         private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
-        private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();
+        private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();       
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
         private IPreInstruccionInstructor preInstruccionInstructorRepository = new RPreInstruccionInstructor();
         private IPreInstruccionAgrupacion preInstruccionAgrupacionRepository = new RPreInstruccionAgrupacion();
@@ -66,14 +66,14 @@ namespace Sipros.Controllers
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
 
         #endregion
-
         private readonly IPreInstruccionService _preInstruccionService;
         private readonly IProcesoSancionService _procesoSancionService;
+       
 
         public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService)
         {
             _preInstruccionService = preInstruccionService;
-            _procesoSancionService = procesoSancionService;
+            _procesoSancionService = procesoSancionService;          
         }
 
         #region ActionResult
@@ -425,8 +425,9 @@ namespace Sipros.Controllers
         public ActionResult AgregarDocumento(FormCollection formCollection, HttpPostedFileBase flDocumento)
         {
             try
-            {
+            {                
                 var preInstruccionId = Convert.ToInt32(formCollection["hdnPreInstruccion"].Trim()); // Se obtiene el identificador de la pre-instrucción.
+                var preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                 var proceso = ValidarFormularioAgregarDocumento(preInstruccionId, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
@@ -443,11 +444,8 @@ namespace Sipros.Controllers
                 else // Caso contrario.
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
 
-                if (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion)
-                {
-                    _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se sube certificado médico con causalidad de afectación", SmaSeguridad.UserId);
-                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.CertificadoCausalidadAfectacion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
-                }
+                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()));
+              
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -456,6 +454,31 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+        public bool RegistrarHitosPreInstruccion(int preInstruccionId, int tipoDocumentoId, DateTime fechaDocumento)
+        {
+            var resp = false;
+            switch (tipoDocumentoId)
+            {
+                case (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.CertificadoCausalidadAfectacion, fechaDocumento, SmaSeguridad.UserId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
+                default:
+                    break;
+            }
+            return resp;
+        }
+
+        public PreInstruccionBitacoraDto RegistrarPreInstruccionBitacora(int preInstruccionId, int tipoDocumentoId) 
+        {
+            var documento = preInstruccionTipoDocumentoRepository.GetById(tipoDocumentoId);
+            string txtBitacora = $"Se agrega el documento {documento.GlosaTipoDocumento}, por el usuario {SmaSeguridad.UserName}";
+                     
+            return  _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, txtBitacora, SmaSeguridad.UserId);
+        }
+
 
         /// <summary>
         /// Función que retorna un formulario para ingresar una bitácora a una pre-instrucción determinada.
@@ -2281,7 +2304,10 @@ namespace Sipros.Controllers
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
-        {           
+        {
+            var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+            var flujoRuido = resumen.PreInstruccion.FlujoRuido;
+
             var listadoDocumento = new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.Otro,
@@ -2294,6 +2320,15 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
                     (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
                 });
+
+            if (flujoRuido)
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
+                //listadoDocumento.AddRange(
+                //   new List<byte>(new byte[]
+                //   {
+                //        (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
+                //   }));
+           
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
@@ -2310,10 +2345,7 @@ namespace Sipros.Controllers
                     }));
             }
             if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
-            {
-                var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
-                var flujoRuido = resumen.PreInstruccion.FlujoRuido;
-
+            {            
                 listadoDocumento.AddRange(
                     new List<byte>(new byte[]
                     {
@@ -2322,15 +2354,6 @@ namespace Sipros.Controllers
                             (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
                             (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
                     }));
-
-                if (flujoRuido)
-                {
-                    listadoDocumento.AddRange(
-                       new List<byte>(new byte[] 
-                       {       
-                                (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
-                       }));
-                }
             }
             return listadoDocumento;
         }
