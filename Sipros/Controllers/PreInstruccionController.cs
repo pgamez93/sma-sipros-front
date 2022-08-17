@@ -2341,12 +2341,6 @@ namespace Sipros.Controllers
 
             if (flujoRuido)
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
-                //listadoDocumento.AddRange(
-                //   new List<byte>(new byte[]
-                //   {
-                //        (byte) EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion
-                //   }));
-
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
