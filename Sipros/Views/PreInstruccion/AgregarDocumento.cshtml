@@ -145,7 +145,7 @@
                 return true;
         }
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarExtensionArchivo() && validarTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')) && validarCpp())
+            if (validarExtensionArchivo() && validarTipoDocumento() && validarCpp() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();
@@ -182,7 +182,7 @@
                 return true;
             }
         }
-
+        $('#txtNumero').blur(validarNumeroResolucion);
         function validarCpp() {
             var resp = true;
             if ($('#ddlTipoDocumento').val() == @((int)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp))
