@@ -66,9 +66,9 @@ namespace Sipros.Controllers
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
 
         #endregion
-
         private readonly IPreInstruccionService _preInstruccionService;
         private readonly IProcesoSancionService _procesoSancionService;
+
 
         public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService)
         {
@@ -440,14 +440,11 @@ namespace Sipros.Controllers
                     foreach (var item in listadoPreInstruccion) // Se recorre el listado.
                         IngresarPreInstruccionDocumento(item.PreInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
                 }
-                else // Caso contrario.
+                else
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
 
-                if (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp) 
-                {
-                    _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se sube documento que inicia corrección pre-procedimental", SmaSeguridad.UserId);                    
-                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.InicioCorreccionPreprocedimental, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);                   
-                }
+                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()));
+
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -455,6 +452,50 @@ namespace Sipros.Controllers
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
+        }
+
+        /// <summary>
+        /// Función que registra los hitos de la preinstruccion como la fechaTipo y la bitácora
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la preinstrucción</param>
+        /// <param name="tipoDocumentoId">Identificador del tipo de documento</param>
+        /// <param name="fechaDocumento">Fecha del documento</param>
+        /// <returns></returns>
+        public bool RegistrarHitosPreInstruccion(int preInstruccionId, int tipoDocumentoId, DateTime fechaDocumento)
+        {
+            var resp = false;
+            switch (tipoDocumentoId)
+            {
+                case (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp:
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.InicioCorreccionPreprocedimental, fechaDocumento, SmaSeguridad.UserId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
+
+                case (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.CertificadoCausalidadAfectacion, fechaDocumento, SmaSeguridad.UserId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
+
+                default:
+                    break;
+            }
+            return resp;
+        }
+
+        /// <summary>
+        /// Función que registra en la bitácora de la preinstrucción al momento de subir un documento
+        /// </summary>
+        /// <param name="preInstruccionId"> Identificador de la preinstrucción</param>
+        /// <param name="tipoDocumentoId"> Identificador del tipo de documento</param>
+        /// <returns></returns>
+        public PreInstruccionBitacoraDto RegistrarPreInstruccionBitacora(int preInstruccionId, int tipoDocumentoId)
+        {
+            var documento = preInstruccionTipoDocumentoRepository.GetById(tipoDocumentoId);
+            string txtBitacora = $"Se agrega el documento {documento.GlosaTipoDocumento}, por el usuario {SmaSeguridad.UserName}";
+
+            return  _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, txtBitacora, SmaSeguridad.UserId);
         }
 
         /// <summary>
@@ -2282,6 +2323,9 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
         {
+            var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
+            var flujoRuido = resumen.PreInstruccion.FlujoRuido;
+
             var listadoDocumento = new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.Otro,
@@ -2294,6 +2338,9 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
                     (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
                 });
+
+            if (flujoRuido)
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
@@ -2370,7 +2417,8 @@ namespace Sipros.Controllers
                     proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
                     return proceso;
                 }
-                if (formCollection["ddlTipoDocumento"] == EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp.ToString() && string.IsNullOrEmpty(formCollection["txtNumero"])) // Se valida el numero de resolucion cuando es CPP
+
+                if (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp && string.IsNullOrEmpty(formCollection["txtNumero"])) // Se valida el numero de resolucion cuando es CPP
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "Se debe seleccionar obligatoriamente el número de la resolución.";
