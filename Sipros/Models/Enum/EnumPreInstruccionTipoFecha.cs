@@ -10,6 +10,7 @@ namespace Sipros.Models.Enum
         AgrupacionPreInstruccion = 5,
         DevoluciónDefinitivaInforme = 6,
         PublicaciónEnSnifa = 7,
+        InicioCorreccionPreprocedimental = 8,
         CertificadoCausalidadAfectacion = 10
     }
 }

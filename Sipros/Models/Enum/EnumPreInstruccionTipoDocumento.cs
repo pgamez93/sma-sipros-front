@@ -33,6 +33,7 @@ namespace Sipros.Models.Enum
         FormularioSolicitudAsistencia = 28,
         PresentaRespuestaRequerimiento = 29,
         DeclaraConformidad = 30,
+        ResolucionIniciaCpp = 31,
         CertificadoCausalidadAfectacion = 32
     }
 }
