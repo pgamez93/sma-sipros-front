@@ -32,6 +32,7 @@ namespace Sipros.Models.Enum
         MemorandumDerivacion = 27,
         FormularioSolicitudAsistencia = 28,
         PresentaRespuestaRequerimiento = 29,
-        DeclaraConformidad = 30
+        DeclaraConformidad = 30,
+        ResolucionIniciaCpp = 31
     }
 }

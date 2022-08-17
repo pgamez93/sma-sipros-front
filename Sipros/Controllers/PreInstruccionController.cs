@@ -442,6 +442,12 @@ namespace Sipros.Controllers
                 }
                 else // Caso contrario.
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
+
+                if (Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()) == (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp) 
+                {
+                    _preInstruccionService.RegistrarPreInstruccionBitacora(preInstruccionId, "Se sube documento que inicia corrección pre-procedimental", SmaSeguridad.UserId);                    
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.InicioCorreccionPreprocedimental, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);                   
+                }
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
             catch (Exception ex)
@@ -2310,7 +2316,8 @@ namespace Sipros.Controllers
                     {
                             (byte) EnumPreInstruccionTipoDocumento.DeclaraConformidad,
                             (byte) EnumPreInstruccionTipoDocumento.FormularioSolicitudAsistencia,
-                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento
+                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
+                            (byte) EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp
                     }));
             }
             return listadoDocumento;
@@ -2361,6 +2368,12 @@ namespace Sipros.Controllers
                 {
                     proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
                     proceso.Mensaje = "El usuario no está asignado como encargado de la Pre-Instrucción, por lo que no es posible visualizar la página.";
+                    return proceso;
+                }
+                if (formCollection["ddlTipoDocumento"] == EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp.ToString() && string.IsNullOrEmpty(formCollection["txtNumero"])) // Se valida el numero de resolucion cuando es CPP
+                {
+                    proceso.Respuesta = false; // Se cambia el flag al encontrar un error que imposibilita continuar.
+                    proceso.Mensaje = "Se debe seleccionar obligatoriamente el número de la resolución.";
                     return proceso;
                 }
                 if (string.IsNullOrEmpty(formCollection["ddlTipoDocumento"])) // Se valida el tipo de documento.
