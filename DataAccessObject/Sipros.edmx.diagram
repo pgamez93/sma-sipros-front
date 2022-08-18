@@ -209,6 +209,11 @@
         <AssociationConnector Association="SiprosModel.FK_RELPREIN_REFERENCE_PREINSTR_51" />
         <AssociationConnector Association="SiprosModel.FK_RELPROCE_REFERENCE_PREINSTR" />
         <AssociationConnector Association="SiprosModel.FK_RELPROPU_REFERENCE_PREINSTR_44" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionNotificacion" Width="1.5" PointX="59.625" PointY="61.5" />
+        <EntityTypeShape EntityType="SiprosModel.PreInstruccionNotificacionTipo" Width="1.5" PointX="57.375" PointY="62" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" />
+        <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

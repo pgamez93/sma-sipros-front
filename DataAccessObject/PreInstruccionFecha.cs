@@ -14,6 +14,12 @@ namespace DataAccessObject
     
     public partial class PreInstruccionFecha
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public PreInstruccionFecha()
+        {
+            this.PreInstruccionNotificacion = new HashSet<PreInstruccionNotificacion>();
+        }
+    
         public int PreInstruccionFechaId { get; set; }
         public byte PreInstruccionTipoFechaId { get; set; }
         public int PreInstruccionId { get; set; }
@@ -24,5 +30,7 @@ namespace DataAccessObject
     
         public virtual PreInstruccionTipoFecha PreInstruccionTipoFecha { get; set; }
         public virtual PreInstruccion PreInstruccion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PreInstruccionNotificacion> PreInstruccionNotificacion { get; set; }
     }
 }
