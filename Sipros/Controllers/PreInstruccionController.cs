@@ -2375,10 +2375,6 @@ namespace Sipros.Controllers
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
 
-            if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP))
-                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
-
-
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
 
@@ -2401,6 +2397,9 @@ namespace Sipros.Controllers
                             (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
                             (byte) EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp
                     }));
+
+                if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP))
+                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
             }
             return listadoDocumento;
         }
