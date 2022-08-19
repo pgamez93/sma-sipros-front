@@ -34,6 +34,7 @@ namespace Sipros.Models.Enum
         PresentaRespuestaRequerimiento = 29,
         DeclaraConformidad = 30,
         ResolucionIniciaCpp = 31,
-        CertificadoCausalidadAfectacion = 32
+        CertificadoCausalidadAfectacion = 32,
+        NotificacionCPP = 33
     }
 }

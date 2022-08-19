@@ -55,16 +55,17 @@ namespace Sipros.Controllers
         private IPreInstruccionAgrupacion preInstruccionAgrupacionRepository = new RPreInstruccionAgrupacion();
         private IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion();
         private IRelPropuestaPreInstruccion relPropuestaPreInstruccionRepository = new RRelPropuestaPreInstruccion();
+        private IPreInstruccionNotificacion preInstruccionNotificacionRepository = new RPreInstruccionNotificacion();
         private IPreInstruccionTipoDocumento preInstruccionTipoDocumentoRepository = new RPreInstruccionTipoDocumento();
         private IPreInstruccionTipoPropuesta preInstruccionTipoPropuestaRepository = new RPreInstruccionTipoPropuesta();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
+        private IPreInstruccionNotificacionTipo preInstruccionNotificacionTipoRepository = new RPreInstruccionNotificacionTipo();
         private IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo();
         private IPreInstruccionSubTipoPropuesta preInstruccionSubtipoPropuestaRepository = new RPreInstruccionSubTipoPropuesta();
         private IPreInstruccionReservaExpediente preInstruccionReservaExpedienteRepository = new RPreInstruccionReservaExpediente();
         private IRequerimientoInformacionDestinatario requerimientoInformacionDestinatario = new RRequerimientoInformacionDestinatario();
         private IRelPreInstruccionUnidadFiscalizable relPreInstruccionUnidadFiscalizableRepository = new RRelPreInstruccionUnidadFiscalizable();
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
-
         #endregion
         private readonly IPreInstruccionService _preInstruccionService;
         private readonly IProcesoSancionService _procesoSancionService;
@@ -404,6 +405,7 @@ namespace Sipros.Controllers
                 }
                 var preInstruccion = preInstruccionRepository.Resumen(id); // Se obtiene un resumen de la pre-instrucción.
                 ViewBag.ddlTipoDocumento = new SelectList(preInstruccionTipoDocumentoRepository.FetchAll(ObtenerListadoDocumentoPreInstruccion(preInstruccion.Estado.EstadoId, id)), "PreInstruccionTipoDocumentoId", "GlosaTipoDocumento"); // Se genera un dropdownlist de los tipos de documento.
+                ViewBag.PreInstruccionNotificacionTipo = new SelectList(preInstruccionNotificacionTipoRepository.GetAll(), "PreInstruccionNotificacionTipoId", "GlosaPreInstruccionNotificacionTipo"); // Se cargan los tipos de notificacion.
                 ViewBag.OrdenDocumento = preInstruccionDocumentoRepository.ObtenerProximoOrden(id); // Se obtiene el orden del nuevo documento.
                 return View(preInstruccion); // Se énvía la información de la pre-instrucción al formulario.
             }
@@ -427,6 +429,8 @@ namespace Sipros.Controllers
             try
             {
                 var preInstruccionId = Convert.ToInt32(formCollection["hdnPreInstruccion"].Trim()); // Se obtiene el identificador de la pre-instrucción.
+                var notificacionTipoId = !string.IsNullOrEmpty(formCollection["PreInstruccionNotificacionTipo"])? Convert.ToByte(formCollection["PreInstruccionNotificacionTipo"].Trim()) : (byte)0;
+                var preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                 var proceso = ValidarFormularioAgregarDocumento(preInstruccionId, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
                 {
@@ -443,7 +447,7 @@ namespace Sipros.Controllers
                 else
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
 
-                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()));
+                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), notificacionTipoId, preInstruccion.PreInstruccionEstadoId);
 
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }
@@ -454,6 +458,7 @@ namespace Sipros.Controllers
             }
         }
 
+
         /// <summary>
         /// Función que registra los hitos de la preinstruccion como la fechaTipo y la bitácora
         /// </summary>
@@ -461,7 +466,7 @@ namespace Sipros.Controllers
         /// <param name="tipoDocumentoId">Identificador del tipo de documento</param>
         /// <param name="fechaDocumento">Fecha del documento</param>
         /// <returns></returns>
-        public bool RegistrarHitosPreInstruccion(int preInstruccionId, int tipoDocumentoId, DateTime fechaDocumento)
+        public bool RegistrarHitosPreInstruccion(int preInstruccionId, int tipoDocumentoId, DateTime fechaDocumento, byte notificacionTipoId, byte preInstruccionEstadoId)
         {
             var resp = false;
             switch (tipoDocumentoId)
@@ -471,17 +476,42 @@ namespace Sipros.Controllers
                     RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
                     resp = true;
                     break;
-
                 case (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
                     _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.CertificadoCausalidadAfectacion, fechaDocumento, SmaSeguridad.UserId);
                     RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
                     resp = true;
                     break;
-
+                case (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP:
+                    var fechaNotificacion = SmaHelper.CalcularFechaLimiteNotificacion(notificacionTipoId, fechaDocumento);
+                    var preInstruccionFecha = _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.NotificacionCPP, fechaNotificacion, SmaSeguridad.UserId);
+                    RegistrarPreInstruccionNotificacion(notificacionTipoId, preInstruccionFecha.PreInstruccionFechaId, preInstruccionEstadoId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
                 default:
                     break;
             }
             return resp;
+        }
+
+        /// <summary>
+        /// Función que registra en la tabla PreInstruccionNotificacion
+        /// </summary>
+        /// <param name="notificacionTipoId">Tipo de notificacion</param>
+        /// <param name="preInstruccionFechaId">Identificador de la tabla PreInstruccionFecha </param>
+        /// <param name="preInstruccionEstadoId">Identificador del estado de la PreInstruccion</param>
+        /// <returns></returns>
+        public PreInstruccionNotificacionDto RegistrarPreInstruccionNotificacion(byte notificacionTipoId, int preInstruccionFechaId, byte preInstruccionEstadoId)
+        {
+            var notificacionDto = new PreInstruccionNotificacionDto() {
+                PreInstruccionNotificacionTipoId = notificacionTipoId,
+                PreInstruccionFechaId = preInstruccionFechaId,
+                PreInstruccionEstadoId = preInstruccionEstadoId,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistro = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+            return preInstruccionNotificacionRepository.Add(notificacionDto);
         }
 
         /// <summary>
@@ -2336,17 +2366,18 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDsc,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDfz,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
-                    (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
+                    (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia
+
                 });
 
             if (flujoRuido)
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
-            {
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
-            }
+
             if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.RequerimientoInformación)
             {
                 listadoDocumento.AddRange(
@@ -2366,6 +2397,9 @@ namespace Sipros.Controllers
                             (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
                             (byte) EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp
                     }));
+
+                if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP))
+                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
             }
             return listadoDocumento;
         }

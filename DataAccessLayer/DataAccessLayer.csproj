@@ -136,12 +136,14 @@
     <Compile Include="ProcesoSancionInstructorDal.cs" />
     <Compile Include="ProcesoSancionInstructorFiscaliaDal.cs" />
     <Compile Include="ProcesoSancionInstrumentoDal.cs" />
+    <Compile Include="PreInstruccionNotificacionDal.cs" />
     <Compile Include="ProcesoSancionNotificacionDal.cs" />
     <Compile Include="ProcesoSancionPersonaActividadEconomicaDal.cs" />
     <Compile Include="ProcesoSancionPersonaDal.cs" />
     <Compile Include="ProcesoSancionProgramaCumplimientoDal.cs" />
     <Compile Include="ProcesoSancionTipoDal.cs" />
     <Compile Include="ProcesoSancionTipoDocumentoDal.cs" />
+    <Compile Include="PreInstruccionNotificacionTipoDal.cs" />
     <Compile Include="ProcesoSancionTipoNotificacionDal.cs" />
     <Compile Include="ProcesoSancionUnidadFiscalizableDal.cs" />
     <Compile Include="ProcesoSancionVersionDal.cs" />

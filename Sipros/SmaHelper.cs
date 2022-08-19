@@ -1100,6 +1100,35 @@ namespace Sipros
         {
             return Regex.IsMatch(checkString, "<(.|\n)*?>");
         }
+
+        /// <summary>
+        /// Función que se encarga de calcular las fechas límites dependiendo del tipo de notificacion .
+        /// </summary>
+        /// <param name="notificacionTipoId">Identificador del tipo de notificacion.</param>
+        /// <param name="fechaNotificacion">Fecha de notificación.</param>
+        /// <returns></returns>
+        public static DateTime CalcularFechaLimiteNotificacion(byte notificacionTipoId, DateTime fechaNotificacion)
+        {
+            try
+            {
+                DateTime resultado;
+                switch (notificacionTipoId)
+                {
+                    case (byte)EnumTipoNotificacion.CartaCertificada:
+                        resultado = Diccionario.SumarDiaHabil(fechaNotificacion, 3);
+                        break;
+                    default:
+                        resultado = fechaNotificacion;
+                        break;
+                }
+                return resultado;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
         #endregion
     }
 }

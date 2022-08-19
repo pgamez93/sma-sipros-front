@@ -11,6 +11,7 @@ namespace Sipros.Models.Enum
         DevoluciónDefinitivaInforme = 6,
         PublicaciónEnSnifa = 7,
         InicioCorreccionPreprocedimental = 9,
-        CertificadoCausalidadAfectacion = 10
+        CertificadoCausalidadAfectacion = 10,
+        NotificacionCPP = 11
     }
 }

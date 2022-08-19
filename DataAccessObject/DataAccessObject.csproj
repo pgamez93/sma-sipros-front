@@ -191,6 +191,12 @@
     <Compile Include="PreInstruccionInstructor.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="PreInstruccionNotificacion.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PreInstruccionNotificacionTipo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PreInstruccionPropuesta.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
