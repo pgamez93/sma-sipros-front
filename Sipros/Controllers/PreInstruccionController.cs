@@ -2551,9 +2551,9 @@ namespace Sipros.Controllers
             }
         }
 
-        public Int16 ObtenerAnioDocumento(int tipoDocumentoId, DateTime fechaDocumento)
+        public Int16? ObtenerAnioDocumento(int tipoDocumentoId, DateTime fechaDocumento)
         {
-            var anio = (Int16)0;
+            var anio = (Int16?)null;
             switch (tipoDocumentoId)
             {
                 case (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp:
