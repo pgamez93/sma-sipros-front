@@ -429,6 +429,7 @@ namespace Sipros.Controllers
             try
             {
                 var preInstruccionId = Convert.ToInt32(formCollection["hdnPreInstruccion"].Trim()); // Se obtiene el identificador de la pre-instrucción.
+                var notificacionTipoId = !string.IsNullOrEmpty(formCollection["PreInstruccionNotificacionTipo"])? Convert.ToByte(formCollection["PreInstruccionNotificacionTipo"].Trim()) : (byte)0;
                 var preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
                 var proceso = ValidarFormularioAgregarDocumento(preInstruccionId, formCollection, flDocumento); // Se validan las condiciones mínimas para realizar la acción.
                 if (!proceso.Respuesta) // Existe algún error de validación.
@@ -446,7 +447,7 @@ namespace Sipros.Controllers
                 else
                     IngresarPreInstruccionDocumento(preInstruccionId, formCollection, flDocumento); // Se ingresa un nuevo registro en la tabla PreInstruccionDocumento.
 
-                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), Convert.ToByte(formCollection["PreInstruccionNotificacionTipo"].Trim()), preInstruccion.PreInstruccionEstadoId);
+                RegistrarHitosPreInstruccion(preInstruccionId, Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), notificacionTipoId, preInstruccion.PreInstruccionEstadoId);
 
                 return RedirectToAction("Ficha", new { id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
             }

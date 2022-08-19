@@ -207,16 +207,20 @@
         }
 
         $('#ddlTipoDocumento').change(function () {
-            debugger;
             switch (parseInt($(this).val())) {
                 case  @((int)EnumPreInstruccionTipoDocumento.NotificacionCPP):
-                    $('#divCpp').show();
+                    $('#divCpp').hide();
                     $('#infoNotificacion').removeClass('hidden');
                     $('#divTipoNotificacion').show('slow');
                     break;
-                default:
+                 case  @((int)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp):
+                    $('#divCpp').show('slow');
                     $('#infoNotificacion').addClass('hidden');
-
+                    break;
+                default:
+                    $('#divCpp').hide();
+                    $('#divTipoNotificacion').hide();
+                    $('#infoNotificacion').addClass('hidden');
                     break;
             }
         });
