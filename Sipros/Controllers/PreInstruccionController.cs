@@ -167,6 +167,9 @@ namespace Sipros.Controllers
                 ViewBag.PublicacionSnifa = preInstruccionDevolucionRepository.FetchAll(id, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa); // Se obtiene un listado de las publicaciones en snifa de proceso de fiscalización de la pre-instrucción.
                 ViewBag.ReservaRol = (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) ? preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(id).Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
+                
+                var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
+                ViewBag.ddlInstructorResolucion = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
