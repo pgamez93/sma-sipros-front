@@ -2366,18 +2366,22 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDsc,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDfz,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
-                    (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia,
-                    (byte) EnumPreInstruccionTipoDocumento.NotificacionCPP
+                    (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia
+
                 });
 
             if (flujoRuido)
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
 
             var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+
+            if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP))
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
+
+
             if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
-            {
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
-            }
+
             if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.RequerimientoInformación)
             {
                 listadoDocumento.AddRange(
