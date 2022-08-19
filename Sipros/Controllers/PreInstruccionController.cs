@@ -2521,7 +2521,7 @@ namespace Sipros.Controllers
                     FechaDocumento = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), // Se asocia la fecha del documento.
                     Nombre = formCollection["txtNombre"].Trim(), // Se asocia el nombre del documento.
                     Numero = !string.IsNullOrEmpty(formCollection["txtNumero"]) ? Convert.ToInt32(formCollection["txtNumero"].Trim()) : (int?)null, // Se asocia el número del documento.
-                    Año = !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : (Int16?)null, // Se asocia el año del documento.
+                    Año = !string.IsNullOrEmpty(formCollection["txtAño"]) ? Convert.ToInt16(formCollection["txtAño"].Trim()) : ObtenerAnioDocumento(Convert.ToByte(formCollection["ddlTipoDocumento"].Trim()), Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim())), // Se asocia el año del documento.
                     InternalFileName = Guid.NewGuid().ToString(), // Se asocia el nombre interno que tendrá el archivo.
                     ContentType = flDocumento.ContentType, // Se asocia el tipo de archivo del documento.
                     ContentLength = flDocumento.ContentLength, // Se asocia el tamaño del documento.
@@ -2549,6 +2549,20 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        public Int16 ObtenerAnioDocumento(int tipoDocumentoId, DateTime fechaDocumento)
+        {
+            var anio = (Int16)0;
+            switch (tipoDocumentoId)
+            {
+                case (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp:
+                    anio = (Int16)fechaDocumento.Year;
+                    break;
+                default:
+                    break;
+            }
+            return anio;
         }
 
         /// <summary>
