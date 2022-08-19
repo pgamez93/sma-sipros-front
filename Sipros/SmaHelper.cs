@@ -1114,7 +1114,7 @@ namespace Sipros
                 DateTime resultado;
                 switch (notificacionTipoId)
                 {
-                    case (byte)EnumProcesoSancionTipoNotificacion.CartaCertificada:
+                    case (byte)EnumTipoNotificacion.CartaCertificada:
                         resultado = Diccionario.SumarDiaHabil(fechaNotificacion, 3);
                         break;
                     default:

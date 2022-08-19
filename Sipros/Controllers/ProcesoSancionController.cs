@@ -5350,10 +5350,10 @@ namespace Sipros.Controllers
         {
             switch (procesoSancionTipoNotificacionId)
             {
-                case (byte)EnumProcesoSancionTipoNotificacion.CartaCertificada:
+                case (byte)EnumTipoNotificacion.CartaCertificada:
                     fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 3);
                     break;
-                case (byte)EnumProcesoSancionTipoNotificacion.DiarioOficial:
+                case (byte)EnumTipoNotificacion.DiarioOficial:
                     fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 1);
                     break;
             }
