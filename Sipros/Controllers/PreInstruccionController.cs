@@ -169,15 +169,8 @@ namespace Sipros.Controllers
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
                 
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
-                var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
-                var subrogante = new SelectListItem() { Value = "13823", Text = "OSVALDO FRANCISCO DE LA FUENTE CASTRO (S)" };
-                var listFiscales = new List<SelectListItem>
-                {
-                    fiscal,
-                    subrogante
-                };
-                ViewBag.ddlFiscal = new SelectList(listFiscales, "Value", "Text", fiscal);
-                var listFiscal = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
+                var lstFiscalSubrogante = ObtenerFiscalYSubrogante();
+                ViewBag.ddlFiscal = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
                 ViewBag.ddlInstructorResolucion = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
@@ -6584,6 +6577,18 @@ namespace Sipros.Controllers
             }
 
             return null;
+        }
+
+        public List<SelectListItem> ObtenerFiscalYSubrogante()
+        {
+            var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
+            var subrogante = new SelectListItem() { Value = "13823", Text = "OSVALDO FRANCISCO DE LA FUENTE CASTRO (S)" };
+            var lstFiscalSubrogante = new List<SelectListItem>
+            {
+                fiscal,
+                subrogante
+            };
+            return lstFiscalSubrogante;
         }
         #endregion
     }
