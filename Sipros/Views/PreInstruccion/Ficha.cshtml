@@ -1445,45 +1445,29 @@
         });
     }
 
-    $('#btnGenerarResolucionCpp').click(function (e) {
+    $('#btnGenerarResolucionCpp').click(async function (e) {
+        $('.js-loading-bar').modal('show');
         if (!validarResolucionCpp())
             e.preventDefault();
         else {
-            $('.js-loading-bar').modal('show');
+            let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
             var fiscalPersonaId = parseInt($('#ddlFiscal').val());
             var fechaCpp = $("#txtFechaResolucion").val();
-            var inicialesRevisor = "ncc"; ////TODO: inciales cambiar por Id instructor
+            var revisorUsuarioId = parseInt($('#ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
-            let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&inicialesRevisor=${inicialesRevisor}&plazo=${plazoEntrega}`;
 
-            let anchor = document.createElement("a");
-            document.body.appendChild(anchor);
-            let headers = new Headers();
-            //headers.append('Authorization', `Bearer ${getAccessToken()}`);
-            fetch(strUrl, headers)
-                .then(response => response.blob())
-                .then(blobby => {
-                    if (blobby != undefined) {
-                        let objectUrl = window.URL.createObjectURL(blobby)
-                        anchor.href = objectUrl
-                        anchor.download = `propuesta_cpp_${preInstruccionId}.docx`
-                        anchor.click()
-                        window.URL.revokeObjectURL(objectUrl);
-                        document.body.removeChild(anchor);
-                        limpiarModalResolucionCpp();
-                        $("#modalResolucionCpp").modal('hide');
-                    } else {
-                        mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
-                        $('.js-loading-bar').modal('hide');
-                    }
-                })
-                .catch(function () {
-                    mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
-                    $('.js-loading-bar').modal('hide');
-                });
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
+            //let backendSiprosApikey = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("BackendSiprosApikey")';
+            
+            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}.docx`))
+                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
+            else {
+                $("#modalResolucionCpp").modal('hide');
+                limpiarModalResolucionCpp();
+            }
         }
+        $('.js-loading-bar').modal('hide');
     });
 
     function validarResolucionCpp() {
