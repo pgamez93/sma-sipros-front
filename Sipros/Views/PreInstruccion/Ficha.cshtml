@@ -1457,9 +1457,7 @@
             var revisorUsuarioId = parseInt($('#ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
 
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
-            //let backendSiprosApikey = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("BackendSiprosApikey")';
-            
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;            
             if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {

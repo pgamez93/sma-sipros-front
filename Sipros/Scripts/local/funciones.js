@@ -917,11 +917,9 @@ function eliminarFormatoListado(texto) {
 }
 
 async function downloadDocumentByUrl(url, nombreArchivo) {
-    //let backendSiprosApikey = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("BackendCufApikey")';
     let resp = true;
-    
     let headers = new Headers();
-    //headers.append('X-API-Key', '04E01735D88BD234A3C14702E42C30F0');
+    headers.append('X-API-Key', '04E01735D88BD234A3C14702E42C30F0');
     let response = await fetch(url, headers);
     if (response.status == 200) {
         const data = await response.blob();
