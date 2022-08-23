@@ -915,3 +915,26 @@ function eliminarFormatoListado(texto) {
 
     return texto;
 }
+
+async function downloadDocumentByUrl(url, nombreArchivo) {
+    let resp = true;
+    let headers = new Headers();
+    headers.append('X-API-Key', '04E01735D88BD234A3C14702E42C30F0');
+    let response = await fetch(url, headers);
+    if (response.status == 200) {
+        const data = await response.blob();
+        if (data != null) {
+            let anchor = document.createElement("a");
+            document.body.appendChild(anchor);
+            let objectUrl = window.URL.createObjectURL(data)
+            anchor.href = objectUrl
+            anchor.download = nombreArchivo
+            anchor.click()
+            window.URL.revokeObjectURL(objectUrl);
+            document.body.removeChild(anchor);
+        }
+    } else {
+        resp = false;
+    }
+    return resp;
+}
