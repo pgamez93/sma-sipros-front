@@ -6,6 +6,7 @@ using AutenticacionSma;
 using System.Diagnostics;
 using Sipros.Models.Enum;
 using LibreriaBaseSma.Base;
+using System.Globalization;
 using System.Threading.Tasks;
 using DataTransferObject.Dto;
 using Sipros.Models.Repository;
@@ -318,6 +319,30 @@ namespace Sipros.Controllers.General
                 return View("Error");
             }
         }
+
+        public ActionResult DescargarPlantilla(string t = "ruido")
+        {
+            string filePath = string.Empty;
+            switch(t)
+            {
+                default:
+                    filePath = Functions.ObtenerValorAppSettings("RutaPlantillaDocumentoRuido");
+                    break;
+            }
+
+            if (string.IsNullOrEmpty(filePath))
+                return new HttpStatusCodeResult(404);
+
+            Response.Clear();
+            Response.ClearContent();
+            Response.ClearHeaders();
+            Response.AddHeader("Content-Disposition", $"attachment; filename= {filePath.Substring(filePath.LastIndexOf("\\", StringComparison.Ordinal) + 1).ToString(CultureInfo.InvariantCulture)}");
+            Response.ContentType = "application/zip";
+            Response.TransmitFile(filePath);
+            Response.End();
+
+            return new HttpStatusCodeResult(200);
+        }
         #endregion
 
         #region JsonResult
@@ -486,27 +511,20 @@ namespace Sipros.Controllers.General
         /// <param name="destinoId">Identificador de la tabla de destino.</param>
         private void RegistrarDescargaDocumento(int id, byte moduloTipoDocumentoId, byte destinoId)
         {
-            try
+            IHistorialDescargaDocumento historialDescargaDocumentoRepository = new RHistorialDescargaDocumento(); // Se crea una instancia al repositorio de la tabla HistorialDescargaDocumento.
+            var userAgent = Functions.ObtenerCapacidadesNavegador(); // Se obtiene información de las capacidades del navegador.
+            historialDescargaDocumentoRepository.Add(new HistorialDescargaDocumentoDto
             {
-                IHistorialDescargaDocumento historialDescargaDocumentoRepository = new RHistorialDescargaDocumento(); // Se crea una instancia al repositorio de la tabla HistorialDescargaDocumento.
-                var userAgent = Functions.ObtenerCapacidadesNavegador(); // Se obtiene información de las capacidades del navegador.
-                historialDescargaDocumentoRepository.Add(new HistorialDescargaDocumentoDto
-                {
-                    ModuloTipoDocumentoId = moduloTipoDocumentoId, // Se asocia el tipo de documento.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    DocumentoId = id, // Se asocia el identificador del documento.
-                    UsuarioId = SmaSeguridad.IsAuthenticated ? SmaSeguridad.UserId : 0, // Se asocia el identificador del usuario.
-                    DireccionIp = Functions.ObtenerIpLocal(), // Se asocia la ip del usuario.
-                    Url = HttpContext.Request.Url.AbsoluteUri, // Se asocia la url del navegador.
-                    Navegador = userAgent.Browser, // Se asocia el nombre del navegador.
-                    NavegadorVersion = userAgent.Version, // Se asocia la versión del navegador.
-                    SistemaOperativo = userAgent.Platform // Se asocia el sistema operativo utilizado por el cliente
-                }, destinoId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                ModuloTipoDocumentoId = moduloTipoDocumentoId, // Se asocia el tipo de documento.
+                FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
+                DocumentoId = id, // Se asocia el identificador del documento.
+                UsuarioId = SmaSeguridad.IsAuthenticated ? SmaSeguridad.UserId : 0, // Se asocia el identificador del usuario.
+                DireccionIp = Functions.ObtenerIpLocal(), // Se asocia la ip del usuario.
+                Url = HttpContext.Request.Url.AbsoluteUri, // Se asocia la url del navegador.
+                Navegador = userAgent.Browser, // Se asocia el nombre del navegador.
+                NavegadorVersion = userAgent.Version, // Se asocia la versión del navegador.
+                SistemaOperativo = userAgent.Platform // Se asocia el sistema operativo utilizado por el cliente
+            }, destinoId);
         }
 
         /// <summary>
