@@ -748,6 +748,7 @@
     <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.uk.js" />
     <Content Include="Scripts\bootstrap\css\bootstrap-datetimepicker-build.less" />
     <Content Include="Scripts\bootstrap\css\bootstrap-theme.css.map" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-toggle.min.css" />
     <Content Include="Scripts\bootstrap\css\bootstrap.css.map" />
     <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.eot" />
     <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.ttf" />
@@ -762,6 +763,7 @@
     <Content Include="Scripts\bootstrap-select-1.12.2\css\bootstrap-select.css.map" />
     <Content Include="Scripts\bootstrap-select-1.12.2\js\bootstrap-select.js.map" />
     <Content Include="Scripts\bootstrap-timepicker\timepicker.less" />
+    <Content Include="Scripts\bootstrap\js\bootstrap-toggle.min.js" />
     <Content Include="Scripts\Chart\Chart.js" />
     <Content Include="Scripts\Chart\Chart.min.js" />
     <Content Include="Scripts\Chart\ChartColor.js" />
