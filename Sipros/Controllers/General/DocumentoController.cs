@@ -415,7 +415,6 @@ namespace Sipros.Controllers.General
                 if (procesoSancionDocumento == null)
                     return Json(new { Success = "False", Mensaje = "El documento no existe en el sistema." }, JsonRequestBehavior.AllowGet);
                 procesoSancionDocumento.ProcesoPublico = false;
-                procesoSancionDocumento.Reservado = true;
                 procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId;
                 procesoSancionDocumentoRepository.Update(procesoSancionDocumento);
                 if (procesoSancionDocumentoRepository.FetchAll(procesoSancionDocumento.ProcesoSancionId).Any(d => d.ProcesoPublico) == false)
