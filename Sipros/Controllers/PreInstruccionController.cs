@@ -171,7 +171,9 @@ namespace Sipros.Controllers
                 
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
                 var lstFiscalSubrogante = ObtenerFiscalYSubrogante();
-                ViewBag.ddlFiscal = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
+                var lstJefaturaYSubrogante = ObtenerJefacturaYSubrogante();
+                ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
+                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text", lstJefaturaYSubrogante[0]);
                 ViewBag.ddlInstructorResolucion = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
@@ -6545,6 +6547,18 @@ namespace Sipros.Controllers
                 subrogante
             };
             return lstFiscalSubrogante;
+        }
+
+        public List<SelectListItem> ObtenerJefacturaYSubrogante()
+        {
+            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA" };
+            var subrogante = new SelectListItem() { Value = "13843", Text = "DANIEL ISAAC GARCES PAREDES (S)" };
+            var lstJefaturaSubrogante = new List<SelectListItem>
+            {
+                jefatura,
+                subrogante
+            };
+            return lstJefaturaSubrogante;
         }
         #endregion
     }
