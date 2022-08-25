@@ -1489,7 +1489,7 @@
             var plazoEntrega = $("#txtPlazoEntrega").val();
 
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
-            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}.docx`))
+            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
                 $("#modalResolucionCpp").modal('hide');
@@ -1512,7 +1512,7 @@
             var altaFrecuencia = $("#chkAltaFrecuencia").is(':checked') ? true : false;
             var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaFdc=${fechaFdc}&revisorUsuarioId=${revisorUsuarioId}&altaFrecuenciaFuncionamiento=${altaFrecuencia}&correccionOficio=${correccionOficio}`;
-            if (!await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}.docx`))
+            if (!await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
                 $("#modalResolucionFdc").modal('hide');
