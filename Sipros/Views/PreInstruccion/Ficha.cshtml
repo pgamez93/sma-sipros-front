@@ -1484,11 +1484,12 @@
             let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
             var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
-            var fechaCpp = $("#txtFechaResolucionCpp").val();
+            var fechaCpp = $("#txtFechaResolucionCpp").val().split('-');
+            var finalDateCpp = `${fechaCpp[2]}-${fechaCpp[1]}-${fechaCpp[0]}`;
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
 
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
             if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
@@ -1507,11 +1508,12 @@
             let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionFDC")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
             var jefaturaPersonaId = parseInt($('#ddlJefaturaYSubrogante').val());
-            var fechaFdc = $("#txtFechaResolucionFdc").val();
+            var fechaFdc = $("#txtFechaResolucionFdc").val().split('-');
+            var finalDateFdc = `${fechaFdc[2]}-${fechaFdc[1]}-${fechaFdc[0]}`;
             var revisorUsuarioId = parseInt($('#modalResolucionFdc #ddlInstructorResolucion').val());
             var altaFrecuencia = $("#chkAltaFrecuencia").is(':checked') ? true : false;
             var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaFdc=${fechaFdc}&revisorUsuarioId=${revisorUsuarioId}&altaFrecuenciaFuncionamiento=${altaFrecuencia}&correccionOficio=${correccionOficio}`;
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaFdc=${finalDateFdc}&revisorUsuarioId=${revisorUsuarioId}&altaFrecuenciaFuncionamiento=${altaFrecuencia}&correccionOficio=${correccionOficio}`;
             if (!await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
