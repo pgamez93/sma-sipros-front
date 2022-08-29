@@ -1488,7 +1488,6 @@
             var finalDateCpp = `${fechaCpp[2]}-${fechaCpp[1]}-${fechaCpp[0]}`;
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
-
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
             if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
