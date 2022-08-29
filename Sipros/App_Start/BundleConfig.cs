@@ -14,6 +14,7 @@ namespace Sipros
                 "~/Scripts/bootstrap-fileinput/css/fileinput.min.css",
                 "~/Scripts/bootstrap-select-1.12.4/css/bootstrap-select.min.css",
                 "~/Scripts/bootstrap/css/bootstrap-datetimepicker.min.css",
+                "~/Scripts/bootstrap/css/bootstrap-toggle.min.css",
                 //"~/Scripts/bootstrap-timepicker/bootstrap-timepicker.min.css",
                 "~/Scripts/bootstrap-year-calendar-master/css/bootstrap-year-calendar.min.css",
                 "~/Scripts/bootstrap-wysihtml5/bootstrap-wysihtml5.css",
@@ -66,6 +67,7 @@ namespace Sipros
                 //"~/Scripts/jquery-sortable/jquery-sortable-min.js", -> Deja de funcionar el sortable por defecto implementado.
                 "~/Scripts/bootstrap/js/bootstrap.min.js",
                 "~/Scripts/bootstrap/js/bootstrap-datetimepicker.min.js",
+                "~/Scripts/bootstrap/js/bootstrap-toggle.min.js",
                 //"~/Scripts/bootstrap-daterangepicker/daterangepicker.js",
                 "~/Scripts/bootstrap-fileinput/js/fileinput.js",
                 "~/Scripts/bootstrap-fileinput/js/locales/es.js",

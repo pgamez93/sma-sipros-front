@@ -338,7 +338,7 @@
                                         if (ViewBag.FlujoRuido)
                                         {
                                             <div class="col-md-@mdTamaño">
-                                                <i class="fa fa-send-o"></i> <a onclick="mostrarVentanaConfirmacion('¿Está segura(o) de solicitar la creación de la formulación de cargos para esta pre-instrucción?', 'solicitarResolucionFDC();')" title="Solicitar Resolución de Formulación de Cargos">Solicitar Res. FDC</a>
+                                                <i class="fa fa-file-text-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" onclick="javascript:limpiarTooltipResolucionFdc()" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
                                             </div>
                                         }
                                         <div class="col-md-@mdTamaño">
@@ -1318,22 +1318,22 @@
             </div>
             <div class="modal-body padding-25 form-horizontal">
                 <div class="form-group">
-                    @Html.Label("ddlFiscal", "Fiscal", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("", "Fiscal", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
-                        @Html.DropDownList("ddlFiscal", null, "-", new { @class = "form-control" })
+                        @Html.DropDownList("ddlFiscalYSubrogante", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtNumeroResolucion", "N° Resolución", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("", "N° Resolución", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtFechaResolucion", "Fecha Resolución", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("", "Fecha Resolución", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         <div class="input-group date" id="datetimepicker">
-                            @Html.TextBox("txtFechaResolucion", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            @Html.TextBox("txtFechaResolucionCpp", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
                             <span id="spanFechaDocumento" class="input-group-addon">
                                 <span class="glyphicon glyphicon-calendar"></span>
                             </span>
@@ -1341,13 +1341,13 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("ddlInstructorResolucion", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
                         @Html.DropDownList("ddlInstructorResolucion", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtPlazoEntrega", "Plazo de Entrega", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("", "Plazo de Entrega", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         @Html.TextBox("txtPlazoEntrega", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "Días hábiles" })
                     </div>
@@ -1356,6 +1356,57 @@
             <div class="modal-footer">
                 <button type="button" id="btnCancelarResolucionCpp" class="btn btn-primary" data-dismiss="modal" onclick="javascript: limpiarModalResolucionCpp(); limpiarTooltipResolucionCpp();"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" id="btnGenerarResolucionCpp" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalResolucionFdc" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 40%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Resolución de Formulación de Cargos</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                <div class="form-group">
+                    @Html.Label("", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlJefaturaYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Fecha Resolución", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="datetimepicker2">
+                            @Html.TextBox("txtFechaResolucionFdc", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("#modalResolucionFdc #ddlInstructorResolucion", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorResolucion", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Alta Frecuencia de Funcionamiento", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <input id="chkAltaFrecuencia" name="chkAltaFrecuencia" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Correcciones de Oficio", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <input id="chkCorreccionOficio" name="chkCorreccionOficio" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarResolucionFdc" class="btn btn-primary" data-dismiss="modal" onclick="javascript: limpiarModalResolucionFdc(); limpiarTooltipResolucionFdc();"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarResolucionFdc" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
             </div>
         </div>
     </div>
@@ -1425,40 +1476,20 @@
         });
     }
 
-    function solicitarResolucionFDC() {
-        var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("SolicitarResolucionFDC", "PreInstruccion")',
-            data: JSON.stringify({ 'preInstruccionId': preInstruccionId }),
-            contentType: 'application/json',
-            success: function (resp) {
-                if (resp.Success == "True") {
-                    setTimeout(function () { mostrarVentanaInformacion('Se ha enviado un correo electrónico con la información de la pre-instrucción para la creación del documento'); }, 250);
-                } else {
-                    setTimeout(function () { mostrarVentanaError(resp.Mensaje); }, 250);
-                }
-            },
-            error: function (xhr, status, error) {
-                setTimeout(function () { mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name); }, 250);
-            }
-        });
-    }
-
-    $('#btnGenerarResolucionCpp').click(async function (e) {
+    $("#btnGenerarResolucionCpp").click(async function (e) {
         $('.js-loading-bar').modal('show');
         if (!validarResolucionCpp())
             e.preventDefault();
         else {
             let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
-            var fiscalPersonaId = parseInt($('#ddlFiscal').val());
-            var fechaCpp = $("#txtFechaResolucion").val();
-            var revisorUsuarioId = parseInt($('#ddlInstructorResolucion').val());
+            var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
+            var fechaCpp = $("#txtFechaResolucionCpp").val().split('-');
+            var finalDateCpp = `${fechaCpp[2]}-${fechaCpp[1]}-${fechaCpp[0]}`;
+            var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
-
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${fechaCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;            
-            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}.docx`))
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
+            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
                 $("#modalResolucionCpp").modal('hide');
@@ -1468,13 +1499,37 @@
         $('.js-loading-bar').modal('hide');
     });
 
+    $("#btnGenerarResolucionFdc").click(async function (e) {
+        $('.js-loading-bar').modal('show');
+        if (!validarResolucionFdc())
+            e.preventDefault();
+        else {
+            let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionFDC")';
+            var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
+            var jefaturaPersonaId = parseInt($('#ddlJefaturaYSubrogante').val());
+            var fechaFdc = $("#txtFechaResolucionFdc").val().split('-');
+            var finalDateFdc = `${fechaFdc[2]}-${fechaFdc[1]}-${fechaFdc[0]}`;
+            var revisorUsuarioId = parseInt($('#modalResolucionFdc #ddlInstructorResolucion').val());
+            var altaFrecuencia = $("#chkAltaFrecuencia").is(':checked') ? true : false;
+            var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaFdc=${finalDateFdc}&revisorUsuarioId=${revisorUsuarioId}&altaFrecuenciaFuncionamiento=${altaFrecuencia}&correccionOficio=${correccionOficio}`;
+            if (!await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
+                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
+            else {
+                $("#modalResolucionFdc").modal('hide');
+                limpiarModalResolucionFdc();
+            }
+        }
+        $('.js-loading-bar').modal('hide');
+    });
+
     function validarResolucionCpp() {
         var resp = true;
-        if (isNaN(parseInt($('#ddlFiscal').val()))) {
-            mensajeErrorTooltip('ddlFiscal', 'Seleccione fiscal', true);
+        if (isNaN(parseInt($('#ddlFiscalYSubrogante').val()))) {
+            mensajeErrorTooltip('ddlFiscalYSubrogante', 'Seleccione fiscal', true);
             resp = false;
         } else {
-            mensajeErrorTooltip('ddlFiscal', '', false);
+            mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
         }
         if ($("#txtNumeroResolucion").val() == "" || $("#txtNumeroResolucion").val() == null) {
             mensajeErrorTooltip('txtNumeroResolucion', 'Ingrese el número de la resolución', true);
@@ -1482,17 +1537,17 @@
         } else {
             mensajeErrorTooltip('txtNumeroResolucion', '', false);
         }
-        if ($("#txtFechaResolucion").val() == "" || $("#txtFechaResolucion").val() == null) {
-            mensajeErrorTooltip('txtFechaResolucion', 'Ingrese la fecha de la resolución', true);
+        if ($("#txtFechaResolucionCpp").val() == "" || $("#txtFechaResolucionCpp").val() == null) {
+            mensajeErrorTooltip('txtFechaResolucionCpp', 'Ingrese la fecha de la resolución', true);
             resp = false;
         } else {
-            mensajeErrorTooltip('txtFechaResolucion', '', false);
+            mensajeErrorTooltip('txtFechaResolucionCpp', '', false);
         }
-        if (isNaN(parseInt($('#ddlInstructorResolucion').val()))) {
-            mensajeErrorTooltip('ddlInstructorResolucion', 'Seleccione un(a) instructor(a)', true);
+        if (isNaN(parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val()))) {
+            mensajeErrorTooltip('modalResolucionCpp #ddlInstructorResolucion', 'Seleccione un(a) instructor(a)', true);
             resp = false;
         } else {
-            mensajeErrorTooltip('ddlInstructorResolucion', '', false);
+            mensajeErrorTooltip('modalResolucionCpp #ddlInstructorResolucion', '', false);
         }
         if ($("#txtPlazoEntrega").val() == "" || $("#txtPlazoEntrega").val() == null) {
             mensajeErrorTooltip('txtPlazoEntrega', 'Ingrese un plazo de entrega', true);
@@ -1503,19 +1558,55 @@
         return resp;
     }
 
+    function validarResolucionFdc() {
+        var resp = true;
+        if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
+            mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
+            resp = false;
+        } else {
+            mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+        }
+        if ($("#txtFechaResolucionFdc").val() == "" || $("#txtFechaResolucionFdc").val() == null) {
+            mensajeErrorTooltip('txtFechaResolucionFdc', 'Ingrese la fecha de la resolución', true);
+            resp = false;
+        } else {
+            mensajeErrorTooltip('txtFechaResolucionFdc', '', false);
+        }
+        if (isNaN(parseInt($('#modalResolucionFdc #ddlInstructorResolucion').val()))) {
+            mensajeErrorTooltip('modalResolucionFdc  #ddlInstructorResolucion', 'Seleccione un(a) instructor(a)', true);
+            resp = false;
+        } else {
+            mensajeErrorTooltip('modalResolucionFdc #ddlInstructorResolucion', '', false);
+        }
+        return resp;
+    }
+
     function limpiarModalResolucionCpp() {
-        $("#ddlFiscal").val('');
+        $("#ddlFiscalYSubrogante").val('');
         $("#txtNumeroResolucion").val('');
-        $("#ddlInstructorResolucion").val('');
+        $("#modalResolucionCpp #ddlInstructorResolucion").val('');
         $("#txtPlazoEntrega").val('');
     }
 
+    function limpiarModalResolucionFdc() {
+        $("#ddlJefaturaYSubrogante").val('');
+        $("#modalResolucionFdc #ddlInstructorResolucion").val('');
+        $("#chkAltaFrecuencia").prop("checked", false);
+        $("#chkCorreccionOficio").prop("checked", false);
+    }
+
     function limpiarTooltipResolucionCpp() {
-        mensajeErrorTooltip('ddlFiscal', '', false);
+        mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
         mensajeErrorTooltip('txtNumeroResolucion', '', false);
-        mensajeErrorTooltip('txtFechaResolucion', '', false);
-        mensajeErrorTooltip('ddlInstructorResolucion', '', false);
+        mensajeErrorTooltip('txtFechaResolucionCpp', '', false);
+        mensajeErrorTooltip('modalResolucionCpp #ddlInstructorResolucion', '', false);
         mensajeErrorTooltip('txtPlazoEntrega', '', false);
+    }
+
+    function limpiarTooltipResolucionFdc() {
+        mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+        mensajeErrorTooltip('txtFechaResolucionFdc', '', false);
+        mensajeErrorTooltip('modalResolucionFdc #ddlInstructorResolucion', '', false);
     }
 
     $(document).ready(function () {
@@ -1536,6 +1627,15 @@
         limpiarTooltipResolucionCpp();
 
         $('#datetimepicker').datetimepicker({
+            format: 'DD-MM-YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
+        $('#datetimepicker2').datetimepicker({
             format: 'DD-MM-YYYY',
             ignoreReadonly: true,
             daysOfWeekDisabled: [0, 6],

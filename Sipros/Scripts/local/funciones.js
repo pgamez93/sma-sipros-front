@@ -918,10 +918,15 @@ function eliminarFormatoListado(texto) {
 
 async function downloadDocumentByUrl(url, nombreArchivo) {
     let resp = true;
-    let headers = new Headers();
-    headers.append('X-API-Key', '04E01735D88BD234A3C14702E42C30F0');
-    let response = await fetch(url, headers);
-    if (response.status == 200) {
+    let response = await fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-API-Key':'04E01735D88BD234A3C14702E42C30F0'
+        }
+    });
+    if (!response.ok) {
+        return false;
+    } else if (response.status == 200) {
         const data = await response.blob();
         if (data != null) {
             let anchor = document.createElement("a");
