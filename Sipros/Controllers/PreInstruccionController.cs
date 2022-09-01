@@ -168,7 +168,7 @@ namespace Sipros.Controllers
                 ViewBag.PublicacionSnifa = preInstruccionDevolucionRepository.FetchAll(id, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa); // Se obtiene un listado de las publicaciones en snifa de proceso de fiscalización de la pre-instrucción.
                 ViewBag.ReservaRol = (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) ? preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(id).Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
-                
+
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
                 var lstFiscalSubrogante = ObtenerFiscalYSubrogante();
                 var lstJefaturaYSubrogante = ObtenerJefacturaYSubrogante();
@@ -965,7 +965,7 @@ namespace Sipros.Controllers
         /// <param name="hdnDocumento">Objeto que contiene los documentos enviados por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult> FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
+        public ActionResult FormularCargos(FormCollection formCollection, HttpPostedFileBase[] hdnDocumento)
         {
             try
             {
@@ -987,7 +987,6 @@ namespace Sipros.Controllers
                 IngresarHechoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los hechos del sancionatorio.
                 IngresarInstrumentoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresan los instrumentos del sancionatorio.
                 IngresarDocumentoSancionatorio(procesoSancion.ProcesoSancionId, procesoSancion.Expediente, formCollection, hdnDocumento); // Se ingresan los documentos a la base de datos y repositorio de almacenamiento.
-                await GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(procesoSancion.ProcesoSancionId, preInstruccion);
                 IngresarFechaSancionatorio(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim())); // Se ingresan las fechas asociadas a la formulación de cargos.
                 IngresarBitacoraFormulacionCargos(preInstruccionId, procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()), procesoSancion.Expediente); // Se ingresan bitácoras de formulación de cargos en la pre-instrucción y procedimiento sancionatorio generado.
                 GenerarNotificacionFormulacionCargos(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se generan notificaciones a los usuarios con perfil de jefatura.
@@ -4168,19 +4167,6 @@ namespace Sipros.Controllers
             {
                 throw;
             }
-        }
-
-        /// <summary>
-        /// Función que genera y guarda el memorándum asignación fiscal instructor de los casos de ruido
-        /// </summary>
-        /// <param name="procesoSancionId">Identificador del procedimiento sancionatorio</param>
-        /// <param name="preInstruccion">DTO que contiene toda la información de la pre-instrucción</param>
-        /// <returns></returns>
-        private async Task GenerarMemorandumAsignacionFiscalInstructorRuidoAsync(int procesoSancionId, DataTransferObject.Model.DatoPreInstruccion preInstruccion)
-        {
-            var informesRuido = await ObtieneInformesRuido(preInstruccion.Antecedentes);
-            if (preInstruccion.PreInstruccion.FlujoRuido && (informesRuido != null && informesRuido.Any()))
-                await _procesoSancionService.PostDocumentoMemorandumFiscalInstructorAsync(procesoSancionId, SmaSeguridad.UserId);
         }
 
         /// <summary>

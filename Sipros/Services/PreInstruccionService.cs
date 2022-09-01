@@ -298,6 +298,22 @@ namespace Sipros.Services
             var resumen = _preInstruccion.Resumen(preInstruccionId);
             return ((resumen.Antecedentes.Any(p => p.Tipo.Equals("DEN") && p.EstadoId == (int)EnumDenunciaEstado.EnCurso)) || (resumen.Antecedentes.Any(p => p.Tipo.Equals("DFZ") && p.EstadoId == (int)EnumProcesoFiscalizacionEstado.DerivadoSancion)));
         }
+
+        public async Task<Boolean> GuardarMemoDesignaFiscalInstructorAsync(int preInstruccionId, DateTime fechaMemo, int usuarioId)
+        {
+            var url = Functions.ObtenerValorAppSettings("GuardarMemoDesignaFiscalInstructor");
+            url = url.Replace("{id}", preInstruccionId.ToString());
+
+            dynamic memorandum = new
+            {
+                fechaMemo = fechaMemo,
+                usuarioId = usuarioId,
+            };
+
+            var response = await SmaHelper.ConsumePostRestService<dynamic>(url, memorandum);
+
+            return response.status == 200;
+        }
         #endregion
     }
 }
