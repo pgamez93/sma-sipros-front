@@ -217,7 +217,6 @@ namespace Sipros.Controllers
                     TempData["Error"] = "La propuesta ya ha sido respondida. Favor de ver el detalle en el sistema.";
                     return View("Error");
                 }
-
                 switch (preInstruccionPropuesta.TipoPropuestaId) // Se valida el tipo de propuesta.
                 {
                     case (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción:
@@ -259,7 +258,7 @@ namespace Sipros.Controllers
         /// <param name="txtDetalle">Detalle de la resolución de la propuesta.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult PreInstruccionRespuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
+        public async Task<ActionResult> PreInstruccionRespuesta(int hdnPropuesta, bool rdoResolucion, string txtDetalle)
         {
             try
             {
@@ -272,7 +271,7 @@ namespace Sipros.Controllers
                 var preInstruccionPropuesta = preInstruccionPropuestaRepository.GetById(hdnPropuesta); // Se obtiene un registro de la tabla PreInstruccionPropuesta.
                 ActualizarPreInstruccionPropuesta(preInstruccionPropuesta, txtDetalle, rdoResolucion); // Se actualiza la propuesta con su respectiva resolución.
                 if (rdoResolucion) // Se ha aprobado la propuesta de agrupación de pre-instrucción.
-                    EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
+                    await EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
                 GenerarNotificacionPropuestaRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, true); // Se genera notificación de la respuesta de la propuesta.
                 EnviarEmailPropuestaRespuesta(preInstruccionPropuesta); // Se envía un correo electrónico informando lo realizado.
                 return RedirectToAction("Ficha", "PreInstruccion", new { id = relPropuestaPreInstruccionRepository.ObtenerPreInstruccionId(preInstruccionPropuesta.PreInstruccionPropuestaId) }); // Redirecciona a la ficha de la pre-instrucción.
@@ -381,7 +380,7 @@ namespace Sipros.Controllers
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult RespuestaMasivaPreInstruccion(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
+        public async Task<JsonResult> RespuestaMasivaPreInstruccion(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
         {
             IList<int> usuarioAprobado = new List<int>();
             IList<int> usuarioRechazado = new List<int>();
@@ -395,7 +394,7 @@ namespace Sipros.Controllers
                         if (preInstruccionPropuesta != null) // Existe el registro.
                         {
                             ActualizarPreInstruccionPropuesta(preInstruccionPropuesta, "Aprobado masivamente.", true); // Se actualiza la propuesta con su respectiva resolución.
-                            EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
+                            await EjecutarAccionPropuestaPreInstruccion(preInstruccionPropuesta); // Se ejecuta la acción de propuesta de pre-instrucción.
                             GenerarNotificacionPropuestaRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, true); // Se genera notificación de la respuesta de la propuesta.
                             usuarioAprobado.Add(preInstruccionPropuesta.ResponsableUsuarioId); // Se ingresa el correo al listado.
                         }
@@ -617,60 +616,62 @@ namespace Sipros.Controllers
         /// Método que se encarga de generar la propuesta de acción de pre-instrucción al momento de aprobarse una propuesta determinada.
         /// </summary>
         /// <param name="preInstruccionPropuestaDto">Objeto PreInstruccionPropuestaDto.</param>
-        private void EjecutarAccionPropuestaPreInstruccion(PreInstruccionPropuestaDto preInstruccionPropuestaDto)
+        private async Task EjecutarAccionPropuestaPreInstruccion(PreInstruccionPropuestaDto preInstruccionPropuestaDto)
         {
-            try
+            IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio de la tabla RelPropuestaPreInstruccionTipo.
+            var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
+            switch (relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()) // Se valida el tipo de propuesta.
             {
-                IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo(); // Se crea una instancia al repositorio de la tabla RelPropuestaPreInstruccionTipo.
-                var relPropuestaPreInstruccionTipo = relPropuestaPreInstruccionTipoRepository.GetByPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla RelPropuestaPreInstruccionTipo.
-                switch (relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()) // Se valida el tipo de propuesta.
-                {
-                    case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
-                        var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
-                        if (preInstruccionPropuestaDevolucion != null) // Existe registro.
+                case (byte)EnumPreInstruccionTipoPropuesta.Derivacion:
+                    var preInstruccionPropuestaDevolucion = preInstruccionPropuestaDevolucionRepository.GetByPreInstruccionPropuestaId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene un registro de la tabla PreInstruccionPropuestaDevolucion.
+                    if (preInstruccionPropuestaDevolucion != null) // Existe registro.
+                    {
+                        var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
+                        var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
+                        var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
+                        var encabezadoDocumento = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
+                        var parrafoDocumento = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
+                        var motivoDevolucion = parrafoDocumento.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(); // Se obtiene el motivo de la devolución.
+                        var listadoPreInstruccionId = relPropuestaPreInstruccionRepository.ObtenerListadoPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene el listado de pre-instruccciones asociadas a la propuesta.
+                        var procesoFiscalizacion = preInstruccionRepository.ListadoProcesoFiscalizacionUnidadFiscalizable(listadoPreInstruccionId); // Se obtiene un listado de procesos de fiscalización asociadas a las pre-instrucciones.
+                        foreach (var unidadFiscalizableId in procesoFiscalizacion.Select(p => p.UnidadFiscalizableId).Distinct().ToList()) // Se recorre el listado de unidades fiscalizables.
                         {
-                            var tipoDevolucionId = SmaHelper.GetTipoDevolucionByPreInstruccionTipoPropuestaId(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionTipoPropuestaId).FirstOrDefault()); // Se obtiene el identificador del tipo de devolución.
-                            var devolucionMotivoId = SmaHelper.GetDevolucionMotivoByPreInstruccionTipoPropuestaId(Convert.ToByte(relPropuestaPreInstruccionTipo.Select(r => r.PreInstruccionSubTipoPropuestaId).FirstOrDefault())); // Se obtiene el identificador del tipo de devolución.
-                            var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivo(tipoDevolucionId, devolucionMotivoId); // Se obtiene consume el servicio de diccionario y se obtiene el motivo de la devolución.
-                            var encabezadoDocumento = ObtenerEncabezadoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.EncabezadoXml); // Se obtienen el encabezado de la propuesta.
-                            var parrafoDocumento = ObtenerParrafoPreInstruccionPropuestaDevolucion(preInstruccionPropuestaDevolucion.ParrafoXml); // Se obtienen los parrafos de la propuesta.
-                            var motivoDevolucion = parrafoDocumento.Where(p => p.Tipo.Equals("M")).Select(p => p.Texto).FirstOrDefault(); // Se obtiene el motivo de la devolución.
-                            var listadoPreInstruccionId = relPropuestaPreInstruccionRepository.ObtenerListadoPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId); // Se obtiene el listado de pre-instruccciones asociadas a la propuesta.
-                            var procesoFiscalizacion = preInstruccionRepository.ListadoProcesoFiscalizacionUnidadFiscalizable(listadoPreInstruccionId); // Se obtiene un listado de procesos de fiscalización asociadas a las pre-instrucciones.
-                            foreach (var unidadFiscalizableId in procesoFiscalizacion.Select(p => p.UnidadFiscalizableId).Distinct().ToList()) // Se recorre el listado de unidades fiscalizables.
+                            var listadoProcesoFiscalizacion = procesoFiscalizacion.Where(p => p.UnidadFiscalizableId == unidadFiscalizableId).ToList(); // Se obtiene el listado de procesos de fiscalización asociados a la unidad fiscalizable.
+                            var fechaDocumento = DateTime.Today; // Se obtiene la fecha del sistema.
+                            var numeroMemorandum = preInstruccionDocumentoRepository.ObtenerProximoNumeroDocumento(fechaDocumento.Year, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme); // Se obtiene el número del memo.
+                            var nombreInternoDocumento = Functions.ObtenerGuid(); // Se asocia el nombre interno que tendrá el archivo.
+                            GenerarMemorandumDevolucion(encabezadoDocumento, parrafoDocumento, listadoProcesoFiscalizacion, fechaDocumento, numeroMemorandum, nombreInternoDocumento); // Se genera el documento de devolución.
+                            foreach (var preInstruccionId in listadoProcesoFiscalizacion.Select(p => p.PreInstruccionId).Distinct()) // Se recorre el listado de pre-instrucción.
                             {
-                                var listadoProcesoFiscalizacion = procesoFiscalizacion.Where(p => p.UnidadFiscalizableId == unidadFiscalizableId).ToList(); // Se obtiene el listado de procesos de fiscalización asociados a la unidad fiscalizable.
-                                var fechaDocumento = DateTime.Today; // Se obtiene la fecha del sistema.
-                                var numeroMemorandum = preInstruccionDocumentoRepository.ObtenerProximoNumeroDocumento(fechaDocumento.Year, (byte)EnumPreInstruccionTipoDocumento.DevoluciónInforme); // Se obtiene el número del memo.
-                                var nombreInternoDocumento = Functions.ObtenerGuid(); // Se asocia el nombre interno que tendrá el archivo.
-                                GenerarMemorandumDevolucion(encabezadoDocumento, parrafoDocumento, listadoProcesoFiscalizacion, fechaDocumento, numeroMemorandum, nombreInternoDocumento); // Se genera el documento de devolución.
-                                foreach (var preInstruccionId in listadoProcesoFiscalizacion.Select(p => p.PreInstruccionId).Distinct()) // Se recorre el listado de pre-instrucción.
+                                if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
                                 {
-                                    if (preInstruccionAgrupacionRepository.ExistsByPreInstruccionId(preInstruccionId)) // La pre-Instrucción se encuentra agrupada.
-                                    {
-                                        var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
-                                        var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId); // Se obtiene un listado de pre-instrucciones agrupadas.
-                                        foreach (var item in listadoPreInstruccion) // Se recorre el listado.
-                                            IngresarDevolucionDefinitiva(item.PreInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
-                                    }
-                                    else // Caso contrario.
-                                        IngresarDevolucionDefinitiva(preInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
+                                    var preInstruccionAgrupacion = preInstruccionAgrupacionRepository.GetByPreInstruccionId(preInstruccionId); // Se obtiene un registro de la tabla PreInstruccionAgrupacion.
+                                    var listadoPreInstruccion = preInstruccionAgrupacionRepository.FetchAllById(preInstruccionAgrupacion.PreInstruccionAgrupacionId); // Se obtiene un listado de pre-instrucciones agrupadas.
+                                    foreach (var item in listadoPreInstruccion) // Se recorre el listado.
+                                        IngresarDevolucionDefinitiva(item.PreInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
                                 }
-                            }
-                            foreach (var preInstruccionId in listadoPreInstruccionId) // Se recorre el listado.
-                            {
-                                PreInstruccionDerivacionTotal(preInstruccionId, motivoDevolucion, tipoDevolucionMotivo); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
-                                GenerarNotificacionDevolucionDefinitiva(preInstruccionId); // Se genera la notificación de la devolución definitiva de informe.
+                                else // Caso contrario.
+                                    IngresarDevolucionDefinitiva(preInstruccionId, tipoDevolucionMotivo, fechaDocumento, motivoDevolucion, numeroMemorandum, nombreInternoDocumento); // Se ingresa la devolución definitiva.
                             }
                         }
-                        break;
-                    default:
-                        break;
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                        foreach (var preInstruccionId in listadoPreInstruccionId) // Se recorre el listado.
+                        {
+                            PreInstruccionDerivacionTotal(preInstruccionId, motivoDevolucion, tipoDevolucionMotivo); // Se realiza la devolución total de los procesos de fiscalización a SISFA.
+                            GenerarNotificacionDevolucionDefinitiva(preInstruccionId); // Se genera la notificación de la devolución definitiva de informe.
+                        }
+                    }
+                    break;
+                case (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos:
+                    var preInstruccion = preInstruccionRepository.GetById(relPropuestaPreInstruccionRepository.ObtenerPreInstruccionId(preInstruccionPropuestaDto.PreInstruccionPropuestaId));
+                    await GuardarMemoDesignaFiscalInstructorRuidoAsync(preInstruccion, (DateTime)preInstruccionPropuestaDto.FechaResolucion);
+                    if (preInstruccion.PreInstruccionEstadoId == (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
+                    {
+                        preInstruccion.PreInstruccionEstadoId = (byte)EnumPreInstruccionEstado.EnCurso;
+                        preInstruccionRepository.Update(preInstruccion);
+                    }
+                    break;
+                default:
+                    break;
             }
         }
 
@@ -2440,6 +2441,20 @@ namespace Sipros.Controllers
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Genera y guarda el memorándum que designa fiscal instructor de los casos de ruido en el expediente de la pre-instrucción
+        /// </summary>
+        /// <param name="preInstruccion">DTO que contiene la información de la pre-instrucción</param>
+        /// <param name="fechaApruebaPropuesta">Fecha de aprobación de la propuesta</param>
+        /// <returns></returns>
+        private async Task<Boolean> GuardarMemoDesignaFiscalInstructorRuidoAsync(PreInstruccionDto preInstruccion, DateTime fechaApruebaPropuesta)
+        {
+            var resp = true;
+            if (preInstruccion.FlujoRuido)
+                resp = await _preInstruccionService.GuardarMemoDesignaFiscalInstructorAsync(preInstruccion.PreInstruccionId, fechaApruebaPropuesta, SmaSeguridad.UserId);
+            return resp;
         }
         #endregion
 
