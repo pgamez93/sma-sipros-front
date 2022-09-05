@@ -6526,7 +6526,7 @@ namespace Sipros.Controllers
         public List<SelectListItem> ObtenerFiscalYSubrogante()
         {
             var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
-            var subrogante = new SelectListItem() { Value = "13823", Text = "OSVALDO FRANCISCO DE LA FUENTE CASTRO (S)" };
+            var subrogante = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
             var lstFiscalSubrogante = new List<SelectListItem>
             {
                 fiscal,
