@@ -1236,75 +1236,67 @@ namespace Sipros.Controllers
         {
             const string subject = "Nueva Asignación de Encargados de un Procedimiento Sancionatorio - SIPROS";
             var sb = new StringBuilder();
-            try
+            var emailList = listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct(); // Se genera una lista de correos destinatarios.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS ud. ha sido asignado(a) Instructor Titular, Instructor Suplente o Técnico del procedimiento sancionatorio <b>" + procesoSancion.ProcesoSancion.Expediente + "</b>.</p>");
+            sb.Append("<p>");
+            sb.Append("Como Instructor Titular ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Titular) + ".<br />");
+            sb.Append("Como Instructor Suplente ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Suplente) + ".<br />");
+            sb.Append("Como Técnico ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Tecnico) + ".");
+            sb.Append("</p>");
+            sb.Append("<p>El detalle del procedimiento sancionatorio es el siguiente:</p>");
+            sb.Append("<ol>");
+            sb.Append("<li>Titular(es)<ul>");
+            foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+            sb.Append("</ul></li>");
+            sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+            foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+            sb.Append("</ul></li>");
+            if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
             {
-                var emailList = listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct(); // Se genera una lista de correos destinatarios.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS ud. ha sido asignado(a) Instructor Titular, Instructor Suplente o Técnico del procedimiento sancionatorio <b>" + procesoSancion.ProcesoSancion.Expediente + "</b>.</p>");
-                sb.Append("<p>");
-                sb.Append("Como Instructor Titular ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Titular)  + ".<br />");
-                sb.Append("Como Instructor Suplente ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Suplente) + ".<br />");
-                sb.Append("Como Técnico ha sido asignado(a) " + Functions.CambiarPrimeraLetraMayusculaPorPalabra(procesoSancion.EncargadoSancion.Tecnico) + ".");
-                sb.Append("</p>");
-                sb.Append("<p>El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append("<ol>");
-                sb.Append("<li>Titular(es)<ul>");
-                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                sb.Append("</ul></li>");
-                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                sb.Append("</ul></li>");
-                if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
                 {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
                     sb.Append("</ul></li>");
                 }
-                sb.Append("</ol>");
-                sb.Append("<p>Para revisar los detalles ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancion.ProcesoSancionId }) + "'>aquí</a>.</p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = string.Join(",", emailList); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se obtiene una lista de los correos que las personas con perfil jefe.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            sb.Append("</ol>");
+            sb.Append("<p>Para revisar los detalles ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancion.ProcesoSancionId }) + "'>aquí</a>.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = string.Join(",", emailList); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoJefatura(); // Se obtiene una lista de los correos que las personas con perfil jefe.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -2530,42 +2522,34 @@ namespace Sipros.Controllers
         {
             const string subject = "Programa de Cumplimiento Aprobado por DSC - SIPROS";
             var sb = new StringBuilder();
-            try
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se comunica que ha sido aprobado un programa de cumplimiento correspondiente al procedimiento sancionatorio:</p>");
+            sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
+            sb.Append("<ul>");
+            if (procesoSancion.Personas.Any()) // Existen personas asociadas.
             {
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que ha sido aprobado un programa de cumplimiento correspondiente al procedimiento sancionatorio:</p>");
-                sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
-                sb.Append("<ul>");
-                if (procesoSancion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoFiscalizador(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            sb.Append("</ul>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoFiscalizador(); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -2948,75 +2932,67 @@ namespace Sipros.Controllers
         {
             const string subject = "Derivación de Procedimiento Sancionatorio a DJU - SIPROS";
             var sb = new StringBuilder();
-            try
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append($"<p>Desde SIPROS se comunica que se ha subido el dictamen asociado al procedimiento sancionatorio <b>{procesoSancion.ProcesoSancion.Expediente}</b>, por lo que éste se ha sido derivado al Departamento Jurídico. ");
+            sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
+            sb.Append("<ul>");
+            if (procesoSancion.Personas.Any()) // Existen personas asociadas.
             {
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append($"<p>Desde SIPROS se comunica que se ha subido el dictamen asociado al procedimiento sancionatorio <b>{procesoSancion.ProcesoSancion.Expediente}</b>, por lo que éste se ha sido derivado al Departamento Jurídico. ");
-                sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append("<ul>");
-                if (procesoSancion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
-                {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoJefaturaFiscalia(); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefaturaFiscalia(); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -3162,77 +3138,69 @@ namespace Sipros.Controllers
         {
             const string subject = "Publicación de Procedimiento Sancionatorio en SNIFA - SIPROS";
             var sb = new StringBuilder();
-            try
+            var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(procesoSancion.EncargadoSancion.TitularId, procesoSancion.EncargadoSancion.SuplenteId, procesoSancion.EncargadoSancion.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se comunica que se ha publicado un nuevo procedimiento sancionatorio en SNIFA. ");
+            sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
+            sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
+            sb.Append("<ul>");
+            if (procesoSancion.Personas.Any()) // Existen personas asociadas.
             {
-                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(procesoSancion.EncargadoSancion.TitularId, procesoSancion.EncargadoSancion.SuplenteId, procesoSancion.EncargadoSancion.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que se ha publicado un nuevo procedimiento sancionatorio en SNIFA. ");
-                sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
-                sb.Append("<ul>");
-                if (procesoSancion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
-                {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>Para revisar la información publicada en SNIFA ingrese al siguiente <a href='http://snifa.sma.gob.cl/v2/Sancionatorio'>link</a>.</p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
-                var cc = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>Para revisar la información publicada en SNIFA ingrese al siguiente <a href='http://snifa.sma.gob.cl/v2/Sancionatorio'>link</a>.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtienen los destinatarios del correo electrónico.
+            var cc = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -4389,76 +4357,68 @@ namespace Sipros.Controllers
         {
             const string subject = "Derivación de Procedimiento Sancionatorio a Fiscalía - SIPROS";
             var sb = new StringBuilder();
-            try
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se comunica que se ha ejecutado satisfactoriamente un programa de cumplimiento, por lo que ha sido derivado a la División de Fiscalía.");
+            sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
+            sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
+            sb.Append("<ul>");
+            if (procesoSancion.Personas.Any()) // Existen personas asociadas.
             {
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que se ha ejecutado satisfactoriamente un programa de cumplimiento, por lo que ha sido derivado a la División de Fiscalía.");
-                sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
-                sb.Append("<ul>");
-                if (procesoSancion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
-                {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoJefaturaFiscalia(); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefaturaFiscalia(); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -4468,77 +4428,69 @@ namespace Sipros.Controllers
         private void EnviarCorreoElectronicoPdcRefundido(int procesoSancionId)
         {
             var sb = new StringBuilder();
-            try
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            string subject = "Programa de Cumplimiento Refundido " + procesoSancion.ProcesoSancion.Expediente + " - SIPROS";
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se comunica que se ha subido un programa de cumplimiento refundido, por lo que la información asociada al programa de cumplimiento en curso se ha actualizado automáticamente en SNIFA.");
+            sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
+            sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
+            sb.Append("<ul>");
+            if (procesoSancion.Personas.Any()) // Existen personas asociadas.
             {
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
-                string subject = "Programa de Cumplimiento Refundido " + procesoSancion.ProcesoSancion.Expediente + " - SIPROS";
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que se ha subido un programa de cumplimiento refundido, por lo que la información asociada al programa de cumplimiento en curso se ha actualizado automáticamente en SNIFA.");
-                sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
-                sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
-                sb.Append("<ul>");
-                if (procesoSancion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
-                {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoFiscalizador(); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in procesoSancion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (procesoSancion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in procesoSancion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            if (procesoSancion.Antecedentes.Any()) // Existen antecedentes asociados.
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (procesoSancion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in procesoSancion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoFiscalizador(); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -4550,24 +4502,17 @@ namespace Sipros.Controllers
         {
             const string subject = "Error al Publicar Programa de Cumplimiento - SIPROS";
             var sb = new StringBuilder();
-            try
-            {
-                var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS se comunica que ha ocurrido un error al publicar un programa de cumplimiento como instrumento asociado al procedimiento sancionatorio <b>" + procesoSancion.ProcesoSancion.Expediente + "</b>.<br>");
-                sb.Append("El detalle del error es el siguiente: " + mensajeError + ".</p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, null, null); // Se envía el correo electrónico.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se comunica que ha ocurrido un error al publicar un programa de cumplimiento como instrumento asociado al procedimiento sancionatorio <b>" + procesoSancion.ProcesoSancion.Expediente + "</b>.<br>");
+            sb.Append("El detalle del error es el siguiente: " + mensajeError + ".</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios del correo electrónico.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to); // Se envía el correo electrónico.
         }
 
         /// <summary>

@@ -42,7 +42,7 @@ namespace Logica
                 var antecedenteProcesoFiscalizacion = antecedenteProcesoFiscalizacionRepository.GetById(antecedenteProcesoFiscalizacionId); // Se obtiene un registro de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 ActualizarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, antecedenteProcesoFiscalizacion.ProcesoFiscalizacionId, respuesta, descripcion, fechaRegistro, usuarioId); // Se actualiza un registro de la tabla PreInstruccionDevolucionProcesoFiscalizacion.
                 IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion(); // Se crea una instancia al repositorio de la tabla PreInstruccionDevolucion.
-                var tipoDevolucionMotivoId = preInstruccionDevolucionRepository.ObtenerTipoDevolucionMotivoId(preInstruccionDevolucionId);                
+                var tipoDevolucionMotivoId = preInstruccionDevolucionRepository.ObtenerTipoDevolucionMotivoId(preInstruccionDevolucionId);
                 var tipoDevolucionMotivo = LibreriaBaseSma.Servicios.Diccionario.GetTipoDevolucionMotivoById(tipoDevolucionMotivoId); // Se obtiene el tipo de devolución realizada.
                 switch (tipoDevolucionMotivo.TipoDevolucion.TipoDevolucionId) // Se valida el tipo de devolución.
                 {
@@ -311,76 +311,68 @@ namespace Logica
         {
             const string subject = "Cambio de estado de Pre-Instrucción por derivación de Proceso de Fiscalización - SIPROS";
             var sb = new StringBuilder();
-            try
+            IProcesoFiscalizacion procesoFiscalizacionRepository = new RProcesoFiscalizacion(); // Se crea una instancia al repositorio de ProcesoFiscalización.
+            IPreInstruccion preInstruccionRepository = new RPreInstruccion(); // Se crea una instancia al repositorio de la tabla PreInstrucción.
+            var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId); // Se obtiene el resumen de una pre-instrucción.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Se informa que desde SISFA se ha realizado una derivación del proceso de fiscalización <b>" + procesoFiscalizacionRepository.GetById(procesoFiscalizacionId).Expediente + "</b>, el cual se encontraba devuelto definitivamente por sistema, por lo que el estado de la pre-instrucción ha cambiado a <b>En Curso</b>. El detalle de la pre-instrucción es el siguiente:</p>");
+            sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+            if (preInstruccion.Personas.Any()) // Existen personas asociadas.
             {
-                IProcesoFiscalizacion procesoFiscalizacionRepository = new RProcesoFiscalizacion(); // Se crea una instancia al repositorio de ProcesoFiscalización.
-                IPreInstruccion preInstruccionRepository = new RPreInstruccion(); // Se crea una instancia al repositorio de la tabla PreInstrucción.
-                var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId); // Se obtiene el resumen de una pre-instrucción.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Se informa que desde SISFA se ha realizado una derivación del proceso de fiscalización <b>" + procesoFiscalizacionRepository.GetById(procesoFiscalizacionId).Expediente + "</b>, el cual se encontraba devuelto definitivamente por sistema, por lo que el estado de la pre-instrucción ha cambiado a <b>En Curso</b>. El detalle de la pre-instrucción es el siguiente:</p>");
-                sb.Append(String.Format("<b>Pre-Instrucción Id: {0}</b><ul>", preInstruccion.PreInstruccion.PreInstruccionId));
-                if (preInstruccion.Personas.Any()) // Existen personas asociadas.
-                {
-                    sb.Append("<li>Titular(es)<ul>");
-                    foreach (var persona in preInstruccion.Personas) // Se recorre el listado de titulares.
-                        sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
-                    sb.Append("</ul></li>");
-                }
-                if (preInstruccion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
-                {
-                    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-                    foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
-                        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-                    sb.Append("</ul></li>");
-                }
-                if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
-                {
-                    sb.Append("<li>Antecedente(s)<ul>");
-                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
-                    {
-                        sb.Append("<li>Informes de Fiscalización<ul>");
-                        foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
-                    {
-                        sb.Append("<li>Denuncias<ul>");
-                        foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
-                    {
-                        sb.Append("<li>Medidas Provisionales<ul>");
-                        foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
-                    {
-                        sb.Append("<li>Reportes de Seguimiento<ul>");
-                        foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
-                            sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
-                        sb.Append("</ul></li>");
-                    }
-                    sb.Append("</ul></li>");
-                }
-                sb.Append("</ul>");
-                sb.Append("<p>El usuario que ha realizado la derivación del proceso de fiscalización es: <b>" + Functions.ObtenerInformacionUsuario(usuarioId).NombreCompleto + "</b></p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtiene una lista de los correos que las personas con perfil jefe.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, null, bcc); // Se envía el correo electrónico.
+                sb.Append("<li>Titular(es)<ul>");
+                foreach (var persona in preInstruccion.Personas) // Se recorre el listado de titulares.
+                    sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                sb.Append("</ul></li>");
             }
-            catch (Exception)
+            if (preInstruccion.UnidadesFiscalizables.Any()) // Existen unidades fiscalizables asociadas.
             {
-                throw;
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables) // Se recorre el listado de unidades fiscalizables.
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
             }
+            if (preInstruccion.Antecedentes.Any()) // Existen antecedentes asociados.
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ"))) // Existen informes de fiscalización asociadas.
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ"))) // Se recorre el listado de informes de fiscalización.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN"))) // Existen denuncias asociadas.
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN"))) // Se recorre el listado de denuncias.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP"))) // Existen medidas provisionales asociadas.
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP"))) // Se recorre el listado de medidas provisionales.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA"))) // Existen reportes de seguimiento asociados.
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA"))) // Se recorre el listado de reportes de seguimiento.
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>El usuario que ha realizado la derivación del proceso de fiscalización es: <b>" + Functions.ObtenerInformacionUsuario(usuarioId).NombreCompleto + "</b></p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura(); // Se obtiene una lista de los correos que las personas con perfil jefe.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to); // Se envía el correo electrónico.
         }
 
         /// <summary>
@@ -455,7 +447,7 @@ namespace Logica
         /// Función que se encarga de generar una notificación al responder una propuesta de acción de una pre-instrucción determinada.
         /// </summary>
         /// <param name="preInstruccion">Objeto DatoPreInstruccion.</param>
-        /// <param name="antecedente">Objeto Antecedente.</param> 
+        /// <param name="antecedente">Objeto Antecedente.</param>
         /// <param name="respuesta">Respuesta de la devolución del proceso de fiscalización.</param>
         /// <param name="descripcion">Descripción de la respuesta de la devolución del proceso de fiscalización.</param>
         /// <param name="fechaRegistro">Fecha y hora actual de la acción.</param>
@@ -479,7 +471,7 @@ namespace Logica
                 throw;
             }
         }
-        
+
         /// <summary>
         /// Función que genera un objeto con la información de una notificación determinada.
         /// </summary>
@@ -542,7 +534,7 @@ namespace Logica
         /// Método que se encarga de enviar un correo electrónico informando la respuesta de la propuesta de agrupación de dos o más pre-instrucciones.
         /// </summary>
         /// <param name="preInstruccion">Objeto DatoPreInstruccion.</param>
-        /// <param name="antecedente">Objeto Antecedente.</param> 
+        /// <param name="antecedente">Objeto Antecedente.</param>
         /// <param name="respuesta">Respuesta de la devolución del proceso de fiscalización.</param>
         /// <param name="descripcion">Descripción de la respuesta de la devolución del proceso de fiscalización.</param>
         /// <param name="fechaRegistro">Fecha y hora actual de la acción.</param>
@@ -551,34 +543,26 @@ namespace Logica
         private static void EnviarCorreoRespuestaDevolucion(DatoPreInstruccion preInstruccion, DataTransferObject.Model.Antecedente antecedente, bool respuesta, string descripcion, DateTime fechaRegistro, int usuarioId, LibreriaBaseSma.DiccionarioService.TipoDevolucionMotivo tipoDevolucionMotivo)
         {
             var sb = new StringBuilder();
-            try
-            {
-                string subject = "Respuesta de " + tipoDevolucionMotivo.TipoDevolucion.Nombre + " de Proceso de Fiscalización - SIPROS";
-                var listadoUsuario = SmaSeguridad.ObtenerUsuario(SmaHelper.ObtenerListaEncargado(preInstruccion.Encargado.TitularId, preInstruccion.Encargado.SuplenteId, preInstruccion.Encargado.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
-                sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
-                sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-                sb.Append("<p>Desde SIPROS ha sido recibida la respuesta de la derivación asociada al proceso de fiscalización <b>" + antecedente.Expediente + "</b>. El detalle es el siguiente:</p>");
-                sb.Append("<p>Tipo de Devolución: <b>" + tipoDevolucionMotivo.TipoDevolucion.Nombre + "</b><br />");
-                sb.Append("Motivo: <b>" + tipoDevolucionMotivo.DevolucionMotivo.Nombre + "</b><br />");
-                sb.Append("Fecha Respuesta: <b>" + fechaRegistro.ToShortDateString() + "</b><br />");
-                sb.Append("Respuesta: <b>" + (respuesta ? "Aprobada" : "Rechazada") + "</b><br />");
-                if (!string.IsNullOrEmpty(descripcion)) // Detalle de la respuesta.
-                    sb.Append("Detalle Respuesta: <b>" + descripcion.Trim() + "</b><br />");
-                sb.Append("La respuesta fue realizada por: <b>" + Functions.ObtenerInformacionUsuario(usuarioId).NombreCompleto + "</b>.</p>");
-                sb.Append("<p>Para visualizar los detalles de la pre-instrucción y/o del proceso de fiscalización, ir al SIPROS.</p>");
-                sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
-                sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
-                sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
-                sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-                var to = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se obtienen los destinatarios del correo electrónico.
-                var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
-                var bcc = Functions.ObtenerCorreoDesarrolladorSistema(); // Se obtienen los destinatarios con copia oculta del correo electrónico.
-                Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc, bcc); // Se envía el correo electrónico.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            string subject = "Respuesta de " + tipoDevolucionMotivo.TipoDevolucion.Nombre + " de Proceso de Fiscalización - SIPROS";
+            var listadoUsuario = SmaSeguridad.ObtenerUsuario(SmaHelper.ObtenerListaEncargado(preInstruccion.Encargado.TitularId, preInstruccion.Encargado.SuplenteId, preInstruccion.Encargado.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS ha sido recibida la respuesta de la derivación asociada al proceso de fiscalización <b>" + antecedente.Expediente + "</b>. El detalle es el siguiente:</p>");
+            sb.Append("<p>Tipo de Devolución: <b>" + tipoDevolucionMotivo.TipoDevolucion.Nombre + "</b><br />");
+            sb.Append("Motivo: <b>" + tipoDevolucionMotivo.DevolucionMotivo.Nombre + "</b><br />");
+            sb.Append("Fecha Respuesta: <b>" + fechaRegistro.ToShortDateString() + "</b><br />");
+            sb.Append("Respuesta: <b>" + (respuesta ? "Aprobada" : "Rechazada") + "</b><br />");
+            if (!string.IsNullOrEmpty(descripcion)) // Detalle de la respuesta.
+                sb.Append("Detalle Respuesta: <b>" + descripcion.Trim() + "</b><br />");
+            sb.Append("La respuesta fue realizada por: <b>" + Functions.ObtenerInformacionUsuario(usuarioId).NombreCompleto + "</b>.</p>");
+            sb.Append("<p>Para visualizar los detalles de la pre-instrucción y/o del proceso de fiscalización, ir al SIPROS.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se obtienen los destinatarios del correo electrónico.
+            var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
         #endregion
     }
