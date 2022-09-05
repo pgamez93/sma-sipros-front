@@ -315,7 +315,7 @@
                                 if (Model.Estado.EstadoId == (int)EnumPreInstruccionEstado.CorrecciónPreProcedimental && ViewBag.FlujoRuido)
                                 {
                                     <div class="col-md-@mdTamaño">
-                                        <i class="fa fa-file-text-o"></i><a data-toggle="modal" data-target="#modalResolucionCpp" onclick="javascript:limpiarTooltipResolucionCpp()" 
+                                        <i class="fa fa-file-word-o"></i><a data-toggle="modal" data-target="#modalResolucionCpp" onclick="javascript:limpiarTooltipResolucionCpp()"
                                             style="cursor: pointer;" title="Generar Resolución de Corrección Pre-Procedimental"> Generar Res. CPP</a>
                                     </div>
                                 }
@@ -338,7 +338,7 @@
                                         if (ViewBag.FlujoRuido)
                                         {
                                             <div class="col-md-@mdTamaño">
-                                                <i class="fa fa-file-text-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" onclick="javascript:limpiarTooltipResolucionFdc()" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
+                                                <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" onclick="javascript:limpiarTooltipResolucionFdc()" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
                                             </div>
                                         }
                                         <div class="col-md-@mdTamaño">
@@ -1483,12 +1483,13 @@
         else {
             let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
+            var numeroResolucion = $('#txtNumeroResolucion').val();
             var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
             var fechaCpp = $("#txtFechaResolucionCpp").val().split('-');
             var finalDateCpp = `${fechaCpp[2]}-${fechaCpp[1]}-${fechaCpp[0]}`;
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?fiscalPersonaId=${fiscalPersonaId}&fechCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazo=${plazoEntrega}`;
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroResolucion=${numeroResolucion}&fiscalPersonaId=${fiscalPersonaId}&fechaCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazoEntrega=${plazoEntrega}`;
             if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
                 mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
             else {
