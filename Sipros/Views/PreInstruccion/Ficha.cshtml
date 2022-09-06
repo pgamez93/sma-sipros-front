@@ -1422,6 +1422,7 @@
 <script type="text/javascript">
     var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
     var urlPreInstruccionUnidadFiscalizable = '@Functions.ObtenerValorAppSettings("PreInstruccionUnidadFiscalizable").Replace("{id}", Model.PreInstruccion.PreInstruccionId.ToString())';
+    var fechaActual = '@DateTime.Now.ToShortDateString()';
 
     function agregarUnidadFiscalizable(unidadFiscalizableId) {
         $.ajax({
@@ -1599,15 +1600,17 @@
     function limpiarModalResolucionCpp() {
         $("#ddlFiscalYSubrogante").val('');
         $("#txtNumeroResolucion").val('');
+        $("#txtFechaResolucionCpp").val(fechaActual);
         $("#modalResolucionCpp #ddlInstructorResolucion").val('');
         $("#txtPlazoEntrega").val('');
     }
 
     function limpiarModalResolucionFdc() {
         $("#ddlJefaturaYSubrogante").val('');
+        $("#txtFechaResolucionFdc").val(fechaActual);
         $("#modalResolucionFdc #ddlInstructorResolucion").val('');
-        $("#chkAltaFrecuencia").prop("checked", false);
-        $("#chkCorreccionOficio").prop("checked", false);
+        $("#chkAltaFrecuencia").bootstrapToggle('off');
+        $("#chkCorreccionOficio").bootstrapToggle('off');
     }
 
     function limpiarTooltipResolucionCpp() {
