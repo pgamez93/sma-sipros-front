@@ -955,8 +955,8 @@ async function downloadDocumentByUrl(url, nombreArchivo) {
                 resp = generateStatusAndMessage(response.status);
             });
         } else if (response.status == 400) {
-            await response.json().then((re) => {
-                resp = generateStatusAndMessage(response.status, re.data);
+            await response.json().then((jsonResult) => {
+                resp = generateStatusAndMessage(response.status, jsonResult.data);
             });
         } else if (response.status == 500) {
             resp = generateStatusAndMessage(response.status)
