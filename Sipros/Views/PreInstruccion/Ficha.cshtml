@@ -338,7 +338,7 @@
                                         if (ViewBag.FlujoRuido)
                                         {
                                             <div class="col-md-@mdTamaño">
-                                                <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" onclick="javascript:limpiarTooltipResolucionFdc()" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
+                                                <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
                                             </div>
                                         }
                                         <div class="col-md-@mdTamaño">
@@ -1354,7 +1354,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" id="btnCancelarResolucionCpp" class="btn btn-primary" data-dismiss="modal" onclick="javascript: limpiarModalResolucionCpp(); limpiarTooltipResolucionCpp();"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnCancelarResolucionCpp" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" id="btnGenerarResolucionCpp" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
             </div>
         </div>
@@ -1405,7 +1405,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" id="btnCancelarResolucionFdc" class="btn btn-primary" data-dismiss="modal" onclick="javascript: limpiarModalResolucionFdc(); limpiarTooltipResolucionFdc();"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnCancelarResolucionFdc" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" id="btnGenerarResolucionFdc" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
             </div>
         </div>
@@ -1490,11 +1490,13 @@
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroResolucion=${numeroResolucion}&fiscalPersonaId=${fiscalPersonaId}&fechaCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazoEntrega=${plazoEntrega}`;
-            if (!await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
-                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
-            else {
+            var resp = !await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
+            if (resp.status == 200) {
                 $("#modalResolucionCpp").modal('hide');
-                limpiarModalResolucionCpp();
+            } else if (resp.status == 500) {
+                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
+            } else if (resp.status == 400) {
+                mostrarVentanaInformacion(resp.message);
             }
         }
         $('.js-loading-bar').modal('hide');
@@ -1514,14 +1516,26 @@
             var altaFrecuencia = $("#chkAltaFrecuencia").is(':checked') ? true : false;
             var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaFdc=${finalDateFdc}&revisorUsuarioId=${revisorUsuarioId}&altaFrecuenciaFuncionamiento=${altaFrecuencia}&correccionOficio=${correccionOficio}`;
-            if (!await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`))
-                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
-            else {
+            var resp = await downloadDocumentByUrl(strUrl, `propuesta_fdc_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`)
+            if (resp.status == 200) {
                 $("#modalResolucionFdc").modal('hide');
-                limpiarModalResolucionFdc();
+            } else if (resp.status == 500) {
+                mostrarVentanaError("Ha ocurrido un error al generar la resolución de la preinstrucción N° " + preInstruccionId.toString() + ". Si el problema persiste, contactar a DSI.");
+            } else if (resp.status == 400) {
+                mostrarVentanaInformacion(resp.message);
             }
         }
         $('.js-loading-bar').modal('hide');
+    });
+
+    $("#modalResolucionFdc").on('hidden.bs.modal', function () {
+        limpiarTooltipResolucionFdc();
+        limpiarModalResolucionFdc();
+    });
+
+    $("#modalResolucionCpp").on('hidden.bs.modal', function () {
+        limpiarTooltipResolucionCpp();
+        limpiarModalResolucionCpp();
     });
 
     function validarResolucionCpp() {

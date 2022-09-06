@@ -916,30 +916,54 @@ function eliminarFormatoListado(texto) {
     return texto;
 }
 
+function generateStatusAndMessage(status, data = null) {
+    let result = { status: status, message: '' };
+    if (status == 400) {
+        if (data != null) {
+            let strBuild = '';
+            if (data.errors?.length > 0) {
+                for (var i = 0; i < data.errors.length; i++) {
+                    strBuild += data.errors[i].toString() + "\n";
+                }
+                result.message = strBuild;
+            }
+        }
+    }
+    return result;
+}
+
 async function downloadDocumentByUrl(url, nombreArchivo) {
-    let resp = true;
-    let response = await fetch(url, {
+    var resp = { status: 0, message: '' };
+    await fetch(url, {
         method: 'GET',
         headers: {
-            'X-API-Key':'04E01735D88BD234A3C14702E42C30F0'
+            'X-API-Key': '04E01735D88BD234A3C14702E42C30F0'
         }
+    }).then(async (response) => {
+        if (response.ok) {
+            await response.blob().then((blobby) => {
+                if (blobby != null) {
+                    let anchor = document.createElement("a");
+                    document.body.appendChild(anchor);
+                    let objectUrl = window.URL.createObjectURL(blobby)
+                    anchor.href = objectUrl
+                    anchor.download = nombreArchivo
+                    anchor.click()
+                    window.URL.revokeObjectURL(objectUrl);
+                    document.body.removeChild(anchor);
+                }
+                resp = generateStatusAndMessage(response.status);
+            });
+        } else if (response.status == 400) {
+            await response.json().then((re) => {
+                resp = generateStatusAndMessage(response.status, re.data);
+            });
+        } else if (response.status == 500) {
+            resp = generateStatusAndMessage(response.status)
+        }
+    }).catch((e) => {
+        resp = generateStatusAndMessage(500);
+        console.log(e);
     });
-    if (!response.ok) {
-        return false;
-    } else if (response.status == 200) {
-        const data = await response.blob();
-        if (data != null) {
-            let anchor = document.createElement("a");
-            document.body.appendChild(anchor);
-            let objectUrl = window.URL.createObjectURL(data)
-            anchor.href = objectUrl
-            anchor.download = nombreArchivo
-            anchor.click()
-            window.URL.revokeObjectURL(objectUrl);
-            document.body.removeChild(anchor);
-        }
-    } else {
-        resp = false;
-    }
     return resp;
 }
