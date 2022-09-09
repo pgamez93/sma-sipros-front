@@ -1491,7 +1491,7 @@
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
             var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroResolucion=${numeroResolucion}&fiscalPersonaId=${fiscalPersonaId}&fechaCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazoEntrega=${plazoEntrega}`;
-            var resp = !await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
+            var resp = await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
             if (resp.status == 200) {
                 $("#modalResolucionCpp").modal('hide');
             } else if (resp.status == 500) {
