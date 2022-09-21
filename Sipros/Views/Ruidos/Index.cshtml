@@ -23,12 +23,12 @@
                     <div class="panel-body">
                         <h4>Paso N°1: Asignar Encargados</h4>
                         <div class="alert alert-info top-buffer" role="alert">
-                            <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes se debe seleccionar el instructor titular y suplente obligatoriamente.
+                            <i class="fa fa-exclamation-circle"></i> <strong>Información</strong> Para crear las pre-instrucciones correspondientes, se debe seleccionar el fiscal instructor titular, fiscal instructor suplente y el profesional de ciencias obligatoriamente.
                         </div>
                         <div class="form-horizontal">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    @Html.Label("ddlInstructor", "Instructor", new { @class = "col-md-3 control-label" })
+                                    @Html.Label("ddlInstructor", "Titular", new { @class = "col-md-3 control-label" })
                                     <div class="col-md-8">
                                         @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
                                     </div>
@@ -108,6 +108,9 @@
     function validarInstructorSuplente() {
         return !isNaN(parseInt($('#ddlSuplente').val()));
     }
+    function validarTecnico() {
+        return !isNaN(parseInt($('#ddlTecnico').val()));
+    }
     function crearPreInstruccion(procesoFiscalizacionId, endpoint) {
         var expediente = $('#tblRuido tbody tr#' + procesoFiscalizacionId).find('td:eq(0)').text().trim();
         var dataForm = JSON.stringify({
@@ -115,7 +118,7 @@
             'encargados': {
                 'titularId': $('#ddlInstructor').val(),
                 'suplenteId': $('#ddlSuplente').val(),
-                'tecnicoId': $('#ddlTecnico').val() === "" ? 0 : $('#ddlTecnico').val()
+                'tecnicoId': $('#ddlTecnico').val()
             },
             'usuarioId': usuarioId
         });
@@ -149,10 +152,10 @@
         });
     }
     function confirmCrearPreInstruccion($tr, endpoint) {
-        if (validarInstructorTitular() && validarInstructorSuplente()) {
+        if (validarInstructorTitular() && validarInstructorSuplente() && validarTecnico()) {
             mostrarVentanaConfirmacion("¿Está seguro(a) que desea crear una pre-instrucción asociado al proceso de fiscalización <b>" + $tr.find('td:eq(0)').text().trim() + "</b>?", "crearPreInstruccion(" + $tr.attr('id') + ", '" + endpoint + "')");
         } else {
-            mostrarVentanaInformacion("Debe seleccionar el instructor titular y suplente obligatoriamente.");
+            mostrarVentanaInformacion("Debe seleccionar el fiscal instructor titular, el fiscal instructor suplente y el profesional de ciencias obligatoriamente");
         }
     }
     function formularCargos(procesoFiscalizacionId) {
