@@ -1496,7 +1496,7 @@
             $('#tblResumenDocumento tbody').append(html);
         }
         $('#btnAgregarDocumento').click(function(e) {
-            if (!validarTipoDocumento() || !validarNombreDocumento() || !validarFile())
+            if (!validarTipoDocumento() || !validarNombreDocumento() || !validarFile() || !validarTamanoDocumento($('input[name="flDocumento"]')) || !validarExtensionArchivo())
                 e.preventDefault();
             else {
                 var html = "";
@@ -1639,7 +1639,7 @@
         });
 
         function validarExtensionArchivo() {
-            var esTipoOtros = $('#ddlTipoDocumento').val() == @((int)EnumPreInstruccionTipoDocumento.Otro) ;
+            var esTipoOtros = $('#ddlTipoDocumento').val() == @((int)EnumProcesoSancionTipoDocumento.Otros) ;
             return extensionArchivo("flDocumento", esTipoOtros);
         }
     });
