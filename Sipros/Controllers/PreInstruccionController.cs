@@ -170,8 +170,8 @@ namespace Sipros.Controllers
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
 
                 var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
-                var lstFiscalSubrogante = ObtenerFiscalYSubrogante();
-                var lstJefaturaYSubrogante = ObtenerJefacturaYSubrogante();
+                var lstFiscalSubrogante = SmaHelper.ObtenerFiscalYSubrogante();
+                var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
                 ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
                 ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text", lstJefaturaYSubrogante[0]);
                 ViewBag.ddlInstructorResolucion = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
@@ -6478,32 +6478,6 @@ namespace Sipros.Controllers
             }
 
             return null;
-        }
-
-        public List<SelectListItem> ObtenerFiscalYSubrogante()
-        {
-            var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
-            var subrogante = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
-            var lstFiscalSubrogante = new List<SelectListItem>
-            {
-                fiscal,
-                subrogante
-            };
-            return lstFiscalSubrogante;
-        }
-
-        public List<SelectListItem> ObtenerJefacturaYSubrogante()
-        {
-            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA" };
-            var subrogante = new SelectListItem() { Value = "13843", Text = "DANIEL ISAAC GARCES PAREDES (S)" };
-            var subroganteSuplente = new SelectListItem() { Value = "13876", Text = "ROMINA VALERIA CHAVEZ FICA (S)" };
-            var lstJefaturaSubrogante = new List<SelectListItem>
-            {
-                jefatura,
-                subrogante,
-                subroganteSuplente
-            };
-            return lstJefaturaSubrogante;
         }
         #endregion
     }
