@@ -339,6 +339,9 @@
     <Compile Include="Model\CircunstanciaValorSeriedad.cs" />
     <Compile Include="Model\ClasificacionInfraccion.cs" />
     <Compile Include="Model\Denuncia.cs" />
+    <Compile Include="Model\Base.cs" />
+    <Compile Include="Model\FuenteEmisora.cs" />
+    <Compile Include="Model\InformeRuido.cs" />
     <Compile Include="Model\MateriaAmbientalReceptor.cs" />
     <Compile Include="Model\Hecho.cs" />
     <Compile Include="Model\Infraccion.cs" />

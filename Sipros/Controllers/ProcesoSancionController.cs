@@ -35,6 +35,7 @@ namespace Sipros.Controllers
         private readonly IModeloSancionService _modeloSancionService;
         private readonly IProcesoSancionService _procesoSancionService;
 
+        private IRuidos ruidos = new RRuidos();
         private ISpdc servicioSpdc = new RSpdc();
         private INotificacion notificacionRepository = new RNotificacion();
         private IModeloSancion modeloSancionRepository = new RModeloSancion();
@@ -175,8 +176,35 @@ namespace Sipros.Controllers
 
                 var procesoSancionDocumentos = procesoSancionDocumentoRepository.FetchAll(id);
                 ViewBag.ExisteNotificacionFallidaFdC = procesoSancionDocumentos?.Any(d => d.ProcesoSancionTipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC) ?? false;
+                var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
+                var lstCategoriaClasificacion = await SmaHelper.ObtenerCategoriasClasificacionInfraccion();
+                var listadoInstructor = SmaHelper.ObtenerInstructores();
+                lstCategoriaClasificacion.RemoveAt(lstCategoriaClasificacion.FindIndex(x => Convert.ToInt32(x.Value) == (int)EnumCategoriaClasificacionInfraccion.Gravísimas));
+                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlCategoriaClasificacionInfraccion = new SelectList(lstCategoriaClasificacion, "Value", "Text");
+                ViewBag.ddlInstructorDictamen = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
+                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                var esFaenaConstruccion = false;
+                var procesoSancionResumen = procesoSancionRepository.ResumenCompleto(id);
+                if (procesoSancionResumen.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                {
+                    var procesoFiscalizacionId = procesoSancionResumen.Antecedentes.Select(a => a.AntecedenteId).ToList();
+                    if (procesoFiscalizacionId.Count > 0)
+                    {
+                        var informeResultadoRuido = await ruidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionId);
+                        if (informeResultadoRuido.Count > 0)
+                        {
+                            var informeRuido = await ruidos.GetInformeRuidoByIdAsync(informeResultadoRuido.FirstOrDefault().InformeId);
+                            if (informeRuido != null)
+                            {
+                                esFaenaConstruccion = informeRuido.FuenteEmisora.TipoFuente.Id == 5;
+                            }
+                        }
+                    }
+                }
+                ViewBag.esFaenaConstruccion = esFaenaConstruccion;
 
-                return View(procesoSancionRepository.ResumenCompleto(id)); // Se obtiene un resumen completo del procedimiento sancionatorio.
+                return View(procesoSancionResumen); // Se obtiene un resumen completo del procedimiento sancionatorio.
             }
             catch (Exception ex)
             {

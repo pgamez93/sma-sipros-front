@@ -15,5 +15,19 @@ namespace Sipros.Models.IRepository
         /// <param name="listProcesosFiscalizacionId">Listado de identificadores de procesos de fiscalización</param>
         /// <returns></returns>
         Task<List<InformeResultadoRuido>> GetInformeResultadoRuidoPorProcesoFiscalizacion(List<int> listProcesosFiscalizacionId);
+
+        /// <summary>
+        /// Función que obtiene un informe de ruidos mediante su identificador
+        /// </summary>
+        /// <param name="id">Identificador del informe de ruido</param>
+        /// <returns></returns>
+        Task<InformeRuido> GetInformeRuidoByIdAsync(int id);
+
+        /// <summary>
+        /// Función que obtiene un listado de informes de ruido
+        /// </summary>
+        /// <param name="ids">Colección de identificadores de informes de ruido</param>
+        /// <returns></returns>
+        Task<List<InformeRuido>> GetInformeRuidoByIdAsync(IEnumerable<int> ids);
     }
 }

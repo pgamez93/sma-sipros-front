@@ -1129,6 +1129,53 @@ namespace Sipros
             }
         }
 
+        /// <summary>
+        /// Función que obtiene los usuarios fiscal y subrogante
+        /// </summary>
+        /// <returns></returns>
+        public static List<SelectListItem> ObtenerFiscalYSubrogante()
+        {
+            var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
+            var subrogante = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
+            var lstFiscalSubrogante = new List<SelectListItem>
+            {
+                fiscal,
+                subrogante
+            };
+            return lstFiscalSubrogante;
+        }
+
+        /// <summary>
+        /// Función que obtiene los usuarios jefatura y subrogante DSC
+        /// </summary>
+        /// <returns></returns>
+        public static List<SelectListItem> ObtenerJefacturaYSubrogante()
+        {
+            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA" };
+            var subrogante = new SelectListItem() { Value = "13843", Text = "DANIEL ISAAC GARCES PAREDES (S)" };
+            var subroganteSuplente = new SelectListItem() { Value = "13876", Text = "ROMINA VALERIA CHAVEZ FICA (S)" };
+            var lstJefaturaSubrogante = new List<SelectListItem>
+            {
+                jefatura,
+                subrogante,
+                subroganteSuplente
+            };
+            return lstJefaturaSubrogante;
+        }
+
+        /// <summary>
+        /// Función que obtiene las categorías de clasificación de infracciones
+        /// </summary>
+        /// <returns></returns>
+        public static async Task<List<SelectListItem>> ObtenerCategoriasClasificacionInfraccion()
+        {
+            var listadoCategoriaClasificacion = await _commonService.CategoriaClasificacionInfraccionFetchAll();
+            return listadoCategoriaClasificacion.Select(i => new SelectListItem
+            {
+                Value = i.CategoriaClasificacionInfraccionId.ToString(CultureInfo.InvariantCulture),
+                Text = i.GlosaCategoria.ToString(CultureInfo.InvariantCulture)
+            }).ToList();
+        }
         #endregion
     }
 }
