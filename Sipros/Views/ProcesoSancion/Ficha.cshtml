@@ -328,6 +328,12 @@
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
                                 }
+                                if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarDictamen" class="cursor-pointer">Generar Dictamen</a>
+                                    </div>
+                                }
                                 if (PermitirEdicion(Model.Estado.EstadoId))
                                 {
                                     <div class="col-md-@mdTamaño">
@@ -2636,8 +2642,73 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalGenerarDictamen" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 45%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Dictamen</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                <div class="form-group">
+                    @Html.Label("", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlJefaturaYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-5">
+                        <label class="control-label" style="padding-left: 0px;">Fecha Estimada Pago de la Multa</label>
+                        <i style="color: darkorange; margin-top: 10px;" class="cursor-pointer fa fa-question-circle fa-lg" data-toggle="tooltip" data-placement="top" title="La fecha de pago de multa corresponde a la fecha del indicador de Dictamen + 24 días hábiles [1 día extra del indicador; 10 días de revisión por fiscalía; 5 días de revisión por el Superintendente; 3 días de notificación por carta; 5 días de pago para rebaja de la multa.]"></i>
+                    </div>
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpFechaPagoMulta">
+                            @Html.TextBox("txtFechaPagoMulta", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Reclasificación de la infracción", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlCategoriaClasificacionInfraccion", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorDictamen", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-9 control-label">Existen antecedentes, presentados por la titular, que permitan dar cuenta de que se ha incurrido en un costo/gasto por motivo de la infracción</label>
+                    <div class="col-sm-3">
+                        <input id="chkAcreditanMedidas" name="chkAcreditanMedidas" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                @if (ViewBag.esFaenaConstruccion == true)
+                {
+                    <div class="form-group">
+                        <label class="col-sm-9 control-label">¿Se encuentra finalizada la faena de construcción?</label>
+                        <div class="col-sm-3">
+                            <input id="chkFaenaConstruccionFinalizada" name="chkFaenaConstruccionFinalizada" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarGenerarDictamen" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarDictamen" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
-    $(document).ready(function() {
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
         @if (Model.UnidadesFiscalizables.Any())
         {
             foreach (var item in Model.UnidadesFiscalizables)
@@ -2652,6 +2723,8 @@
                 //@:cargarMapa("map-simple-desktop");
             }
         }
+        var fechaActual = '@DateTime.Now.ToShortDateString()';
+        var procesoSancionExpediente = '@Model.ProcesoSancion.Expediente';
         var fechaFdc = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
         var fechaLimitePdC = @((ViewBag.FechaLimitePdC != null) ? String.Format("new Date({0}, {1}, {2})", ViewBag.FechaLimitePdC.Year, ViewBag.FechaLimitePdC.Month - 1, ViewBag.FechaLimitePdC.Day) : "Date.now()");
         var urlFechaCalendario = '@Url.Action("ObtenerFechaCalendario", "ProcesoSancion")';
@@ -2660,6 +2733,90 @@
         var urlEliminarDocumento = '@Url.Action("Eliminar", "Documento")';
         var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
         var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
+        var categoriaInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId;
+
+        $("#btnGenerarDictamen").click(async function (e) {
+            $('.js-loading-bar').modal('show');
+            if (!validarGenerarDictamen())
+                e.preventDefault();
+            else {
+                let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarDictamen")';
+                var jefaturaPersonaId = parseInt($('#ddlJefaturaYSubrogante').val());
+                var categoriaClasificacionInfraccionId = parseInt($('#ddlCategoriaClasificacionInfraccion').val());
+                var fechaDerivacion = $("#txtFechaPagoMulta").val().split('/');
+                var finalDatePagoMulta = `${fechaDerivacion[2]}-${fechaDerivacion[1]}-${fechaDerivacion[0]}`;
+                var revisorUsuarioId = parseInt($('#ddlInstructorDictamen').val());
+                var acreditanMedidas = $("#chkAcreditanMedidas").is(':checked') ? true : false;
+                var faenaConstruccionFinalizada = $("#chkFaenaConstruccionFinalizada").is(':checked') ? true : false;
+                var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaPagoMulta=${finalDatePagoMulta}` +
+                    `&categoriaClasificacionInfraccionId=${categoriaClasificacionInfraccionId}&acreditanMedidas=${acreditanMedidas}&faenaConstruccionFinalizada=${faenaConstruccionFinalizada}` +
+                    `&revisorUsuarioId=${revisorUsuarioId}`;
+                var resp = await downloadDocumentByUrl(strUrl, `dictamen_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
+                if (resp.status == 200) {
+                    $("#modalGenerarDictamen").modal('hide');
+                } else if (resp.status == 500) {
+                    mostrarVentanaError("Ha ocurrido un error al generar la propuesta de dictamen " + procesoSancionExpediente + ". Si el problema persiste, contactar a DSI.");
+                } else if (resp.status == 400) {
+                    mostrarVentanaInformacion(resp.message);
+                }
+            }
+            $('.js-loading-bar').modal('hide');
+        });
+
+        function validarGenerarDictamen() {
+            var resp = true;
+            if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+            }
+            if ($("#txtFechaPagoMulta").val() == "" || $("#txtFechaPagoMulta").val() == null) {
+                mensajeErrorTooltip('txtFechaPagoMulta', 'Ingrese la fecha estimada', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaPagoMulta', '', false);
+            }
+            if (isNaN(parseInt($('#ddlCategoriaClasificacionInfraccion').val()))) {
+                mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', 'Seleccione categoría', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
+            }
+            if (isNaN(parseInt($('#ddlInstructorDictamen').val()))) {
+                mensajeErrorTooltip('ddlInstructorDictamen', 'Seleccione instructor(a)', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorDictamen', '', false);
+            }
+            return resp;
+        }
+
+        function limpiarModalDictamen() {
+            $("#ddlJefaturaYSubrogante").val('');
+            $("#txtFechaPagoMulta").val(fechaActual);
+            $("#ddlCategoriaClasificacionInfraccion").val('');
+            $("#ddlInstructorDictamen").val('');
+            $("#chkAcreditanMedidas").bootstrapToggle('off');
+            $("#chkFaenaConstruccionFinalizada").bootstrapToggle('off');
+        }
+
+        function limpiarTooltipDictamen() {
+            mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+            mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
+            mensajeErrorTooltip('txtFechaPagoMulta', '', false);
+            mensajeErrorTooltip('ddlInstructorDictamen', '', false);
+        }
+
+        $("#modalGenerarDictamen").on('hidden.bs.modal', function () {
+            limpiarTooltipDictamen();
+            limpiarModalDictamen();
+        });
+
+        $("#modalGenerarDictamen").on('show.bs.modal', function () {
+            $("#ddlCategoriaClasificacionInfraccion").val(categoriaInfraccionHecho);
+        });
+
         $('.tab-content .btn.btn-default').click(function () {
             $('.js-loading-bar').modal('show');
         });
@@ -2711,6 +2868,12 @@
             daysOfWeekDisabled: [0],
             minDate: fechaFdc,
             maxDate: Date.now(),
+            locale: 'es'
+        });
+        $('#dtpFechaPagoMulta').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
             locale: 'es'
         });
         function setearFechas(fechas) {

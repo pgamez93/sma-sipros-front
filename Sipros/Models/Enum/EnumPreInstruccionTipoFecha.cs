@@ -9,6 +9,9 @@ namespace Sipros.Models.Enum
         SolicitudRevisiónInforme = 4,
         AgrupacionPreInstruccion = 5,
         DevoluciónDefinitivaInforme = 6,
-        PublicaciónEnSnifa = 7
+        PublicaciónEnSnifa = 7,
+        InicioCorreccionPreprocedimental = 9,
+        CertificadoCausalidadAfectacion = 10,
+        NotificacionCPP = 11
     }
 }

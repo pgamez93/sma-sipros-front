@@ -137,5 +137,14 @@ namespace Sipros.Services
         /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
         /// <returns></returns>
         Boolean ValidarAntecedentePreInstruccionEnCurso(int preInstruccionId);
+
+        /// <summary>
+        /// Genera el memorándum que designa fiscal instructor de una pre-instrucción y lo añade a su expediente
+        /// </summary>
+        /// <param name="preInstruccionId">Identificador de la pre-instrucción</param>
+        /// <param name="fechaMemo">Fecha del memorándum</param>
+        /// <param name="usuarioId">Identificador del usuario revisor del documento</param>
+        /// <returns></returns>
+        Task<Boolean> GuardarMemoDesignaFiscalInstructorAsync(int preInstruccionId, DateTime fechaMemo, int usuarioId);
     }
 }

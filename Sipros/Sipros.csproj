@@ -302,7 +302,7 @@
     <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoFecha.cs" />
-    <Compile Include="Models\Enum\EnumProcesoSancionTipoNotificacion.cs" />
+    <Compile Include="Models\Enum\EnumTipoNotificacion.cs" />
     <Compile Include="Models\Enum\EnumPropuesta.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Enum\EnumSancion.cs" />
@@ -314,6 +314,8 @@
     <Compile Include="Models\IRepository\IEliminar.cs" />
     <Compile Include="Models\IRepository\IMotivoDevolucion.cs" />
     <Compile Include="Models\IRepository\IPreInstruccionDevolucionMotivo.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionNotificacionTipo.cs" />
+    <Compile Include="Models\IRepository\IPreInstruccionNotificacion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionNotificacion.cs" />
     <Compile Include="Models\IRepository\IAntecedente.cs" />
@@ -403,6 +405,8 @@
     <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RMotivoDevolucion.cs" />
     <Compile Include="Models\Repository\RPreInstruccionDevolucionMotivo.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionNotificacion.cs" />
+    <Compile Include="Models\Repository\RPreInstruccionNotificacionTipo.cs" />
     <Compile Include="Models\Repository\RProcesoSancionTipoNotificacion.cs" />
     <Compile Include="Models\Repository\RProcesoSancionNotificacion.cs" />
     <Compile Include="Models\Repository\RAntecedente.cs" />
@@ -744,6 +748,7 @@
     <Content Include="Scripts\bootstrap-year-calendar-master\js\languages\bootstrap-year-calendar.uk.js" />
     <Content Include="Scripts\bootstrap\css\bootstrap-datetimepicker-build.less" />
     <Content Include="Scripts\bootstrap\css\bootstrap-theme.css.map" />
+    <Content Include="Scripts\bootstrap\css\bootstrap-toggle.min.css" />
     <Content Include="Scripts\bootstrap\css\bootstrap.css.map" />
     <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.eot" />
     <Content Include="Scripts\bootstrap\css\glyphicons-halflings-regular.ttf" />
@@ -758,6 +763,7 @@
     <Content Include="Scripts\bootstrap-select-1.12.2\css\bootstrap-select.css.map" />
     <Content Include="Scripts\bootstrap-select-1.12.2\js\bootstrap-select.js.map" />
     <Content Include="Scripts\bootstrap-timepicker\timepicker.less" />
+    <Content Include="Scripts\bootstrap\js\bootstrap-toggle.min.js" />
     <Content Include="Scripts\Chart\Chart.js" />
     <Content Include="Scripts\Chart\Chart.min.js" />
     <Content Include="Scripts\Chart\ChartColor.js" />

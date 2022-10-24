@@ -433,6 +433,27 @@
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
         </EntityType>
+        <EntityType Name="PreInstruccionNotificacion">
+          <Key>
+            <PropertyRef Name="PreInstruccionNotificacionId" />
+          </Key>
+          <Property Name="PreInstruccionNotificacionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PreInstruccionNotificacionTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="PreInstruccionFechaId" Type="int" Nullable="false" />
+          <Property Name="PreInstruccionEstadoId" Type="tinyint" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PreInstruccionNotificacionTipo">
+          <Key>
+            <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+          </Key>
+          <Property Name="PreInstruccionNotificacionTipoId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaPreInstruccionNotificacionTipo" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="PreInstruccionPropuesta">
           <Key>
             <PropertyRef Name="PreInstruccionPropuestaId" />
@@ -1454,6 +1475,42 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="PreInstruccionDevolucionProcesoFiscalizacion">
               <PropertyRef Name="PreInstruccionDocumentoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO">
+          <End Role="PreInstruccionEstado" Type="Self.PreInstruccionEstado" Multiplicity="1" />
+          <End Role="PreInstruccionNotificacion" Type="Self.PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionEstado">
+              <PropertyRef Name="PreInstruccionEstadoId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionEstadoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA">
+          <End Role="PreInstruccionFecha" Type="Self.PreInstruccionFecha" Multiplicity="1" />
+          <End Role="PreInstruccionNotificacion" Type="Self.PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionFecha">
+              <PropertyRef Name="PreInstruccionFechaId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionFechaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO">
+          <End Role="PreInstruccionNotificacionTipo" Type="Self.PreInstruccionNotificacionTipo" Multiplicity="1" />
+          <End Role="PreInstruccionNotificacion" Type="Self.PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionNotificacionTipo">
+              <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionNotificacionTipoId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -2637,6 +2694,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="PreInstruccionHechoInstrumento" EntityType="Self.PreInstruccionHechoInstrumento" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionHechoMateriaReceptor" EntityType="Self.PreInstruccionHechoMateriaReceptor" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionInstructor" EntityType="Self.PreInstruccionInstructor" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PreInstruccionNotificacion" EntityType="Self.PreInstruccionNotificacion" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PreInstruccionNotificacionTipo" EntityType="Self.PreInstruccionNotificacionTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionPropuesta" EntityType="Self.PreInstruccionPropuesta" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionPropuestaAgrupacion" EntityType="Self.PreInstruccionPropuestaAgrupacion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionPropuestaAntecedente" EntityType="Self.PreInstruccionPropuestaAntecedente" Schema="dbo" store:Type="Tables" />
@@ -2840,6 +2899,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_PREINSDOC_REFERENCE" Association="Self.FK_PREINSDOC_REFERENCE">
             <End Role="PreInstruccionDocumento" EntitySet="PreInstruccionDocumento" />
             <End Role="PreInstruccionDevolucionProcesoFiscalizacion" EntitySet="PreInstruccionDevolucionProcesoFiscalizacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" Association="Self.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO">
+            <End Role="PreInstruccionEstado" EntitySet="PreInstruccionEstado" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" Association="Self.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA">
+            <End Role="PreInstruccionFecha" EntitySet="PreInstruccionFecha" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" Association="Self.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO">
+            <End Role="PreInstruccionNotificacionTipo" EntitySet="PreInstruccionNotificacionTipo" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
           </AssociationSet>
           <AssociationSet Name="FK_PREINSTR_REFERENCE_CLASIFIC" Association="Self.FK_PREINSTR_REFERENCE_CLASIFIC">
             <End Role="ClasificacionInfraccion" EntitySet="ClasificacionInfraccion" />
@@ -3381,6 +3452,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="GlosaEstado" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="PreInstruccion" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_1" FromRole="PreInstruccionEstado" ToRole="PreInstruccion" />
+          <NavigationProperty Name="PreInstruccionNotificacion" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" FromRole="PreInstruccionEstado" ToRole="PreInstruccionNotificacion" />
         </EntityType>
         <EntityType Name="PreInstruccionHechoInstrumento">
           <Key>
@@ -4675,6 +4747,20 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <Parameter Name="Opcion" Mode="In" Type="Byte" />
             <Parameter Name="UsuarioId" Mode="In" Type="Int32" />
           </FunctionImport>
+          <EntitySet Name="PreInstruccionNotificacion" EntityType="SiprosModel.PreInstruccionNotificacion" />
+          <EntitySet Name="PreInstruccionNotificacionTipo" EntityType="SiprosModel.PreInstruccionNotificacionTipo" />
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO">
+            <End Role="PreInstruccionEstado" EntitySet="PreInstruccionEstado" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA">
+            <End Role="PreInstruccionFecha" EntitySet="PreInstruccionFecha" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO">
+            <End Role="PreInstruccionNotificacionTipo" EntitySet="PreInstruccionNotificacionTipo" />
+            <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
+          </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -4728,6 +4814,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
           <NavigationProperty Name="PreInstruccionTipoFecha" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_3" FromRole="PreInstruccionFecha" ToRole="PreInstruccionTipoFecha" />
           <NavigationProperty Name="PreInstruccion" Relationship="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_4" FromRole="PreInstruccionFecha" ToRole="PreInstruccion" />
+          <NavigationProperty Name="PreInstruccionNotificacion" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" FromRole="PreInstruccionFecha" ToRole="PreInstruccionNotificacion" />
         </EntityType>
         <EntityType Name="ProcesoSancionFecha">
           <Key>
@@ -6680,6 +6767,67 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="DateTime" Name="FechaRegistro" Nullable="true" Precision="23" />
           <Property Type="Int32" Name="DiasDesdeUltimoCambio" Nullable="true" />
         </ComplexType>
+        <EntityType Name="PreInstruccionNotificacion">
+          <Key>
+            <PropertyRef Name="PreInstruccionNotificacionId" />
+          </Key>
+          <Property Name="PreInstruccionNotificacionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PreInstruccionNotificacionTipoId" Type="Byte" Nullable="false" />
+          <Property Name="PreInstruccionFechaId" Type="Int32" Nullable="false" />
+          <Property Name="PreInstruccionEstadoId" Type="Byte" Nullable="false" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="PreInstruccionEstado" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" FromRole="PreInstruccionNotificacion" ToRole="PreInstruccionEstado" />
+          <NavigationProperty Name="PreInstruccionFecha" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" FromRole="PreInstruccionNotificacion" ToRole="PreInstruccionFecha" />
+          <NavigationProperty Name="PreInstruccionNotificacionTipo" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" FromRole="PreInstruccionNotificacion" ToRole="PreInstruccionNotificacionTipo" />
+        </EntityType>
+        <EntityType Name="PreInstruccionNotificacionTipo">
+          <Key>
+            <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+          </Key>
+          <Property Name="PreInstruccionNotificacionTipoId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaPreInstruccionNotificacionTipo" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="PreInstruccionNotificacion" Relationship="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" FromRole="PreInstruccionNotificacionTipo" ToRole="PreInstruccionNotificacion" />
+        </EntityType>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO">
+          <End Type="SiprosModel.PreInstruccionEstado" Role="PreInstruccionEstado" Multiplicity="1" />
+          <End Type="SiprosModel.PreInstruccionNotificacion" Role="PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionEstado">
+              <PropertyRef Name="PreInstruccionEstadoId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionEstadoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA">
+          <End Type="SiprosModel.PreInstruccionFecha" Role="PreInstruccionFecha" Multiplicity="1" />
+          <End Type="SiprosModel.PreInstruccionNotificacion" Role="PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionFecha">
+              <PropertyRef Name="PreInstruccionFechaId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionFechaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO">
+          <End Type="SiprosModel.PreInstruccionNotificacionTipo" Role="PreInstruccionNotificacionTipo" Multiplicity="1" />
+          <End Type="SiprosModel.PreInstruccionNotificacion" Role="PreInstruccionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PreInstruccionNotificacionTipo">
+              <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+            </Principal>
+            <Dependent Role="PreInstruccionNotificacion">
+              <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8299,6 +8447,29 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+          <EntitySetMapping Name="PreInstruccionNotificacion">
+            <EntityTypeMapping TypeName="SiprosModel.PreInstruccionNotificacion">
+              <MappingFragment StoreEntitySet="PreInstruccionNotificacion">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="PreInstruccionEstadoId" ColumnName="PreInstruccionEstadoId" />
+                <ScalarProperty Name="PreInstruccionFechaId" ColumnName="PreInstruccionFechaId" />
+                <ScalarProperty Name="PreInstruccionNotificacionTipoId" ColumnName="PreInstruccionNotificacionTipoId" />
+                <ScalarProperty Name="PreInstruccionNotificacionId" ColumnName="PreInstruccionNotificacionId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PreInstruccionNotificacionTipo">
+            <EntityTypeMapping TypeName="SiprosModel.PreInstruccionNotificacionTipo">
+              <MappingFragment StoreEntitySet="PreInstruccionNotificacionTipo">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="GlosaPreInstruccionNotificacionTipo" ColumnName="GlosaPreInstruccionNotificacionTipo" />
+                <ScalarProperty Name="PreInstruccionNotificacionTipoId" ColumnName="PreInstruccionNotificacionTipoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

@@ -18,6 +18,7 @@ namespace DataAccessObject
         public PreInstruccionEstado()
         {
             this.PreInstruccion = new HashSet<PreInstruccion>();
+            this.PreInstruccionNotificacion = new HashSet<PreInstruccionNotificacion>();
         }
     
         public byte PreInstruccionEstadoId { get; set; }
@@ -26,5 +27,7 @@ namespace DataAccessObject
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PreInstruccion> PreInstruccion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PreInstruccionNotificacion> PreInstruccionNotificacion { get; set; }
     }
 }

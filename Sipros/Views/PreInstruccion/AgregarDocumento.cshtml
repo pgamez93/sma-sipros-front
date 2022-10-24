@@ -49,6 +49,14 @@
                         @using (Html.BeginForm("AgregarDocumento", "PreInstruccion", FormMethod.Post, new { id = "frmAgregarDocumento", @class = "form-horizontal", enctype = "multipart/form-data" }))
                         {
                             @Html.Hidden("hdnPreInstruccion", Model.PreInstruccion.PreInstruccionId)
+                            <div id="infoNotificacion" class="hidden alert alert-warning" role="alert">
+                                <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Considerar lo siguiente al seleccionar el tipo de notificación:
+                                <ul class="fa-ul margin-top-10">
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Personal", se considerará la misma fecha del documento como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+                                    <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se considerará la misma fecha del documento como fecha de notificación</li>
+                                </ul>
+                            </div>
                             <div class="form-group">
                                 @Html.Label("txtOrden", "Orden", new { @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
@@ -59,6 +67,20 @@
                                 @Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
                                 <div class="col-sm-7">
                                     @Html.DropDownList("ddlTipoDocumento", null, "-", new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div id="divTipoNotificacion" class="form-group" style="display: none;">
+                                @Html.Label("PreInstruccionNotificacionTipo", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+                                <div class="col-sm-7">
+                                    @Html.DropDownList("PreInstruccionNotificacionTipo", null, "-", new { @class = "form-control"})
+                                </div>
+                            </div>
+                            <div id="divCpp" style="display: none;">
+                                <div class="form-group">
+                                    @Html.Label("txtNumero", "Número Resolución", new { @class = "col-sm-5 control-label" })
+                                    <div class="col-sm-7">
+                                        @Html.TextBox("txtNumero", null, new { @class = "form-control" })
+                                    </div>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -137,7 +159,7 @@
                 return true;
         }
         $('#frmAgregarDocumento').submit(function (e) {
-            if (validarExtensionArchivo() && validarTipoDocumento() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
+            if (validarExtensionArchivo() && validarTipoDocumento() && validarCpp() && validarNombreDocumento() && validarFile() && validarTamanoDocumento($('input[name="flDocumento"]')))
                 $('.js-loading-bar').modal('show');
             else
                 e.preventDefault();
@@ -164,5 +186,43 @@
             var esTipoOtros = $('#ddlTipoDocumento').val() == @((int)EnumPreInstruccionTipoDocumento.Otro) ;
             return extensionArchivo("flDocumento", esTipoOtros);
         }
+
+        function validarNumeroResolucion() {
+            if (!$.isNumeric($("#txtNumero").val())) {
+                mensajeErrorTooltip('txtNumero', 'Sólo se permiten números', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('txtNumero', '', false);
+                return true;
+            }
+        }
+        $('#txtNumero').blur(validarNumeroResolucion);
+        function validarCpp() {
+            var resp = true;
+            if ($('#ddlTipoDocumento').val() == @((int)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp))
+                resp = validarNumeroResolucion();
+            else
+               $("#txtNumero").val("");
+            return resp;
+        }
+
+        $('#ddlTipoDocumento').change(function () {
+            switch (parseInt($(this).val())) {
+                case  @((int)EnumPreInstruccionTipoDocumento.NotificacionCPP):
+                    $('#divCpp').hide();
+                    $('#infoNotificacion').removeClass('hidden');
+                    $('#divTipoNotificacion').show('slow');
+                    break;
+                 case  @((int)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp):
+                    $('#divCpp').show('slow');
+                    $('#infoNotificacion').addClass('hidden');
+                    break;
+                default:
+                    $('#divCpp').hide();
+                    $('#divTipoNotificacion').hide();
+                    $('#infoNotificacion').addClass('hidden');
+                    break;
+            }
+        });
     });
 </script>

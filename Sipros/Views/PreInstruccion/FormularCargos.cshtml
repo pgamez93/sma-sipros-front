@@ -551,6 +551,7 @@
                                                 {
                                                     foreach (Documento item in Model.Documentos.ToList())
                                                     {
+
                                                         <tr>
                                                             <td data-label="#">@contadorDocumento</td>
                                                             <td data-label="Tipo Documento">Otros</td>
@@ -560,7 +561,14 @@
                                                             <td style="display: none;">
                                                                 @Html.Hidden("hdnDocumentoId", item.DocumentoId)
                                                                 @Html.Hidden("hdnNumeroDocumento", contadorDocumento)
-                                                                @Html.Hidden("hdnTipoDocumento", 12)
+                                                                @if (item.TipoDocumentoId == (int)EnumPreInstruccionTipoDocumento.MemorandumDesigaFiscalInstructorYSuplente)
+                                                                {
+                                                                    @Html.Hidden("hdnTipoDocumento", (int)EnumProcesoSancionTipoDocumento.MemoDsc)
+                                                                }
+                                                                else
+                                                                {
+                                                                    @Html.Hidden("hdnTipoDocumento", 12)
+                                                                }
                                                                 @Html.Hidden("hdnFechaDocumento", item.FechaDocumento)
                                                                 @Html.Hidden("hdnNombreDocumento", item.Nombre)
                                                             </td>
