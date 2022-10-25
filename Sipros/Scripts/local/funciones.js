@@ -923,7 +923,7 @@ function generateStatusAndMessage(status, data = null) {
             let strBuild = '';
             if (data.errors?.length > 0) {
                 for (var i = 0; i < data.errors.length; i++) {
-                    strBuild += data.errors[i].toString() + "\n";
+                    strBuild += data.errors[i].toString() + "<br>";
                 }
                 result.message = strBuild;
             }
