@@ -40,6 +40,20 @@ namespace Sipros.Models.Enum
         NotificaciónResoluciónFinalPdC = 49,
         FechaLímiteDictamen = 50,
         FechaLímiteAprobaciónRechazoPdC = 51,
-        ReabreProcedimientoSuspendido = 52
+        ReabreProcedimientoSuspendido = 52,
+        PDCPresentacionExtemporanea = 53,
+	    NotificacionResolucionSancionatoriaTerceros = 54,
+	    ResolucionPrevioProveerVengaEnForma = 55,
+	    PDCInadmisibilidadPorExtemporaneidad = 56,
+	    CertificadoMedicoConMeritoCausalAfectacion = 57,
+	    CertificadoMedicoConMeritoReceptorVulnerable = 58,
+	    CertificadoMedicoSinMerito = 59,
+	    SolicitudAsistenciaAlCumplimiento = 60,
+	    SolicitudReposicion = 61,
+	    ResolucionTienePresenteDescargos = 62,
+	    ResolucionTieneIncorporadoAntecedentesQueIndica = 63,
+	    NotificacionRechazoPDC = 64,
+	    ResolucionTienePresente = 65,
+	    NotificacionFallidaFormulacionDeCargos = 67
     }
 }
