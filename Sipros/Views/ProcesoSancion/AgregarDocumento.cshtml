@@ -454,6 +454,19 @@
                     $('#divNumeroAnno').show('slow');
                     $('#divAsistenciaTitular').hide('slow');
                     break;
+                case "63": // Resolución tiene presente descargos
+                    $('#divNumeroAnno').show('slow');
+                    break;
+                case "64": // Resolución tiene incorporado los antecedentes que indica
+                    $('#divNumeroAnno').show('slow');
+                    break;
+                case "66": // Resolución tiene presente
+                    $('#divNumeroAnno').show('slow');
+                    break;
+                case "67": //Resolución Previo Proveer - Venga en forma
+                    $('#divNumeroAnno').show('slow');
+                    break;
+
                 default:
                     $('#divNumeroAnno').hide('slow');
                     $('#divAsistenciaTitular').hide('slow');
@@ -560,6 +573,22 @@
                         resp = true;
                     break;
                 case 11: // Reinicia procedimiento sancionatorio
+                    if (validarNumero() && validarAnno())
+                        resp = true;
+                    break;
+                case 63: //Resolución tiene presente descargos
+                    if (validarNumero() && validarAnno())
+                        resp = true;
+                    break;
+                case 64: //Resolución tiene incorporado los antecedentes que indica
+                    if (validarNumero() && validarAnno())
+                        resp = true;
+                    break;
+                case 66: //Resolución tiene presente
+                    if (validarNumero() && validarAnno())
+                        resp = true;
+                    break;
+                case 67: //Resolución Previo Proveer - Venga en forma
                     if (validarNumero() && validarAnno())
                         resp = true;
                     break;
