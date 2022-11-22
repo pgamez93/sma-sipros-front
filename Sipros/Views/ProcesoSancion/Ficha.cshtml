@@ -3,7 +3,7 @@
 @model DatoProcesoSancion
 
 @{
-    ViewBag.Title = "Procedimiento Sancionatorio";
+    ViewBag.Title = $"Procedimiento Sancionatorio {Model.ProcesoSancion.Expediente}";
     int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
@@ -92,6 +92,25 @@
         {
             throw;
         }
+    }
+    public bool DocumentoEsUnaResolucion(byte procesoSancionTipoDocumentoId)
+    {
+        return (new List<byte>() {
+            (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos,
+            (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos,
+            (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos,
+            (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC,
+            (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC,
+            (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC,
+            (byte)EnumProcesoSancionTipoDocumento.RechazoPdC,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónSancionatoria,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalPdC,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónReposición,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalAutodenuncia,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado,
+            (byte)EnumProcesoSancionTipoDocumento.ResoluciónAcreditaPagoMulta,
+            (byte)EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio
+        }).Contains(procesoSancionTipoDocumentoId);
     }
 }
 
@@ -412,7 +431,7 @@
                                                     <td data-label="Fecha" nowrap="nowrap">@item.FechaDocumento.ToShortDateString()</td>
                                                     <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                     <td data-label="Número / Año">
-                                                        @if ((new List<byte>() { (byte)EnumProcesoSancionTipoDocumento.FormulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.ReformulaciónCargos, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC, (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC, (byte)EnumProcesoSancionTipoDocumento.AprobaciónPdC, (byte)EnumProcesoSancionTipoDocumento.RechazoPdC, (byte)EnumProcesoSancionTipoDocumento.ResoluciónSancionatoria, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalPdC, (byte)EnumProcesoSancionTipoDocumento.ResoluciónReposición, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalAutodenuncia, (byte)EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado, (byte)EnumProcesoSancionTipoDocumento.ResoluciónAcreditaPagoMulta }).Contains(item.TipoDocumentoId))
+                                                        @if (DocumentoEsUnaResolucion(item.TipoDocumentoId))
                                                         {
                                                             @:N.R. @item.Numero / @item.Año
 													    }
