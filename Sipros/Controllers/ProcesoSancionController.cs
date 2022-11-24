@@ -2047,7 +2047,8 @@ namespace Sipros.Controllers
                     case (byte)EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.PDCInadmisibilidadPorExtemporaneidad, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PDC - Inadmisibilidad por Extemporaneidad", "Se presenta PDC  inadmisible por extemporaneidad", false);
-                        actualizarSancionatorio = false;
+                        procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso; // Se cambia el estado del proceso sancionatorio.
+                        procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.CertificadoMedicoConMeritoCausalAfectacion, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
