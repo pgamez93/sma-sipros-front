@@ -1386,16 +1386,13 @@ namespace Sipros.Controllers
                             listadoTipoDocumento.AddRange(new List<Byte>()
                             {
                                 (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                                 (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                                (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                                 (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                             });
@@ -1414,9 +1411,6 @@ namespace Sipros.Controllers
                             (byte) EnumProcesoSancionTipoDocumento.RechazoPdC,
                             (byte) EnumProcesoSancionTipoDocumento.Descargos,
                             (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
@@ -1424,7 +1418,6 @@ namespace Sipros.Controllers
                             (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                         });
@@ -1437,17 +1430,12 @@ namespace Sipros.Controllers
                                 (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
                                 (byte) EnumProcesoSancionTipoDocumento.PdcRefundido,
                                 (byte) EnumProcesoSancionTipoDocumento.Otros,
-                                (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                                (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                                (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                                 (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                             });
@@ -1456,17 +1444,12 @@ namespace Sipros.Controllers
                         listadoTipoDocumento.AddRange(new List<Byte>()
                             {
                                 (byte) EnumProcesoSancionTipoDocumento.Otros,
-                                (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                                (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                                 (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                                (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                                 (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                                (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                                 (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                             });
@@ -1509,7 +1492,6 @@ namespace Sipros.Controllers
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
                             (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                             (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
@@ -1528,7 +1510,6 @@ namespace Sipros.Controllers
                         {
                             (byte)EnumProcesoSancionTipoDocumento.Otros,
                             (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                             (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
@@ -1563,17 +1544,12 @@ namespace Sipros.Controllers
                         {
                             (byte) EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio,
                             (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                             (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                         });
@@ -1583,17 +1559,12 @@ namespace Sipros.Controllers
                         {
                             (byte) EnumProcesoSancionTipoDocumento.TérminoInvestigación,
                             (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                             (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                         });
@@ -1609,17 +1580,12 @@ namespace Sipros.Controllers
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
                             (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
                             (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                             (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                             (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
                         });
@@ -1634,40 +1600,13 @@ namespace Sipros.Controllers
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
                             (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
-                            (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
+                            (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
                         break;
                     default:
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
-                            (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
-                            (byte) EnumProcesoSancionTipoDocumento.Otros,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
-                            (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
-                            (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
-                            (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica,
-                            (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
-                            (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma
+                            (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
                         break;
                 }
