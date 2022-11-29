@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="72">
+      <Diagram DiagramId="e1b53cf5cd6c4f628910f748c1330360" Name="Diagram1" ZoomLevel="89">
         <EntityTypeShape EntityType="SiprosModel.AntecedenteDenuncia" Width="1.875" PointX="44.125" PointY="11" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteEstado" Width="2.375" PointX="41.625" PointY="12.625" IsExpanded="true" />
         <EntityTypeShape EntityType="SiprosModel.AntecedenteMedidaProvisional" Width="2.375" PointX="44.125" PointY="14.375" IsExpanded="true" />
@@ -166,11 +166,6 @@
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_12" />
         <EntityTypeShape EntityType="SiprosModel.PreInstruccionPropuestaDevolucion" Width="1.5" PointX="54.375" PointY="23.625" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTR_REFERENCE_PREINSTR_156" />
-        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionNotificacion" Width="1.5" PointX="54.375" PointY="45.75" />
-        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoNotificacion" Width="1.5" PointX="52.125" PointY="48.375" />
-        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion" />
-        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" />
-        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
         <EntityTypeShape EntityType="SiprosModel.PropuestaDerivacion" Width="1.5" PointX="29.625" PointY="11" />
         <EntityTypeShape EntityType="SiprosModel.PropuestaMotivo" Width="1.5" PointX="29.625" PointY="7.875" />
         <EntityTypeShape EntityType="SiprosModel.PropuestaOrigen" Width="1.5" PointX="25.125" PointY="8.75" />
@@ -214,6 +209,11 @@
         <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTESTADO" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTFECHA" />
         <AssociationConnector Association="SiprosModel.FK_PREINSTNOTIF_REFERENCE_PREINSTNOTIFTIPO" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionNotificacion" Width="1.5" PointX="54.375" PointY="58.25" />
+        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" />
+        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionFecha" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoNotificacion" Width="1.5" PointX="0.75" PointY="0.875" />
+        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

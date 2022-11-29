@@ -15,64 +15,29 @@ namespace Sipros.Models.Repository
         #endregion
 
         #region Métodos
-        public Boolean Exists(int procesoSancionId, int procesoSancionEstadoId)
+        public Boolean Exists(int procesoSancionFechaId)
         {
-            try
-            {
-                return procesoSancionNotificacionDal.Exists(procesoSancionId, procesoSancionEstadoId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return procesoSancionNotificacionDal.Exists(procesoSancionFechaId);
         }
 
-        public ProcesoSancionNotificacionDto Get(int procesoSancionId, int procesoSancionEstadoId)
+        public ProcesoSancionNotificacionDto Get(int procesoSancionFechaId)
         {
-            try
-            {
-                return procesoSancionNotificacionDal.Get(procesoSancionId, procesoSancionEstadoId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return procesoSancionNotificacionDal.Get(procesoSancionFechaId);
         }
 
         public ProcesoSancionNotificacionDto Add(ProcesoSancionNotificacionDto procesoSancionNotificacionDto)
         {
-            try
-            {
-                return procesoSancionNotificacionDal.Add(procesoSancionNotificacionDto);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return procesoSancionNotificacionDal.Add(procesoSancionNotificacionDto);
         }
 
         public ProcesoSancionNotificacionDto Update(ProcesoSancionNotificacionDto procesoSancionNotificacionDto)
         {
-            try
-            {
-                return procesoSancionNotificacionDal.Update(procesoSancionNotificacionDto);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return procesoSancionNotificacionDal.Update(procesoSancionNotificacionDto);
         }
 
         public void Delete(int procesoSancionId, int usuarioId)
         {
-            try
-            {
-                procesoSancionNotificacionDal.Delete(procesoSancionId, usuarioId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            procesoSancionNotificacionDal.Delete(procesoSancionId, usuarioId);
         }
         #endregion
     }

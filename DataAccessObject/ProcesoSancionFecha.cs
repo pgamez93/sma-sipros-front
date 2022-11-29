@@ -14,6 +14,12 @@ namespace DataAccessObject
     
     public partial class ProcesoSancionFecha
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public ProcesoSancionFecha()
+        {
+            this.ProcesoSancionNotificacion = new HashSet<ProcesoSancionNotificacion>();
+        }
+    
         public int ProcesoSancionFechaId { get; set; }
         public int ProcesoSancionId { get; set; }
         public byte ProcesoSancionTipoFechaId { get; set; }
@@ -26,5 +32,7 @@ namespace DataAccessObject
         public virtual ProcesoSancionVersion ProcesoSancionVersion { get; set; }
         public virtual ProcesoSancionTipoFecha ProcesoSancionTipoFecha { get; set; }
         public virtual ProcesoSancion ProcesoSancion { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
     }
 }
