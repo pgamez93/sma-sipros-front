@@ -155,7 +155,7 @@ namespace Sipros.Controllers
                 ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 var fechaNotificacionFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha de notificación de formulación de cargos.
                 ViewBag.FechaNotificacionFdC = fechaNotificacionFdC; // Se asocia la fecha de notificación de formulación de cargos.
-                ViewBag.sltProcesoSancionTipoNotificacion = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
+                ViewBag.sltProcesoSancionTipoNotificacion = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacion"); // Se cargan los tipos de notificacion.
                 if (SmaHelper.ValidarAccesoProcesoSancion(id) && procesoSancion.ProcesoSancionEstadoId == (byte) EnumProcesoSancionEstado.FormulaciónDeCargos) // Se valida que el usuario pueda interactuar en el sancionatorio en estado formulación de cargos.
                 {
                     var fechaFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la última fecha de formulación de cargos.
@@ -302,7 +302,7 @@ namespace Sipros.Controllers
                     ViewBag.NumeroSancionatorio = ObtenerExpedienteDisponibleProgramaCumplimiento(); // Se optiene el próximo número de sancionatorio de programa de cumplimiento.
                 }
                 ViewBag.ExisteModeloSancionatorio = modeloSancionRepository.Exists(id, procesoSancionVersionRepository.GetByProcesoSancionId(id).ProcesoSancionVersionId); // Se valida que exista un modelo sancionatorio asociado al proceso sancionatorio.
-                ViewBag.sltProcesoSancionTipoNotificacion = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacionFdC"); // Se cargan los tipos de notificacion.
+                ViewBag.sltProcesoSancionTipoNotificacion = new SelectList(procesoSancionTipoNotificacion.GetAllActive(), "ProcesoSancionTipoNotificacionId", "GlosaTipoNotificacion"); // Se cargan los tipos de notificacion.
                 return View(procesoSancion); // Se énvía la información del proceso sancionatorio al formulario.
             }
             catch (Exception ex)
@@ -940,7 +940,7 @@ namespace Sipros.Controllers
                 var fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, txtEditarFechaNotificacionFdC);
                 var fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, txtEditarFechaNotificacionFdC);
                 var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, txtEditarFechaNotificacionFdC);
-                ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, txtEditarFechaNotificacionFdC);
+                var procesoSancionFecha = ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, txtEditarFechaNotificacionFdC);
                 ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, fechaLimitePresentacionPdC);
                 ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, fechaLimiteDescargos);
                 ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaLimiteDictamen);
@@ -948,7 +948,7 @@ namespace Sipros.Controllers
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Presentación PdC", fechaLimitePresentacionPdC);
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Descargos", fechaLimiteDescargos);
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Dictamen", fechaLimiteDictamen);
-                RegistrarProcesoSancionNotificacion(hdnProcesoSancion, (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, sltProcesoSancionTipoNotificacion, txtEditarFechaNotificacionFdC);
+                RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, sltProcesoSancionTipoNotificacion);
                 return RedirectToAction("Ficha", new { id = hdnProcesoSancion });
             }
             catch (Exception ex)
@@ -1879,39 +1879,31 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de registrar una notificación de un proceso sancionatorio determinado.
+        /// Función que se encarga de registrar una notificación de un proceso sancionatorio determinado
         /// </summary>
-        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
-        /// <param name="procesoSancionEstadoId">Identificador del estado del proceso sancionatorio.</param>
-        /// <param name="procesoSancionTipoNotificacionId">Identificador del tipo de notificación.</param>
-        /// <param name="fechaNotificacion">Fecha de notificación.</param>
-        private void RegistrarProcesoSancionNotificacion(int procesoSancionId, byte procesoSancionEstadoId, byte procesoSancionTipoNotificacionId, DateTime fechaNotificacion)
+        /// <param name="procesoSancionFechaId">Identificador de la fecha de notificación del proceso sancionatorio</param>
+        /// <param name="procesoSancionEstadoId">Identificador del estado del proceso sancionatorio</param>
+        /// <param name="procesoSancionTipoNotificacionId">Identificador del tipo de notificación</param>
+        /// <returns></returns>
+        private ProcesoSancionNotificacionDto RegistrarProcesoSancionNotificacion(int procesoSancionFechaId, byte procesoSancionEstadoId, byte procesoSancionTipoNotificacionId)
         {
-            try
-            {
-                IProcesoSancionNotificacion procesoSancionNotificacionRepository = new RProcesoSancionNotificacion();
-                var procesoSancionNotificacion = new ProcesoSancionNotificacionDto();
-                if (procesoSancionNotificacionRepository.Exists(procesoSancionId, procesoSancionEstadoId))
-                    procesoSancionNotificacion = procesoSancionNotificacionRepository.Get(procesoSancionId, procesoSancionEstadoId);
-                else
-                    procesoSancionNotificacion = new ProcesoSancionNotificacionDto
-                    {
-                        ProcesoSancionId = procesoSancionId,
-                        ProcesoSancionEstadoId = procesoSancionEstadoId
-                    };
-                procesoSancionNotificacion.ProcesoSancionTipoNotificacionId = procesoSancionTipoNotificacionId;
-                procesoSancionNotificacion.Fecha = fechaNotificacion;
-                procesoSancionNotificacion.EstadoRegistro = true;
-                procesoSancionNotificacion.UsuarioId = SmaSeguridad.UserId;
-                if (procesoSancionNotificacion.ProcesoSancionNotificacionId > 0)
-                    procesoSancionNotificacionRepository.Update(procesoSancionNotificacion);
-                else
-                    procesoSancionNotificacionRepository.Add(procesoSancionNotificacion);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            IProcesoSancionNotificacion procesoSancionNotificacionRepository = new RProcesoSancionNotificacion();
+            var procesoSancionNotificacion = new ProcesoSancionNotificacionDto();
+            if (procesoSancionNotificacionRepository.Exists(procesoSancionFechaId))
+                procesoSancionNotificacion = procesoSancionNotificacionRepository.Get(procesoSancionFechaId);
+            else
+                procesoSancionNotificacion = new ProcesoSancionNotificacionDto
+                {
+                    ProcesoSancionFechaId = procesoSancionFechaId,
+                    ProcesoSancionEstadoId = procesoSancionEstadoId
+                };
+            procesoSancionNotificacion.ProcesoSancionTipoNotificacionId = procesoSancionTipoNotificacionId;
+            procesoSancionNotificacion.EstadoRegistro = true;
+            procesoSancionNotificacion.UsuarioId = SmaSeguridad.UserId;
+            if (procesoSancionNotificacion.ProcesoSancionNotificacionId > 0)
+                return procesoSancionNotificacionRepository.Update(procesoSancionNotificacion);
+            else
+                return procesoSancionNotificacionRepository.Add(procesoSancionNotificacion);
         }
 
         /// <summary>
@@ -1939,7 +1931,7 @@ namespace Sipros.Controllers
                         fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, fechaNotificacionFdC);
                         fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, fechaNotificacionFdC);
                         var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaNotificacionFdC);
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionFdC);
+                        var procesoSancionFecha = IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionFdC);
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC);
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos);
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen);
@@ -1947,7 +1939,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", " Fecha límite que tiene DSC para derivar el dictamen a DJU.", true);
-                        RegistrarProcesoSancionNotificacion(procesoSancionDto.ProcesoSancionId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC, fechaNotificacionFdC);
+                        RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -2379,32 +2371,25 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que ingresa un nuevo registro en la tabla ProcesoSancionFecha.
+        /// Función que ingresa un nuevo registro en la tabla ProcesoSancionFecha.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         /// <param name="procesoSancionTipoFechaId">Identificador del tipo de fecha.</param>
         /// <param name="procesoSancionVersionId">Identificador de la versión del sancionatorio.</param>
         /// <param name="fechaRegistro">Fecha a registrar.</param>
-        private void IngresarProcesoSancionFecha(int procesoSancionId, byte procesoSancionTipoFechaId, int procesoSancionVersionId, DateTime fechaRegistro)
+        private ProcesoSancionFechaDto IngresarProcesoSancionFecha(int procesoSancionId, byte procesoSancionTipoFechaId, int procesoSancionVersionId, DateTime fechaRegistro)
         {
-            try
+            var procesoSancionFecha = new ProcesoSancionFechaDto
             {
-                var procesoSancionFecha = new ProcesoSancionFechaDto // Se crea una instancia del objeto ProcesoSancionFechaDto.
-                {
-                    ProcesoSancionId = procesoSancionId, // Se asocia el identificador del proceso sancionatorio.
-                    ProcesoSancionTipoFechaId = procesoSancionTipoFechaId, // Se asocia el identificador del tipo de fecha.
-                    ProcesoSancionVersionId = procesoSancionVersionId, // Se asocia el identificador de la versión del sancionatorio.
-                    Fecha = fechaRegistro, // Se asocia la fecha a registrar.
-                    FechaRegistro = DateTime.Now, // Se asocia la fecha y hora actual del sistema.
-                    EstadoRegistroId = true, // Se asocia el flag de registro activo.
-                    UsuarioId = SmaSeguridad.UserId // Se asocia el id del usuario que realizó la acción.
-                };
-                procesoSancionFechaRepository.Add(procesoSancionFecha); // Se ingresa un registro en la tabla ProcesoSancionFecha.
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                ProcesoSancionId = procesoSancionId,
+                ProcesoSancionTipoFechaId = procesoSancionTipoFechaId,
+                ProcesoSancionVersionId = procesoSancionVersionId,
+                Fecha = fechaRegistro,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+            return procesoSancionFechaRepository.Add(procesoSancionFecha);
         }
 
         /// <summary>
@@ -5340,23 +5325,17 @@ namespace Sipros.Controllers
         /// <param name="procesoSancionVersionId">Identificador de la versión del sancionatorio.</param>
         /// <param name="procesoSancionTipoFechaId">Identificador del tipo de fecha.</param>
         /// <param name="fecha">Fecha a actualizar.</param>
-        private void ActualizarProcesoSancionFecha(int procesoSancionId, int procesoSancionVersionId, byte procesoSancionTipoFechaId, DateTime fecha)
+        private ProcesoSancionFechaDto ActualizarProcesoSancionFecha(int procesoSancionId, int procesoSancionVersionId, byte procesoSancionTipoFechaId, DateTime fecha)
         {
-            try
+            var procesoSancionFecha = procesoSancionFechaRepository.Get(procesoSancionId, procesoSancionTipoFechaId, procesoSancionVersionId);
+            if (procesoSancionFecha != null)
             {
-                var procesoSancionFecha = procesoSancionFechaRepository.Get(procesoSancionId, procesoSancionTipoFechaId, procesoSancionVersionId);
-                if (procesoSancionFecha != null)
-                {
-                    procesoSancionFecha.Fecha = fecha;
-                    procesoSancionFecha.FechaRegistro = DateTime.Now;
-                    procesoSancionFecha.UsuarioId = SmaSeguridad.UserId;
-                    procesoSancionFechaRepository.Update(procesoSancionFecha);
-                }
+                procesoSancionFecha.Fecha = fecha;
+                procesoSancionFecha.FechaRegistro = DateTime.Now;
+                procesoSancionFecha.UsuarioId = SmaSeguridad.UserId;
+                return procesoSancionFechaRepository.Update(procesoSancionFecha);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return null;
         }
 
         /// <summary>
