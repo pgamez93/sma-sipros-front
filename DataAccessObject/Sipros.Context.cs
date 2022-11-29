@@ -117,8 +117,6 @@ namespace DataAccessObject
         public virtual DbSet<ProcesoSancionDocumento> ProcesoSancionDocumento { get; set; }
         public virtual DbSet<PreInstruccionDocumento> PreInstruccionDocumento { get; set; }
         public virtual DbSet<PreInstruccionPropuestaDevolucion> PreInstruccionPropuestaDevolucion { get; set; }
-        public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
-        public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
         public virtual DbSet<PropuestaDerivacion> PropuestaDerivacion { get; set; }
         public virtual DbSet<PropuestaMotivo> PropuestaMotivo { get; set; }
         public virtual DbSet<PropuestaOrigen> PropuestaOrigen { get; set; }
@@ -132,6 +130,8 @@ namespace DataAccessObject
         public virtual DbSet<PreInstruccion> PreInstruccion { get; set; }
         public virtual DbSet<PreInstruccionNotificacion> PreInstruccionNotificacion { get; set; }
         public virtual DbSet<PreInstruccionNotificacionTipo> PreInstruccionNotificacionTipo { get; set; }
+        public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
+        public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {
