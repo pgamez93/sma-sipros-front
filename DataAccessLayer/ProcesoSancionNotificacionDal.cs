@@ -18,16 +18,15 @@ namespace DataAccessLayer
         /// <summary>
         /// Función que valida si existe un registro en la tabla ProcesoSancionNotificacion.
         /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionFechaId">Identificador de la tabla ProcesoSancionFecha.</param>
         /// <returns></returns>
-        public Boolean Exists(int procesoSancionId, int procesoSancionEstadoId)
+        public Boolean Exists(int procesoSancionFechaId)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionNotificacion.Any(p => p.ProcesoSancionId == procesoSancionId && p.ProcesoSancionEstadoId == procesoSancionEstadoId && p.EstadoRegistro);
+                    return ctx.ProcesoSancionNotificacion.Any(p => p.ProcesoSancionFechaId == procesoSancionFechaId && p.EstadoRegistro);
                 }
             }
             catch (Exception ex)
@@ -40,16 +39,15 @@ namespace DataAccessLayer
         /// <summary>
         /// Función que retorna un registro de la tabla ProcesoSancionNotificacion.
         /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionFechaId">Identificador de la tabla ProcesoSancionFecha.</param>
         /// <returns></returns>
-        public ProcesoSancionNotificacionDto Get(int procesoSancionId, int procesoSancionEstadoId)
+        public ProcesoSancionNotificacionDto Get(int procesoSancionFechaId)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    return ctx.ProcesoSancionNotificacion.SingleOrDefault(p => p.ProcesoSancionId == procesoSancionId && p.ProcesoSancionEstadoId == procesoSancionEstadoId && p.EstadoRegistro).ToDTO();
+                    return ctx.ProcesoSancionNotificacion.SingleOrDefault(p => p.ProcesoSancionFechaId == procesoSancionFechaId && p.EstadoRegistro).ToDTO();
                 }
             }
             catch (Exception ex)
@@ -117,14 +115,18 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    var listado = ctx.ProcesoSancionNotificacion.Where(f => f.ProcesoSancionId == procesoSancionId && f.EstadoRegistro).ToList().ToDTOs();
+                    var listado = (from a in ctx.ProcesoSancionNotificacion
+                                   join b in ctx.ProcesoSancionFecha on a.ProcesoSancionFechaId equals b.ProcesoSancionFechaId
+                                   where b.ProcesoSancionId == procesoSancionId && a.EstadoRegistro
+                                   select a
+                                ).ToDTOs();
                     if (listado.Any())
                     {
-                        foreach (var procesoSancionFecha in listado)
+                        foreach (var procesoSancionNotificacion in listado)
                         {
-                            procesoSancionFecha.EstadoRegistro = false;
-                            procesoSancionFecha.UsuarioId = usuarioId;
-                            Update(procesoSancionFecha);
+                            procesoSancionNotificacion.EstadoRegistro = false;
+                            procesoSancionNotificacion.UsuarioId = usuarioId;
+                            Update(procesoSancionNotificacion);
                         }
                     }
                 }
