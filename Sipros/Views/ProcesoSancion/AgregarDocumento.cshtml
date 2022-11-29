@@ -437,9 +437,6 @@
                 case "10": // Informa ejecución satisfactoria de PDC
                     $('#divFechaTerminoEjecucionPdC').show('slow');
                     break;
-                case "11": // Reinicia procedimiento sancionatorio
-                    $('#divNumeroAnno').show('slow');
-                    break;
                 case "22": // Abre término probatorio
                 case "23": // Amplía término probatorio
                     $('#divFechaTerminoProbatorio').show('slow');
@@ -448,9 +445,15 @@
                     $('#infoNotificacionFdC').removeClass('hidden');
                     $('#divTipoNotificacionFdC').show('slow');
                     break;
+                case "11": // Reinicia procedimiento sancionatorio
                 case "38": // Resuelve Solicitud Ampliación de Plazos - Descargos
                 case "39": // Resuelve Solicitud Ampliación de Plazos - PDC Presentación
                 case "48": // Resuelve Solicitud Ampliación de Plazos (Descargos y PDC Presentación)
+                case "57": // PDC - Inadmisibilidad por Extemporaneidad
+                case "63": // Resolución tiene presente descargos
+                case "64": // Resolución tiene incorporado los antecedentes que indica
+                case "66": // Resolución tiene presente
+                case "67": // Resolución Previo Proveer - Venga en forma
                     $('#divNumeroAnno').show('slow');
                     $('#divAsistenciaTitular').hide('slow');
                     break;
@@ -555,11 +558,13 @@
                     if (validarNumero() && validarAnno() && validarNombreDocumento() && validarFile() && validarBifurcacionSancionatorio())
                         resp = true;
                     break;
-                case 4: // PDC Rechazo
-                    if (validarNumero() && validarAnno())
-                        resp = true;
-                    break;
+                case  4: // PDC Rechazo
                 case 11: // Reinicia procedimiento sancionatorio
+                case 63: // Resolución tiene presente descargos
+                case 64: // Resolución tiene incorporado los antecedentes que indica
+                case 66: // Resolución tiene presente
+                case 67: // Resolución Previo Proveer - Venga en forma
+                case 57: // PDC - Inadmisibilidad por Extemporaneidad
                     if (validarNumero() && validarAnno())
                         resp = true;
                     break;

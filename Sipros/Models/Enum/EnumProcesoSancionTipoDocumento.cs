@@ -48,6 +48,21 @@ namespace Sipros.Models.Enum
         DeclaraNoPresentadoPdc = 49,
         RegistroAsistenciaCumplimiento = 50,
         ReabreProcedimientoSuspendido = 51,
-        NotificaciónFallidaFdC = 56
+        NotificacionResolucionFinalAutodenuncia = 52,
+        NotificacionResolucionFinalPdC = 53,
+        NotificacionResolucionSancionatoriaTerceros = 54,
+        PDCPresentacionExtemporanea = 55,
+        NotificacionFallidaFdC = 56,
+        PDCInadmisibilidadPorExtemporaneidad = 57,
+        CertificadoMedicoConMeritoCausalDeAfectacion = 58,
+        CertificadoMedicoConMeritoReceptorVulnerable = 59,
+        CertificadoMedicoSinMerito = 60,
+	    SolicitudAsistenciaAlCumplimiento =  61,
+	    SolicitudReposicion = 62,
+	    ResolucionTienePresenteDescargos = 63,
+	    ResolucionTieneIncorporadoAntecedentesQueIndica = 64,
+	    NotificacionRechazoPDC = 65,
+	    ResolucionTienePresente = 66,
+	    ResolucionPrevioProveerVengaEnForma = 67
     }
 }

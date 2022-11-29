@@ -557,7 +557,7 @@ namespace Sipros
                     (byte) EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio,
                     (byte) EnumProcesoSancionTipoDocumento.DeclaraNoPresentadoPdc,
                     (byte) EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz,
-                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                     (byte) EnumProcesoSancionTipoDocumento.ReaperturaProcedimiento,
                     (byte) EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio,
                     (byte) EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado,
