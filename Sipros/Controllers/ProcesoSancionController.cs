@@ -1400,9 +1400,10 @@ namespace Sipros.Controllers
                         });
                         break;
                     case (byte)EnumProcesoSancionEstado.PdcEjecución:
+                        if (!procesoSancionFechaRepository.Exists(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónAprobaciónPdC, procesoSancionVersion.ProcesoSancionVersionId))
+                            listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC);
                         listadoTipoDocumento.AddRange(new List<Byte>()
                             {
-                                (byte) EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC,
                                 (byte) EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC,
                                 (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
                                 (byte) EnumProcesoSancionTipoDocumento.PdcRefundido,
