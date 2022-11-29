@@ -142,7 +142,7 @@
                             {
                                 @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
                                 <div id="infoNotificacionFdC" class="hidden alert alert-warning" role="alert">
-                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Considerar lo siguiente al seleccionar el tipo de notificación de formulación de cargos:
+                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Considerar lo siguiente al seleccionar el tipo de notificación:
                                     <ul class="fa-ul margin-top-10">
                                         <li><i class="fa fa-caret-right"></i> Si se elige la opción "Personal", se considerará la misma fecha del documento como fecha de notificación.</li>
                                         <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
@@ -435,6 +435,7 @@
                     $("input[name='rdoBifurcarSancionatorio'][value='False']").prop("checked", true);
                     break;
                 case "10": // Informa ejecución satisfactoria de PDC
+                    $('#infoNotificacionFdC').addClass('hidden');
                     $('#divFechaTerminoEjecucionPdC').show('slow');
                     break;
                 case "11": // Reinicia procedimiento sancionatorio
@@ -445,8 +446,11 @@
                     $('#divFechaTerminoProbatorio').show('slow');
                     break;
                 case "34": // Notificación Formulación de Cargos
-                    $('#infoNotificacionFdC').removeClass('hidden');
+                case "40": // Notificación de Aprobación de PDC
+                    $('#divNumeroAnno').hide('slow');
                     $('#divTipoNotificacionFdC').show('slow');
+                    $('#divFechaTerminoEjecucionPdC').hide('slow');
+                    $('#infoNotificacionFdC').removeClass('hidden');
                     break;
                 case "38": // Resuelve Solicitud Ampliación de Plazos - Descargos
                 case "39": // Resuelve Solicitud Ampliación de Plazos - PDC Presentación
@@ -544,6 +548,15 @@
             }
             return resp;
         }
+        function validarTipoNotificacion() {
+            if ($('select[name="sltProcesoSancionTipoNotificacion"]').val() === "") {
+                mensajeErrorTooltip('sltProcesoSancionTipoNotificacion', 'Debe seleccionar el tipo de notificación obligatoriamente', true);
+                return false;
+            } else {
+                mensajeErrorTooltip('sltProcesoSancionTipoNotificacion', '', false);
+                return true;
+            }
+        }
         function validarAccionTipoDocumento() {
             var idTipoDoc = parseInt($('#ddlTipoDocumento').val()), resp = false;
             switch (idTipoDoc) {
@@ -561,6 +574,10 @@
                     break;
                 case 11: // Reinicia procedimiento sancionatorio
                     if (validarNumero() && validarAnno())
+                        resp = true;
+                    break;
+                case 40: // Notificación de Aprobación de PDC
+                    if (validarTipoNotificacion())
                         resp = true;
                     break;
                 default:

@@ -935,7 +935,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = proceso.Mensaje;
                     return View("Error");
                 }
-                txtEditarFechaNotificacionFdC = CalcularFechaNotificacionFdC(sltProcesoSancionTipoNotificacion, txtEditarFechaNotificacionFdC);
+                txtEditarFechaNotificacionFdC = CalcularFechaNotificacion(sltProcesoSancionTipoNotificacion, txtEditarFechaNotificacionFdC);
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(hdnProcesoSancion);
                 var fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, txtEditarFechaNotificacionFdC);
                 var fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, txtEditarFechaNotificacionFdC);
@@ -1879,6 +1879,35 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
+        /// Función que retorna la glosa a incorporar en el calendario al subir la notificación que aprueba el PdC
+        /// </summary>
+        /// <param name="id">Identificador de la tabla ProcesoSancionTipoNotificacion</param>
+        /// <returns></returns>
+        private String DetalleBitacoraNotificacionApruebaPdC(int id)
+        {
+            string response = string.Empty;
+            switch (id)
+            {
+                case 1:
+                    response = "Se notifica al titular personalmente que la SMA ha aprobado el programa de cumplimiento";
+                    break;
+                case 2:
+                    response = "Se notifica al titular mediante carta certificada que la SMA ha aprobado el programa de cumplimiento";
+                    break;
+                case 3:
+                    response = "Se notifica al titular mediante el diario oficial que la SMA ha aprobado el programa de cumplimiento";
+                    break;
+                case 4:
+                    response = "Se notifica al titular mediante correo electronico que la SMA ha aprobado el programa de cumplimiento";
+                    break;
+                default:
+                    response = "Se notifica al titular que la SMA ha aprobado el programa de cumplimiento";
+                    break;
+            }
+            return response;
+        }
+
+        /// <summary>
         /// Función que se encarga de registrar una notificación de un proceso sancionatorio determinado
         /// </summary>
         /// <param name="procesoSancionFechaId">Identificador de la fecha de notificación del proceso sancionatorio</param>
@@ -1927,7 +1956,7 @@ namespace Sipros.Controllers
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
                         var tipoNotificacionFdC = Convert.ToByte(formCollection["sltProcesoSancionTipoNotificacion"].Trim());
-                        var fechaNotificacionFdC = CalcularFechaNotificacionFdC(tipoNotificacionFdC, fechaDocumento);
+                        var fechaNotificacionFdC = CalcularFechaNotificacion(tipoNotificacionFdC, fechaDocumento);
                         fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, fechaNotificacionFdC);
                         fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, fechaNotificacionFdC);
                         var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaNotificacionFdC);
@@ -2030,9 +2059,12 @@ namespace Sipros.Controllers
                         }
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC:
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónAprobaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de la aprobación del programa de cumplimiento.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Fecha de Notificación Aprobación PdC", "Se sube documento que acredita el envío y recepción de la notificación de la aprobación del programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
+                        actualizarSancionatorio = false;
+                        var tipoNotificacionApruebaPdc = Convert.ToByte(formCollection["sltProcesoSancionTipoNotificacion"].Trim());
+                        var fechaNotificacionApruebaPdc = CalcularFechaNotificacion(tipoNotificacionApruebaPdc, fechaDocumento);
+                        var procesoSancionFechaNotApruebaPdc = IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónAprobaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionApruebaPdc);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionApruebaPdc, "Fecha de Notificación Aprobación PdC", DetalleBitacoraNotificacionApruebaPdC(tipoNotificacionApruebaPdc), true);
+                        RegistrarProcesoSancionNotificacion(procesoSancionFechaNotApruebaPdc.ProcesoSancionFechaId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionApruebaPdc);
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.PdcSolicitaRevisiónDfz, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de revisión a DFZ.
@@ -5299,23 +5331,23 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que se encarga de calcular la fecha de notificación de formulación de cargos.
+        /// Función que calcula la fecha de notificación al titular
         /// </summary>
-        /// <param name="procesoSancionTipoNotificacionId">Identificador del tipo de notificación.</param>
-        /// <param name="fechaNotificacionFdC">Fecha de notificación de formulación de cargos.</param>
+        /// <param name="procesoSancionTipoNotificacionId">Identificador del tipo de notificación</param>
+        /// <param name="fechaNotificacion">Fecha de notificación del titular</param>
         /// <returns></returns>
-        private DateTime CalcularFechaNotificacionFdC(byte procesoSancionTipoNotificacionId, DateTime fechaNotificacionFdC)
+        private DateTime CalcularFechaNotificacion(byte procesoSancionTipoNotificacionId, DateTime fechaNotificacion)
         {
             switch (procesoSancionTipoNotificacionId)
             {
                 case (byte)EnumTipoNotificacion.CartaCertificada:
-                    fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 3);
+                    fechaNotificacion = Diccionario.SumarDiaHabil(fechaNotificacion, 3);
                     break;
                 case (byte)EnumTipoNotificacion.DiarioOficial:
-                    fechaNotificacionFdC = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 1);
+                    fechaNotificacion = Diccionario.SumarDiaHabil(fechaNotificacion, 1);
                     break;
             }
-            return fechaNotificacionFdC;
+            return fechaNotificacion;
         }
 
         /// <summary>
