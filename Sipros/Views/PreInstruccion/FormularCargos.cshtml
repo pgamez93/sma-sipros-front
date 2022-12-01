@@ -554,7 +554,20 @@
 
                                                         <tr>
                                                             <td data-label="#">@contadorDocumento</td>
-                                                            <td data-label="Tipo Documento">Otros</td>
+                                                            <td data-label="Tipo Documento">
+                                                                @switch (item.TipoDocumentoId)
+                                                                {
+                                                                    case (int)EnumPreInstruccionTipoDocumento.MemorandumDesigaFiscalInstructorYSuplente:
+                                                                        @:Memo DSC
+                                                                        break;
+                                                                    case (int)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
+                                                                        @:Certificado Médico con mérito - Causal de Afectación
+                                                                        break;
+                                                                    default:
+                                                                        @:Otros
+                                                                        break;
+                                                                }
+                                                            </td>
                                                             <td data-label="Fecha Documento">@item.FechaDocumento.ToShortDateString()</td>
                                                             <td data-label="Nombre Documento">@item.Nombre</td>
                                                             <td data-label="Número Resolución">-</td>
