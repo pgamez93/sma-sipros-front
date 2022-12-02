@@ -15,7 +15,7 @@
     var valorUta = (int)ViewBag.ValorUta;
     var mostrarArchivoConsolidado = false;
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
-    var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime) ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
+    var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime)ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
 }
 
@@ -207,7 +207,7 @@
                                                 foreach (var item in Model.UnidadesFiscalizables)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})">@item.Nombre</a><br />@item.Ubicacion
+                                                        <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new { id = item.UnidadFiscalizableId })">@item.Nombre</a><br />@item.Ubicacion
                                                     </li>
                                                 }
                                             }
@@ -221,7 +221,27 @@
                                                 @foreach (Persona item in Model.Personas)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Rut
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
+                                                       <ul>
+                                                           <li>
+                                                               <i class="fa fa-angle-double-right" aria-hidden="true"></i><h4>Representante Legal</h4>
+                                                               @if (item.RepresentantesLegales.RepresentanteLegal.Any())
+                                                               {
+                                                                   <ul>
+                                                                       @foreach (RepresentanteLegal rep in Model.Personas.SelectMany(r => r.RepresentantesLegales.RepresentanteLegal))
+                                                                       {
+                                                                           <li>
+                                                                               <i class="fa fa-caret-right"></i> @rep.Nombre<br />@rep.Rut
+                                                                           </li>
+                                                                       }
+                                                                   </ul>
+                                                               }
+                                                               else
+                                                               {
+                                                                   @:Sin Información
+                                                               }
+                                                           </li>
+                                                        </ul>
                                                     </li>
                                                 }
                                             </ul>
