@@ -55,9 +55,9 @@ namespace DataAccessLayer
                 using (var ctx = new SiprosEntities())
                 {
                     return (from ps in ctx.ProcesoSancion
-                        join rel in ctx.RelProcesoSancionPreInstruccion on ps.ProcesoSancionId equals rel.ProcesoSancionId
-                        where rel.EstadoRegistroId && ps.EstadoRegistroId && rel.PreInstruccionId == preInstruccionId
-                        select ps).Any();
+                            join rel in ctx.RelProcesoSancionPreInstruccion on ps.ProcesoSancionId equals rel.ProcesoSancionId
+                            where rel.EstadoRegistroId && ps.EstadoRegistroId && rel.PreInstruccionId == preInstruccionId
+                            select ps).Any();
                 }
             }
             catch (Exception ex)
@@ -440,7 +440,7 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="personaId">Identificador de la persona.</param>
         /// <returns></returns>
-        public IList<SPS_ProcesoSancionPdCByPersonaId_ResultDto> ProcesoSancionPdCByPersonaId(int? personaId=null)
+        public IList<SPS_ProcesoSancionPdCByPersonaId_ResultDto> ProcesoSancionPdCByPersonaId(int? personaId = null)
         {
             try
             {
@@ -453,7 +453,7 @@ namespace DataAccessLayer
                     IList<SPS_ProcesoSancionPdCByPersonaId_ResultDto> resultado = new List<SPS_ProcesoSancionPdCByPersonaId_ResultDto>();
 
                     // Se obtienen los datos
-                    if (resultadoProcedimiento!=null)
+                    if (resultadoProcedimiento != null)
                     {
                         resultado = resultadoProcedimiento.ToList().ToDTOs();
                     }
@@ -694,11 +694,11 @@ namespace DataAccessLayer
                 if (xElement == null)
                     return cuerpoReceptor;
                 cuerpoReceptor.MateriaAmbientalReceptor.AddRange((from i in xElement.Elements("Item")
-                    select new MateriaAmbientalReceptor
-                    {
-                        MateriaAmbientalReceptorId = Convert.ToInt32(Xml.GetValorElemento(i, "MateriaAmbientalReceptorId")), // Se obtiene el identificador del cuerpo receptor.
-                        Nombre = Xml.GetValorElemento(i, "GlosaMateriaReceptor") // Se obtiene el nombre del cuerpo receptor.
-                    }).ToList());
+                                                                  select new MateriaAmbientalReceptor
+                                                                  {
+                                                                      MateriaAmbientalReceptorId = Convert.ToInt32(Xml.GetValorElemento(i, "MateriaAmbientalReceptorId")), // Se obtiene el identificador del cuerpo receptor.
+                                                                      Nombre = Xml.GetValorElemento(i, "GlosaMateriaReceptor") // Se obtiene el nombre del cuerpo receptor.
+                                                                  }).ToList());
                 return cuerpoReceptor;
             }
             catch (Exception)
@@ -744,6 +744,7 @@ namespace DataAccessLayer
                             SectorPersona = ObtenerSectorPersona(i.Descendants("SectorPersona").FirstOrDefault()), // Se obtiene el sector de la persona.
                             TipoPersonaTamano = ObtenerTipoPersonaTamano(i.Descendants("TipoPersonaTamano").FirstOrDefault()), // Se obtiene del tamaño de la persona.
                             PersonaActividadEconomica = ObtenerActividadEconomica(i.Descendants("PersonaActividadEconomica").FirstOrDefault()), // Se obtienen las actividades económicas de la persona.
+                            RepresentantesLegales = ObtenerRepresentantesLegales(i.Descendants("RepresentantesLegales").FirstOrDefault()), // Se obtienen los representantes legales del titular
                         }
                        ).ToList();
             }
@@ -797,11 +798,11 @@ namespace DataAccessLayer
                 if (xElement == null)
                     return personaActividadEconomica;
                 personaActividadEconomica.ActividadEconomicaSubCategoria.AddRange((from i in xElement.Elements("Item")
-                    select new ActividadEconomicaSubCategoria
-                    {
-                        ActividadEconomicaSubCategoriaId = Convert.ToByte(Xml.GetValorElemento(i, "ActividadEconomicaSubCategoriaId")), // Se obtiene el identificador de la subcategoría económica.
-                        Nombre = Xml.GetValorElemento(i, "ActividadEconomicaSubCategoriaGlosa") // Se obtiene el nombre de la subcategoría económica.
-                    }).ToList());
+                                                                                   select new ActividadEconomicaSubCategoria
+                                                                                   {
+                                                                                       ActividadEconomicaSubCategoriaId = Convert.ToByte(Xml.GetValorElemento(i, "ActividadEconomicaSubCategoriaId")), // Se obtiene el identificador de la subcategoría económica.
+                                                                                       Nombre = Xml.GetValorElemento(i, "ActividadEconomicaSubCategoriaGlosa") // Se obtiene el nombre de la subcategoría económica.
+                                                                                   }).ToList());
                 return personaActividadEconomica;
             }
             catch (Exception)
@@ -879,6 +880,30 @@ namespace DataAccessLayer
                     }
                    ).ToList();
         }
+
+        private RepresentantesLegales ObtenerRepresentantesLegales(XElement xElement)
+        {
+            try
+            {
+                var representantesLegales = new RepresentantesLegales() { RepresentanteLegal = new List<RepresentanteLegal>() };
+                if (xElement == null)
+                    return representantesLegales;
+                representantesLegales.RepresentanteLegal.AddRange((from i in xElement.Elements("Item")
+                                                                   select new RepresentanteLegal
+                                                                   {
+                                                                       PersonaId = Convert.ToInt32(Xml.GetValorElemento(i, "PersonaId")), // Se obtiene el identificador del representante legal.
+                                                                       Rut = Xml.GetValorElemento(i, "Rut"), // Se obtiene el rut del representante legal.
+                                                                       Nombre = Xml.GetValorElemento(i, "Nombre"), // Se obtiene el nombre del representante legal.
+                                                                       TipoPersona = Xml.GetValorElemento(i, "TipoPersona"), // Se obtiene el tipo de persona del representante legal.
+                                                                   }).ToList());
+                return representantesLegales;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         #endregion
+
     }
 }
