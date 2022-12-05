@@ -25,6 +25,7 @@ namespace DataTransferObject.Model
         public SectorPersona SectorPersona { get; set; }
         [XmlElement("PersonaActividadEconomica")]
         public PersonaActividadEconomica PersonaActividadEconomica { get; set; }
+        public RepresentantesLegales RepresentantesLegales { get; set; }
     }
 
     public class Personas
