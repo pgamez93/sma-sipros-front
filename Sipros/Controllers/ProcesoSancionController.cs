@@ -177,13 +177,16 @@ namespace Sipros.Controllers
                 var procesoSancionDocumentos = procesoSancionDocumentoRepository.FetchAll(id);
                 ViewBag.ExisteNotificacionFallidaFdC = procesoSancionDocumentos?.Any(d => d.ProcesoSancionTipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC) ?? false;
                 var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
+                var lstFiscalSubrogante = SmaHelper.ObtenerFiscalYSubrogante();
                 var lstCategoriaClasificacion = await SmaHelper.ObtenerCategoriasClasificacionInfraccion();
                 var listadoInstructor = SmaHelper.ObtenerInstructores();
                 lstCategoriaClasificacion.RemoveAt(lstCategoriaClasificacion.FindIndex(x => Convert.ToInt32(x.Value) == (int)EnumCategoriaClasificacionInfraccion.Gravísimas));
                 ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
                 ViewBag.ddlCategoriaClasificacionInfraccion = new SelectList(lstCategoriaClasificacion, "Value", "Text");
                 ViewBag.ddlInstructorDictamen = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
+                ViewBag.ddlInstructorApruebaPDC = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
                 ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
                 var esFaenaConstruccion = false;
                 var procesoSancionResumen = procesoSancionRepository.ResumenCompleto(id);
                 if (procesoSancionResumen.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
