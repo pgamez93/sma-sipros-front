@@ -324,7 +324,7 @@
                             if (validarRepresentanteIngresado()) {
                                 $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
                                     var fila = $(this).closest("tr");
-                                    $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + " - " + fila.find('td:eq(1)').text() + "</li>");
+                                    $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
                                 });
                                 setearBuscadorPersona();
                             } else
