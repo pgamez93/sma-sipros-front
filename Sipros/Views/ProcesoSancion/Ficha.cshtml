@@ -3403,9 +3403,52 @@
                 break;
         }
     });
+    // REPRESENTANTES
+    function obtenerRepresentanteId() {
+        var personaId = [];
+        $('#ulRepresentanteLegal li').each(function (i, obj) {
+            personaId.push($(this).attr('id'));
+        });
+        return personaId;
+    }
+
+    function validarRepresentanteIngresado() {
+        $("#liRepresentanteLegal").remove();
+        var resp = true, arregloPersonaActual = obtenerRepresentanteId();
+        $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+            var resultadoPersonaId = $(this).val();
+            var found = arregloPersonaActual.some(function (id) {
+                return id === resultadoPersonaId;
+            });
+            if (found) {
+                resp = false;
+                return false;
+            }
+        });
+        return resp;
+    }
 
     function busquedaRepresentante(personaId) {
         $('#hdnTitularId').val(personaId);
         return personaId;
     };
+
+    function asociarRepresentante(titularId, representantesIds) {
+        var representantes = representantesIds;
+        //llamar a endpoint que guarda representantes
+    }
+
+    function saveRepresentanteLegal() {
+        if (validarRepresentanteIngresado()) {
+            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                var fila = $(this).closest("tr");
+                $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
+            });
+            $('#txtBuscador').val('');
+            $('#tblResultadoPersona tbody').empty();
+            $('#modalBuscarPersona').modal('hide');
+            asociarRepresentante($('#hdnTitularId').val(), obtenerRepresentanteId());
+        } else
+            mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+    }
 </script>

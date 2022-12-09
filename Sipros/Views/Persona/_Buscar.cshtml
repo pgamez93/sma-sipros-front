@@ -12,15 +12,7 @@
                             <div class="row">
                                 <div class="padding-left-right-25">
                                     <div class="row">
-                                        <i class="fa fa-search"></i> <b>Buscador:</b>
-                                        @if (ViewBag.ResultadoTabla == 3)
-                                        {
-                                            @:RUT o Nombre del Representante Legal
-                                        }
-                                        else
-                                        {
-                                           @:RUT o Nombre del Titular
-                                        }
+                                        <i class="fa fa-search"></i> <b>Buscador:</b>  @(ViewBag.ResultadoTabla == 3? "RUT o Nombre del Representante Legal" : "RUT o Nombre del Titular")
                                     </div>
                                     <div class="row">
                                         <div class="form-group">
@@ -40,16 +32,8 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    @if (ViewBag.ResultadoTabla == 3)
-                                                    {
-                                                        <th>RUT del representante</th>
-                                                        <th>Nombre del representante</th>
-                                                    }
-                                                    else
-                                                    {
-                                                        <th>RUT del titular</th>
-                                                        <th>Nombre Titular</th>
-                                                    }
+                                                    <th>RUT del  @(ViewBag.ResultadoTabla == 3? "Representante" : "Titular")</th>
+                                                    <th>Nombre  @(ViewBag.ResultadoTabla == 3? "Representante" : "Titular")</th>
                                                     <th>Tipo Persona</th>
                                                     <th>Tamaño Empresa</th>
                                                     <th>Seleccionar</th>
@@ -58,21 +42,13 @@
                                             <tbody></tbody>
                                         </table>
                                     </div>
-                                    @if (ViewBag.ResultadoTabla == 0 || ViewBag.ResultadoTabla == 1)//=!2
+
+                                    @if (ViewBag.ResultadoTabla != 2)
                                     {
                                         <div class="row">
                                             <div class="divider"></div>
                                             <p>
-                                                ¿El titular sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
-                                            </p>
-                                        </div>
-                                    }
-                                    @if (ViewBag.ResultadoTabla == 3)
-                                    {
-                                        <div class="row">
-                                            <div class="divider"></div>
-                                            <p>
-                                                ¿El representante legal sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
+                                                ¿El @(ViewBag.ResultadoTabla == 3? "representante legal" : "titular") sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
                                             </p>
                                         </div>
                                     }
@@ -167,33 +143,11 @@
             });
             return resp;
         }
-        function validarRepresentanteIngresado() {
-            $("#liRepresentanteLegal").remove();
-            var resp = true, arregloPersonaActual = obtenerRepresentanteId();
-            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-                var resultadoPersonaId = $(this).val();
-                var found = arregloPersonaActual.some(function (id) {
-                    return id === resultadoPersonaId;
-                });
-                if (found) {
-                    resp = false;
-                    return false;
-                }
-            });
-            return resp;
-        }
-
-        function obtenerRepresentanteId() {
-            var personaId = [];
-            $('#ulRepresentanteLegal li').each(function (i, obj) {
-                personaId.push($(this).attr('id'));
-            });
-            return personaId;
-        }
 
         $('#btnCancelarPersona').click(function () {
             setearBuscadorPersona();
         });
+
         $('#frmBuscarPersona').keypress(function (e) {
             if (e.which == 13) {
                 $('#frmBuscarPersona button#btnBuscar').trigger('click');
@@ -321,14 +275,7 @@
                 <text>
                     $('#btnAceptarPersona').click(function () {
                         if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
-                            if (validarRepresentanteIngresado()) {
-                                $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-                                    var fila = $(this).closest("tr");
-                                    $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
-                                });
-                                setearBuscadorPersona();
-                            } else
-                                mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+                            mostrarVentanaConfirmacion("¿Está seguro(a) que desea asociar el Represente Legal?", 'saveRepresentanteLegal()');
                         } else
                             mostrarVentanaInformacion("Debe escoger al menos un representante legal para añadirlo al formulario.");
                     });
