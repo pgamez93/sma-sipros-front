@@ -12,7 +12,15 @@
                             <div class="row">
                                 <div class="padding-left-right-25">
                                     <div class="row">
-                                        <i class="fa fa-search"></i> <b>Buscador:</b> RUT o Nombre del Titular
+                                        <i class="fa fa-search"></i> <b>Buscador:</b>
+                                        @if (ViewBag.ResultadoTabla == 3)
+                                        {
+                                            @:RUT o Nombre del Representante Legal
+                                        }
+                                        else
+                                        {
+                                           @:RUT o Nombre del Titular
+                                        }
                                     </div>
                                     <div class="row">
                                         <div class="form-group">
@@ -32,8 +40,16 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>RUT del titular</th>
-                                                    <th>Nombre Titular</th>
+                                                    @if (ViewBag.ResultadoTabla == 3)
+                                                    {
+                                                        <th>RUT del representante</th>
+                                                        <th>Nombre del representante</th>
+                                                    }
+                                                    else
+                                                    {
+                                                        <th>RUT del titular</th>
+                                                        <th>Nombre Titular</th>
+                                                    }
                                                     <th>Tipo Persona</th>
                                                     <th>Tamaño Empresa</th>
                                                     <th>Seleccionar</th>
@@ -42,7 +58,7 @@
                                             <tbody></tbody>
                                         </table>
                                     </div>
-                                    @if (ViewBag.ResultadoTabla != 2)
+                                    @if (ViewBag.ResultadoTabla == 0 || ViewBag.ResultadoTabla == 1)//=!2
                                     {
                                         <div class="row">
                                             <div class="divider"></div>
@@ -51,8 +67,16 @@
                                             </p>
                                         </div>
                                     }
+                                    @if (ViewBag.ResultadoTabla == 3)
+                                    {
+                                        <div class="row">
+                                            <div class="divider"></div>
+                                            <p>
+                                                ¿El representante legal sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
+                                            </p>
+                                        </div>
+                                    }
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -60,7 +84,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" id="btnCancelarPersona" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="f" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
                 <button type="button" id="btnAceptarPersona" class="btn btn-default"><i class="fa fa-check"></i> Aceptar</button>
             </div>
         </div>
@@ -106,7 +130,7 @@
                             mostrarVentanaError(data.Mensaje);
                     },
                     error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al buscar el titular. Favor de intentarlo nuevamente.");
+                        mostrarVentanaError("Ha ocurrido un error al buscar la persona. Favor de intentarlo nuevamente.");
                     }
                 });
             } else {
@@ -143,6 +167,30 @@
             });
             return resp;
         }
+        function validarRepresentanteIngresado() {
+            $("#liRepresentanteLegal").remove();
+            var resp = true, arregloPersonaActual = obtenerRepresentanteId();
+            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                var resultadoPersonaId = $(this).val();
+                var found = arregloPersonaActual.some(function (id) {
+                    return id === resultadoPersonaId;
+                });
+                if (found) {
+                    resp = false;
+                    return false;
+                }
+            });
+            return resp;
+        }
+
+        function obtenerRepresentanteId() {
+            var personaId = [];
+            $('#ulRepresentanteLegal li').each(function (i, obj) {
+                personaId.push($(this).attr('id'));
+            });
+            return personaId;
+        }
+
         $('#btnCancelarPersona').click(function () {
             setearBuscadorPersona();
         });
@@ -266,6 +314,24 @@
                         mostrarVentanaInformacion("Debe escoger al menos un titular para añadirlo al formulario.");
                     }
                 });
+                </text>
+            }
+            if (ViewBag.ResultadoTabla == 3) //Representante legal
+            {
+                <text>
+                    $('#btnAceptarPersona').click(function () {
+                        if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
+                            if (validarRepresentanteIngresado()) {
+                                $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                                    var fila = $(this).closest("tr");
+                                    $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + " - " + fila.find('td:eq(1)').text() + "</li>");
+                                });
+                                setearBuscadorPersona();
+                            } else
+                                mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+                        } else
+                            mostrarVentanaInformacion("Debe escoger al menos un representante legal para añadirlo al formulario.");
+                    });
                 </text>
             }
         }
