@@ -227,8 +227,8 @@
                                                         <ul>
                                                             <li>
                                                                 <h4>
-                                                                    Representante Legal
-                                                                    <a href="#modalBuscarPersona" style="height:30px;" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" onclick="setTitular(@item.PersonaId);"><span><i class="fa fa-plus"></i></span></a>
+                                                                    Representante Legal&nbsp;
+                                                                    <a href="#modalBuscarPersona" style="height:30px;position:absolute" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" onclick="setTitular(@item.PersonaId);"><span><i class="fa fa-plus"></i></span></a>
                                                                 </h4>
                                                                 <ul id="ulRepresentanteLegal">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
@@ -3449,8 +3449,6 @@
     async function asociarRepresentanteLegal(hdnTitularId, chbPersona) {
         var resp = { status: 0, message: '' };
         var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostAsociarRepresentanteLegalAsync"))'.replace("{id}", hdnTitularId);
-        var model = JSON.stringify({ SistemaId: '1', RepresentanteId: chbPersona[0] });
-        debugger
         await fetch(url, {
             method: 'POST',
             headers: {
@@ -3458,11 +3456,8 @@
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
-            dataType: 'json',
-            contentType: 'application/json',
-            data: model
+            body: JSON.stringify({ sistemaId: '1', representanteId: chbPersona[0] })
         }).then(async (response) => {
-            debugger
             if (response.ok) {
                 location.reload();
             } else if (response.status == 400) {
