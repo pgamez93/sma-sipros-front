@@ -228,7 +228,7 @@
                                                             <li>
                                                                 <h4>
                                                                     Representante Legal
-                                                                    <a href="#modalBuscarPersona" style="height:30px;" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" onclick="busquedaRepresentante(@item.PersonaId)"><span><i class="fa fa-plus"></i></span></a>
+                                                                    <a href="#modalBuscarPersona" style="height:30px;" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" onclick="setTitular(@item.PersonaId)"><span><i class="fa fa-plus"></i></span></a>
                                                                 </h4>
                                                                 <ul id="ulRepresentanteLegal">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
@@ -2790,6 +2790,7 @@
         var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
         var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
         var categoriaInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId;
+        var urlPostAsociarRepresentanteLegal = '@Url.Action("AsociarRepresentanteLegalAsync", "Persona")';
 
         $("#btnGenerarDictamen").click(async function (e) {
             $('.js-loading-bar').modal('show');
@@ -3403,52 +3404,105 @@
                 break;
         }
     });
+
     // REPRESENTANTES
-    function obtenerRepresentanteId() {
-        var personaId = [];
-        $('#ulRepresentanteLegal li').each(function (i, obj) {
-            personaId.push($(this).attr('id'));
-        });
-        return personaId;
-    }
-
-    function validarRepresentanteIngresado() {
-        $("#liRepresentanteLegal").remove();
-        var resp = true, arregloPersonaActual = obtenerRepresentanteId();
-        $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-            var resultadoPersonaId = $(this).val();
-            var found = arregloPersonaActual.some(function (id) {
-                return id === resultadoPersonaId;
-            });
-            if (found) {
-                resp = false;
-                return false;
-            }
-        });
-        return resp;
-    }
-
-    function busquedaRepresentante(personaId) {
+    function setTitular(personaId) {
+        debugger;
         $('#hdnTitularId').val(personaId);
         return personaId;
     };
+    //function obtenerRepresentanteId() {
+    //    var personaId = [];
+    //    $('#ulRepresentanteLegal li').each(function (i, obj) {
+    //        personaId.push($(this).attr('id'));
+    //    });
+    //    return personaId;
+    //}
+    //function validarRepresentanteIngresado() {
+    //    $("#liRepresentanteLegal").remove();
+    //    var resp = true, arregloPersonaActual = obtenerRepresentanteId();
+    //    $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+    //        var resultadoPersonaId = $(this).val();
+    //        var found = arregloPersonaActual.some(function (id) {
+    //            return id === resultadoPersonaId;
+    //        });
+    //        if (found) {
+    //            resp = false;
+    //            return false;
+    //        }
+    //    });
+    //    return resp;
+    //}
+    //function saveRepresentanteLegal() {
+    //    debugger;
+    //    if (validarRepresentanteIngresado()) {
+    //        $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+    //            var fila = $(this).closest("tr");
+    //            $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
+    //        });
+    //        $('#txtBuscador').val('');
+    //        $('#tblResultadoPersona tbody').empty();
+    //        $('#modalBuscarPersona').modal('hide');
+    //        debugger;
+    //        asociarRepresentante($('#hdnTitularId').val(), obtenerRepresentanteId());
+    //    } else
+    //        mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+    //}
 
-    function asociarRepresentante(titularId, representantesIds) {
-        var representantes = representantesIds;
+
+    function asociarRepresentante(hdnTitularId, chbPersona) {
+        debugger;
         //llamar a endpoint que guarda representantes
+        var resp = { status: 0, message: '' };
+        url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostAsociarRepresentanteLegalAsync"))'.replace("{id}", hdnTitularId),
+        await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-API-Key': 'D360E2FFA6C07197C50FC50A18021469'
+            },
+            data: { sistemaId: '1', representanteId: chbPersona[0] },
+        }).then(async (response) => {
+            if (response.ok) {
+                debugger;
+                location.reload();
+            } else if (response.status == 400) {
+                await response.json().then((jsonResult) => {
+                    resp = generateStatusAndMessage(response.status, jsonResult.data);
+                });
+            } else if (response.status == 500) {
+                resp = generateStatusAndMessage(response.status)
+            }
+        }).catch((e) => {
+            resp = generateStatusAndMessage(500);
+            console.log(e);
+        });
+        return resp;
+
+
+        @*$.ajax({
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostAsociarRepresentanteLegalAsync"))'.replace("{id}", hdnTitularId),
+            contentType: 'application/json',
+            type: 'POST',
+            headers: {
+                'X-API-Key': 'D360E2FFA6C07197C50FC50A18021469'
+            },
+            /*  data: JSON.stringify({ 'hdnTitularId': hdnTitularId, chbPersona: chbPersona }),*/
+            data: { sistemaId: '1', representanteId: chbPersona[0] },
+            success: function (data) {
+                debugger;
+                if (data.Success == "True") {
+                    location.reload();
+                } else {
+                    debugger;
+                    mostrarVentanaError(data.Mensaje);
+                }
+            },
+            error: function (e) {
+                mostrarVentanaError("Ha ocurrido un error al asociar el representante legal.");
+            }
+        });*@
+
     }
 
-    function saveRepresentanteLegal() {
-        if (validarRepresentanteIngresado()) {
-            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-                var fila = $(this).closest("tr");
-                $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
-            });
-            $('#txtBuscador').val('');
-            $('#tblResultadoPersona tbody').empty();
-            $('#modalBuscarPersona').modal('hide');
-            asociarRepresentante($('#hdnTitularId').val(), obtenerRepresentanteId());
-        } else
-            mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
-    }
+
 </script>
