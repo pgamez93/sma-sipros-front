@@ -3439,14 +3439,43 @@
             });
             $('#txtBuscador').val('');
             $('#tblResultadoPersona tbody').empty();
-            $('#modalBuscarPersona').modal('hide');          
+            $('#modalBuscarPersona').modal('hide');
             asociarRepresentanteLegal($('#hdnTitularId').val(), obtenerRepresentanteId());
         } else
             mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
     }
 
 
-    function asociarRepresentanteLegal(hdnTitularId, chbPersona) {      
+    async function asociarRepresentanteLegal(hdnTitularId, chbPersona) {
+        var resp = { status: 0, message: '' };
+        var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostAsociarRepresentanteLegalAsync"))'.replace("{id}", hdnTitularId);
+        var model = JSON.stringify({ SistemaId: '1', RepresentanteId: chbPersona[0] });
+        debugger
+        await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-API-Key': 'D360E2FFA6C07197C50FC50A18021469',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            dataType: 'json',
+            contentType: 'application/json',
+            data: model
+        }).then(async (response) => {
+            debugger
+            if (response.ok) {
+                location.reload();
+            } else if (response.status == 400) {
+                response.json().then((jsonResult) => {
+                    resp = generateStatusAndMessage(response.status, jsonResult.data);
+                });
+            } else if (response.status == 500) {
+                resp = generateStatusAndMessage(response.status)
+            }
+        }).catch((e) => {
+            resp = generateStatusAndMessage(500);
+            console.log(e);
+        });
         //llamar a endpoint
 
     }
