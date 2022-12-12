@@ -152,31 +152,7 @@
             if (e.which == 13) {
                 $('#frmBuscarPersona button#btnBuscar').trigger('click');
             }
-        });
-        // REPRESENTANTES
-        function obtenerRepresentanteId() {
-            debugger;
-            var personaId = [];
-            $('#ulRepresentanteLegal li').each(function (i, obj) {
-                personaId.push($(this).attr('id'));
-            });
-            return personaId;
-        }
-        function validarRepresentanteIngresado() {
-            $("#liRepresentanteLegal").remove();
-            var resp = true, arregloPersonaActual = obtenerRepresentanteId();
-            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-                var resultadoPersonaId = $(this).val();
-                var found = arregloPersonaActual.some(function (id) {
-                    return id === resultadoPersonaId;
-                });
-                if (found) {
-                    resp = false;
-                    return false;
-                }
-            });
-            return resp;
-        }
+        });      
 
         @{
             if (ViewBag.ResultadoTabla == 0)
@@ -298,29 +274,15 @@
             if (ViewBag.ResultadoTabla == 3) //Representante legal
             {
                 <text>
-                $('#btnAceptarPersona').click(function () {
-                 debugger;
+                    $('#btnAceptarPersona').click(function () {
                         if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
-                            //mostrarVentanaConfirmacion("¿Está seguro(a) que desea asociar el Represente Legal?", 'saveRepresentanteLegal()');
-                            if (validarRepresentanteIngresado()) {
-                                $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
-                                    var fila = $(this).closest("tr");
-                                    $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
-                                });
-
-                                var representantesIds = obtenerRepresentanteId();
-                                var titularId = $('#hdnTitularId').val();
-                                debugger;
-                                asociarRepresentante(titularId, representantesIds);
-                                setearBuscadorPersona();
-
-                            } else
-                                mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+                            mostrarVentanaConfirmacion("¿Está seguro(a) que desea asociar el Represente Legal?", 'saveRepresentanteLegal()');
                         } else
                             mostrarVentanaInformacion("Debe escoger al menos un representante legal para añadirlo al formulario.");
                     });
                 </text>
-                }
             }
+
+        }
     });
 </script>
