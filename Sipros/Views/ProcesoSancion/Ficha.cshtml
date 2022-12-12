@@ -227,8 +227,10 @@
                                                         <ul>
                                                             <li>
                                                                 <h4>
-                                                                    Representante Legal&nbsp;
-                                                                    <a href="#modalBuscarPersona" style="height:30px;position:absolute" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" onclick="setTitular(@item.PersonaId);"><span><i class="fa fa-plus"></i></span></a>
+                                                                    Representante Legal
+                                                                    <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
+                                                                        <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
+                                                                    </a>
                                                                 </h4>
                                                                 <ul id="ulRepresentanteLegal">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
@@ -2790,7 +2792,7 @@
         var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
         var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
         var categoriaInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId;
-        var urlPostAsociarRepresentanteLegal = '@Url.Action("AsociarRepresentanteLegalAsync", "Persona")';
+
 
         $("#btnGenerarDictamen").click(async function (e) {
             $('.js-loading-bar').modal('show');
@@ -3445,33 +3447,22 @@
             mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
     }
 
-
     async function asociarRepresentanteLegal(hdnTitularId, chbPersona) {
-        var resp = { status: 0, message: '' };
-        var url = '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("PostAsociarRepresentanteLegalAsync"))'.replace("{id}", hdnTitularId);
-        await fetch(url, {
-            method: 'POST',
-            headers: {
-                'X-API-Key': 'D360E2FFA6C07197C50FC50A18021469',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ sistemaId: '1', representanteId: chbPersona[0] })
-        }).then(async (response) => {
-            if (response.ok) {
+        var numberArray = chbPersona.map(Number)
+        var urlPostAsociarRepresentanteLegal = '@Url.Action("ActualizarPersonaRelacion", "Persona")';
+
+        $.ajax({
+            url: urlPostAsociarRepresentanteLegal,
+            data: JSON.stringify({ representantePersonaIds: numberArray, titularPersonaId: hdnTitularId}),
+            contentType: 'application/json',
+            type: 'POST',
+            success: function (data) {
                 location.reload();
-            } else if (response.status == 400) {
-                response.json().then((jsonResult) => {
-                    resp = generateStatusAndMessage(response.status, jsonResult.data);
-                });
-            } else if (response.status == 500) {
-                resp = generateStatusAndMessage(response.status)
+            },
+            error: function (e) {
+                mostrarVentanaError("Ha ocurrido un error al asociar el Representante Legal al titular. Favor de intentarlo nuevamente.");
             }
-        }).catch((e) => {
-            resp = generateStatusAndMessage(500);
-            console.log(e);
         });
-        //llamar a endpoint
 
     }
 </script>
