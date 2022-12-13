@@ -98,7 +98,7 @@ namespace Sipros.Controllers.Universal
                         response.Add(respuesta.Estado == 1);
                     }
                 }
-                return Json(response.Any(i => i == false), JsonRequestBehavior.AllowGet);
+                return Json(response.Any(i => i == true), JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
