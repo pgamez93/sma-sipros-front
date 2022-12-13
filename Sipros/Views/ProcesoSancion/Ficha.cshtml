@@ -17,6 +17,7 @@
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime)ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
+    bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
 }
 
 @functions {
@@ -401,6 +402,12 @@
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
+                                    </div>
+                                }
+                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis)
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarApruebaPDC" class="cursor-pointer">Generar Res. Aprueba PdC</a>
                                     </div>
                                 }
                             }
@@ -2749,6 +2756,110 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalGenerarApruebaPDC" tabindex="-1" role="dialog" style="display: none;">
+    <div class="modal-dialog" style="width: 45%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Resolución Apruba PDC</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                <div class="form-group">
+                    @Html.Label("", "Fiscal", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlFiscalYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "N° Resolución", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Fecha Resolución", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpFechaAprueboPDC">
+                            @Html.TextBox("txtFechaApruebaPDC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorApruebaPDC", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Correcciones de Oficio", new { @class = "col-sm-6 control-label" })
+                    <div class="col-sm-6">
+                        <input id="chkCorreccionOficio" name="chkCorreccionOficio" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                @if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN") && a.FechaRegistro > Model.ProcesoSancion.FechaInicio))
+                {
+                    <div class="form-group">
+                        @Html.Label("", "¿Existen denuncias recepcionadas después de la FdC?", new { @class = "col-sm-6 control-label" })
+                        <div class="col-sm-6">
+                            <input id="chkExistenDenuncias" name="chkExistenDenuncias" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                        </div>
+                    </div>
+                    <div id="divDenunciasModalApruebaPDC" class="form-group" style="display:none; padding:inherit">
+                        <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblDenunciasModalApruebaPDC">
+                            <thead>
+                                <tr>
+                                    <th class="col-xs-1" style="text-align:center">#</th>
+                                    <th class="col-xs-3" style="text-align:center">Expediente</th>
+                                    <th class="col-xs-2" style="text-align:center">Fecha Ingreso</th>
+                                    <th class="col-xs-2" style="text-align:center">Nombre</th>
+                                    <th class="col-xs-2" style="text-align:center">Seleccionar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                {
+                                    int contadorDen = 1;
+                                    <tr>
+                                        <td data-label="#" style="text-align:center">@contadorDen</td>
+                                        <td data-label="Expediente" style="text-align:center">@item.Expediente</td>
+                                        <td data-label="Fecha Ingreso" style="text-align:center">@item.FechaRegistro.ToShortDateString()</td>
+                                        <td data-label="Estado Denuncia" style="text-align:center">@item.Nombre</td>
+                                        <td data-label="Link" style="text-align:center">
+                                            <input id="@item.AntecedenteId" name="chkSelDenuncia" type="checkbox">
+                                        </td>
+                                    </tr>
+                                    contadorDen++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <div class="form-group">
+                    @Html.Label("", "¿Desagregar acciones propuestas por la titular?", new { @class = "col-sm-6 control-label" })
+                    <div class="col-sm-6">
+                        <input id="chkDesagregarAcciones" name="chkDesagregarAcciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                @if (tieneDocumentoSolicitudAsistencia)
+                {
+                    <div class="form-group">
+                        @Html.Label("", "Nombre solicitante de la reunión de asistencia al cumplimiento", new { @class = "col-sm-5 control-label" })
+                        <div class="col-sm-7">
+                            @Html.TextBox("txtNombreSolicitante", null, new { @class = "form-control" })
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarGenerarApruebaPDC" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarApruebaPDC" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script type="text/javascript">
     $(document).ready(function () {
@@ -2836,9 +2947,104 @@
             return resp;
         }
 
+        function validarGenerarApruebaPdC() {
+            var resp = true;
+            var tieneDocumentoAsistencia = '@tieneDocumentoSolicitudAsistencia' == 'True' ? true : false;
+            if (isNaN(parseInt($('#ddlFiscalYSubrogante').val()))) {
+                mensajeErrorTooltip('ddlFiscalYSubrogante', 'Seleccione fiscal o subrogante', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+            }
+            if ($("#txtNumeroResolucion").val() == "" || $("#txtNumeroResolucion").val() == null) {
+                mensajeErrorTooltip('txtNumeroResolucion', 'Ingrese el número de la resolución', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtNumeroResolucion', '', false);
+            }
+            if ($("#txtFechaApruebaPDC").val() == "" || $("#txtFechaApruebaPDC").val() == null) {
+                mensajeErrorTooltip('txtFechaApruebaPDC', 'Ingrese la fecha', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaApruebaPDC', '', false);
+            }
+            if (isNaN(parseInt($('#ddlInstructorApruebaPDC').val()))) {
+                mensajeErrorTooltip('ddlInstructorApruebaPDC', 'Seleccione un(a) instructor(a)', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorApruebaPDC', '', false);
+            }
+            if ($('#chkExistenDenuncias').is(':checked')) {
+                if (ObtenerDenunciasModalApruebaPDC().length == 0) {
+                    mostrarVentanaInformacion('Debe seleccionar al menos una denuncia del listado');
+                }
+            }
+            if (tieneDocumentoAsistencia) {
+                if ($('#txtNombreSolicitante').val().length < 4) {
+                    mensajeErrorTooltip('txtNombreSolicitante', 'Mínimo 4 caracteres.', true);
+                    return false;
+                } else if (!$('#txtNombreSolicitante').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                    mensajeErrorTooltip('txtNombreSolicitante', 'El nombre del solicitante contiene caracteres no válidos.', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltip('txtNombreSolicitante', '', false);
+                    return true;
+                }
+            }
+            return resp;
+        }
+
+        function ObtenerDenunciasModalApruebaPDC() {
+            let result = [];
+            if ($('#tblDenunciasModalApruebaPDC > tbody > tr').length > 0) {
+                $("input[name=chkSelDenuncia]:checked").each(function () {
+                    let denunciaId = parseInt(this.id);
+                    result.push(denunciaId);
+                });
+            }
+            return result;
+        }
+
+        $("#btnGenerarApruebaPDC").click(async function (e) {
+            $('.js-loading-bar').modal('show');
+            if (!validarGenerarApruebaPdC())
+                e.preventDefault();
+            else {
+                let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarApruebaPDC")';
+                var tieneDocumentoAsistencia = '@tieneDocumentoSolicitudAsistencia' == 'True' ? true : false;
+                var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
+                var revisorUsuarioId = parseInt($('#ddlInstructorApruebaPDC').val());
+                var fechaApruebaPdc = $("#txtFechaApruebaPDC").val().split('/');
+                var finalDateApruebaPdC = `${fechaApruebaPdc[2]}-${fechaApruebaPdc[1]}-${fechaApruebaPdc[0]}`;
+                var numeroResolucion = $("#txtNumeroResolucion").val();
+                var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
+                var denunciasPosteriorFdc = ObtenerDenunciasModalApruebaPDC();
+                let strDenunciasArray = '';
+                if (denunciasPosteriorFdc.length > 0) {
+                    for (var i = 0; i < denunciasPosteriorFdc.length; i++) {
+                        strDenunciasArray += `&denunciasPosteriorFdc=${denunciasPosteriorFdc[i]}`
+                    }
+                }
+                if (tieneDocumentoAsistencia) {
+                    var solicitanteAsistenciaCumplimiento = tieneDocumentoAsistencia ? $("#txtNombreSolicitante").val() : null;
+                }
+                var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?fiscalPersonaId=${fiscalPersonaId}&revisorUsuarioId=${revisorUsuarioId}&fechaApruebaPdc=${finalDateApruebaPdC}` +
+                    `&numeroResolucion=${numeroResolucion}&correccionOficio=${correccionOficio}${strDenunciasArray}&solicitanteAsistenciaCumplimiento=${solicitanteAsistenciaCumplimiento}`;
+                var resp = await downloadDocumentByUrl(strUrl, `aprueba_pdc_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
+                if (resp.status == 200) {
+                    $("#modalGenerarApruebaPDC").modal('hide');
+                } else if (resp.status == 500) {
+                    mostrarVentanaError("Ha ocurrido un error al generar la propuesta de resolución que aprueba PdC " + procesoSancionExpediente + ". Si el problema persiste, contactar a DSI.");
+                } else if (resp.status == 400) {
+                    mostrarVentanaInformacion(resp.message);
+                }
+            }
+            $('.js-loading-bar').modal('hide');
+        });
+
         function limpiarModalDictamen() {
             $("#ddlJefaturaYSubrogante").val('');
-            $("#txtFechaPagoMulta").val(fechaActual);
+            $("#txtFechaPagoMulta").val(fechaActual.replace(/-/g, '/'));
             $("#ddlCategoriaClasificacionInfraccion").val('');
             $("#ddlInstructorDictamen").val('');
             $("#chkAcreditanMedidas").bootstrapToggle('off');
@@ -2852,13 +3058,43 @@
             mensajeErrorTooltip('ddlInstructorDictamen', '', false);
         }
 
+        function limpiarModalApruebaPDC() {
+            $("#ddlFiscalYSubrogante").val('');
+            $("#ddlInstructorApruebaPDC").val('');
+            $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
+            $("#txtNumeroResolucion").val('');
+            $("#chkCorreccionOficio").bootstrapToggle('off');
+            $("#txtNombreSolicitante").val('');
+        }
+
+        function limpiarTooltipApruebaPDC() {
+            mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+            mensajeErrorTooltip('ddlInstructorApruebaPDC', '', false);
+            mensajeErrorTooltip('txtFechaApruebaPDC', '', false);
+            mensajeErrorTooltip('txtNumeroResolucion', '', false);
+            mensajeErrorTooltip('txtNombreSolicitante', '', false);
+        }
+
         $("#modalGenerarDictamen").on('hidden.bs.modal', function () {
             limpiarTooltipDictamen();
             limpiarModalDictamen();
         });
 
+        $("#modalGenerarApruebaPDC").on('hidden.bs.modal', function () {
+            limpiarTooltipApruebaPDC();
+            limpiarModalApruebaPDC();
+        });
+
         $("#modalGenerarDictamen").on('show.bs.modal', function () {
             $("#ddlCategoriaClasificacionInfraccion").val(categoriaInfraccionHecho);
+        });
+
+        $("#chkExistenDenuncias").change(function () {
+            if (this.checked) {
+                $("#divDenunciasModalApruebaPDC").show('slow');
+            } else {
+                $("#divDenunciasModalApruebaPDC").hide('slow');
+            }
         });
 
         $('.tab-content .btn.btn-default').click(function () {
@@ -2915,6 +3151,12 @@
             locale: 'es'
         });
         $('#dtpFechaPagoMulta').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpFechaAprueboPDC').datetimepicker({
             format: 'DD/MM/YYYY',
             ignoreReadonly: true,
             minDate: fechaFdc,
