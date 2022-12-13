@@ -2068,43 +2068,43 @@ namespace Sipros.Controllers
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.PDCInadmisibilidadPorExtemporaneidad, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PDC - Inadmisibilidad por Extemporaneidad", "Se presenta PDC  inadmisible por extemporaneidad", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "PDC – Inadmisibilidad por extemporaneidad", "Se declaró inadmisible el programa de cumplimiento, atendida su presentación de forma extemporánea", false);
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.DictamenProceso; // Se cambia el estado del proceso sancionatorio.
                         procesoSancionDto.FechaRegistro = fechaDocumento; // Se asocia la fecha del documento.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.CertificadoMedicoConMeritoCausalAfectacion, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado Médico con mérito - Causal de Afectación", "Se presenta certificado médico con causal de afectación", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado médico con causal de afectación", "Se presentó certificado médico con causal de afectación", false);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.CertificadoMedicoConMeritoReceptorVulnerable, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado Médico con mérito - Receptor Vulnerable", "Se presenta certificado médico con receptor vulnerable", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado médico asociado a receptor vulnerable", "Se presentó certificado médico asociado a receptor vulnerable", false);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.CertificadoMedicoSinMerito, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado Médico sin mérito", "Se presenta certificado médico sin mérito", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Certificado médico", "Se presentó certificado médico", false);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.SolicitudAsistenciaAlCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Solicitud de Asistencia al Cumplimiento", "Se presenta solicitud de asistencia al cumplimiento", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Solicitud de Asistencia al Cumplimiento", "Se presentó solicitud de reunión de asistencia al cumplimiento", false);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.SolicitudReposicion:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.SolicitudReposicion, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Solicitud de Reposición", "Se presenta solicitud de reposición", false);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Presentación de recurso de reposición", "Se presentó recurso de reposición", false);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResolucionTienePresenteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución tiene presente descargos", "Se emite la resolución que tiene presente descargos", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución tiene presente descargos", "Se dictó resolución que tiene presente descargos", true);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResolucionTieneIncorporadoAntecedentesQueIndica, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución tiene incorporado los antecedentes que indica", "Se emite la resolución que incorpora los antecedentes que indica", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución que tiene por incorporados los antecedentes que indica", "Se dictó resolución que incorpora nuevos antecedentes", true);
                         actualizarSancionatorio = false;
                         break;
                    case (byte)EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC:
@@ -2114,12 +2114,12 @@ namespace Sipros.Controllers
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ResolucionTienePresente:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResolucionTienePresente, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución tiene presente", "Resolución tiene presente", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución tiene presente", "Se emite resolución la tiene presente", true);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma:
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResolucionPrevioProveerVengaEnForma, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución Previo Proveer - Venga en forma", "Se emite resolución previo proveer ", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución Previo Proveer - Venga en forma", "Se emite la resolución previo proveer", true);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos:
