@@ -3044,7 +3044,7 @@
 
         function limpiarModalDictamen() {
             $("#ddlJefaturaYSubrogante").val('');
-            $("#txtFechaPagoMulta").val(fechaActual);
+            $("#txtFechaPagoMulta").val(fechaActual.replace(/-/g, '/'));
             $("#ddlCategoriaClasificacionInfraccion").val('');
             $("#ddlInstructorDictamen").val('');
             $("#chkAcreditanMedidas").bootstrapToggle('off');
@@ -3061,7 +3061,7 @@
         function limpiarModalApruebaPDC() {
             $("#ddlFiscalYSubrogante").val('');
             $("#ddlInstructorApruebaPDC").val('');
-            $("#txtFechaApruebaPDC").val(fechaActual);
+            $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
             $("#txtNumeroResolucion").val('');
             $("#chkCorreccionOficio").bootstrapToggle('off');
             $("#txtNombreSolicitante").val('');
