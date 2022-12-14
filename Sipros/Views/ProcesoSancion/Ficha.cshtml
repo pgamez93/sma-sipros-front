@@ -232,7 +232,7 @@
                                                                         <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
                                                                     </a>
                                                                 </h4>
-                                                                <ul id="ulRepresentanteLegal">
+                                                                <ul id="ulRepresentanteLegal_@item.PersonaId">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
                                                                     {
                                                                         foreach (RepresentanteLegal rep in Model.Personas.SelectMany(r => r.RepresentantesLegales.RepresentanteLegal))
@@ -3408,18 +3408,21 @@
     });
 
     // REPRESENTANTES
-    function setTitular(personaId) {
-        $('#hdnTitularId').val(personaId);
+    function setTitular(titularId) {
+        $('#hdnTitularId').val(titularId);
     };
     function obtenerRepresentanteId() {
         var personaId = [];
-        $('#ulRepresentanteLegal li').each(function (i, obj) {
+        $('#ulRepresentanteLegal_' + $('#hdnTitularId').val() + ' li').each(function (i, obj) {
             personaId.push($(this).attr('id'));
         });
         return personaId;
     }
     function validarRepresentanteIngresado() {
-        $("#liRepresentanteLegal").remove();
+        $('#ulRepresentanteLegal_' + $('#hdnTitularId').val() + ' li#liRepresentanteLegal').each(function (i, obj) {
+            $(this).remove();
+        });
+
         var resp = true, arregloPersonaActual = obtenerRepresentanteId();
         $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
             var resultadoPersonaId = $(this).val();
@@ -3434,21 +3437,25 @@
         return resp;
     }
     function saveRepresentanteLegal() {
+        var representanteSeleccionados = [];
         if (validarRepresentanteIngresado()) {
             $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
                 var fila = $(this).closest("tr");
-                $("#ulRepresentanteLegal").append("<li id=" + fila.find('input[name=chbPersona]:checked').val() + ">" + fila.find('td:eq(2)').text() + "<br/>" + fila.find('td:eq(1)').text() + "</li>");
+                representanteSeleccionados.push(fila.find('input[name=chbPersona]:checked').val());
+                $("#ulRepresentanteLegal_" + $('#hdnTitularId').val()).append("<li id = " + fila.find('input[name=chbPersona]:checked').val() + " > " + fila.find('td:eq(2)').text() + " < br /> " + fila.find('td:eq(1)').text() + "</li > ");
             });
             $('#txtBuscador').val('');
             $('#tblResultadoPersona tbody').empty();
             $('#modalBuscarPersona').modal('hide');
-            asociarRepresentanteLegal($('#hdnTitularId').val(), obtenerRepresentanteId());
+            asociarRepresentanteLegal($('#hdnTitularId').val(), representanteSeleccionados);
         } else
-            mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+            setTimeout(() => {
+                mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+            }, 1000)
     }
 
-    async function asociarRepresentanteLegal(hdnTitularId, chbPersona) {
-        var numberArray = chbPersona.map(Number)
+    async function asociarRepresentanteLegal(hdnTitularId, representanteSeleccionados) {
+        var numberArray = representanteSeleccionados.map(Number)
         var urlPostAsociarRepresentanteLegal = '@Url.Action("ActualizarPersonaRelacion", "Persona")';
 
         $.ajax({
