@@ -82,6 +82,31 @@ namespace Sipros.Controllers.Universal
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
+        [HttpPost]
+        public JsonResult ActualizarPersonaRelacion(List<int> representantePersonaIds, int titularPersonaId)
+        {
+            try
+            {
+                var respuesta = new LibreriaBaseSma.UnidadFiscalizableService.Respuesta();
+                var response = new List<bool>();
+
+                using (var ws = new LibreriaBaseSma.UnidadFiscalizableService.ServiceClient("EndPointTcpUnidadFiscalizable"))
+                {
+                    foreach (var representantePersonaId in representantePersonaIds)
+                    {
+                        respuesta = ws.ActualizarPersonaRelacion(representantePersonaId, titularPersonaId, Functions.ObtenerSistemaId(), 1 , SmaSeguridad.UserId);
+                        response.Add(respuesta.Estado == 1);
+                    }
+                }
+                return Json(response.Any(i => i == false), JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
         #endregion
 
         #region Métodos
