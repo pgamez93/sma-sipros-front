@@ -2935,7 +2935,7 @@
                     multaFinal = (multaOriginal * 0.5) + (multaOriginal * 0.5 * (1 - (parseFloat(porcentajeCumplimientoPdc) / 100)));
                     break;
             }
-            return aproximarValorMultaUta($('#tab-' + numHecho).find('#ddlClasificacion option:selected').closest('optgroup').prop('label'), multaFinal, false);
+            return multaFinal % 1 == 0 ? multaFinal.toFixed(0) : multaFinal.toFixed(1);
         }
         function calcularMultaFinal(numHecho) {
             var multaFinal = calcularMulta(numHecho);

@@ -760,10 +760,9 @@ function mostrarVentanaConfirmacion(mensaje, funcion) {
     modalGeneric('Confirmación', mensaje, '', funcion);
 }
 
-function sumarDecimales(valor1, valor2) {
+function sumarDecimales(valor1, valor2, decimales = 3) {
     var suma = (valor1 + valor2);
-    var result = Math.round(suma * 100 + Number.EPSILON) / 100;
-    return parseFloat(result);
+    return parseFloat(suma.toFixed(decimales));
 }
 
 function extensionArchivo(inputDocumento, esTipoOtros) {
