@@ -794,7 +794,7 @@
                                                                 if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                 {
                                                                     var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                    @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                 }
                                                                 else
                                                                 {
@@ -1299,7 +1299,7 @@
                                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                                     @{
                                                                                                         var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                                                        @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                                                     }
                                                                                                 </td>
                                                                                             </tr>
@@ -1838,7 +1838,7 @@
                                                                                     <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                         @{
                                                                                             var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                                            @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                                         }
                                                                                     </td>
                                                                                 </tr>
