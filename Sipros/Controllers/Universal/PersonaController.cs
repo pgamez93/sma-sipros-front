@@ -122,7 +122,7 @@ namespace Sipros.Controllers.Universal
             {
                 var ddlTipoPersona = Convert.ToInt32(formCollection["ddlTipoPersona"].Trim()); // Se obtiene el tipo de persona.
                 var ddlGenero = Convert.ToInt16(formCollection["ddlGenero"].Trim()); // Se obtiene el genero de persona.
-                var txtNombre = formCollection["txtNombre"].Trim(); // Se obtiene el nombre de la persona.
+                var txtNombre = formCollection["txtNombreRazonSocial"].Trim(); // Se obtiene el nombre de la persona.
                 var txtPaterno = formCollection["txtPaterno"].Trim(); // Se obtiene el apellido paterno de la persona.
                 var txtMaterno = formCollection["txtMaterno"].Trim(); // Se obtiene el apellido paterno de la persona.
                 var respuesta = Persona.IngresarPersona(ddlTipoPersona, ddlGenero, rutPersona, txtNombre, txtPaterno, txtMaterno, Functions.ObtenerSistemaId(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla Persona.
