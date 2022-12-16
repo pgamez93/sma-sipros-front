@@ -28,9 +28,9 @@
                                                     </div>
                                                 </div>
                                                 <div class="form-group">
-                                                    @Html.Label("txtNombre", "Nombre o Razón Social", new {id = "lblNombre", @class = "col-sm-4 control-label"})
+                                                    @Html.Label("txtNombreRazonSocial", "Nombre o Razón Social", new {id = "lblNombre", @class = "col-sm-4 control-label"})
                                                     <div class="col-sm-8">
-                                                        @Html.TextBox("txtNombre", null, new {@class = "form-control", @placeholder = "Nombre o Razón Social"})
+                                                        @Html.TextBox("txtNombreRazonSocial", null, new {@class = "form-control", @placeholder = "Nombre o Razón Social"})
                                                     </div>
                                                 </div>
                                                 <div id="divPaterno" style="display: none;"  class="form-group">
@@ -207,6 +207,11 @@
 <script type="text/javascript">
     $(document).ready(function () {
         var urlIngresarPersona = '@Url.Action("IngresarPersona", "Persona")';
+
+        function esRepresentanteLegal() {
+            return ($('#hdnTitularId').val() > 0)
+        }
+
         function validarTipoPersona() {
             if (isNaN(parseInt($('#ddlTipoPersona').val()))) {
                 mensajeErrorTooltip('ddlTipoPersona', 'Seleccione el Tipo de Persona', true);
@@ -216,6 +221,7 @@
                 return true;
             }
         }
+
         $('#ddlTipoPersona').blur(validarTipoPersona);
         $('#ddlTipoPersona').change(function () {
             if ($(this).val() == "1") {
@@ -258,16 +264,16 @@
         $('#txtRut').blur(validarRut);
         $('#txtRut').keyup(validarRut);
         function validarNombreRazonSocial() {
-            if ($('#txtNombre').val().length < 4) {
-                mensajeErrorTooltip('txtNombre', 'Mínimo 4 caracteres', true);
+            if ($('#txtNombreRazonSocial').val().length < 4) {
+                mensajeErrorTooltip('txtNombreRazonSocial', 'Mínimo 4 caracteres', true);
                 return false;
             } else {
-                mensajeErrorTooltip('txtNombre', '', false);
+                mensajeErrorTooltip('txtNombreRazonSocial', '', false);
                 return true;
             }
         }
-        $('#txtNombre').blur(validarNombreRazonSocial);
-        $('#txtNombre').keyup(validarNombreRazonSocial);
+        $('#txtNombreRazonSocial').blur(validarNombreRazonSocial);
+        $('#txtNombreRazonSocial').keyup(validarNombreRazonSocial);
         function validarPaterno() {
             if ($("#ddlTipoPersona option:selected").val() === "1") {
                 if ($('#txtPaterno').val().length < 4) {
@@ -470,7 +476,7 @@
         function setearFormularioPersona() {
             $("#ddlTipoPersona").val($("#ddlTipoPersona option:first").val());
             $('#txtRut').val('');
-            $('#txtNombre').val('');
+            $('#txtNombreRazonSocial').val('');
             $("#txtPaterno").val('');
             $("#txtMaterno").val('');
             $('#divGenero').hide();
@@ -527,6 +533,12 @@
                     type: 'POST',
                     success: function (data) {
                         if (data.Success === "True") {
+                            if (esRepresentanteLegal()) {
+                                var representantePersonaId = [];
+                                representantePersonaId.push(data.Persona.PersonaId);
+                                asociarRepresentanteLegal($('#hdnTitularId').val(), representantePersonaId)
+                            }
+
                             var html = "";
                             html += "<tr>";
                             html += "<td>" + ($('#tblTitular tbody tr').length + 1) + "</td>";
@@ -536,6 +548,7 @@
                             html += "<td>" + ((data.Persona.PersonaTamano != null) ? data.Persona.PersonaTamano.Tamano : 'Sin Información') + "</td>";
                             html += "<td><div class='checkbox'><label><input type='checkbox' name='chbPersona' value='" + data.Persona.PersonaId + "' /><span class='cr'><i class='cr-icon fa fa-check'></i></span></label></div></td>";
                             html += "</tr>";
+
                             $('#tblTitular tbody').append(html);
                             $('#modalIngresarPersona').modal('hide');
                             $('#modalBuscarPersona').modal('hide');
@@ -549,5 +562,7 @@
                 });
             }
         });
+
     });
+
 </script>
