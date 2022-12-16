@@ -225,7 +225,7 @@
                                                    @Html.Hidden("hdnTitularId")
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
-                                                        <ul>
+                                                        <ul style="margin-bottom: -45px;">
                                                             <li>
                                                                 <h4 style="margin-top: 5px;">
                                                                     Representante Legal
@@ -238,7 +238,7 @@
                                                                     {
                                                                         foreach (RepresentanteLegal rep in item.RepresentantesLegales.RepresentanteLegal)
                                                                         {
-                                                                            <li id="@rep.PersonaId">
+                                                                            <li id="@rep.PersonaId" style="@(rep != item.RepresentantesLegales.RepresentanteLegal.Last() ? "margin-bottom: -5px;" : "")">
                                                                                 <i class="fa fa-caret-right"></i> @rep.Nombre<br />@rep.Rut
                                                                             </li>
                                                                         }
