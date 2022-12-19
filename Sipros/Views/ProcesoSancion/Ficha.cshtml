@@ -2770,7 +2770,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
-                <h4 class="modal-title" id="myModalLabel">Generar Resolución Apruba PDC</h4>
+                <h4 class="modal-title" id="myModalLabel">Generar Resolución Aprueba PDC</h4>
             </div>
             <div class="modal-body padding-25 form-horizontal">
                 <div class="form-group">
@@ -2782,7 +2782,7 @@
                 <div class="form-group">
                     @Html.Label("", "N° Resolución", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
-                        @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°" })
+                        @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°", autocomplete = "off" })
                     </div>
                 </div>
                 <div class="form-group">
@@ -2828,7 +2828,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN") && a.FechaRegistro > Model.ProcesoSancion.FechaInicio))
                                 {
                                     int contadorDen = 1;
                                     <tr>
@@ -2837,7 +2837,14 @@
                                         <td data-label="Fecha Ingreso" style="text-align:center">@item.FechaRegistro.ToShortDateString()</td>
                                         <td data-label="Estado Denuncia" style="text-align:center">@item.Nombre</td>
                                         <td data-label="Link" style="text-align:center">
-                                            <input id="@item.AntecedenteId" name="chkSelDenuncia" type="checkbox">
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" name="chkSelDenuncia" value="@item.AntecedenteId" />
+                                                    <span class="cr">
+                                                        <i class="cr-icon fa fa-check"></i>
+                                                    </span>
+                                                </label>
+                                            </div>
                                         </td>
                                     </tr>
                                     contadorDen++;
@@ -2857,7 +2864,7 @@
                     <div class="form-group">
                         @Html.Label("", "Nombre solicitante de la reunión de asistencia al cumplimiento", new { @class = "col-sm-5 control-label" })
                         <div class="col-sm-7">
-                            @Html.TextBox("txtNombreSolicitante", null, new { @class = "form-control" })
+                            @Html.TextBox("txtNombreSolicitante", null, new { @class = "form-control", autocomplete = "off" })
                         </div>
                     </div>
                 }
@@ -2989,21 +2996,19 @@
             } else {
                 mensajeErrorTooltip('ddlInstructorApruebaPDC', '', false);
             }
-            if ($('#chkExistenDenuncias').is(':checked')) {
-                if (ObtenerDenunciasModalApruebaPDC().length == 0) {
-                    mostrarVentanaInformacion('Debe seleccionar al menos una denuncia del listado');
-                }
+            if ($('#chkExistenDenuncias').is(':checked') && ObtenerDenunciasModalApruebaPDC().length == 0) {
+                resp = false;
+                mostrarVentanaInformacion('Debe seleccionar al menos una denuncia del listado');
             }
             if (tieneDocumentoAsistencia) {
                 if ($('#txtNombreSolicitante').val().length < 4) {
                     mensajeErrorTooltip('txtNombreSolicitante', 'Mínimo 4 caracteres.', true);
-                    return false;
+                    resp =  false;
                 } else if (!$('#txtNombreSolicitante').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
                     mensajeErrorTooltip('txtNombreSolicitante', 'El nombre del solicitante contiene caracteres no válidos.', true);
-                    return false;
+                    resp =  false;
                 } else {
                     mensajeErrorTooltip('txtNombreSolicitante', '', false);
-                    return true;
                 }
             }
             return resp;
@@ -3013,8 +3018,7 @@
             let result = [];
             if ($('#tblDenunciasModalApruebaPDC > tbody > tr').length > 0) {
                 $("input[name=chkSelDenuncia]:checked").each(function () {
-                    let denunciaId = parseInt(this.id);
-                    result.push(denunciaId);
+                    result.push($(this).val());
                 });
             }
             return result;
