@@ -206,6 +206,7 @@ namespace Sipros.Controllers
                     }
                 }
                 ViewBag.esFaenaConstruccion = esFaenaConstruccion;
+                ViewBag.ddlClasificacionInfraccionDictamenRuido = new SelectList(await SmaHelper.ObtenerClasificacionInfraccionDictamenRuido(), "Value", "Text", procesoSancionResumen.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId);
 
                 return View(procesoSancionResumen); // Se obtiene un resumen completo del procedimiento sancionatorio.
             }
