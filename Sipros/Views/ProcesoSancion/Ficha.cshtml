@@ -2736,7 +2736,7 @@
                         @Html.DropDownList("ddlCategoriaClasificacionInfraccion", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
-                <div id="divClasificacionInfraccionDictamenRuido" class="form-group hidden">
+                <div id="divClasificacionInfraccionDictamenRuido" class="form-group @(Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId == (int)EnumCategoriaClasificacionInfraccion.Graves ? "" : "hidden")">
                     @Html.Label("ddlClasificacionInfraccionDictamenRuido", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         @Html.DropDownList("ddlClasificacionInfraccionDictamenRuido", null, "-", new { @class = "form-control" })
@@ -3158,8 +3158,10 @@
 
         $("#modalGenerarDictamen").on('show.bs.modal', function () {
             $("#ddlCategoriaClasificacionInfraccion").val(categoriaInfraccionHecho);
-            if (clasificacionInfraccionHecho != 17)
+            if (categoriaInfraccionHecho == 2) {
                 $("#ddlClasificacionInfraccionDictamenRuido").val(clasificacionInfraccionHecho);
+                $("#divClasificacionInfraccionDictamenRuido").removeClass("hidden");
+            }
         });
 
         $("#chkExistenDenuncias").change(function () {
