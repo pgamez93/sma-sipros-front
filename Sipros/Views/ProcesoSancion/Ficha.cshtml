@@ -2736,6 +2736,12 @@
                         @Html.DropDownList("ddlCategoriaClasificacionInfraccion", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
+                <div id="divClasificacionInfraccionDictamenRuido" class="form-group hidden">
+                    @Html.Label("ddlClasificacionInfraccionDictamenRuido", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlClasificacionInfraccionDictamenRuido", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
                 <div class="form-group">
                     @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
@@ -2909,8 +2915,8 @@
         var urlEliminarDocumento = '@Url.Action("Eliminar", "Documento")';
         var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
         var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
+        var clasificacionInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId;
         var categoriaInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId;
-
 
         $("#btnGenerarDictamen").click(async function (e) {
             $('.js-loading-bar').modal('show');
@@ -2920,14 +2926,15 @@
                 let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarDictamen")';
                 var jefaturaPersonaId = parseInt($('#ddlJefaturaYSubrogante').val());
                 var categoriaClasificacionInfraccionId = parseInt($('#ddlCategoriaClasificacionInfraccion').val());
+                var clasificacionInfraccionId = $('#ddlCategoriaClasificacionInfraccion').val() == "2" ? parseInt($('#ddlClasificacionInfraccionDictamenRuido').val()) : 17;
                 var fechaDerivacion = $("#txtFechaPagoMulta").val().split('/');
                 var finalDatePagoMulta = `${fechaDerivacion[2]}-${fechaDerivacion[1]}-${fechaDerivacion[0]}`;
                 var revisorUsuarioId = parseInt($('#ddlInstructorDictamen').val());
                 var acreditanMedidas = $("#chkAcreditanMedidas").is(':checked') ? true : false;
                 var faenaConstruccionFinalizada = $("#chkFaenaConstruccionFinalizada").is(':checked') ? true : false;
                 var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaPagoMulta=${finalDatePagoMulta}` +
-                    `&categoriaClasificacionInfraccionId=${categoriaClasificacionInfraccionId}&acreditanMedidas=${acreditanMedidas}&faenaConstruccionFinalizada=${faenaConstruccionFinalizada}` +
-                    `&revisorUsuarioId=${revisorUsuarioId}`;
+                    `&categoriaClasificacionInfraccionId=${categoriaClasificacionInfraccionId}&clasificacionInfraccionId=${clasificacionInfraccionId}&acreditanMedidas=${acreditanMedidas}` +
+                    `&faenaConstruccionFinalizada=${faenaConstruccionFinalizada}&revisorUsuarioId=${revisorUsuarioId}`;
                 var resp = await downloadDocumentByUrl(strUrl, `dictamen_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
                 if (resp.status == 200) {
                     $("#modalGenerarDictamen").modal('hide');
@@ -2940,33 +2947,75 @@
             $('.js-loading-bar').modal('hide');
         });
 
-        function validarGenerarDictamen() {
+        function validarCategoriaClasificacionInfraccion() {
             var resp = true;
-            if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
-                mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
-                resp = false;
-            } else {
-                mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
-            }
-            if ($("#txtFechaPagoMulta").val() == "" || $("#txtFechaPagoMulta").val() == null) {
-                mensajeErrorTooltip('txtFechaPagoMulta', 'Ingrese la fecha estimada', true);
-                resp = false;
-            } else {
-                mensajeErrorTooltip('txtFechaPagoMulta', '', false);
-            }
             if (isNaN(parseInt($('#ddlCategoriaClasificacionInfraccion').val()))) {
                 mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', 'Seleccione categoría', true);
                 resp = false;
             } else {
                 mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
             }
-            if (isNaN(parseInt($('#ddlInstructorDictamen').val()))) {
-                mensajeErrorTooltip('ddlInstructorDictamen', 'Seleccione instructor(a)', true);
-                resp = false;
+            return resp;
+        }
+        $("#ddlCategoriaClasificacionInfraccion").change(function () {
+            if (parseInt($(this).val()) == 2) {
+                $("#divClasificacionInfraccionDictamenRuido").removeClass("hidden");
             } else {
+                $("#divClasificacionInfraccionDictamenRuido").addClass("hidden");
+            }
+        });
+        $("#ddlCategoriaClasificacionInfraccion").keyup(validarCategoriaClasificacionInfraccion);
+        $("#ddlCategoriaClasificacionInfraccion").blur(validarCategoriaClasificacionInfraccion);
+
+        function validarClasificacionInfraccionRuido() {
+            var resp = true;
+            if ($('#ddlCategoriaClasificacionInfraccion').val() == "2") {
+                if (isNaN(parseInt($('#ddlClasificacionInfraccionDictamenRuido').val()))) {
+                    resp = false;
+                    mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', 'Seleccione la clasificación de la infracción', true);
+                } else {
+                    mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
+                }
+            } else
+                mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
+            return resp;
+        }
+        $("#ddlClasificacionInfraccionDictamenRuido").keyup(validarClasificacionInfraccionRuido);
+        $("#ddlClasificacionInfraccionDictamenRuido").blur(validarClasificacionInfraccionRuido);
+
+        function validarGenerarDictamen() {
+            let resp = [];
+            if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
+                resp.push(false);
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+            }
+            if ($("#txtFechaPagoMulta").val() == "" || $("#txtFechaPagoMulta").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtFechaPagoMulta', 'Ingrese la fecha estimada', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtFechaPagoMulta', '', false);
+            }
+            if (!validarCategoriaClasificacionInfraccion()) {
+                resp.push(false);
+            }
+            else
+                resp.push(true);
+            if (!validarClasificacionInfraccionRuido()) {
+                resp.push(false);
+            } else
+                resp.push(true);
+            if (isNaN(parseInt($('#ddlInstructorDictamen').val()))) {
+                resp.push(false);
+                mensajeErrorTooltip('ddlInstructorDictamen', 'Seleccione instructor(a)', true);
+            } else {
+                resp.push(true);
                 mensajeErrorTooltip('ddlInstructorDictamen', '', false);
             }
-            return resp;
+            return resp.length > 0 ? resp.every(v => v === true) : true;
         }
 
         function validarGenerarApruebaPdC() {
@@ -3068,11 +3117,14 @@
             $("#ddlInstructorDictamen").val('');
             $("#chkAcreditanMedidas").bootstrapToggle('off');
             $("#chkFaenaConstruccionFinalizada").bootstrapToggle('off');
+            $("#divClasificacionInfraccionDictamenRuido").addClass("hidden");
+            $("#ddlClasificacionInfraccionDictamenRuido").val($("#ddlClasificacionInfraccionDictamenRuido option:first").val());
         }
 
         function limpiarTooltipDictamen() {
             mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
             mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
+            mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
             mensajeErrorTooltip('txtFechaPagoMulta', '', false);
             mensajeErrorTooltip('ddlInstructorDictamen', '', false);
         }
@@ -3106,6 +3158,8 @@
 
         $("#modalGenerarDictamen").on('show.bs.modal', function () {
             $("#ddlCategoriaClasificacionInfraccion").val(categoriaInfraccionHecho);
+            if (clasificacionInfraccionHecho != 17)
+                $("#ddlClasificacionInfraccionDictamenRuido").val(clasificacionInfraccionHecho);
         });
 
         $("#chkExistenDenuncias").change(function () {
