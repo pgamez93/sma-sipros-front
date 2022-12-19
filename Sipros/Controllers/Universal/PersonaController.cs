@@ -82,6 +82,36 @@ namespace Sipros.Controllers.Universal
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
+
+        /// <summary>
+        /// Función que asocia un listado de representantes a un titular determinado
+        /// </summary>
+        /// <param name="representantePersonaIds">Listado de identificadores de persona de represenantes</param>
+        /// <param name="titularPersonaId">Identificador del titular</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult ActualizarPersonaRelacion(List<int> representantePersonaIds, int titularPersonaId)
+        {
+            try
+            {
+                var response = new List<bool>();
+                using (var ws = new LibreriaBaseSma.UnidadFiscalizableService.ServiceClient("EndPointTcpUnidadFiscalizable"))
+                {
+                    foreach (var representantePersonaId in representantePersonaIds)
+                    {
+                        var respuesta = ws.ActualizarPersonaRelacion(representantePersonaId, titularPersonaId, Functions.ObtenerSistemaId(), 1 , SmaSeguridad.UserId);
+                        response.Add(respuesta.Estado == 1);
+                    }
+                }
+                return Json(response.All(i => i), JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
         #endregion
 
         #region Métodos
@@ -97,7 +127,7 @@ namespace Sipros.Controllers.Universal
             {
                 var ddlTipoPersona = Convert.ToInt32(formCollection["ddlTipoPersona"].Trim()); // Se obtiene el tipo de persona.
                 var ddlGenero = Convert.ToInt16(formCollection["ddlGenero"].Trim()); // Se obtiene el genero de persona.
-                var txtNombre = formCollection["txtNombre"].Trim(); // Se obtiene el nombre de la persona.
+                var txtNombre = formCollection["txtNombreRazonSocial"].Trim(); // Se obtiene el nombre de la persona.
                 var txtPaterno = formCollection["txtPaterno"].Trim(); // Se obtiene el apellido paterno de la persona.
                 var txtMaterno = formCollection["txtMaterno"].Trim(); // Se obtiene el apellido paterno de la persona.
                 var respuesta = Persona.IngresarPersona(ddlTipoPersona, ddlGenero, rutPersona, txtNombre, txtPaterno, txtMaterno, Functions.ObtenerSistemaId(), SmaSeguridad.UserId); // Se ingresa un registro en la tabla Persona.
