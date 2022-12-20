@@ -17,6 +17,7 @@
     List<AccionMeta> listadoAccionMeta = ViewBag.ListadoAccionMeta;
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime)ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
+    bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
 }
 
 @functions {
@@ -119,7 +120,6 @@
     }
 }
 
-
 <div class="container contenido">
     <div class="row">
         <div class="col-md-12">
@@ -216,31 +216,39 @@
                                     @if (Model.Personas.Any())
                                     {
                                         <div class="box-unidad-fiscalizable">
-                                            <h4><i class="fa fa-user"></i> Titular</h4>
+                                            <h4>
+                                                <i class="fa fa-user"></i> Titular
+                                            </h4>
                                             <ul>
                                                 @foreach (Persona item in Model.Personas)
                                                 {
+                                                   @Html.Hidden("hdnTitularId")
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
-                                                       <ul>
-                                                           <li>
-                                                               <i class="fa fa-angle-double-right" aria-hidden="true"></i><h4>Representante Legal</h4>
-                                                               @if (item.RepresentantesLegales.RepresentanteLegal.Any())
-                                                               {
-                                                                   <ul>
-                                                                       @foreach (RepresentanteLegal rep in Model.Personas.SelectMany(r => r.RepresentantesLegales.RepresentanteLegal))
-                                                                       {
-                                                                           <li>
-                                                                               <i class="fa fa-caret-right"></i> @rep.Nombre<br />@rep.Rut
-                                                                           </li>
-                                                                       }
-                                                                   </ul>
-                                                               }
-                                                               else
-                                                               {
-                                                                   @:Sin Información
-                                                               }
-                                                           </li>
+                                                        <ul style="margin-bottom: -45px;">
+                                                            <li>
+                                                                <h4 style="margin-top: 5px;">
+                                                                    Representante Legal
+                                                                    <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
+                                                                        <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
+                                                                    </a>
+                                                                </h4>
+                                                                <ul id="ulRepresentanteLegal_@item.PersonaId">
+                                                                    @if (item.RepresentantesLegales.RepresentanteLegal.Any())
+                                                                    {
+                                                                        foreach (RepresentanteLegal rep in item.RepresentantesLegales.RepresentanteLegal)
+                                                                        {
+                                                                            <li id="@rep.PersonaId" style="@(rep != item.RepresentantesLegales.RepresentanteLegal.Last() ? "margin-bottom: -5px;" : "")">
+                                                                                <i class="fa fa-caret-right"></i> @rep.Nombre<br />@rep.Rut
+                                                                            </li>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <li id="liRepresentanteLegal">Sin Información</li>
+                                                                    }
+                                                                </ul>
+                                                            </li>
                                                         </ul>
                                                     </li>
                                                 }
@@ -262,7 +270,7 @@
                                     else
                                     {
                                         <div style="text-align: center;">
-                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
                                     }
                                 </div>
@@ -280,7 +288,7 @@
                                     else
                                     {
                                         <div style="text-align: center;">
-                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%"/>
+                                            <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
                                     }
                                 </div>
@@ -295,7 +303,7 @@
                                                 foreach (var item in Model.UnidadesFiscalizables)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Ubicacion
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
                                                     </li>
                                                 }
                                             }
@@ -309,7 +317,7 @@
                                                 @foreach (Persona item in Model.Personas)
                                                 {
                                                     <li>
-                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br/>@item.Rut
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut
                                                     </li>
                                                 }
                                             </ul>
@@ -403,6 +411,12 @@
                                         <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
                                     </div>
                                 }
+                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis)
+                                {
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarApruebaPDC" class="cursor-pointer">Generar Res. Aprueba PdC</a>
+                                    </div>
+                                }
                             }
                         </div>
                     </fieldset>
@@ -459,11 +473,11 @@
                                                         @if (DocumentoEsUnaResolucion(item.TipoDocumentoId))
                                                         {
                                                             @:N.R. @item.Numero / @item.Año
-													    }
+                                                        }
                                                         else
                                                         {
                                                             @:No Aplica
-													    }
+                                                        }
                                                     </td>
                                                     <td data-label="Nombre">@item.Nombre</td>
                                                     <td data-label="Creación">@item.Usuario</td>
@@ -838,7 +852,7 @@
                                                                 if (item.Sancion.SancionId == (byte)EnumSancion.MultaEnUta)
                                                                 {
                                                                     var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                    @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                    @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                 }
                                                                 else
                                                                 {
@@ -1343,7 +1357,7 @@
                                                                                                 <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                                     @{
                                                                                                         var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                                        @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                                                        @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                                                     }
                                                                                                 </td>
                                                                                             </tr>
@@ -1882,7 +1896,7 @@
                                                                                     <td rowspan="@accionMetaCount" data-label="Sanción Final">
                                                                                         @{
                                                                                             var multaUta = Convert.ToDecimal(item.Sancion.DetalleSancion.Replace(".", ","));
-                                                                                            @((multaUta >= 10) ? Math.Round(multaUta).ToString("0.##") : Math.Round(multaUta, 1).ToString("0.#")) @:U.T.A.
+                                                                                            @((multaUta >= 10) ? multaUta.ToString("0.##") : multaUta.ToString("0.#")) @:U.T.A.
                                                                                         }
                                                                                     </td>
                                                                                 </tr>
@@ -2146,15 +2160,15 @@
                                                                 @if (item.Resolucion == true)
                                                                 {
                                                                     @:Aprobado
-															    }
+                                                                }
                                                                 @if (item.Resolucion == false)
                                                                 {
                                                                     @:Rechazado
-															    }
+                                                                }
                                                                 @if (item.Resolucion == null)
                                                                 {
                                                                     @:Pendiente
-															    }
+                                                                }
                                                             </td>
                                                             <td>
                                                                 <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
@@ -2182,7 +2196,7 @@
 <div class="modal fade" id="modalPublicar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            @using (Html.BeginForm("Publicar", "ProcesoSancion", FormMethod.Post, new {id = "frmPublicar"}))
+            @using (Html.BeginForm("Publicar", "ProcesoSancion", FormMethod.Post, new { id = "frmPublicar" }))
             {
                 @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
                 <div class="modal-header">
@@ -2208,7 +2222,8 @@
                 <h4 class="modal-title">Información del Proceso</h4>
             </div>
             <div class="modal-body">
-                <p>El procedimiento sancionatorio se ha publicado correctamente a SNIFA.<br>Para revisar la información, clic <a href="@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkSancion")@Model.ProcesoSancion.ProcesoSancionId" target="_blank">aqui</a>.
+                <p>
+                    El procedimiento sancionatorio se ha publicado correctamente a SNIFA.<br>Para revisar la información, clic <a href="@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkSancion")@Model.ProcesoSancion.ProcesoSancionId" target="_blank">aqui</a>.
                 </p>
             </div>
             <div class="modal-footer">
@@ -2413,8 +2428,8 @@
                             </div>
                             <div id="divEntregaPDC" class="padding-25" style="display: none;">
                                 @*<div class="alert alert-warning" role="alert">
-                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> La fecha límite para presentar el programa de cumplimiento es el @Convert.ToDateTime(ViewBag.FechaLimitePdC).ToShortDateString(), por lo que no se podrá seleccionar una fecha posterior a ésta.
-                                </div>*@
+                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> La fecha límite para presentar el programa de cumplimiento es el @Convert.ToDateTime(ViewBag.FechaLimitePdC).ToShortDateString(), por lo que no se podrá seleccionar una fecha posterior a ésta.
+                                    </div>*@
                                 <div class="form-group">
                                     @Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
                                     <div class="col-sm-2">
@@ -2519,7 +2534,7 @@
 <div class="modal fade" id="modalSuspender" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
     <div class="modal-dialog" style="width: 50%;" role="document">
         <div class="modal-content">
-            @using (Html.BeginForm("Suspender", "ProcesoSancion", FormMethod.Post, new {id = "frmSuspender", enctype = "multipart/form-data", @autocomplete = "off"}))
+            @using (Html.BeginForm("Suspender", "ProcesoSancion", FormMethod.Post, new { id = "frmSuspender", enctype = "multipart/form-data", @autocomplete = "off" }))
             {
                 @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
                 <div class="modal-header">
@@ -2527,14 +2542,15 @@
                     <h4 class="modal-title">Suspender Procedimiento Sancionatorio</h4>
                 </div>
                 <div class="modal-body">
-                    <p>Está a un paso de suspender el procedimiento sancionatorio <b>@Model.ProcesoSancion.Expediente</b>.
+                    <p>
+                        Está a un paso de suspender el procedimiento sancionatorio <b>@Model.ProcesoSancion.Expediente</b>.
                     </p>
                     <div class="modal-body padding25 form-horizontal">
                         <div class="form-group">
-                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new {@class = "col-sm-5 control-label"})
+                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
                                 <div class="input-group date" id="datetimepicker">
-                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new {@class = "form-control", @readonly = "readonly"})
+                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
                                     <span id="spanFechaDocumento" class="input-group-addon">
                                         <span class="glyphicon glyphicon-calendar"></span>
                                     </span>
@@ -2542,21 +2558,21 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            @Html.Label("txtNombre", "Nombre Documento", new {@class = "col-sm-5 control-label"})
+                            @Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
-                                @Html.TextBox("txtNombre", null, new {@class = "form-control"})
+                                @Html.TextBox("txtNombre", null, new { @class = "form-control" })
                             </div>
                         </div>
                         <div class="form-group">
-                            @Html.Label("flDocumento", "Documento", new {@class = "col-sm-5 control-label"})
+                            @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
                                 <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
                             </div>
                         </div>
                         <div class="form-group">
-                            @Html.Label("txtObservacion", "Observación", new {@class = "col-sm-5 control-label"})
+                            @Html.Label("txtObservacion", "Observación", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
-                                @Html.TextArea("txtObservacion", null, new {rows = "6", @class = "form-control", @placeholder = "Ingresar datos"})
+                                @Html.TextArea("txtObservacion", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
                             </div>
                         </div>
                     </div>
@@ -2584,10 +2600,10 @@
                     <p>Está a un paso de archivar el procedimiento sancionatorio <b>@Model.ProcesoSancion.Expediente</b>.</p>
                     <div class="modal-body padding-25 form-horizontal">
                         <div class="form-group">
-                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new {@class = "col-sm-5 control-label"})
+                            @Html.Label("txtFechaDocumento", "Fecha del Documento", new { @class = "col-sm-5 control-label" })
                             <div class="col-sm-7">
                                 <div class="input-group date" id="dtpArchivar">
-                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new {@class = "form-control", @readonly = "readonly"})
+                                    @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
                                     <span id="spanFechaDocumento" class="input-group-addon">
                                         <span class="glyphicon glyphicon-calendar"></span>
                                     </span>
@@ -2720,6 +2736,12 @@
                         @Html.DropDownList("ddlCategoriaClasificacionInfraccion", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
+                <div id="divClasificacionInfraccionDictamenRuido" class="form-group @(Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId == (int)EnumCategoriaClasificacionInfraccion.Graves ? "" : "hidden")">
+                    @Html.Label("ddlClasificacionInfraccionDictamenRuido", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlClasificacionInfraccionDictamenRuido", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
                 <div class="form-group">
                     @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
@@ -2749,6 +2771,122 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalGenerarApruebaPDC" tabindex="-1" role="dialog" style="display: none;">
+    <div class="modal-dialog" style="width: 45%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Resolución Aprueba PDC</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                <div class="form-group">
+                    @Html.Label("", "Fiscal", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlFiscalYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "N° Resolución", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°", autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Fecha Resolución", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpFechaAprueboPDC">
+                            @Html.TextBox("txtFechaApruebaPDC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorApruebaPDC", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "Correcciones de Oficio", new { @class = "col-sm-6 control-label" })
+                    <div class="col-sm-6">
+                        <input id="chkCorreccionOficio" name="chkCorreccionOficio" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                @if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN") && a.FechaRegistro > Model.ProcesoSancion.FechaInicio))
+                {
+                    <div class="form-group">
+                        @Html.Label("", "¿Existen denuncias recepcionadas después de la FdC?", new { @class = "col-sm-6 control-label" })
+                        <div class="col-sm-6">
+                            <input id="chkExistenDenuncias" name="chkExistenDenuncias" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                        </div>
+                    </div>
+                    <div id="divDenunciasModalApruebaPDC" class="form-group" style="display:none; padding:inherit">
+                        <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblDenunciasModalApruebaPDC">
+                            <thead>
+                                <tr>
+                                    <th class="col-xs-1" style="text-align:center">#</th>
+                                    <th class="col-xs-3" style="text-align:center">Expediente</th>
+                                    <th class="col-xs-2" style="text-align:center">Fecha Ingreso</th>
+                                    <th class="col-xs-2" style="text-align:center">Nombre</th>
+                                    <th class="col-xs-2" style="text-align:center">Seleccionar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN") && a.FechaRegistro > Model.ProcesoSancion.FechaInicio))
+                                {
+                                    int contadorDen = 1;
+                                    <tr>
+                                        <td data-label="#" style="text-align:center">@contadorDen</td>
+                                        <td data-label="Expediente" style="text-align:center">@item.Expediente</td>
+                                        <td data-label="Fecha Ingreso" style="text-align:center">@item.FechaRegistro.ToShortDateString()</td>
+                                        <td data-label="Estado Denuncia" style="text-align:center">@item.Nombre</td>
+                                        <td data-label="Link" style="text-align:center">
+                                            <div class="checkbox">
+                                                <label>
+                                                    <input type="checkbox" name="chkSelDenuncia" value="@item.AntecedenteId" />
+                                                    <span class="cr">
+                                                        <i class="cr-icon fa fa-check"></i>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    contadorDen++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <div class="form-group">
+                    @Html.Label("", "¿Desagregar acciones propuestas por la titular?", new { @class = "col-sm-6 control-label" })
+                    <div class="col-sm-6">
+                        <input id="chkDesagregarAcciones" name="chkDesagregarAcciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                    </div>
+                </div>
+                @if (tieneDocumentoSolicitudAsistencia)
+                {
+                    <div class="form-group">
+                        @Html.Label("", "Nombre solicitante de la reunión de asistencia al cumplimiento", new { @class = "col-sm-5 control-label" })
+                        <div class="col-sm-7">
+                            @Html.TextBox("txtNombreSolicitante", null, new { @class = "form-control", autocomplete = "off" })
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarGenerarApruebaPDC" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarApruebaPDC" class="btn btn-default"><i class="fa fa-check"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    Html.RenderAction("_Buscar", "Persona", new { tabla = 3});//para mostrar buscador representante en la ficha del  proceso sancionatorio
+    Html.RenderAction("_Ingresar", "Persona");
+}
 
 <script type="text/javascript">
     $(document).ready(function () {
@@ -2777,6 +2915,7 @@
         var urlEliminarDocumento = '@Url.Action("Eliminar", "Documento")';
         var urlReordenarDocumento = '@Url.Action("ReordenarDocumento", "Documento")';
         var urlPublicarProcesoFiscalizacion = '@Url.Action("Publicar", "ProcesoFiscalizacion")';
+        var clasificacionInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId;
         var categoriaInfraccionHecho = @Model.Hechos.FirstOrDefault().ClasificacionInfraccion.CategoriaClasificacionInfraccion.CategoriaClasificacionInfraccionId;
 
         $("#btnGenerarDictamen").click(async function (e) {
@@ -2787,14 +2926,15 @@
                 let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarDictamen")';
                 var jefaturaPersonaId = parseInt($('#ddlJefaturaYSubrogante').val());
                 var categoriaClasificacionInfraccionId = parseInt($('#ddlCategoriaClasificacionInfraccion').val());
+                var clasificacionInfraccionId = $('#ddlCategoriaClasificacionInfraccion').val() == "2" ? parseInt($('#ddlClasificacionInfraccionDictamenRuido').val()) : 17;
                 var fechaDerivacion = $("#txtFechaPagoMulta").val().split('/');
                 var finalDatePagoMulta = `${fechaDerivacion[2]}-${fechaDerivacion[1]}-${fechaDerivacion[0]}`;
                 var revisorUsuarioId = parseInt($('#ddlInstructorDictamen').val());
                 var acreditanMedidas = $("#chkAcreditanMedidas").is(':checked') ? true : false;
                 var faenaConstruccionFinalizada = $("#chkFaenaConstruccionFinalizada").is(':checked') ? true : false;
                 var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?jefaturaPersonaId=${jefaturaPersonaId}&fechaPagoMulta=${finalDatePagoMulta}` +
-                    `&categoriaClasificacionInfraccionId=${categoriaClasificacionInfraccionId}&acreditanMedidas=${acreditanMedidas}&faenaConstruccionFinalizada=${faenaConstruccionFinalizada}` +
-                    `&revisorUsuarioId=${revisorUsuarioId}`;
+                    `&categoriaClasificacionInfraccionId=${categoriaClasificacionInfraccionId}&clasificacionInfraccionId=${clasificacionInfraccionId}&acreditanMedidas=${acreditanMedidas}` +
+                    `&faenaConstruccionFinalizada=${faenaConstruccionFinalizada}&revisorUsuarioId=${revisorUsuarioId}`;
                 var resp = await downloadDocumentByUrl(strUrl, `dictamen_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
                 if (resp.status == 200) {
                     $("#modalGenerarDictamen").modal('hide');
@@ -2807,49 +2947,203 @@
             $('.js-loading-bar').modal('hide');
         });
 
-        function validarGenerarDictamen() {
+        function validarCategoriaClasificacionInfraccion() {
             var resp = true;
-            if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
-                mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
-                resp = false;
-            } else {
-                mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
-            }
-            if ($("#txtFechaPagoMulta").val() == "" || $("#txtFechaPagoMulta").val() == null) {
-                mensajeErrorTooltip('txtFechaPagoMulta', 'Ingrese la fecha estimada', true);
-                resp = false;
-            } else {
-                mensajeErrorTooltip('txtFechaPagoMulta', '', false);
-            }
             if (isNaN(parseInt($('#ddlCategoriaClasificacionInfraccion').val()))) {
                 mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', 'Seleccione categoría', true);
                 resp = false;
             } else {
                 mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
             }
+            return resp;
+        }
+        $("#ddlCategoriaClasificacionInfraccion").change(function () {
+            if (parseInt($(this).val()) == 2) {
+                $("#divClasificacionInfraccionDictamenRuido").removeClass("hidden");
+            } else {
+                $("#divClasificacionInfraccionDictamenRuido").addClass("hidden");
+            }
+        });
+        $("#ddlCategoriaClasificacionInfraccion").keyup(validarCategoriaClasificacionInfraccion);
+        $("#ddlCategoriaClasificacionInfraccion").blur(validarCategoriaClasificacionInfraccion);
+
+        function validarClasificacionInfraccionRuido() {
+            var resp = true;
+            if ($('#ddlCategoriaClasificacionInfraccion').val() == "2") {
+                if (isNaN(parseInt($('#ddlClasificacionInfraccionDictamenRuido').val()))) {
+                    resp = false;
+                    mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', 'Seleccione la clasificación de la infracción', true);
+                } else {
+                    mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
+                }
+            } else
+                mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
+            return resp;
+        }
+        $("#ddlClasificacionInfraccionDictamenRuido").keyup(validarClasificacionInfraccionRuido);
+        $("#ddlClasificacionInfraccionDictamenRuido").blur(validarClasificacionInfraccionRuido);
+
+        function validarGenerarDictamen() {
+            let resp = [];
+            if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
+                resp.push(false);
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
+            }
+            if ($("#txtFechaPagoMulta").val() == "" || $("#txtFechaPagoMulta").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtFechaPagoMulta', 'Ingrese la fecha estimada', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtFechaPagoMulta', '', false);
+            }
+            if (!validarCategoriaClasificacionInfraccion()) {
+                resp.push(false);
+            }
+            else
+                resp.push(true);
+            if (!validarClasificacionInfraccionRuido()) {
+                resp.push(false);
+            } else
+                resp.push(true);
             if (isNaN(parseInt($('#ddlInstructorDictamen').val()))) {
+                resp.push(false);
                 mensajeErrorTooltip('ddlInstructorDictamen', 'Seleccione instructor(a)', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('ddlInstructorDictamen', '', false);
+            }
+            return resp.length > 0 ? resp.every(v => v === true) : true;
+        }
+
+        function validarGenerarApruebaPdC() {
+            var resp = true;
+            var tieneDocumentoAsistencia = '@tieneDocumentoSolicitudAsistencia' == 'True' ? true : false;
+            if (isNaN(parseInt($('#ddlFiscalYSubrogante').val()))) {
+                mensajeErrorTooltip('ddlFiscalYSubrogante', 'Seleccione fiscal o subrogante', true);
                 resp = false;
             } else {
-                mensajeErrorTooltip('ddlInstructorDictamen', '', false);
+                mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+            }
+            if ($("#txtNumeroResolucion").val() == "" || $("#txtNumeroResolucion").val() == null) {
+                mensajeErrorTooltip('txtNumeroResolucion', 'Ingrese el número de la resolución', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtNumeroResolucion', '', false);
+            }
+            if ($("#txtFechaApruebaPDC").val() == "" || $("#txtFechaApruebaPDC").val() == null) {
+                mensajeErrorTooltip('txtFechaApruebaPDC', 'Ingrese la fecha', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaApruebaPDC', '', false);
+            }
+            if (isNaN(parseInt($('#ddlInstructorApruebaPDC').val()))) {
+                mensajeErrorTooltip('ddlInstructorApruebaPDC', 'Seleccione un(a) instructor(a)', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorApruebaPDC', '', false);
+            }
+            if ($('#chkExistenDenuncias').is(':checked') && ObtenerDenunciasModalApruebaPDC().length == 0) {
+                resp = false;
+                mostrarVentanaInformacion('Debe seleccionar al menos una denuncia del listado');
+            }
+            if (tieneDocumentoAsistencia) {
+                if ($('#txtNombreSolicitante').val().length < 4) {
+                    mensajeErrorTooltip('txtNombreSolicitante', 'Mínimo 4 caracteres.', true);
+                    resp =  false;
+                } else if (!$('#txtNombreSolicitante').val().match(/^[a-zA-Z0-9/ñÑáÁéÉíÍóÓúÚäÄëËïÏöÖüÜ\s\_\,\°\.]+$/)) {
+                    mensajeErrorTooltip('txtNombreSolicitante', 'El nombre del solicitante contiene caracteres no válidos.', true);
+                    resp =  false;
+                } else {
+                    mensajeErrorTooltip('txtNombreSolicitante', '', false);
+                }
             }
             return resp;
         }
 
+        function ObtenerDenunciasModalApruebaPDC() {
+            let result = [];
+            if ($('#tblDenunciasModalApruebaPDC > tbody > tr').length > 0) {
+                $("input[name=chkSelDenuncia]:checked").each(function () {
+                    result.push($(this).val());
+                });
+            }
+            return result;
+        }
+
+        $("#btnGenerarApruebaPDC").click(async function (e) {
+            $('.js-loading-bar').modal('show');
+            if (!validarGenerarApruebaPdC())
+                e.preventDefault();
+            else {
+                let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarApruebaPDC")';
+                var tieneDocumentoAsistencia = '@tieneDocumentoSolicitudAsistencia' == 'True' ? true : false;
+                var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
+                var revisorUsuarioId = parseInt($('#ddlInstructorApruebaPDC').val());
+                var fechaApruebaPdc = $("#txtFechaApruebaPDC").val().split('/');
+                var finalDateApruebaPdC = `${fechaApruebaPdc[2]}-${fechaApruebaPdc[1]}-${fechaApruebaPdc[0]}`;
+                var numeroResolucion = $("#txtNumeroResolucion").val();
+                var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
+                var denunciasPosteriorFdc = ObtenerDenunciasModalApruebaPDC();
+                let strDenunciasArray = '';
+                if (denunciasPosteriorFdc.length > 0) {
+                    for (var i = 0; i < denunciasPosteriorFdc.length; i++) {
+                        strDenunciasArray += `&denunciasPosteriorFdc=${denunciasPosteriorFdc[i]}`
+                    }
+                }
+                if (tieneDocumentoAsistencia) {
+                    var solicitanteAsistenciaCumplimiento = tieneDocumentoAsistencia ? $("#txtNombreSolicitante").val() : null;
+                }
+                var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?fiscalPersonaId=${fiscalPersonaId}&revisorUsuarioId=${revisorUsuarioId}&fechaApruebaPdc=${finalDateApruebaPdC}` +
+                    `&numeroResolucion=${numeroResolucion}&correccionOficio=${correccionOficio}${strDenunciasArray}&solicitanteAsistenciaCumplimiento=${solicitanteAsistenciaCumplimiento}`;
+                var resp = await downloadDocumentByUrl(strUrl, `aprueba_pdc_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
+                if (resp.status == 200) {
+                    $("#modalGenerarApruebaPDC").modal('hide');
+                } else if (resp.status == 500) {
+                    mostrarVentanaError("Ha ocurrido un error al generar la propuesta de resolución que aprueba PdC " + procesoSancionExpediente + ". Si el problema persiste, contactar a DSI.");
+                } else if (resp.status == 400) {
+                    mostrarVentanaInformacion(resp.message);
+                }
+            }
+            $('.js-loading-bar').modal('hide');
+        });
+
         function limpiarModalDictamen() {
             $("#ddlJefaturaYSubrogante").val('');
-            $("#txtFechaPagoMulta").val(fechaActual);
+            $("#txtFechaPagoMulta").val(fechaActual.replace(/-/g, '/'));
             $("#ddlCategoriaClasificacionInfraccion").val('');
             $("#ddlInstructorDictamen").val('');
             $("#chkAcreditanMedidas").bootstrapToggle('off');
             $("#chkFaenaConstruccionFinalizada").bootstrapToggle('off');
+            $("#divClasificacionInfraccionDictamenRuido").addClass("hidden");
+            $("#ddlClasificacionInfraccionDictamenRuido").val($("#ddlClasificacionInfraccionDictamenRuido option:first").val());
         }
 
         function limpiarTooltipDictamen() {
             mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
             mensajeErrorTooltip('ddlCategoriaClasificacionInfraccion', '', false);
+            mensajeErrorTooltip('ddlClasificacionInfraccionDictamenRuido', '', false);
             mensajeErrorTooltip('txtFechaPagoMulta', '', false);
             mensajeErrorTooltip('ddlInstructorDictamen', '', false);
+        }
+
+        function limpiarModalApruebaPDC() {
+            $("#ddlFiscalYSubrogante").val('');
+            $("#ddlInstructorApruebaPDC").val('');
+            $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
+            $("#txtNumeroResolucion").val('');
+            $("#chkCorreccionOficio").bootstrapToggle('off');
+            $("#txtNombreSolicitante").val('');
+        }
+
+        function limpiarTooltipApruebaPDC() {
+            mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+            mensajeErrorTooltip('ddlInstructorApruebaPDC', '', false);
+            mensajeErrorTooltip('txtFechaApruebaPDC', '', false);
+            mensajeErrorTooltip('txtNumeroResolucion', '', false);
+            mensajeErrorTooltip('txtNombreSolicitante', '', false);
         }
 
         $("#modalGenerarDictamen").on('hidden.bs.modal', function () {
@@ -2857,8 +3151,25 @@
             limpiarModalDictamen();
         });
 
+        $("#modalGenerarApruebaPDC").on('hidden.bs.modal', function () {
+            limpiarTooltipApruebaPDC();
+            limpiarModalApruebaPDC();
+        });
+
         $("#modalGenerarDictamen").on('show.bs.modal', function () {
             $("#ddlCategoriaClasificacionInfraccion").val(categoriaInfraccionHecho);
+            if (categoriaInfraccionHecho == 2) {
+                $("#ddlClasificacionInfraccionDictamenRuido").val(clasificacionInfraccionHecho);
+                $("#divClasificacionInfraccionDictamenRuido").removeClass("hidden");
+            }
+        });
+
+        $("#chkExistenDenuncias").change(function () {
+            if (this.checked) {
+                $("#divDenunciasModalApruebaPDC").show('slow');
+            } else {
+                $("#divDenunciasModalApruebaPDC").hide('slow');
+            }
         });
 
         $('.tab-content .btn.btn-default').click(function () {
@@ -2915,6 +3226,12 @@
             locale: 'es'
         });
         $('#dtpFechaPagoMulta').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpFechaAprueboPDC').datetimepicker({
             format: 'DD/MM/YYYY',
             ignoreReadonly: true,
             minDate: fechaFdc,
@@ -3391,4 +3708,70 @@
                 break;
         }
     });
+
+    // REPRESENTANTES
+    function setTitular(titularId) {
+        $('#hdnTitularId').val(titularId);
+    };
+    function obtenerRepresentanteId() {
+        var personaId = [];
+        $('#ulRepresentanteLegal_' + $('#hdnTitularId').val() + ' li').each(function (i, obj) {
+            personaId.push($(this).attr('id'));
+        });
+        return personaId;
+    }
+    function validarRepresentanteIngresado() {
+        $('#ulRepresentanteLegal_' + $('#hdnTitularId').val() + ' li#liRepresentanteLegal').each(function (i, obj) {
+            $(this).remove();
+        });
+
+        var resp = true, arregloPersonaActual = obtenerRepresentanteId();
+        $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+            var resultadoPersonaId = $(this).val();
+            var found = arregloPersonaActual.some(function (id) {
+                return id === resultadoPersonaId;
+            });
+            if (found) {
+                resp = false;
+                return false;
+            }
+        });
+        return resp;
+    }
+    function saveRepresentanteLegal() {
+        var representanteSeleccionados = [];
+        if (validarRepresentanteIngresado()) {
+            $('#tblResultadoPersona tbody input[name=chbPersona]:checked').each(function () {
+                var fila = $(this).closest("tr");
+                representanteSeleccionados.push(fila.find('input[name=chbPersona]:checked').val());
+                $("#ulRepresentanteLegal_" + $('#hdnTitularId').val()).append("<li id = " + fila.find('input[name=chbPersona]:checked').val() + " > " + fila.find('td:eq(2)').text() + " < br /> " + fila.find('td:eq(1)').text() + "</li > ");
+            });
+            $('#txtBuscador').val('');
+            $('#tblResultadoPersona tbody').empty();
+            $('#modalBuscarPersona').modal('hide');
+            asociarRepresentanteLegal($('#hdnTitularId').val(), representanteSeleccionados);
+        } else
+            setTimeout(() => {
+                mostrarVentanaInformacion("Uno de los representantes legales que se quiere añadir ya se encuentra en el listado.");
+            }, 1000)
+    }
+
+    async function asociarRepresentanteLegal(hdnTitularId, representanteSeleccionados) {
+        var numberArray = representanteSeleccionados.map(Number)
+        var urlPostAsociarRepresentanteLegal = '@Url.Action("ActualizarPersonaRelacion", "Persona")';
+
+        $.ajax({
+            url: urlPostAsociarRepresentanteLegal,
+            data: JSON.stringify({ representantePersonaIds: numberArray, titularPersonaId: hdnTitularId}),
+            contentType: 'application/json',
+            type: 'POST',
+            success: function (data) {
+                location.reload();
+            },
+            error: function (e) {
+                mostrarVentanaError("Ha ocurrido un error al asociar el Representante Legal al titular. Favor de intentarlo nuevamente.");
+            }
+        });
+
+    }
 </script>

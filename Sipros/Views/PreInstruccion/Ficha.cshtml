@@ -1600,14 +1600,14 @@
     function limpiarModalResolucionCpp() {
         $("#ddlFiscalYSubrogante").val('');
         $("#txtNumeroResolucion").val('');
-        $("#txtFechaResolucionCpp").val(fechaActual);
+        $("#txtFechaResolucionCpp").val(fechaActual.replace(/-/g, '/'));
         $("#modalResolucionCpp #ddlInstructorResolucion").val('');
         $("#txtPlazoEntrega").val('');
     }
 
     function limpiarModalResolucionFdc() {
         $("#ddlJefaturaYSubrogante").val('');
-        $("#txtFechaResolucionFdc").val(fechaActual);
+        $("#txtFechaResolucionFdc").val(fechaActual.replace(/-/g, '/'));
         $("#modalResolucionFdc #ddlInstructorResolucion").val('');
         $("#chkAltaFrecuencia").bootstrapToggle('off');
         $("#chkCorreccionOficio").bootstrapToggle('off');
