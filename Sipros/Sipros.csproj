@@ -273,6 +273,7 @@
     <Compile Include="Models\Enum\EnumBeneficioEconomicoTipo.cs" />
     <Compile Include="Models\Enum\EnumCargo.cs" />
     <Compile Include="Models\Enum\EnumCategoriaClasificacionInfraccion.cs" />
+    <Compile Include="Models\Enum\EnumClasificacionInfraccion.cs" />
     <Compile Include="Models\Enum\EnumDenunciaEstado.cs" />
     <Compile Include="Models\Enum\EnumDenunciaTipoDocumento.cs" />
     <Compile Include="Models\Enum\EnumDenunciaTipologia.cs" />

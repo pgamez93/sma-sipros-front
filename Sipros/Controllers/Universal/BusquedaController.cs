@@ -170,9 +170,6 @@ namespace Sipros.Controllers.Universal
 
                 ViewBag.Tipo = false;
                 ViewBag.ListadoETFA = new MultiSelectList(ETFA.ListadoETFA(), "Id", "NombreLargo", filtro.ListadoETFA);
-                ViewBag.Estado = new MultiSelectList(SSA.ListadoEstado(), "EstadoId", "NombreEstado", filtro.Estado);
-                ViewBag.Frecuencia = new MultiSelectList(SSA.ListadoFrecuencia(), "FrecuenciaId", "NombreFrecuencia", filtro.Frecuencia);
-                ViewBag.TipoReporte = new MultiSelectList(SSA.ListadoTipoReporte(), "TipoReporteId", "NombreTipoReporte", filtro.TipoReporte);
                 ViewBag.ComponenteAmbiental = new MultiSelectList(Diccionario.FetchAllComponenteAmbiental(), "ComponenteAmbientalId", "NombreComponenteAmbiental", filtro.ComponenteAmbiental);
                 ViewBag.SubcomponenteAmbiental = new MultiSelectList(fetchAllSubComponente, "SubcomponenteAmbientalSeguimientoId", "NombreSubcomponenteAmbientalSeguimiento", "NombreComponenteAmbiental", filtro.SubcomponenteAmbiental);
 
@@ -268,8 +265,6 @@ namespace Sipros.Controllers.Universal
                 #endregion
 
                 ViewBag.Tipo = false;
-                ViewBag.TipoReporteIncidente = new MultiSelectList(SSA.ListadoTipoReporteIncidente(), "TipoReporteIncidenteId", "NombreTipoReporteIncidente", filtro.TipoReporteIncidente);
-                ViewBag.TipoIncidente = new MultiSelectList(SSA.ListadoTipoIncidente(), "TipoIncidenteId", "NombreIncidente", filtro.TipoIncidente);
                 ViewBag.ComponenteAmbiental = new MultiSelectList(Diccionario.FetchAllComponenteAmbiental(), "ComponenteAmbientalId", "NombreComponenteAmbiental", filtro.ComponenteAmbiental);
                 ViewBag.Region = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.Region);
                 ViewBag.Comuna = new MultiSelectList(fetchAllComunaUF, "ComunaId", "Nombre", "Region.Nombre", filtro.Comuna);

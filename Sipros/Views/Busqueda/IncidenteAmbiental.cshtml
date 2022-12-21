@@ -45,19 +45,19 @@
                                                 <h4> Incidente Ambiental </h4>
                                                 <div class="form-group">
                                                     <label class="col-md-2 control-label">Incidente Id </label>
-                                                    <div class="col-sm-4">@Html.TextBox("IncidenteId", id, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;", onkeypress = "return vnumero(event)"  })</div>
-                                                    <label class="col-md-2 control-label" for="TipoReporteIncidente"> Tipo Reporte </label>
-                                                    <div class="col-sm-4">@Html.DropDownList("TipoReporteIncidente", null, null, new {@name = "Frecuencia", @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                    <div class="col-sm-4">@Html.TextBox("IncidenteId", id, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;", onkeypress = "return vnumero(event)" })</div>
+                                                    <label class="col-md-2 control-label" for="ddlTipoReporteIncidente"> Tipo Reporte </label>
+                                                    <div class="col-sm-4"><select id="ddlTipoReporteIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                                 </div>
                                               
                                                <div class="form-group">
                                                     <label class="col-md-2 control-label" for="ComponenteAmbiental"> Componente Ambiental </label>
                                                     <div class="col-md-10">@Html.DropDownList("ComponenteAmbiental", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
                                                 </div>
-                                                <div class="form-group">
-                                                    <label class="col-md-2 control-label" for="TipoIncidente"> Tipo de Incidente</label>
-                                                    <div class="col-md-10">@Html.DropDownList("TipoIncidente", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
-                                                </div>
+                                               <div class="form-group">
+                                                   <label class="col-md-2 control-label" for="ddlTipoIncidente"> Tipo de Incidente</label>
+                                                   <div class="col-sm-4"><select id="ddlTipoIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
+                                               </div>
 
                                                 <div class="form-group">
                                                     <label class="col-md-2 control-label" for="Region"> Región</label>
@@ -226,7 +226,11 @@
 
 @{Html.RenderAction("_Modal", "UnidadFiscalizable"); }
 <script>
-  
+    $(document).ready(function () {
+        cargarTiposIncidente();
+        cargarTiposReporteIncidente();
+    });
+
     $('#UnidadFiscalizableRegion').change(function () {
         var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
         actualizarComunasPorRegion(urlComuna, 'UnidadFiscalizableRegion', 'UnidadFiscalizableComuna');
@@ -310,5 +314,61 @@
 
     }
 
+    function cargarTiposIncidente() {
+        $.ajax({
+            url: '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetTipoIncidenteSSA")',
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    let result = data.data;
+                    if (result != null && result.length > 0) {
+                        const ddlTipoIncidente = $("#ddlTipoIncidente");
+                        ddlTipoIncidente.empty();
+                        for (var i = 0; i < result.length; i++) {
+                            ddlTipoIncidente.append(`<option value='"${result[i].TipoIncidenteId}"'>${result[i].NombreIncidente}</option>`);
+                        }
+                    } else {
+                        mostrarVentanaInformacion("No se encontraron tipos de incidentes disponibles.");
+                    }
+                }
+            },
+            error: function (e) {
+                if (e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los tipos de incidentes disponibles. Si el problema persiste, contactar a DSI.");
+                }
+            }
+        });
+    }
 
+    function cargarTiposReporteIncidente() {
+        $.ajax({
+            url: '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetTipoReporteIncidenteSSA")',
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    let result = data.data;
+                    if (result != null && result.length > 0) {
+                        const ddlTipoReporteIncidente = $("#ddlTipoReporteIncidente");
+                        ddlTipoReporteIncidente.empty();
+                        for (var i = 0; i < result.length; i++) {
+                            ddlTipoReporteIncidente.append(`<option value='"${result[i].TipoReporteIncidenteId}"'>${result[i].NombreTipoReporteIncidente}</option>`);
+                        }
+                    } else {
+                        mostrarVentanaInformacion("No se encontraron tipos de reportes disponibles.");
+                    }
+                }
+            },
+            error: function (e) {
+                if (e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los tipos de reportes disponibles. Si el problema persiste, contactar a DSI.");
+                }
+            }
+        });
+    }
 </script>
