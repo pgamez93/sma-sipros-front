@@ -55,7 +55,7 @@
                                                     @Html.TextBox("InformeId", id, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;", onkeypress = "return vnumero(event)" })
                                                 </div>
                                                 <label class="col-md-2 control-label" for="Estado"> Estado </label>
-                                                <div class="col-sm-4"><select id="ddlEstado" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true", data-selected-text-format="count > 2"></select></div>
+                                            <div class="col-sm-4"><select id="Estado" name="Estado" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true", data-selected-text-format="count > 2"></select></div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-sm-2 control-label" for="ComponenteAmbiental"> Componente Ambiental </label>
@@ -66,9 +66,9 @@
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label" for="TipoReporte"> Tipo de Reporte</label>
-                                                <div class="col-sm-4"><select id="ddlTipoReporte" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
+                                                <div class="col-sm-4"><select id="TipoReporte" name="TipoReporte" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                                 <label class="col-md-2 control-label" for="Frecuencia"> Frecuencia</label>
-                                                <div class="col-sm-4"><select id="ddlFrecuencia" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
+                                                <div class="col-sm-4"><select id="Frecuencia" name="Frecuencia"class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label" for="Inicio"> Fecha inicio </label>
@@ -357,10 +357,10 @@
                 if (data.status == 200) {
                     let result = data.data;
                     if (result != null && result.length > 0) {
-                        const ddlEstado = $("#ddlEstado");
+                        const ddlEstado = $("#Estado");
                         ddlEstado.empty();
                         for (var i = 0; i < result.length; i++) {
-                            ddlEstado.append(`<option value='"${result[i].EstadoId}"'>${result[i].NombreEstado}</option>`);
+                            ddlEstado.append(`<option value='${result[i].EstadoId}'>${result[i].NombreEstado}</option>`);
                         }
                     } else {
                         mostrarVentanaInformacion("No se encontraron estados disponibles.");
@@ -386,10 +386,10 @@
                 if (data.status == 200) {
                     let result = data.data;
                     if (result != null && result.length > 0) {
-                        const ddlTipoReporte = $("#ddlTipoReporte");
+                        const ddlTipoReporte = $("#TipoReporte");
                         ddlTipoReporte.empty();
                         for (var i = 0; i < result.length; i++) {
-                            ddlTipoReporte.append(`<option value='"${result[i].TipoReporteId}"'>${result[i].NombreTipoReporte}</option>`);
+                            ddlTipoReporte.append(`<option value='${result[i].TipoReporteId}'>${result[i].NombreTipoReporte}</option>`);
                         }
                     } else {
                         mostrarVentanaInformacion("No se encontraron tipos de reporte disponibles.");
@@ -415,10 +415,10 @@
                 if (data.status == 200) {
                     let result = data.data;
                     if (result != null && result.length > 0) {
-                        const ddlFrecuencia = $("#ddlFrecuencia");
+                        const ddlFrecuencia = $("#Frecuencia");
                         ddlFrecuencia.empty();
                         for (var i = 0; i < result.length; i++) {
-                            ddlFrecuencia.append(`<option value='"${result[i].FrecuenciaId}"'>${result[i].NombreFrecuencia}</option>`);
+                            ddlFrecuencia.append(`<option value='${result[i].FrecuenciaId}'>${result[i].NombreFrecuencia}</option>`);
                         }
                     } else {
                         mostrarVentanaInformacion("No se encontraron frecuencias disponibles.");

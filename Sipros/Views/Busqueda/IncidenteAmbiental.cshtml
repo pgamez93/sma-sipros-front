@@ -46,8 +46,8 @@
                                                 <div class="form-group">
                                                     <label class="col-md-2 control-label">Incidente Id </label>
                                                     <div class="col-sm-4">@Html.TextBox("IncidenteId", id, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;", onkeypress = "return vnumero(event)" })</div>
-                                                    <label class="col-md-2 control-label" for="ddlTipoReporteIncidente"> Tipo Reporte </label>
-                                                    <div class="col-sm-4"><select id="ddlTipoReporteIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
+                                                    <label class="col-md-2 control-label" for="TipoReporteIncidente"> Tipo Reporte </label>
+                                                    <div class="col-sm-4"><select id="TipoReporteIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                                 </div>
                                               
                                                <div class="form-group">
@@ -55,8 +55,8 @@
                                                     <div class="col-md-10">@Html.DropDownList("ComponenteAmbiental", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
                                                 </div>
                                                <div class="form-group">
-                                                   <label class="col-md-2 control-label" for="ddlTipoIncidente"> Tipo de Incidente</label>
-                                                   <div class="col-sm-4"><select id="ddlTipoIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
+                                                   <label class="col-md-2 control-label" for="TipoIncidente"> Tipo de Incidente</label>
+                                                   <div class="col-sm-4"><select id="TipoIncidente" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                                </div>
 
                                                 <div class="form-group">
@@ -248,7 +248,7 @@
 
     function LimpiarBusqueda() {
         $("#IncidenteId").val('');
-        $("#TipoReporte").selectpicker('val', '');
+        $("#TipoReporteIncidente").selectpicker('val', '');
         $("#ComponenteAmbiental").selectpicker('val', '');
         $("#Frecuencia").selectpicker('val', '');
         $("#TipoIncidente").selectpicker('val', '');
@@ -325,10 +325,10 @@
                 if (data.status == 200) {
                     let result = data.data;
                     if (result != null && result.length > 0) {
-                        const ddlTipoIncidente = $("#ddlTipoIncidente");
+                        const ddlTipoIncidente = $("#TipoIncidente");
                         ddlTipoIncidente.empty();
                         for (var i = 0; i < result.length; i++) {
-                            ddlTipoIncidente.append(`<option value='"${result[i].TipoIncidenteId}"'>${result[i].NombreIncidente}</option>`);
+                            ddlTipoIncidente.append(`<option value='${result[i].TipoIncidenteId}'>${result[i].NombreIncidente}</option>`);
                         }
                     } else {
                         mostrarVentanaInformacion("No se encontraron tipos de incidentes disponibles.");
@@ -354,10 +354,10 @@
                 if (data.status == 200) {
                     let result = data.data;
                     if (result != null && result.length > 0) {
-                        const ddlTipoReporteIncidente = $("#ddlTipoReporteIncidente");
+                        const ddlTipoReporteIncidente = $("#TipoReporteIncidente");
                         ddlTipoReporteIncidente.empty();
                         for (var i = 0; i < result.length; i++) {
-                            ddlTipoReporteIncidente.append(`<option value='"${result[i].TipoReporteIncidenteId}"'>${result[i].NombreTipoReporteIncidente}</option>`);
+                            ddlTipoReporteIncidente.append(`<option value='${result[i].TipoReporteIncidenteId}'>${result[i].NombreTipoReporteIncidente}</option>`);
                         }
                     } else {
                         mostrarVentanaInformacion("No se encontraron tipos de reportes disponibles.");
