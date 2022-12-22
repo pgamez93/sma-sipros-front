@@ -172,6 +172,9 @@ namespace Sipros.Controllers.Universal
                 ViewBag.ListadoETFA = new MultiSelectList(ETFA.ListadoETFA(), "Id", "NombreLargo", filtro.ListadoETFA);
                 ViewBag.ComponenteAmbiental = new MultiSelectList(Diccionario.FetchAllComponenteAmbiental(), "ComponenteAmbientalId", "NombreComponenteAmbiental", filtro.ComponenteAmbiental);
                 ViewBag.SubcomponenteAmbiental = new MultiSelectList(fetchAllSubComponente, "SubcomponenteAmbientalSeguimientoId", "NombreSubcomponenteAmbientalSeguimiento", "NombreComponenteAmbiental", filtro.SubcomponenteAmbiental);
+                ViewBag.Estado = filtro.Estado ?? null;
+                ViewBag.TipoReporte = filtro.TipoReporte ?? null;
+                ViewBag.Frecuencia = filtro.Frecuencia ?? null;
 
                 ViewBag.InformeId = filtro.InformeId;
                 ViewBag.NombreProyecto = filtro.NombreProyecto;
@@ -271,6 +274,8 @@ namespace Sipros.Controllers.Universal
                 ViewBag.IncidenteId = filtro.IncidenteId;
                 ViewBag.FechaInicio = string.Format("{0:dd/MM/yyyy}", filtro.FechaInicioTexto);
                 ViewBag.FechaTermino = string.Format("{0:dd/MM/yyyy}", filtro.FechaTerminoTexto);
+                ViewBag.TipoIncidente = filtro.TipoIncidente ?? null;
+                ViewBag.TipoReporteIncidente = filtro.TipoReporteIncidente ?? null;
 
                 //Unidad Fiscalizable
                 ViewBag.UnidadFiscalizableRegion = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.UnidadFiscalizableRegion);
