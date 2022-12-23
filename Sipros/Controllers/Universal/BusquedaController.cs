@@ -13,13 +13,11 @@ using System.Collections.Generic;
 using LibreriaBaseSma.BusquedaService;
 using LibreriaBaseSma.DiccionarioService;
 using LibreriaBaseSma.UnidadFiscalizableService;
-using Organismo = LibreriaBaseSma.Servicios.Organismo;
 using ServicioDenuncia = LibreriaBaseSma.SidenService;
 using UF = LibreriaBaseSma.Servicios.UnidadFiscalizable;
 using Comuna = LibreriaBaseSma.DiccionarioService.Comuna;
 using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
 using Denuncia = LibreriaBaseSma.BusquedaService.Denuncia;
-using SSA = LibreriaBaseSma.Servicios.SeguimientoAmbiental;
 using ProcesoSancion = LibreriaBaseSma.SiprosService.ProcesoSancion;
 using LibreriaBaseSmaUF = LibreriaBaseSma.Servicios.UnidadFiscalizable;
 using UnidadFiscalizable = LibreriaBaseSma.BusquedaService.UnidadFiscalizable;
@@ -32,94 +30,9 @@ namespace Sipros.Controllers.Universal
     {
         #region Constantes
         public int sistemaSmaId = Functions.ObtenerSistemaId();
-        private static readonly int _organismoId = Functions.ObtenerValorAppSettingsInt("OrganismoId");
-        private static readonly int _division = Functions.ObtenerValorAppSettingsInt("OrganigramaElementoId");
         #endregion
 
         #region VISTAS
-        /*public ActionResult ProcesoFiscalizacion()
-        {
-            try
-            {
-                ILista listas = new RLista();
-                IUniversal general = new RUniversal();
-                ILista lista = new RLista();
-                IProcesoFiscalizacion p = new RProcesoFiscalizacion();
-
-                BusquedaProcesoFiscalizacion filtro = new BusquedaProcesoFiscalizacion();
-
-                if (TempData["fomulario"] != null)
-                {
-                    filtro = (BusquedaProcesoFiscalizacion)TempData["fomulario"];
-                }
-
-                #region ComunasPorRegion
-                var fetchAllComuna = Diccionario.FetchAllComuna();
-
-                if (filtro.Region != null)
-                {
-                    if (filtro.Region.Any())
-                    {
-                        fetchAllComuna =
-                            Diccionario.FetchAllComuna().Where(c => filtro.Region.Contains(c.RegionId)).ToList();
-                    }
-                }
-                #endregion
-
-                #region SubCategoriasPorCategorias
-                var fetchAllSubCategoria = UF.ObtenerListadoSubCategoriasUnidadFiscalizable();
-
-                if (filtro.Categoria != null)
-                {
-                    if (filtro.Categoria.Any())
-                    {
-                        fetchAllSubCategoria = UF.ObtenerListadoSubCategoriasUnidadFiscalizable().Where(c => filtro.Categoria.Contains(c.CategoriaEconomicaId)).ToList();
-                    }
-                }
-                #endregion
-
-                List<Funcionario> funcionarios = FuncionarioController.ListaFuncionariosSegunPerfil();
-
-                ViewBag.AgnoCalendario = new MultiSelectList(general.ObtenerListaDeAñosDesc(), "AñoId", "Nombre", filtro.Año); // se genera un ddl con los anos de los PF 
-                ViewBag.MesCalendario = new MultiSelectList(general.ObtenerListaDeMeses(), "MesId", "Nombre", filtro.Mes);
-                ViewBag.Funcionario = new MultiSelectList(funcionarios, "PersonaId", "NombreCompletoCargo", "ElementoNombre", filtro.Funcionario);// se genera un ddl con los funcionarios 
-                ViewBag.OrganismoSectorial = new MultiSelectList(Organismo.OrganismoPublicoLista(true), "OrganismoPublicoId", "Nombre", filtro.Organismo);// se genera un ddl con los Organismos Publicos     
-                ViewBag.Origen = new MultiSelectList(listas.OrigenLista(), "OrigenTipoId", "GlosaOrigenTipo", filtro.Origen);
-                ViewBag.Etapa = new MultiSelectList(lista.EtapaProcesoFiscalizacionLista(), "ProcesoFiscalizacionEtapaId", "NombreEtapa", filtro.Etapa);
-                ViewBag.Estado = new MultiSelectList(lista.EstadoPorEtapaProcesoFiscalizacionLista(filtro.Etapa), "ProcesoFiscalizacionEstadoId", "Nombreestado", filtro.Estado);
-                ViewBag.ProcesoId = filtro.Id;
-                ViewBag.Expediente = filtro.Expediente;
-
-                //Unidad Fiscalizable
-                ViewBag.Region = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.Region);
-                ViewBag.Comuna = new MultiSelectList(fetchAllComuna, "ComunaId", "Nombre", "Region.Nombre", filtro.Comuna);
-                ViewBag.Categoria = new MultiSelectList(UF.ObtenerListadoCategoriasUnidadFiscalizable(), "CategoriaEconomicaId", "Nombre", filtro.Categoria);
-                ViewBag.SubCategoria = new MultiSelectList(fetchAllSubCategoria, "SubcategoriaEconomicaId", "Nombre", "CategoriaEconomica.Nombre", filtro.SubCategoria);
-                ViewBag.UfId = filtro.UfIdTexto;
-                ViewBag.UfNombre = filtro.UfIdTextoCompleto;
-
-                //Instrumento
-                ViewBag.TipoInstrumento = new MultiSelectList(Instrumento.FetchAllInstrumentoTipo(), "InstrumentoTipoId", "Nombre", filtro.TipoInstrumento);
-                ViewBag.IdSea = filtro.IdSea;
-                ViewBag.IdSeaTexto = filtro.IdSeaTexto;
-                ViewBag.NombreProyecto = filtro.NombreProyecto;
-
-                List<ProcesoFiscalizacionConHtml> procesos = new List<ProcesoFiscalizacionConHtml>();
-                if (filtro.PrimeraBusqueda > 0)
-                {
-                    procesos = p.Tabla(filtro);
-                }
-
-                return View(procesos);
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                TempData["Error"] = "El sistema no puede continuar con la función requerida. Por favor, contacte al administrador.";
-                return View("Error");
-            }
-        }*/
-
         public ActionResult SeguimientoAmbiental()
         {
             try
@@ -170,11 +83,11 @@ namespace Sipros.Controllers.Universal
 
                 ViewBag.Tipo = false;
                 ViewBag.ListadoETFA = new MultiSelectList(ETFA.ListadoETFA(), "Id", "NombreLargo", filtro.ListadoETFA);
-                ViewBag.Estado = new MultiSelectList(SSA.ListadoEstado(), "EstadoId", "NombreEstado", filtro.Estado);
-                ViewBag.Frecuencia = new MultiSelectList(SSA.ListadoFrecuencia(), "FrecuenciaId", "NombreFrecuencia", filtro.Frecuencia);
-                ViewBag.TipoReporte = new MultiSelectList(SSA.ListadoTipoReporte(), "TipoReporteId", "NombreTipoReporte", filtro.TipoReporte);
                 ViewBag.ComponenteAmbiental = new MultiSelectList(Diccionario.FetchAllComponenteAmbiental(), "ComponenteAmbientalId", "NombreComponenteAmbiental", filtro.ComponenteAmbiental);
                 ViewBag.SubcomponenteAmbiental = new MultiSelectList(fetchAllSubComponente, "SubcomponenteAmbientalSeguimientoId", "NombreSubcomponenteAmbientalSeguimiento", "NombreComponenteAmbiental", filtro.SubcomponenteAmbiental);
+                ViewBag.Estado = filtro.Estado ?? null;
+                ViewBag.TipoReporte = filtro.TipoReporte ?? null;
+                ViewBag.Frecuencia = filtro.Frecuencia ?? null;
 
                 ViewBag.InformeId = filtro.InformeId;
                 ViewBag.NombreProyecto = filtro.NombreProyecto;
@@ -268,14 +181,14 @@ namespace Sipros.Controllers.Universal
                 #endregion
 
                 ViewBag.Tipo = false;
-                ViewBag.TipoReporteIncidente = new MultiSelectList(SSA.ListadoTipoReporteIncidente(), "TipoReporteIncidenteId", "NombreTipoReporteIncidente", filtro.TipoReporteIncidente);
-                ViewBag.TipoIncidente = new MultiSelectList(SSA.ListadoTipoIncidente(), "TipoIncidenteId", "NombreIncidente", filtro.TipoIncidente);
                 ViewBag.ComponenteAmbiental = new MultiSelectList(Diccionario.FetchAllComponenteAmbiental(), "ComponenteAmbientalId", "NombreComponenteAmbiental", filtro.ComponenteAmbiental);
                 ViewBag.Region = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.Region);
                 ViewBag.Comuna = new MultiSelectList(fetchAllComunaUF, "ComunaId", "Nombre", "Region.Nombre", filtro.Comuna);
                 ViewBag.IncidenteId = filtro.IncidenteId;
                 ViewBag.FechaInicio = string.Format("{0:dd/MM/yyyy}", filtro.FechaInicioTexto);
                 ViewBag.FechaTermino = string.Format("{0:dd/MM/yyyy}", filtro.FechaTerminoTexto);
+                ViewBag.TipoIncidente = filtro.TipoIncidente ?? null;
+                ViewBag.TipoReporteIncidente = filtro.TipoReporteIncidente ?? null;
 
                 //Unidad Fiscalizable
                 ViewBag.UnidadFiscalizableRegion = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.UnidadFiscalizableRegion);
@@ -350,7 +263,7 @@ namespace Sipros.Controllers.Universal
                 #endregion
 
                 ViewBag.Tipo = false;
-                ViewBag.Agno = new MultiSelectList(general.ObtenerListaDeAñosDesc(1996), "AñoId", "Nombre", filtro.Agno);// se genera un ddl con los anos 
+                ViewBag.Agno = new MultiSelectList(general.ObtenerListaDeAñosDesc(1996), "AñoId", "Nombre", filtro.Agno);// se genera un ddl con los anos
                 ViewBag.Autoridad = new MultiSelectList(Instrumento.GetAutoridadRca(), "AutoridadId", "NombreAutoridad", filtro.Autoridad);
                 ViewBag.RegionRCA = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.RegionRCA);
                 ViewBag.NombreProyecto = filtro.NombreProyecto;
@@ -1107,44 +1020,6 @@ namespace Sipros.Controllers.Universal
         #endregion
 
         #region JSON
-        //[AnonimoSma, HttpPost]
-        //public JsonResult ObtenerComunasPorRegion(int regionId)
-        //{
-        //    try
-        //    {
-        //        var listadoComuna = Diccionario.FetchAllComuna(regionId).OrderBy(f => f.Nombre).ToList();
-        //        return Json(listadoComuna);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-
-        //        Response.StatusCode = (int)HttpStatusCode.BadRequest;
-        //        return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
-        //    }
-        //}
-
-        //[HttpPost]
-        //public JsonResult BuscarRCAPorFiltros(string Numero, List<string> Agno, List<string> Region, List<string> Autoridad, int IdSea = 0)
-        //{
-        //    try
-        //    {
-        //        var a = (Agno != null) ? string.Join(",", Agno.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray()) : "";
-        //        var r = (Region != null) ? string.Join(",", Region.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray()) : "";
-        //        var au = (Autoridad != null) ? string.Join(",", Autoridad.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray()) : "";
-
-        //        var resultado = Instrumento.GetRca(IdSea, Numero, a, r, au);
-        //        return Json(resultado);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-
-        //        Response.StatusCode = (int)HttpStatusCode.BadRequest;
-        //        return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
-        //    }
-        //}
-
         [HttpPost]
         public JsonResult BuscarUnidadFiscalizablePorFiltro(string UnidadFiscalizableNombre, List<int> Region, List<int> Comuna, List<int> Categoria, string Rut, string Regulado, List<int> ListaInstrumento, string idSea, int? UnidadFiscalizableId)
         {
@@ -1169,7 +1044,6 @@ namespace Sipros.Controllers.Universal
                 return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
             }
         }
-
         #endregion
 
         [HttpPost]
@@ -1187,7 +1061,7 @@ namespace Sipros.Controllers.Universal
                 return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
             }
         }
-        
+
         #region ModalSAFADenuncias
         public PartialViewResult _Denuncia()
         {
@@ -1244,24 +1118,6 @@ namespace Sipros.Controllers.Universal
                 return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
             }
         }
-
-        //[HttpPost]
-        //public JsonResult ObtenerComunas(int regionId)
-        //{
-        //    try
-        //    {
-        //        List<LibreriaBaseSma.DiccionarioService.Comuna> listadoComuna = Diccionario.FetchAllComuna().ToList().Where(c => c.RegionId == regionId).ToList();
-
-        //        return Json(listadoComuna);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-
-        //        Response.StatusCode = (int)HttpStatusCode.BadRequest;
-        //        return Json("Ha ocurrido un error. Favor de intentarlo nuevamente. " + ex.Message);
-        //    }
-        //}
         #endregion
 
         #region ModalSAFASancion
