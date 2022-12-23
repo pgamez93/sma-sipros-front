@@ -3086,6 +3086,7 @@
                 var finalDateApruebaPdC = `${fechaApruebaPdc[2]}-${fechaApruebaPdc[1]}-${fechaApruebaPdc[0]}`;
                 var numeroResolucion = $("#txtNumeroResolucion").val();
                 var correccionOficio = $("#chkCorreccionOficio").is(':checked') ? true : false;
+                var desagregarAccionesPdc = $("#chkDesagregarAcciones").is(':checked') ? true : false;
                 var denunciasPosteriorFdc = ObtenerDenunciasModalApruebaPDC();
                 let strDenunciasArray = '';
                 if (denunciasPosteriorFdc.length > 0) {
@@ -3097,7 +3098,7 @@
                     var solicitanteAsistenciaCumplimiento = tieneDocumentoAsistencia ? $("#txtNombreSolicitante").val() : null;
                 }
                 var strUrl = urlAppSetting.replace("{id}", @Model.ProcesoSancion.ProcesoSancionId) + `?fiscalPersonaId=${fiscalPersonaId}&revisorUsuarioId=${revisorUsuarioId}&fechaApruebaPdc=${finalDateApruebaPdC}` +
-                    `&numeroResolucion=${numeroResolucion}&correccionOficio=${correccionOficio}${strDenunciasArray}&solicitanteAsistenciaCumplimiento=${solicitanteAsistenciaCumplimiento}`;
+                    `&numeroResolucion=${numeroResolucion}&correccionOficio=${correccionOficio}&desagregarAccionesPdc=${desagregarAccionesPdc}${strDenunciasArray}&solicitanteAsistenciaCumplimiento=${solicitanteAsistenciaCumplimiento}`;
                 var resp = await downloadDocumentByUrl(strUrl, `aprueba_pdc_${procesoSancionExpediente}_${moment().format("YYYYMMDDTHHmm")}.docx`)
                 if (resp.status == 200) {
                     $("#modalGenerarApruebaPDC").modal('hide');
