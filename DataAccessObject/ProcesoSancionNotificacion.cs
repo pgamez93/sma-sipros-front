@@ -15,15 +15,14 @@ namespace DataAccessObject
     public partial class ProcesoSancionNotificacion
     {
         public int ProcesoSancionNotificacionId { get; set; }
-        public int ProcesoSancionId { get; set; }
         public byte ProcesoSancionEstadoId { get; set; }
         public byte ProcesoSancionTipoNotificacionId { get; set; }
-        public System.DateTime Fecha { get; set; }
         public bool EstadoRegistro { get; set; }
         public int UsuarioId { get; set; }
+        public int ProcesoSancionFechaId { get; set; }
     
-        public virtual ProcesoSancion ProcesoSancion { get; set; }
         public virtual ProcesoSancionEstado ProcesoSancionEstado { get; set; }
+        public virtual ProcesoSancionFecha ProcesoSancionFecha { get; set; }
         public virtual ProcesoSancionTipoNotificacion ProcesoSancionTipoNotificacion { get; set; }
     }
 }

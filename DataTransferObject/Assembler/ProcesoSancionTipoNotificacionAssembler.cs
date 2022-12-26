@@ -45,7 +45,7 @@ namespace DataTransferObject.Assembler
             var entity = new ProcesoSancionTipoNotificacion();
 
             entity.ProcesoSancionTipoNotificacionId = dto.ProcesoSancionTipoNotificacionId;
-            entity.GlosaTipoNotificacionFdC = dto.GlosaTipoNotificacionFdC;
+            entity.GlosaTipoNotificacion = dto.GlosaTipoNotificacion;
             entity.EstadoRegistro = dto.EstadoRegistro;
 
             dto.OnEntity(entity);
@@ -64,7 +64,7 @@ namespace DataTransferObject.Assembler
             var dto = new ProcesoSancionTipoNotificacionDto();
 
             dto.ProcesoSancionTipoNotificacionId = entity.ProcesoSancionTipoNotificacionId;
-            dto.GlosaTipoNotificacionFdC = entity.GlosaTipoNotificacionFdC;
+            dto.GlosaTipoNotificacion = entity.GlosaTipoNotificacion;
             dto.EstadoRegistro = entity.EstadoRegistro;
 
             entity.OnDTO(dto);

@@ -20,7 +20,7 @@ namespace DataTransferObject.Dto
         public byte ProcesoSancionTipoNotificacionId { get; set; }
 
         [DataMember()]
-        public string GlosaTipoNotificacionFdC { get; set; }
+        public string GlosaTipoNotificacion { get; set; }
 
         [DataMember()]
         public bool EstadoRegistro { get; set; }
@@ -29,10 +29,10 @@ namespace DataTransferObject.Dto
         {
         }
 
-        public ProcesoSancionTipoNotificacionDto(byte procesoSancionTipoNotificacionId, string glosaTipoNotificacionFdC, bool estadoRegistro)
+        public ProcesoSancionTipoNotificacionDto(byte procesoSancionTipoNotificacionId, string glosaTipoNotificacion, bool estadoRegistro)
         {
 			this.ProcesoSancionTipoNotificacionId = procesoSancionTipoNotificacionId;
-			this.GlosaTipoNotificacionFdC = glosaTipoNotificacionFdC;
+			this.GlosaTipoNotificacion = glosaTipoNotificacion;
 			this.EstadoRegistro = estadoRegistro;
         }
     }

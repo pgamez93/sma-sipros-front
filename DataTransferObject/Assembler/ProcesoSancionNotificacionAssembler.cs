@@ -44,13 +44,12 @@ namespace DataTransferObject.Assembler
 
             var entity = new ProcesoSancionNotificacion();
 
-            entity.ProcesoSancionNotificacionId = dto.ProcesoSancionNotificacionId;
-            entity.ProcesoSancionId = dto.ProcesoSancionId;
+            entity.ProcesoSancionNotificacionId = dto.ProcesoSancionNotificacionId;            
             entity.ProcesoSancionEstadoId = dto.ProcesoSancionEstadoId;
             entity.ProcesoSancionTipoNotificacionId = dto.ProcesoSancionTipoNotificacionId;
-            entity.Fecha = dto.Fecha;
             entity.EstadoRegistro = dto.EstadoRegistro;
             entity.UsuarioId = dto.UsuarioId;
+            entity.ProcesoSancionFechaId = dto.ProcesoSancionFechaId;
 
             dto.OnEntity(entity);
 
@@ -68,12 +67,11 @@ namespace DataTransferObject.Assembler
             var dto = new ProcesoSancionNotificacionDto();
 
             dto.ProcesoSancionNotificacionId = entity.ProcesoSancionNotificacionId;
-            dto.ProcesoSancionId = entity.ProcesoSancionId;
             dto.ProcesoSancionEstadoId = entity.ProcesoSancionEstadoId;
             dto.ProcesoSancionTipoNotificacionId = entity.ProcesoSancionTipoNotificacionId;
-            dto.Fecha = entity.Fecha;
             dto.EstadoRegistro = entity.EstadoRegistro;
             dto.UsuarioId = entity.UsuarioId;
+            dto.ProcesoSancionFechaId = entity.ProcesoSancionFechaId;
 
             entity.OnDTO(dto);
 

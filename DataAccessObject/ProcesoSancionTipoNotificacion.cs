@@ -21,7 +21,7 @@ namespace DataAccessObject
         }
     
         public byte ProcesoSancionTipoNotificacionId { get; set; }
-        public string GlosaTipoNotificacionFdC { get; set; }
+        public string GlosaTipoNotificacion { get; set; }
         public bool EstadoRegistro { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

@@ -554,20 +554,37 @@
 
                                                         <tr>
                                                             <td data-label="#">@contadorDocumento</td>
-                                                            <td data-label="Tipo Documento">Otros</td>
+                                                            <td data-label="Tipo Documento">
+                                                                @switch (item.TipoDocumentoId)
+                                                                {
+                                                                    case (int)EnumPreInstruccionTipoDocumento.MemorandumDesigaFiscalInstructorYSuplente:
+                                                                        @:Memo DSC
+                                                                        break;
+                                                                    case (int)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
+                                                                        @:Certificado Médico con mérito - Causal de Afectación
+                                                                        break;
+                                                                    default:
+                                                                        @:Otros
+                                                                        break;
+                                                                }
+                                                            </td>
                                                             <td data-label="Fecha Documento">@item.FechaDocumento.ToShortDateString()</td>
                                                             <td data-label="Nombre Documento">@item.Nombre</td>
                                                             <td data-label="Número Resolución">-</td>
                                                             <td style="display: none;">
                                                                 @Html.Hidden("hdnDocumentoId", item.DocumentoId)
                                                                 @Html.Hidden("hdnNumeroDocumento", contadorDocumento)
-                                                                @if (item.TipoDocumentoId == (int)EnumPreInstruccionTipoDocumento.MemorandumDesigaFiscalInstructorYSuplente)
+                                                                @switch (item.TipoDocumentoId)
                                                                 {
-                                                                    @Html.Hidden("hdnTipoDocumento", (int)EnumProcesoSancionTipoDocumento.MemoDsc)
-                                                                }
-                                                                else
-                                                                {
-                                                                    @Html.Hidden("hdnTipoDocumento", 12)
+                                                                    case (int)EnumPreInstruccionTipoDocumento.MemorandumDesigaFiscalInstructorYSuplente:
+                                                                        @Html.Hidden("hdnTipoDocumento", (int)EnumProcesoSancionTipoDocumento.MemoDsc)
+                                                                        break;
+                                                                    case (int)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
+                                                                        @Html.Hidden("hdnTipoDocumento", (int)EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion)
+                                                                        break;
+                                                                    default:
+                                                                        @Html.Hidden("hdnTipoDocumento", 12)
+                                                                        break;
                                                                 }
                                                                 @Html.Hidden("hdnFechaDocumento", item.FechaDocumento)
                                                                 @Html.Hidden("hdnNombreDocumento", item.Nombre)
@@ -578,7 +595,7 @@
                                                         </tr>
                                                         contadorDocumento++;
                                                     }
-                                                }
+                                                                }
                                             </tbody>
                                         </table>
                                         <div class="row">

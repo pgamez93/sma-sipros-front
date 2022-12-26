@@ -12,7 +12,7 @@
                             <div class="row">
                                 <div class="padding-left-right-25">
                                     <div class="row">
-                                        <i class="fa fa-search"></i> <b>Buscador:</b> RUT o Nombre del Titular
+                                        <i class="fa fa-search"></i> <b>Buscador:</b>  @(ViewBag.ResultadoTabla == 3 ? "RUT o Nombre del Representante Legal" : "RUT o Nombre del Titular")
                                     </div>
                                     <div class="row">
                                         <div class="form-group">
@@ -32,8 +32,8 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>RUT del titular</th>
-                                                    <th>Nombre Titular</th>
+                                                    <th>RUT del  @(ViewBag.ResultadoTabla == 3 ? "Representante" : "Titular")</th>
+                                                    <th>Nombre  @(ViewBag.ResultadoTabla == 3 ? "Representante" : "Titular")</th>
                                                     <th>Tipo Persona</th>
                                                     <th>Tamaño Empresa</th>
                                                     <th>Seleccionar</th>
@@ -42,17 +42,17 @@
                                             <tbody></tbody>
                                         </table>
                                     </div>
+
                                     @if (ViewBag.ResultadoTabla != 2)
                                     {
                                         <div class="row">
                                             <div class="divider"></div>
                                             <p>
-                                                ¿El titular sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
+                                                ¿El @(ViewBag.ResultadoTabla == 3 ? "representante legal" : "titular") sigue sin aparecer? Para generar la creación del mismo, <a class="cursor-pointer" data-backdrop="static" data-toggle="modal" data-target="#modalIngresarPersona">clic aquí</a>.
                                             </p>
                                         </div>
                                     }
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -106,7 +106,7 @@
                             mostrarVentanaError(data.Mensaje);
                     },
                     error: function (e) {
-                        mostrarVentanaError("Ha ocurrido un error al buscar el titular. Favor de intentarlo nuevamente.");
+                        mostrarVentanaError("Ha ocurrido un error al buscar la persona. Favor de intentarlo nuevamente.");
                     }
                 });
             } else {
@@ -143,14 +143,17 @@
             });
             return resp;
         }
+
         $('#btnCancelarPersona').click(function () {
             setearBuscadorPersona();
         });
+
         $('#frmBuscarPersona').keypress(function (e) {
             if (e.which == 13) {
                 $('#frmBuscarPersona button#btnBuscar').trigger('click');
             }
-        });
+        });      
+
         @{
             if (ViewBag.ResultadoTabla == 0)
             {
@@ -268,6 +271,18 @@
                 });
                 </text>
             }
+            if (ViewBag.ResultadoTabla == 3) //Representante legal
+            {
+                <text>
+                    $('#btnAceptarPersona').click(function () {
+                        if ($('#tblResultadoPersona tbody input[name=chbPersona]').is(':checked')) {
+                            mostrarVentanaConfirmacion("¿Está seguro(a) que desea asociar el Represente Legal?", 'saveRepresentanteLegal()');
+                        } else
+                            mostrarVentanaInformacion("Debe escoger al menos un representante legal para añadirlo al formulario.");
+                    });
+                </text>
+            }
+
         }
     });
 </script>

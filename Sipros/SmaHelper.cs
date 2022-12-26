@@ -330,6 +330,22 @@ namespace Sipros
         /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
         /// </summary>
         /// <returns></returns>
+        public static async Task<List<SelectListItem>> ObtenerClasificacionInfraccionDictamenRuido()
+        {
+            var listadoCategoriaClasificacion = await _commonService.ClasificacionInfraccionFetchAll();
+            return listadoCategoriaClasificacion.Where(c => c.CategoriaClasificacionInfraccionId == (int)EnumCategoriaClasificacionInfraccion.Graves
+                && c.ClasificacionInfraccionId == (int)EnumClasificacionInfraccion.GravesLetraB || c.ClasificacionInfraccionId == (int)EnumClasificacionInfraccion.GravesLetraH
+                ).Select(i => new SelectListItem
+                {
+                    Value = i.ClasificacionInfraccionId.ToString(CultureInfo.InvariantCulture),
+                    Text = i.GlosaClasificacionInfraccion.Substring(0, 70) + " ..."
+                }).ToList();
+        }
+
+        /// <summary>
+        /// Función que retorna una lista de infracciones de competencia de la sma para cargarse en un dropdownlist.
+        /// </summary>
+        /// <returns></returns>
         public static async Task<List<GroupedSelectListItem>> ObtenerClasificacionInfraccion()
         {
             var listadoClasificacion = await _commonService.ClasificacionInfraccionFetchAll();
@@ -557,7 +573,7 @@ namespace Sipros
                     (byte) EnumProcesoSancionTipoDocumento.AbreTérminoProbatorio,
                     (byte) EnumProcesoSancionTipoDocumento.DeclaraNoPresentadoPdc,
                     (byte) EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz,
-                    (byte) EnumProcesoSancionTipoDocumento.NotificaciónFallidaFdC,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                     (byte) EnumProcesoSancionTipoDocumento.ReaperturaProcedimiento,
                     (byte) EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio,
                     (byte) EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado,

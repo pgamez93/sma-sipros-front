@@ -790,12 +790,11 @@
             <PropertyRef Name="ProcesoSancionNotificacionId" />
           </Key>
           <Property Name="ProcesoSancionNotificacionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="ProcesoSancionId" Type="int" Nullable="false" />
           <Property Name="ProcesoSancionEstadoId" Type="tinyint" Nullable="false" />
           <Property Name="ProcesoSancionTipoNotificacionId" Type="tinyint" Nullable="false" />
-          <Property Name="Fecha" Type="date" Nullable="false" />
           <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
+          <Property Name="ProcesoSancionFechaId" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="ProcesoSancionPersona">
           <Key>
@@ -889,7 +888,7 @@
             <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
           </Key>
           <Property Name="ProcesoSancionTipoNotificacionId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="GlosaTipoNotificacionFdC" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="GlosaTipoNotificacion" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="ProcesoSancionUnidadFiscalizable">
@@ -2246,18 +2245,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancion">
-          <End Role="ProcesoSancion" Type="Self.ProcesoSancion" Multiplicity="1" />
-          <End Role="ProcesoSancionNotificacion" Type="Self.ProcesoSancionNotificacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="ProcesoSancion">
-              <PropertyRef Name="ProcesoSancionId" />
-            </Principal>
-            <Dependent Role="ProcesoSancionNotificacion">
-              <PropertyRef Name="ProcesoSancionId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
           <End Role="ProcesoSancionEstado" Type="Self.ProcesoSancionEstado" Multiplicity="1" />
           <End Role="ProcesoSancionNotificacion" Type="Self.ProcesoSancionNotificacion" Multiplicity="*" />
@@ -2267,6 +2254,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="ProcesoSancionNotificacion">
               <PropertyRef Name="ProcesoSancionEstadoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionFecha">
+          <End Role="ProcesoSancionFecha" Type="Self.ProcesoSancionFecha" Multiplicity="1" />
+          <End Role="ProcesoSancionNotificacion" Type="Self.ProcesoSancionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionFecha">
+              <PropertyRef Name="ProcesoSancionFechaId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionNotificacion">
+              <PropertyRef Name="ProcesoSancionFechaId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -3156,12 +3155,12 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="Sancion" EntitySet="Sancion" />
             <End Role="ProcesoSancionHecho" EntitySet="ProcesoSancionHecho" />
           </AssociationSet>
-          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancion" Association="Self.FK_ProcesoSancionNotificacion_ProcesoSancion">
-            <End Role="ProcesoSancion" EntitySet="ProcesoSancion" />
-            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
-          </AssociationSet>
           <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado" Association="Self.FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
             <End Role="ProcesoSancionEstado" EntitySet="ProcesoSancionEstado" />
+            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionFecha" Association="Self.FK_ProcesoSancionNotificacion_ProcesoSancionFecha">
+            <End Role="ProcesoSancionFecha" EntitySet="ProcesoSancionFecha" />
             <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
           </AssociationSet>
           <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" Association="Self.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion">
@@ -4592,20 +4591,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <FunctionImport Name="SPS_AntecedenteReporteSeguimiento" ReturnType="Collection(SiprosModel.SPS_AntecedenteReporteSeguimiento_Result)">
           <Parameter Name="buscador" Mode="In" Type="String" />
           </FunctionImport>
-          <EntitySet Name="ProcesoSancionNotificacion" EntityType="SiprosModel.ProcesoSancionNotificacion" />
-          <EntitySet Name="ProcesoSancionTipoNotificacion" EntityType="SiprosModel.ProcesoSancionTipoNotificacion" />
-          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancion" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion">
-            <End Role="ProcesoSancion" EntitySet="ProcesoSancion" />
-            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
-          </AssociationSet>
-          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
-            <End Role="ProcesoSancionEstado" EntitySet="ProcesoSancionEstado" />
-            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
-          </AssociationSet>
-          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion">
-            <End Role="ProcesoSancionTipoNotificacion" EntitySet="ProcesoSancionTipoNotificacion" />
-            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
-          </AssociationSet>
           <FunctionImport Name="SPS_ProcesoFiscalizacionNoAsignado" ReturnType="Collection(SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result)" />
           <FunctionImport Name="SPS_PreInstruccion" ReturnType="Collection(String)">
           <Parameter Name="PreInstruccionId" Mode="In" Type="Int32" />
@@ -4761,6 +4746,20 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="PreInstruccionNotificacionTipo" EntitySet="PreInstruccionNotificacionTipo" />
             <End Role="PreInstruccionNotificacion" EntitySet="PreInstruccionNotificacion" />
           </AssociationSet>
+          <EntitySet Name="ProcesoSancionNotificacion" EntityType="SiprosModel.ProcesoSancionNotificacion" />
+          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
+            <End Role="ProcesoSancionEstado" EntitySet="ProcesoSancionEstado" />
+            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionFecha" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionFecha">
+            <End Role="ProcesoSancionFecha" EntitySet="ProcesoSancionFecha" />
+            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
+          </AssociationSet>
+          <EntitySet Name="ProcesoSancionTipoNotificacion" EntityType="SiprosModel.ProcesoSancionTipoNotificacion" />
+          <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion">
+            <End Role="ProcesoSancionTipoNotificacion" EntitySet="ProcesoSancionTipoNotificacion" />
+            <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
+          </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -4831,6 +4830,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="ProcesoSancionVersion" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_17" FromRole="ProcesoSancionFecha" ToRole="ProcesoSancionVersion" />
           <NavigationProperty Name="ProcesoSancionTipoFecha" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_90" FromRole="ProcesoSancionFecha" ToRole="ProcesoSancionTipoFecha" />
           <NavigationProperty Name="ProcesoSancion" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_11" FromRole="ProcesoSancionFecha" ToRole="ProcesoSancion" />
+          <NavigationProperty Name="ProcesoSancionNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionFecha" FromRole="ProcesoSancionFecha" ToRole="ProcesoSancionNotificacion" />
         </EntityType>
         <Association Name="FK_PREINSTR_REFERENCE_PREINSTR_3">
           <End Type="SiprosModel.PreInstruccionTipoFecha" Role="PreInstruccionTipoFecha" Multiplicity="1" />
@@ -5666,7 +5666,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="ProcesoSancionInstructor" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_99" FromRole="ProcesoSancion" ToRole="ProcesoSancionInstructor" />
           <NavigationProperty Name="ProcesoSancionProgramaCumplimiento" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_85" FromRole="ProcesoSancion" ToRole="ProcesoSancionProgramaCumplimiento" />
           <NavigationProperty Name="ProcesoSancionDocumento" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_19" FromRole="ProcesoSancion" ToRole="ProcesoSancionDocumento" />
-          <NavigationProperty Name="ProcesoSancionNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion" FromRole="ProcesoSancion" ToRole="ProcesoSancionNotificacion" />
         </EntityType>
         <Association Name="FK_MODELOSA_REFERENCE_PROCESOS_12">
           <End Type="SiprosModel.ProcesoSancion" Role="ProcesoSancion" Multiplicity="1" />
@@ -6198,66 +6197,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="ComunaNombre" Nullable="true" MaxLength="30" />
           <Property Type="String" Name="RegionNombre" Nullable="true" MaxLength="60" />
         </ComplexType>
-        <EntityType Name="ProcesoSancionNotificacion">
-          <Key>
-            <PropertyRef Name="ProcesoSancionNotificacionId" />
-          </Key>
-          <Property Name="ProcesoSancionNotificacionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="ProcesoSancionId" Type="Int32" Nullable="false" />
-          <Property Name="ProcesoSancionEstadoId" Type="Byte" Nullable="false" />
-          <Property Name="ProcesoSancionTipoNotificacionId" Type="Byte" Nullable="false" />
-          <Property Name="Fecha" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
-          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="ProcesoSancion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancion" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancion" />
-          <NavigationProperty Name="ProcesoSancionEstado" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancionEstado" />
-          <NavigationProperty Name="ProcesoSancionTipoNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancionTipoNotificacion" />
-        </EntityType>
-        <EntityType Name="ProcesoSancionTipoNotificacion">
-          <Key>
-            <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
-          </Key>
-          <Property Name="ProcesoSancionTipoNotificacionId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="GlosaTipoNotificacionFdC" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="ProcesoSancionNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" FromRole="ProcesoSancionTipoNotificacion" ToRole="ProcesoSancionNotificacion" />
-        </EntityType>
-        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancion">
-          <End Type="SiprosModel.ProcesoSancion" Role="ProcesoSancion" Multiplicity="1" />
-          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="ProcesoSancion">
-              <PropertyRef Name="ProcesoSancionId" />
-            </Principal>
-            <Dependent Role="ProcesoSancionNotificacion">
-              <PropertyRef Name="ProcesoSancionId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
-          <End Type="SiprosModel.ProcesoSancionEstado" Role="ProcesoSancionEstado" Multiplicity="1" />
-          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="ProcesoSancionEstado">
-              <PropertyRef Name="ProcesoSancionEstadoId" />
-            </Principal>
-            <Dependent Role="ProcesoSancionNotificacion">
-              <PropertyRef Name="ProcesoSancionEstadoId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion">
-          <End Type="SiprosModel.ProcesoSancionTipoNotificacion" Role="ProcesoSancionTipoNotificacion" Multiplicity="1" />
-          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="ProcesoSancionTipoNotificacion">
-              <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
-            </Principal>
-            <Dependent Role="ProcesoSancionNotificacion">
-              <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityType Name="PropuestaDerivacion">
           <Key>
             <PropertyRef Name="PropuestaDerivacionId" />
@@ -6825,6 +6764,65 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="PreInstruccionNotificacion">
               <PropertyRef Name="PreInstruccionNotificacionTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ProcesoSancionNotificacion">
+          <Key>
+            <PropertyRef Name="ProcesoSancionNotificacionId" />
+          </Key>
+          <Property Name="ProcesoSancionNotificacionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProcesoSancionEstadoId" Type="Byte" Nullable="false" />
+          <Property Name="ProcesoSancionTipoNotificacionId" Type="Byte" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <Property Name="ProcesoSancionFechaId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="ProcesoSancionEstado" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionEstado" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancionEstado" />
+          <NavigationProperty Name="ProcesoSancionFecha" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionFecha" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancionFecha" />
+          <NavigationProperty Name="ProcesoSancionTipoNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" FromRole="ProcesoSancionNotificacion" ToRole="ProcesoSancionTipoNotificacion" />
+        </EntityType>
+        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
+          <End Type="SiprosModel.ProcesoSancionEstado" Role="ProcesoSancionEstado" Multiplicity="1" />
+          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionEstado">
+              <PropertyRef Name="ProcesoSancionEstadoId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionNotificacion">
+              <PropertyRef Name="ProcesoSancionEstadoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionFecha">
+          <End Type="SiprosModel.ProcesoSancionFecha" Role="ProcesoSancionFecha" Multiplicity="1" />
+          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionFecha">
+              <PropertyRef Name="ProcesoSancionFechaId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionNotificacion">
+              <PropertyRef Name="ProcesoSancionFechaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ProcesoSancionTipoNotificacion">
+          <Key>
+            <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
+          </Key>
+          <Property Name="ProcesoSancionTipoNotificacionId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaTipoNotificacion" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="ProcesoSancionNotificacion" Relationship="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" FromRole="ProcesoSancionTipoNotificacion" ToRole="ProcesoSancionNotificacion" />
+        </EntityType>
+        <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion">
+          <End Type="SiprosModel.ProcesoSancionTipoNotificacion" Role="ProcesoSancionTipoNotificacion" Multiplicity="1" />
+          <End Type="SiprosModel.ProcesoSancionNotificacion" Role="ProcesoSancionNotificacion" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionTipoNotificacion">
+              <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionNotificacion">
+              <PropertyRef Name="ProcesoSancionTipoNotificacionId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -8241,28 +8239,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <EntitySetMapping Name="ProcesoSancionNotificacion">
-            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionNotificacion">
-              <MappingFragment StoreEntitySet="ProcesoSancionNotificacion">
-                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
-                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
-                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
-                <ScalarProperty Name="ProcesoSancionTipoNotificacionId" ColumnName="ProcesoSancionTipoNotificacionId" />
-                <ScalarProperty Name="ProcesoSancionEstadoId" ColumnName="ProcesoSancionEstadoId" />
-                <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
-                <ScalarProperty Name="ProcesoSancionNotificacionId" ColumnName="ProcesoSancionNotificacionId" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="ProcesoSancionTipoNotificacion">
-            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionTipoNotificacion">
-              <MappingFragment StoreEntitySet="ProcesoSancionTipoNotificacion">
-                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
-                <ScalarProperty Name="GlosaTipoNotificacionFdC" ColumnName="GlosaTipoNotificacionFdC" />
-                <ScalarProperty Name="ProcesoSancionTipoNotificacionId" ColumnName="ProcesoSancionTipoNotificacionId" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <FunctionImportMapping FunctionImportName="SPS_ProcesoFiscalizacionNoAsignado" FunctionName="SiprosModel.Store.SPS_ProcesoFiscalizacionNoAsignado">
           <ResultMapping>
               <ComplexTypeMapping TypeName="SiprosModel.SPS_ProcesoFiscalizacionNoAsignado_Result">
@@ -8467,6 +8443,27 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
                 <ScalarProperty Name="GlosaPreInstruccionNotificacionTipo" ColumnName="GlosaPreInstruccionNotificacionTipo" />
                 <ScalarProperty Name="PreInstruccionNotificacionTipoId" ColumnName="PreInstruccionNotificacionTipoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcesoSancionNotificacion">
+            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionNotificacion">
+              <MappingFragment StoreEntitySet="ProcesoSancionNotificacion">
+                <ScalarProperty Name="ProcesoSancionFechaId" ColumnName="ProcesoSancionFechaId" />
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="ProcesoSancionTipoNotificacionId" ColumnName="ProcesoSancionTipoNotificacionId" />
+                <ScalarProperty Name="ProcesoSancionEstadoId" ColumnName="ProcesoSancionEstadoId" />
+                <ScalarProperty Name="ProcesoSancionNotificacionId" ColumnName="ProcesoSancionNotificacionId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcesoSancionTipoNotificacion">
+            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionTipoNotificacion">
+              <MappingFragment StoreEntitySet="ProcesoSancionTipoNotificacion">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="GlosaTipoNotificacion" ColumnName="GlosaTipoNotificacion" />
+                <ScalarProperty Name="ProcesoSancionTipoNotificacionId" ColumnName="ProcesoSancionTipoNotificacionId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

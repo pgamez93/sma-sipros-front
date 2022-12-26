@@ -11,18 +11,16 @@ namespace Sipros.Models.IRepository
         /// <summary>
         /// Función que valida si existe un registro en la tabla ProcesoSancionNotificacion.
         /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionFechaId">Identificador de la tabla ProcesoSancionFecha.</param>
         /// <returns></returns>
-        Boolean Exists(int procesoSancionId, int procesoSancionEstadoId);
+        Boolean Exists(int procesoSancionFechaId);
 
         /// <summary>
         /// Función que retorna un registro de la tabla ProcesoSancionNotificacion.
         /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionEstadoId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionFechaId">Identificador de la tabla ProcesoSancionFecha.</param>
         /// <returns></returns>
-        ProcesoSancionNotificacionDto Get(int procesoSancionId, int procesoSancionEstadoId);
+        ProcesoSancionNotificacionDto Get(int procesoSancionFechaId);
 
         /// <summary>
         /// Función que permite agregar un registro en la tabla ProcesoSancionNotificacion.

@@ -3,11 +3,6 @@
 
 @{
     ViewBag.Title = "Buscar Seguimiento Ambiental";
-    //bool tipo = ViewBag.Tipo;
-
-    //TimeSpan hr = TimeSpan.FromHours(1);
-    //TimeSpan inicio = TimeSpan.Parse("08:00:00");
-    //TimeSpan termino = TimeSpan.Parse(inicio.Add(hr).ToString());
 
     bool existeResultado = (Model != null && Model.Any());
 
@@ -52,23 +47,23 @@
                                                 <label class="col-md-2 control-label">Informe Id </label>
                                                 <div class="col-sm-4">
                                                     @*TODO:Validar solo numeros*@
-                                                    @Html.TextBox("InformeId", id, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" ,onkeypress = "return vnumero(event)"})
+                                                    @Html.TextBox("InformeId", id, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;", onkeypress = "return vnumero(event)" })
                                                 </div>
                                                 <label class="col-md-2 control-label" for="Estado"> Estado </label>
-                                                <div class="col-sm-4">@Html.DropDownList("Estado", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                            <div class="col-sm-4"><select id="Estado" name="Estado" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true", data-selected-text-format="count > 2"></select></div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-sm-2 control-label" for="ComponenteAmbiental"> Componente Ambiental </label>
-                                                <div class="col-sm-4">@Html.DropDownList("ComponenteAmbiental", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <div class="col-sm-4">@Html.DropDownList("ComponenteAmbiental", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
 
                                                 <label class="col-md-2 control-label" for="SubcomponenteAmbiental"> Subcomponente Ambiental </label>
-                                                <div class="col-sm-4">@Html.DropDownList("SubcomponenteAmbiental", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <div class="col-sm-4">@Html.DropDownList("SubcomponenteAmbiental", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label" for="TipoReporte"> Tipo de Reporte</label>
-                                                <div class="col-sm-4">@Html.DropDownList("TipoReporte", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <div class="col-sm-4"><select id="TipoReporte" name="TipoReporte" class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                                 <label class="col-md-2 control-label" for="Frecuencia"> Frecuencia</label>
-                                                <div class="col-sm-4">@Html.DropDownList("Frecuencia", null, null, new {@name = "Frecuencia", @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <div class="col-sm-4"><select id="Frecuencia" name="Frecuencia"class="selectpicker" multiple data-live-search="true" data-width="100%" data-size="10" data-actions-box="true" , data-selected-text-format="count > 2"></select></div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label" for="Inicio"> Fecha inicio </label>
@@ -86,19 +81,18 @@
                                                     </div>
                                                 </div>
                                             </div>
-
                                             <h4> Entidad Técnica de Fiscalización Ambiental / Otro Organismo </h4>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label" for="ListadoETFA"> Código ETFA</label>
-                                                <div class="col-sm-4">@Html.DropDownList("ListadoETFA", null, null, new {@class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2"})</div>
+                                                <div class="col-sm-4">@Html.DropDownList("ListadoETFA", null, null, new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_actions_box = "true", @data_selected_text_format = "count > 2" })</div>
 
                                                 <label class="col-md-2 control-label" for="RutOrganismoTercero"> Rut</label>
-                                                <div class="col-sm-4">@Html.TextBox("RutOrganismoTercero", (string) ViewBag.RutOrganismoTercero, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})</div>
+                                                <div class="col-sm-4">@Html.TextBox("RutOrganismoTercero", (string)ViewBag.RutOrganismoTercero, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })</div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-2 control-label">Razón Social </label>
                                                 <div class="col-sm-10">
-                                                    @Html.TextBox("RazonSocial", (string) ViewBag.RazonSocial, new {rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;"})
+                                                    @Html.TextBox("RazonSocial", (string)ViewBag.RazonSocial, new { rows = "5", @class = "form-control", style = "width: 100%; margin-top: 5px;" })
                                                 </div>
                                             </div>
                                         </div>
@@ -242,7 +236,12 @@
 
 @{Html.RenderAction("_Modal", "UnidadFiscalizable"); }
 <script>
-    
+    $(document).ready(function () {
+        cargarEstados();
+        cargarFrecuencias();
+        cargarTiposReporte();
+    });
+
     $('#Region').change(function () {
         var urlComuna = '@Url.Action("ObtenerComunasPorRegiones", "Busqueda")';
         actualizarComunasPorRegion(urlComuna, 'Region', 'Comuna');
@@ -342,5 +341,105 @@
         }
     }
 
+    function cargarEstados() {
+        $.ajax({
+            url: '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetEstadoSSA")',
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    let result = data.data;
+                    if (result != null && result.length > 0) {
+                        const ddlEstado = $("#Estado");
+                        ddlEstado.empty();
+                        for (var i = 0; i < result.length; i++)
+                            ddlEstado.append(`<option value='${result[i].EstadoId}'>${result[i].NombreEstado}</option>`);
+                        let filtroEstado = @Html.Raw(Json.Encode(@ViewBag.Estado));
+                        if (filtroEstado != null) {
+                            for (var i in filtroEstado)
+                                $('#Estado option[value=' + filtroEstado[i] + ']').attr('selected', 'selected');
+                        }
+                        $("#Estado").selectpicker("refresh");
+                    } else {
+                        mostrarVentanaInformacion("No se encontraron estados disponibles.");
+                    }
+                }
+            },
+            error: function (e) {
+                if (e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los estados disponibles. Si el problema persiste, contactar a DSI.");
+                }
+            }
+        });
+    }
 
+    function cargarTiposReporte() {
+        $.ajax({
+            url: '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetTipoReporteSSA")',
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    let result = data.data;
+                    if (result != null && result.length > 0) {
+                        const ddlTipoReporte = $("#TipoReporte");
+                        ddlTipoReporte.empty();
+                        for (var i = 0; i < result.length; i++)
+                            ddlTipoReporte.append(`<option value='${result[i].TipoReporteId}'>${result[i].NombreTipoReporte}</option>`)
+                        let filtroTipoReporte = @Html.Raw(Json.Encode(@ViewBag.TipoReporte));
+                        if (filtroTipoReporte != null) {
+                            for (var i in filtroTipoReporte)
+                                $('#TipoReporte option[value=' + filtroTipoReporte[i] + ']').attr('selected', 'selected');
+                        }
+                        $("#TipoReporte").selectpicker("refresh");
+                    } else {
+                        mostrarVentanaInformacion("No se encontraron tipos de reporte disponibles.");
+                    }
+                }
+            },
+            error: function (e) {
+                if (e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los tipos de reporte disponibles. Si el problema persiste, contactar a DSI.");
+                }
+            }
+        });
+    }
+
+    function cargarFrecuencias() {
+        $.ajax({
+            url: '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetFrecuenciaSSA")',
+            type: 'GET',
+            dataType: "json",
+            contentType: 'application/json',
+            async: true,
+            success: function (data) {
+                if (data.status == 200) {
+                    let result = data.data;
+                    if (result != null && result.length > 0) {
+                        const ddlFrecuencia = $("#Frecuencia");
+                        ddlFrecuencia.empty();
+                        for (var i = 0; i < result.length; i++)
+                            ddlFrecuencia.append(`<option value='${result[i].FrecuenciaId}'>${result[i].NombreFrecuencia}</option>`);
+                        let filtroFrecuencia = @Html.Raw(Json.Encode(@ViewBag.Frecuencia));
+                        if (filtroFrecuencia != null) {
+                            for (var i in filtroFrecuencia)
+                                $('#Frecuencia option[value=' + filtroFrecuencia[i] + ']').attr('selected', 'selected');
+                        }
+                        $("#Frecuencia").selectpicker("refresh");
+                    } else {
+                        mostrarVentanaInformacion("No se encontraron frecuencias disponibles.");
+                    }
+                }
+            },
+            error: function (e) {
+                if (e.status != 404) {
+                    mostrarVentanaError("Ha ocurrido un error al obtener los frecuencias disponibles. Si el problema persiste, contactar a DSI.");
+                }
+            }
+        });
+    }
 </script>

@@ -20,16 +20,10 @@ namespace DataTransferObject.Dto
         public int ProcesoSancionNotificacionId { get; set; }
 
         [DataMember()]
-        public int ProcesoSancionId { get; set; }
-
-        [DataMember()]
         public byte ProcesoSancionEstadoId { get; set; }
 
         [DataMember()]
         public byte ProcesoSancionTipoNotificacionId { get; set; }
-
-        [DataMember()]
-        public DateTime Fecha { get; set; }
 
         [DataMember()]
         public bool EstadoRegistro { get; set; }
@@ -37,19 +31,21 @@ namespace DataTransferObject.Dto
         [DataMember()]
         public int UsuarioId { get; set; }
 
+        [DataMember()]
+        public int ProcesoSancionFechaId { get; set; }
+
         public ProcesoSancionNotificacionDto()
         {
         }
 
-        public ProcesoSancionNotificacionDto(int procesoSancionNotificacionId, int procesoSancionId, byte procesoSancionEstadoId, byte procesoSancionTipoNotificacionId, DateTime fecha, bool estadoRegistro, int usuarioId)
+        public ProcesoSancionNotificacionDto(int procesoSancionNotificacionId, byte procesoSancionEstadoId, byte procesoSancionTipoNotificacionId, bool estadoRegistro, int usuarioId, int procesoSancionFechaId)
         {
 			this.ProcesoSancionNotificacionId = procesoSancionNotificacionId;
-			this.ProcesoSancionId = procesoSancionId;
 			this.ProcesoSancionEstadoId = procesoSancionEstadoId;
 			this.ProcesoSancionTipoNotificacionId = procesoSancionTipoNotificacionId;
-			this.Fecha = fecha;
 			this.EstadoRegistro = estadoRegistro;
 			this.UsuarioId = usuarioId;
+			this.ProcesoSancionFechaId = procesoSancionFechaId;
         }
     }
 }
