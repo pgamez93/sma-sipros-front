@@ -229,9 +229,12 @@
                                                             <li>
                                                                 <h4 style="margin-top: 5px;">
                                                                     Representante Legal
-                                                                    <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
-                                                                        <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
-                                                                    </a>
+                                                                    @if (esJefatura || EsEncargadoSancionatorio())
+                                                                    {
+                                                                        <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
+                                                                            <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
+                                                                        </a>
+                                                                    }
                                                                 </h4>
                                                                 <ul id="ulRepresentanteLegal_@item.PersonaId">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
