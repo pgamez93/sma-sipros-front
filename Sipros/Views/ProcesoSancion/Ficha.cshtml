@@ -4,7 +4,7 @@
 
 @{
     ViewBag.Title = $"Procedimiento Sancionatorio: {Model.ProcesoSancion.Expediente}";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
+    int contadorDoc = 1, contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<PreInstruccionPropuesta> historialPropuestas = ViewBag.HistorialPropuestas;
@@ -466,7 +466,7 @@
                                             @foreach (Documento item in Model.Documentos.ToList())
                                             {
                                                 <tr id="@item.DocumentoId">
-                                                    <td data-label="#" class="handle">@item.Orden</td>
+                                                    <td data-label="#" class="handle">@contadorDoc</td>
                                                     <td data-label="Fecha" nowrap="nowrap">@item.FechaDocumento.ToShortDateString()</td>
                                                     <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                     <td data-label="Número / Año">
@@ -534,6 +534,7 @@
                                                         </ul>
                                                     </td>
                                                 </tr>
+                                                contadorDoc++;
                                             }
                                         </tbody>
                                     </table>
