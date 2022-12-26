@@ -4,7 +4,7 @@
 
 @{
     ViewBag.Title = $"Procedimiento Sancionatorio: {Model.ProcesoSancion.Expediente}";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
+    int contadorDoc = 1, contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorBitacora = 1, contadorDocumento = 1, contadorPropuesta = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<PreInstruccionPropuesta> historialPropuestas = ViewBag.HistorialPropuestas;
@@ -229,9 +229,12 @@
                                                             <li>
                                                                 <h4 style="margin-top: 5px;">
                                                                     Representante Legal
-                                                                    <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
-                                                                        <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
-                                                                    </a>
+                                                                    @if (esJefatura || EsEncargadoSancionatorio())
+                                                                    {
+                                                                        <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
+                                                                            <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
+                                                                        </a>
+                                                                    }
                                                                 </h4>
                                                                 <ul id="ulRepresentanteLegal_@item.PersonaId">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
@@ -466,7 +469,7 @@
                                             @foreach (Documento item in Model.Documentos.ToList())
                                             {
                                                 <tr id="@item.DocumentoId">
-                                                    <td data-label="#" class="handle">@item.Orden</td>
+                                                    <td data-label="#" class="handle">@contadorDoc</td>
                                                     <td data-label="Fecha" nowrap="nowrap">@item.FechaDocumento.ToShortDateString()</td>
                                                     <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                     <td data-label="Número / Año">
@@ -534,6 +537,7 @@
                                                         </ul>
                                                     </td>
                                                 </tr>
+                                                contadorDoc++;
                                             }
                                         </tbody>
                                     </table>
