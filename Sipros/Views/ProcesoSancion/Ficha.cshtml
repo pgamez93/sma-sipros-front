@@ -557,7 +557,7 @@
                                     {
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
-                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblAntecedentes">
                                                 <thead>
                                                     <tr>
                                                         <th class="col-xs-1">#</th>
@@ -572,7 +572,7 @@
                                                     @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorDenuncia</td>
+                                                            <td data-label="#" id="@item.AntecedenteId">@contadorDenuncia</td>
                                                             <td data-label="Expediente">@item.Expediente</td>
                                                             <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Estado Denuncia">@item.Estado</td>
@@ -3840,10 +3840,11 @@
         $.when(promise).always(function () {
             var html = '', cont = 0;
             if (arrDenuncias.length > 0) {
+                var arrAntecedentes = obtenerAntecedentes();
                 $.each(arrDenuncias, function (i, d) {
                     var fechaDenuncia = new Date(d.fechaIngreso);
                     var dateStr = d.fechaIngreso.split('T')[0].split('-');
-                    if (fechaDenuncia > fechaFDC) {
+                    if (fechaDenuncia > fechaFDC && !arrAntecedentes.includes(d.denunciaId)) {
                         cont++;
                         html += "<tr>";
                         html += "<td>" + cont + "</td>";
@@ -3865,5 +3866,13 @@
             if (errCont > 0)
                 mostrarVentanaError('Hubo un problema al obtener nuevos antecedentes del proceso sancionatorio.');
         });
+    }
+
+    function obtenerAntecedentes() {
+        var arrResult = [];
+        $("#tblAntecedentes tbody tr").each(function () {
+            arrResult.push($(this).find('td:eq(0)').attr('id'));
+        });
+        return arrResult;
     }
 </script>
