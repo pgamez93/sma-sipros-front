@@ -557,7 +557,7 @@
                                     {
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
-                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblAntecedentes">
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblDenunciaAntecedentes">
                                                 <thead>
                                                     <tr>
                                                         <th class="col-xs-1">#</th>
@@ -3870,7 +3870,7 @@
 
     function obtenerAntecedentes() {
         var arrResult = [];
-        $("#tblAntecedentes tbody tr").each(function () {
+        $("#tblDenunciaAntecedentes tbody tr").each(function () {
             arrResult.push($(this).find('td:eq(0)').attr('id'));
         });
         return arrResult;
