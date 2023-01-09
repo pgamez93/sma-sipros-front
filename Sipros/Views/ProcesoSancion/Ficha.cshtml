@@ -3857,6 +3857,11 @@
                     }
                 });
                 $("#lblContDenuncias").text(cont);
+                if (cont == 0) {
+                    html += "<tr>";
+                    html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                    html += "</tr>";
+                }
             }else {
                 html += "<tr>";
                 html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
