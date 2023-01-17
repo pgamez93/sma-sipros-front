@@ -1198,6 +1198,32 @@ namespace Sipros
                 Text = i.GlosaCategoria.ToString(CultureInfo.InvariantCulture)
             }).ToList();
         }
+
+        /// <summary>
+        /// Función que obtiene la maxima superacion de la norma de ruido
+        /// </summary>
+        /// <param name="antecedentes"></param>
+        /// <returns></returns>
+        public static async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            var informesRuido = await ObtieneInformesRuido(antecedentes);
+            if (informesRuido != null && informesRuido.Any(i => (i.SuperacionNorma ?? false) || (i.SuperacionNormaHomologado ?? false)))
+                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Retorna un listado con el resultado de la verificación de la norma de ruido asociados a uno o más procesos de fiscalización
+        /// </summary>
+        /// <param name="antecedentes">Listado de antecedentes de pre-instrucción o proceso sancionatorio</param>
+        /// <returns></returns>
+        public static async Task<List<DataTransferObject.Model.InformeResultadoRuido>> ObtieneInformesRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            IRuidos rRuidos = new RRuidos();
+            if (antecedentes.Any(a => a.Tipo == "DFZ"))
+                return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(antecedentes.Where(a => a.Tipo == "DFZ").Select(p => p.AntecedenteId).ToList());
+            return null;
+        }
         #endregion
     }
 }
