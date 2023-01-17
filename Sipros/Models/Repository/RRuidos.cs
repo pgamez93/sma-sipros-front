@@ -13,16 +13,18 @@ namespace Sipros.Models.Repository
         #region Métodos
         public async Task<List<InformeResultadoRuido>> GetInformeResultadoRuidoPorProcesoFiscalizacion(List<int> listProcesosFiscalizacionId)
         {
+            var headers = new Dictionary<string, string>();
+            headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeyBackendRuido"));
             var url = Functions.ObtenerValorAppSettings("InformeResultadoRuidoPorProcesoFiscalizacion");
-
-            var result = await SmaHelper.ConsumePostRestService<List<InformeResultadoRuido>>(url, listProcesosFiscalizacionId);
+            var result = await SmaHelper.ConsumePostRestService<List<InformeResultadoRuido>>(url, listProcesosFiscalizacionId, headers: headers);
             return result;
         }
         public async Task<InformeRuido> GetInformeRuidoByIdAsync(int id)
         {
-            string uri = Functions.ObtenerValorAppSettings("GetInformesRuido");
-            uri = uri.Replace("{id}", id.ToString());
-            var res = await SmaHelper.ConsumeGetRestService<InformeRuido>(uri);
+            var headers = new Dictionary<string, string>();
+            headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeyBackendRuido"));
+            string uri = Functions.ObtenerValorAppSettings("GetInformesRuido").Replace("{id}", id.ToString());
+            var res = await SmaHelper.ConsumeGetRestService<InformeRuido>(uri, headers: headers);
             return res;
         }
 
