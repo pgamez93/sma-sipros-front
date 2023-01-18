@@ -265,6 +265,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\ApiRest\Ruido\InformeResultado.cs" />
+    <Compile Include="Models\ApiRest\Siden\DocumentoDescarga.cs" />
     <Compile Include="Models\ApiRest\Sipros\ProcesoFiscalizacionRuidoNoAsignado.cs" />
     <Compile Include="Models\Constante\General.cs" />
     <Compile Include="Models\DataTableAjaxPostModel.cs" />
