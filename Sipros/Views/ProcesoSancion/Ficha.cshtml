@@ -3168,8 +3168,11 @@
             $("#ddlInstructorApruebaPDC").val('');
             $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
             $("#txtNumeroResolucion").val('');
-            $("#chkCorreccionOficio").bootstrapToggle('off');
             $("#txtNombreSolicitante").val('');
+            $("#chkCorreccionOficio").bootstrapToggle('off');
+            $("#chkExistenDenuncias").bootstrapToggle('off');
+            $("#chkDesagregarAcciones").bootstrapToggle('off');
+            $("input[name='chkSelDenuncia']").prop("checked", false);
         }
 
         function limpiarTooltipApruebaPDC() {
