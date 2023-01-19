@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Sipros.Models.ApiRest.Siden;
 
 namespace Sipros.Services
 {
@@ -24,5 +25,12 @@ namespace Sipros.Services
         /// <param name="denunciaDocumento">Objeto que contiene la información del documento de la denuncia</param>
         /// <returns></returns>
         Task<bool> AgregarDocumento(int denunciaId, dynamic denunciaDocumento);
+
+        /// <summary>
+        /// Función que retorna información de un documento de una denuncia determinada
+        /// </summary>
+        /// <param name="documentoId">Identificador del documento</param>
+        /// <returns></returns>
+        Task<DocumentoDescarga> GetDocumentoByDocumentoId(int documentoId);
     }
 }

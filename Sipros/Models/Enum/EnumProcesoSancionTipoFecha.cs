@@ -54,6 +54,6 @@ namespace Sipros.Models.Enum
 	    ResolucionTieneIncorporadoAntecedentesQueIndica = 63,
 	    NotificacionRechazoPDC = 64,
 	    ResolucionTienePresente = 65,
-	    NotificacionFallidaFormulacionDeCargos = 67
+	    NotificacionFallidaFormulacionDeCargos = 66
     }
 }
