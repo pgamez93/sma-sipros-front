@@ -2,10 +2,13 @@
 using System.IO;
 using System.Linq;
 using System.Web.Mvc;
+using System.Net.Http;
+using Sipros.Services;
 using AutenticacionSma;
 using System.Threading;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
+using System.Threading.Tasks;
 using LibreriaBaseSma.Servicios;
 using LibreriaBaseSma.BusquedaService;
 using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
@@ -15,6 +18,13 @@ namespace Sipros.Controllers.Universal
     [AccesoSma]
     public class FichaController : Controller
     {
+        private readonly IDenunciaService _denunciaService;
+
+        public FichaController(IDenunciaService denunciaService)
+        {
+            _denunciaService = denunciaService;
+        }
+
         #region ActionResult
         public ActionResult Denuncia(int id = 0)
         {
@@ -278,29 +288,82 @@ namespace Sipros.Controllers.Universal
         #endregion
 
         #region DOCUMENTOS
-        public ActionResult DescargarDocumento(int id)
+        public async Task<ActionResult> DescargarDocumento(int id)
         {
             try
             {
                 var documento = Busqueda.ObtenerDocumentoProceso(id);
-
                 if (documento == null)
-                {
                     return HttpNotFound();
-                }
                 else
                 {
-
-                    string rutaCompleta = documento.Path;
+                    string docGuid = Functions.GetNombreArchivo(documento.Path);
                     string rutaDocumentoTemp = Functions.ObtenerValorAppSettings("ruta-temp");
-                    string docGuid = Functions.GetNombreArchivo(documento.Path); // obtengo GUID del archivo
-
-                    string ruta = DocumentoSharp.DescargarDocumento(rutaCompleta, rutaDocumentoTemp, docGuid, documento.Comprimido ?? false);
-
-                    if (ruta != string.Empty)
-                    {
+                    string ruta = DocumentoSharp.DescargarDocumento(documento.Path, rutaDocumentoTemp, docGuid, documento.Comprimido ?? false);
+                    if (!string.IsNullOrEmpty(ruta))
                         return File(ruta, documento.ContentType, documento.FileName);
+                    else
+                    {
+                        var link = await _denunciaService.GetDocumentoByDocumentoId(id);
+                        if (link?.LinkDocumento != null)
+                        {
+                            string extensionArchivo = "";
+                            try
+                            {
+                                extensionArchivo = documento.Extension.Split('/')[1];
+                            }
+                            catch
+                            {
+                                extensionArchivo = Functions.ObtenerExtensionPorContentType(link.Extension);
+                            }
+                            string nameFileServer = GetFileServer(link.LinkDocumento);
+                            string extensionFileServer = GetExtension(link.LinkDocumento);
+                            string guidTemp, tempFileName, downloadFile;
+
+                            // All 1 Variables para descargar el archivo
+                            guidTemp = Guid.NewGuid().ToString();
+                            tempFileName = Path.Combine(rutaDocumentoTemp, guidTemp);
+                            downloadFile = tempFileName;
+
+                            // All 2 Se descarga el archivo en la ruta temporal
+                            var httpClient = new HttpClient();
+                            var httpResponse = await httpClient.GetAsync(link.LinkDocumento);
+                            if (!string.IsNullOrEmpty(extensionFileServer))
+                                tempFileName += "." + extensionFileServer;
+                            else
+                                tempFileName += "." + extensionArchivo;
+
+                            using (var fs = System.IO.File.Create(tempFileName))
+                                await httpResponse.Content.CopyToAsync(fs);
+
+                            if (extensionFileServer.Equals("zip"))
+                            {
+                                // Zip 1 Crea carpeta para descomprimir el archivo
+                                var guidSub = Guid.NewGuid().ToString();
+                                string tempSubDirectory = Path.Combine(rutaDocumentoTemp, guidSub);
+                                string tempSubFile = Path.Combine(tempSubDirectory, nameFileServer);
+                                Directory.CreateDirectory(tempSubDirectory);
+
+                                // Zip 2 Descomprime el archivo como subArchivo en el subDirectorio
+                                IonicZip.DescomprimirArchivo(tempFileName, tempSubDirectory);
+
+                                // Zip 3 Se borra el archivo descargado
+                                System.IO.File.Delete(downloadFile + "." + extensionFileServer);
+
+                                // Zip 4 Copia el subArchivo descomprimido en la ruta temporal
+                                downloadFile = Path.Combine(rutaDocumentoTemp, guidSub + "." + extensionArchivo);
+                                System.IO.File.Copy(tempSubFile, downloadFile, true);
+
+                                // Zip 5 Se borra el SubArchivo y el subDirectorio
+                                System.IO.File.Delete(tempSubFile);
+                                Directory.Delete(tempSubDirectory);
+                                tempFileName = downloadFile;
+                            }
+
+                            return File(tempFileName, link.Extension, link.NombreArchivo);
+                        }
                     }
+
                     return HttpNotFound();
                 }
             }
@@ -311,6 +374,68 @@ namespace Sipros.Controllers.Universal
                 return View("Error");
             }
         }
+
+        #region Metodos Auxiliares
+        private string GetFileServer(string urlDescarga)
+        {
+            string getFileServer = string.Empty;
+
+            string inicio = urlDescarga.Split('?')[0];
+            string reverso = "";
+            string final = "";
+            for (int i = (inicio.Length - 1); i > 0; i--)
+            {
+                reverso += inicio[i];
+            }
+
+            reverso = reverso.Split('/')[0];
+
+            if (reverso[3] == '.')
+            {
+                // Saca la extension si la tiene
+                final = reverso.Split('.')[1];
+            }
+            else
+            {
+                final = reverso;
+            }
+
+            for (int i = (final.Length - 1); i >= 0; i--)
+            {
+                getFileServer += final[i];
+            }
+
+            return getFileServer;
+        }
+
+        private string GetExtension(string urlDescarga)
+        {
+            string getExtension = string.Empty;
+
+            string inicio = urlDescarga.Split('?')[0];
+            string reverso = "";
+            for (int i = (inicio.Length - 1); i > 0; i--)
+            {
+                reverso += inicio[i];
+            }
+
+            string final = "";
+            reverso = reverso.Split('/')[0];
+
+            if (reverso[3] == '.')
+            {
+                // Tiene extension
+                final = reverso.Split('.')[0];
+
+                for (int i = (final.Length - 1); i >= 0; i--)
+                {
+                    getExtension += final[i];
+                }
+            }
+
+            return getExtension;
+        }
+        #endregion
 
         #region ROBOCOPY
         public ActionResult DescargarDocumentoSsa(int id)
