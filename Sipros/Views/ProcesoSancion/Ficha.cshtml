@@ -18,6 +18,7 @@
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime)ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
     bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
+    var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
 }
 
 @functions {
@@ -170,6 +171,10 @@
                             @if (Model.ProcesoSancion.FechaTermino != null)
                             {
                                 <h4><i class="fa fa-calendar"></i> <b>Fecha Término:</b> @Model.ProcesoSancion.FechaTermino.Value.ToShortDateString()</h4>
+                            }
+                            @if (!string.IsNullOrEmpty(ViewBag.SuperacionNormaRuido))
+                            {
+                                <h4><i class="fa fa-volume-up"></i> <b>Superación máxima de ruido:</b> @ViewBag.SuperacionNormaRuido dB(A)</h4>
                             }
                         </div>
                         <div class="divider"></div>
@@ -383,7 +388,7 @@
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
                                 }
-                                if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
+                                if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) && existeInfraccionRuido)
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarDictamen" class="cursor-pointer">Generar Dictamen</a>
@@ -414,7 +419,7 @@
                                         <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
                                     </div>
                                 }
-                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis)
+                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis && existeInfraccionRuido)
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarApruebaPDC" class="cursor-pointer">Generar Res. Aprueba PdC</a>
@@ -444,6 +449,10 @@
                                 }
                                 <li><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-text"></i> Pre-Instrucción</a></li>
                                 <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
+                                @if (esJefatura || EsEncargadoSancionatorio())
+                                {
+                                    <li><a data-toggle="tab" href="#nuevosAntecedentes"><i class="fa fa-file-o"></i> Nuevos Antecedentes</a></li>
+                                }
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="documento" class="tab-pane fade in active">
@@ -553,7 +562,7 @@
                                     {
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
-                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblDenunciaAntecedentes">
                                                 <thead>
                                                     <tr>
                                                         <th class="col-xs-1">#</th>
@@ -568,7 +577,7 @@
                                                     @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorDenuncia</td>
+                                                            <td data-label="#" id="@item.AntecedenteId">@contadorDenuncia</td>
                                                             <td data-label="Expediente">@item.Expediente</td>
                                                             <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Estado Denuncia">@item.Estado</td>
@@ -2188,6 +2197,25 @@
                                 <div id="calendario" class="tab-pane fade in">
                                     <div id="calendar" name="calendar" class="top-buffer"></div>
                                 </div>
+                                <div id="nuevosAntecedentes" class="tab-pane fade in">
+                                    <fieldset class="panel-accion-ficha">
+                                        <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (<label id="lblContDenuncias"></label>)</legend>
+                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblNuevosAntecedentes">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-xs-1">#</th>
+                                                    <th class="col-xs-3">Expediente</th>
+                                                    <th class="col-xs-2">Fecha Ingreso</th>
+                                                    <th class="col-xs-2">Estado Denuncia</th>
+                                                    <th class="col-xs-2">Publicado</th>
+                                                    <th class="col-xs-2">Detalle</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </fieldset>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2893,6 +2921,7 @@
 }
 
 <script type="text/javascript">
+    var urlFichaDenuncia = '@Url.Action("Denuncia", "Ficha")';
     $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip();
         @if (Model.UnidadesFiscalizables.Any())
@@ -3139,8 +3168,11 @@
             $("#ddlInstructorApruebaPDC").val('');
             $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
             $("#txtNumeroResolucion").val('');
-            $("#chkCorreccionOficio").bootstrapToggle('off');
             $("#txtNombreSolicitante").val('');
+            $("#chkCorreccionOficio").bootstrapToggle('off');
+            $("#chkExistenDenuncias").bootstrapToggle('off');
+            $("#chkDesagregarAcciones").bootstrapToggle('off');
+            $("input[name='chkSelDenuncia']").prop("checked", false);
         }
 
         function limpiarTooltipApruebaPDC() {
@@ -3680,6 +3712,8 @@
                 }
             });
         });
+
+        cargarNuevosAntecedentes();
     });
     @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
@@ -3778,5 +3812,80 @@
             }
         });
 
+    }
+
+    function cargarNuevosAntecedentes() {
+        const arrUnidades = @Html.Raw(Json.Encode(ViewBag.UnidadesFiscalizables));
+        const anio = '@Model.ProcesoSancion.FechaInicio.Year';
+        const fechaFDC = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
+        var arrDenuncias = [], errCont = 0;
+        var promise;
+        $.each(arrUnidades, function (i, uf) {
+            let arrComunaId = uf.ComunaId;
+            let nombre = uf.Nombre;
+            let urlGet = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetBusquedaDenuncias")'+`?AnioDenuncia=${anio}&ComunaIds=${arrComunaId}&NombreUnidadFiscalizable=${nombre}`;
+            promise = $.when(promise,
+                $.ajax({
+                    url: urlGet,
+                    type: 'GET',
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    success: function (resp) {
+                        if (resp != null && resp.data.length > 0) {
+                            $.each(resp.data, function (i, denuncia) {
+                                arrDenuncias.push(denuncia);
+                            });
+                        }
+                    },
+                    error: function (e) {
+                        errCont++;
+                    }
+                })
+            );
+        });
+
+        $.when(promise).always(function () {
+            var html = '', cont = 0;
+            if (arrDenuncias.length > 0) {
+                var arrAntecedentes = obtenerAntecedentes();
+                $.each(arrDenuncias, function (i, d) {
+                    var fechaDenuncia = new Date(d.fechaIngreso);
+                    var dateStr = d.fechaIngreso.split('T')[0].split('-');
+                    if (fechaDenuncia > fechaFDC && !arrAntecedentes.includes(d.denunciaId)) {
+                        cont++;
+                        html += "<tr>";
+                        html += "<td>" + cont + "</td>";
+                        html += "<td nowrap>" + ((d.expediente != null) ? d.expediente : 'Sin Información') + "</td>";
+                        html += "<td nowrap>" + dateStr[2] + "-" + dateStr[1] + "-" + dateStr[0] + "</td>";
+                        html += "<td>" + d.estado.nombre + "</td>";
+                        html += "<td data-label='Publicado' class='"+ ((d.procesoPublico) ? "publicado" : "no-publicado") + "'><i class='"+((d.procesoPublico) ? "fa fa-check" : "fa fa-times") + "'></i></td>";
+                        html += "<td><a href='" + urlFichaDenuncia + "/" + d.denunciaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+                        html += "</tr>";
+                    }
+                });
+                $("#lblContDenuncias").text(cont);
+                if (cont == 0) {
+                    html += "<tr>";
+                    html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                    html += "</tr>";
+                }
+            }else {
+                html += "<tr>";
+                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
+                html += "</tr>";
+            }
+            $('#tblNuevosAntecedentes tbody').append(html);
+            if (errCont > 0)
+                mostrarVentanaError('Hubo un problema al obtener nuevos antecedentes del proceso sancionatorio.');
+        });
+    }
+
+    function obtenerAntecedentes() {
+        var arrResult = [];
+        $("#tblDenunciaAntecedentes tbody tr").each(function () {
+            arrResult.push($(this).find('td:eq(0)').attr('id'));
+        });
+        return arrResult;
     }
 </script>

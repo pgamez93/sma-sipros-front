@@ -179,7 +179,7 @@ namespace Sipros.Controllers
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
-                ViewBag.SuperacionNormaRuido = await ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
+                ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
 
                 return View(resumen);
@@ -6451,33 +6451,6 @@ namespace Sipros.Controllers
             sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
             var cc = SmaHelper.ObtenerCorreoJefatura();
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
-        }
-
-        /// <summary>
-        /// Función que obtiene la maxima superacion de la norma de ruido
-        /// </summary>
-        /// <param name="antecedentes"></param>
-        /// <returns></returns>
-        private async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
-        {
-            var informesRuido = await ObtieneInformesRuido(antecedentes);
-            if (informesRuido != null && informesRuido.Any(i => (i.SuperacionNorma ?? false) || (i.SuperacionNormaHomologado ?? false)))
-                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
-            return string.Empty;
-        }
-
-        private async Task<List<DataTransferObject.Model.InformeResultadoRuido>> ObtieneInformesRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
-        {
-            IRuidos rRuidos = new RRuidos();
-
-            var procesoFiscalizacionList = antecedentes.Where(a => a.Tipo == "DFZ").ToList();
-
-            if (procesoFiscalizacionList.Any())
-            {
-                return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList.Select(p => p.AntecedenteId).ToList());
-            }
-
-            return null;
         }
         #endregion
     }

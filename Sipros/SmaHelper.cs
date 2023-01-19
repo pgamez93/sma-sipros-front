@@ -1009,30 +1009,23 @@ namespace Sipros
         /// <returns></returns>
         public static DateTime CalcularFechaLimiteProcesoSancion(byte procesoSancionTipoFechaId, DateTime fechaNotificacionFdC)
         {
-            try
+            DateTime resultado;
+            switch (procesoSancionTipoFechaId)
             {
-                DateTime resultado;
-                switch (procesoSancionTipoFechaId)
-                {
-                    case (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC:
-                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 10);
-                        break;
-                    case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos:
-                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15);
-                        break;
-                    case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen:
-                        resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169);
-                        break;
-                    default:
-                        resultado = new DateTime();
-                        break;
-                }
-                return resultado;
+                case (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC:
+                    resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 10);
+                    break;
+                case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos:
+                    resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15);
+                    break;
+                case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen:
+                    resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169);
+                    break;
+                default:
+                    resultado = new DateTime();
+                    break;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return resultado;
         }
 
         /// <summary>
@@ -1040,15 +1033,20 @@ namespace Sipros
         /// </summary>
         /// <typeparam name="T">Objeto a deserializar.</typeparam>
         /// <param name="uri">Identificador de recursos uniforme.</param>
-        /// /// <param name="token">Token del servicio (opcional).</param>
+        /// <param name="accessToken">Token del servicio (opcional).</param>
+        /// <param name="headers">Cabecera específica (opcional).</param>
         /// <returns></returns>
-        public static async Task<dynamic> ConsumeGetRestService<T>(string uri, string token = "")
+        public static async Task<dynamic> ConsumeGetRestService<T>(string uri, string accessToken = "", Dictionary<string, string> headers = null)
         {
             try
             {
+                client.DefaultRequestHeaders.Clear();
                 client.DefaultRequestHeaders.Accept.Clear();
-                if (!string.IsNullOrEmpty(token))
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                if (!string.IsNullOrEmpty(accessToken))
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken.Replace("Bearer ", string.Empty));
+                if (headers != null)
+                    foreach (var header in headers)
+                        client.DefaultRequestHeaders.Add(header.Key, header.Value);
                 var strGet = client.GetStringAsync(uri);
                 var msgGet = await strGet;
                 if (string.IsNullOrEmpty(msgGet))
@@ -1070,17 +1068,25 @@ namespace Sipros
         }
 
         /// <summary>
-        /// Función que se encarga de consumir un servicio rest genérico de tipo POST.
+        /// Función que se encarga de consumir un servicio rest genérico de tipo POST
         /// </summary>
         /// <typeparam name="T">Objeto a deserializar.</typeparam>
-        /// <param name="uri">Identificador de recursos uniforme.</param>
-        /// <param name="requestBody">Parámetros del servicio.</param>
+        /// <param name="uri">Identificador de recursos uniforme</param>
+        /// <param name="requestBody">Parámetros del servicio</param>
+        /// <param name="accessToken">Token del servicio (opcional)</param>
+        /// <param name="headers">Cabecera específica (opcional)</param>
         /// <returns></returns>
-        public static async Task<dynamic> ConsumePostRestService<T>(string uri, object requestBody)
+        public static async Task<dynamic> ConsumePostRestService<T>(string uri, object requestBody, string accessToken = "", Dictionary<string, string> headers = null)
         {
             try
             {
+                client.DefaultRequestHeaders.Clear();
                 client.DefaultRequestHeaders.Accept.Clear();
+                if (!string.IsNullOrEmpty(accessToken))
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken.Replace("Bearer ", string.Empty));
+                if (headers != null)
+                    foreach (var header in headers)
+                        client.DefaultRequestHeaders.Add(header.Key, header.Value);
                 var response = await client.PostAsJsonAsync(uri, requestBody);
                 var content = await response.Content.ReadAsStringAsync();
                 dynamic data = JObject.Parse(content);
@@ -1191,6 +1197,32 @@ namespace Sipros
                 Value = i.CategoriaClasificacionInfraccionId.ToString(CultureInfo.InvariantCulture),
                 Text = i.GlosaCategoria.ToString(CultureInfo.InvariantCulture)
             }).ToList();
+        }
+
+        /// <summary>
+        /// Función que obtiene la maxima superacion de la norma de ruido
+        /// </summary>
+        /// <param name="antecedentes"></param>
+        /// <returns></returns>
+        public static async Task<string> ObtieneMaxSuperacionNormaRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            var informesRuido = await ObtieneInformesRuido(antecedentes);
+            if (informesRuido != null && informesRuido.Any(i => (i.SuperacionNorma ?? false) || (i.SuperacionNormaHomologado ?? false)))
+                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Retorna un listado con el resultado de la verificación de la norma de ruido asociados a uno o más procesos de fiscalización
+        /// </summary>
+        /// <param name="antecedentes">Listado de antecedentes de pre-instrucción o proceso sancionatorio</param>
+        /// <returns></returns>
+        public static async Task<List<DataTransferObject.Model.InformeResultadoRuido>> ObtieneInformesRuido(List<DataTransferObject.Model.Antecedente> antecedentes)
+        {
+            IRuidos rRuidos = new RRuidos();
+            if (antecedentes.Any(a => a.Tipo == "DFZ"))
+                return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(antecedentes.Where(a => a.Tipo == "DFZ").Select(p => p.AntecedenteId).ToList());
+            return null;
         }
         #endregion
     }
