@@ -18,6 +18,7 @@
     var dtpFechaNotificacionFdC = ViewBag.FechaNotificacionFdC != null ? GenerarFechaDateTimePicker((DateTime)ViewBag.FechaNotificacionFdC) : GenerarFechaDateTimePicker(DateTime.MinValue);
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
     bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
+    var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
 }
 
 @functions {
@@ -387,7 +388,7 @@
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
                                 }
-                                if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
+                                if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) && existeInfraccionRuido)
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarDictamen" class="cursor-pointer">Generar Dictamen</a>
@@ -418,7 +419,7 @@
                                         <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
                                     </div>
                                 }
-                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis)
+                                if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis && existeInfraccionRuido)
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarApruebaPDC" class="cursor-pointer">Generar Res. Aprueba PdC</a>
@@ -3167,8 +3168,11 @@
             $("#ddlInstructorApruebaPDC").val('');
             $("#txtFechaApruebaPDC").val(fechaActual.replace(/-/g, '/'));
             $("#txtNumeroResolucion").val('');
-            $("#chkCorreccionOficio").bootstrapToggle('off');
             $("#txtNombreSolicitante").val('');
+            $("#chkCorreccionOficio").bootstrapToggle('off');
+            $("#chkExistenDenuncias").bootstrapToggle('off');
+            $("#chkDesagregarAcciones").bootstrapToggle('off');
+            $("input[name='chkSelDenuncia']").prop("checked", false);
         }
 
         function limpiarTooltipApruebaPDC() {
