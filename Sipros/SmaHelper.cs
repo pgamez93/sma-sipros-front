@@ -567,6 +567,7 @@ namespace Sipros
                     (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesSma,
                     (byte) EnumProcesoSancionTipoDocumento.PdcObservacionesDfz,
                     (byte) EnumProcesoSancionTipoDocumento.ReformulaciónCargos,
+                    (byte) EnumProcesoSancionTipoDocumento.SolicitudReposicion,
                     (byte) EnumProcesoSancionTipoDocumento.SolicitudDiligencias,
                     (byte) EnumProcesoSancionTipoDocumento.TérminoInvestigación,
                     (byte) EnumProcesoSancionTipoDocumento.ReiniciaSancionatorio,
@@ -575,16 +576,27 @@ namespace Sipros
                     (byte) EnumProcesoSancionTipoDocumento.PdcSolicitaRevisiónDfz,
                     (byte) EnumProcesoSancionTipoDocumento.NotificacionFallidaFdC,
                     (byte) EnumProcesoSancionTipoDocumento.ReaperturaProcedimiento,
+                    (byte) EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC,
+                    (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresente,
                     (byte) EnumProcesoSancionTipoDocumento.AmplíaTérminoProbatorio,
                     (byte) EnumProcesoSancionTipoDocumento.ResoluciónFinalArchivado,
                     (byte) EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC,
                     (byte) EnumProcesoSancionTipoDocumento.NotificaciónAprobaciónPdC,
                     (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos,
+                    (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoSinMerito,
+                    (byte) EnumProcesoSancionTipoDocumento.PDCPresentacionExtemporanea,
                     (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
                     (byte) EnumProcesoSancionTipoDocumento.NotificaciónFormulaciónCargos,
                     (byte) EnumProcesoSancionTipoDocumento.RegistroAsistenciaCumplimiento,
                     (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosPresentaciónPdC,
-                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC
+                    (byte) EnumProcesoSancionTipoDocumento.ResolucionTienePresenteDescargos,
+                    (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
+                    (byte) EnumProcesoSancionTipoDocumento.ResolucionPrevioProveerVengaEnForma,
+                    (byte) EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad,
+                    (byte) EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC,
+                    (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoCausalDeAfectacion,
+                    (byte) EnumProcesoSancionTipoDocumento.CertificadoMedicoConMeritoReceptorVulnerable,
+                    (byte) EnumProcesoSancionTipoDocumento.ResolucionTieneIncorporadoAntecedentesQueIndica
                 });
         }
 
