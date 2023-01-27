@@ -150,9 +150,11 @@
 
         $('#frmBuscarPersona').keypress(function (e) {
             if (e.which == 13) {
-                $('#frmBuscarPersona button#btnBuscar').trigger('click');
+                if ($('#txtBuscador').val() != '')
+                    $('#frmBuscarPersona button#btnBuscar').trigger('click');
+                e.preventDefault();
             }
-        });      
+        });
 
         @{
             if (ViewBag.ResultadoTabla == 0)
