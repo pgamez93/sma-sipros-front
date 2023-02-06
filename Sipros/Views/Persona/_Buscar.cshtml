@@ -75,7 +75,7 @@
             $('#tblResultadoPersona tbody').empty();
         });
         $('#btnBuscar').click(function () {
-            if ($('#txtBuscador').val().length > 2) {
+            if ($('#txtBuscador').val().trim().length > 2) {
                 var html = "", cont = 1;
                 $('#tblResultadoPersona tbody').empty();
                 $.ajax({
@@ -150,7 +150,7 @@
 
         $('#frmBuscarPersona').keypress(function (e) {
             if (e.which == 13) {
-                if ($('#txtBuscador').val() != '')
+                if ($('#txtBuscador').val().trim().length > 0)
                     $('#frmBuscarPersona button#btnBuscar').trigger('click');
                 e.preventDefault();
             }
