@@ -263,7 +263,7 @@ namespace Sipros.Controllers.Universal
                 #endregion
 
                 ViewBag.Tipo = false;
-                ViewBag.Agno = new MultiSelectList(general.ObtenerListaDeAñosDesc(1996), "AñoId", "Nombre", filtro.Agno);// se genera un ddl con los anos
+                ViewBag.Agno = new MultiSelectList(general.ObtenerListaDeAñosDesc(1994), "AñoId", "Nombre", filtro.Agno);// se genera un ddl con los anos
                 ViewBag.Autoridad = new MultiSelectList(Instrumento.GetAutoridadRca(), "AutoridadId", "NombreAutoridad", filtro.Autoridad);
                 ViewBag.RegionRCA = new MultiSelectList(Diccionario.FetchAllRegion(), "RegionId", "Nombre", filtro.RegionRCA);
                 ViewBag.NombreProyecto = filtro.NombreProyecto;
@@ -278,7 +278,7 @@ namespace Sipros.Controllers.Universal
                 ViewBag.UfId = filtro.UfIdTexto;
                 ViewBag.UfNombre = filtro.UfIdTextoCompleto;
 
-                List<LibreriaBaseSma.BusquedaService.Instrumento> rca = new List<LibreriaBaseSma.BusquedaService.Instrumento>();
+                List<LibreriaBaseSma.BusquedaService.InstrumentoModel> rca = new List<LibreriaBaseSma.BusquedaService.InstrumentoModel>();
 
                 if (filtro.PrimeraBusqueda > 0)
                 {
