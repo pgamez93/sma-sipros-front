@@ -40,6 +40,20 @@ namespace Sipros.Services
             }
         }
 
+        public async Task<ModeloSancion> GetResumenModeloSancionByIdAsync(int procesoSancionId, int id)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("GetResumenModeloSancionById").Replace("{procesoSancion}", procesoSancionId.ToString()).Replace("{id}", id.ToString());
+                return await SmaHelper.ConsumeGetRestService<ModeloSancion>(uri);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return null;
+            }
+        }
+
         public async Task<List<ModeloSancionTipoIncumplimientoPdcDto>> ModeloSancionTipoIncumplimientoPdcFetchAll()
         {
             return await SmaHelper.ConsumeGetRestService<List<ModeloSancionTipoIncumplimientoPdcDto>>(Functions.ObtenerValorAppSettings("ModeloSancionTipoIncumplimientoPdcFetchAll"));
