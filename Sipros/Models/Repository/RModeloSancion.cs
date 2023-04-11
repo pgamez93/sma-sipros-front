@@ -1,5 +1,6 @@
 ﻿using System;
 using DataAccessLayer;
+using Sipros.Models.Enum;
 using DataTransferObject.Dto;
 using Sipros.Models.IRepository;
 
@@ -20,14 +21,19 @@ namespace Sipros.Models.Repository
             return modeloSancionDal.Exists(procesoSancionId, procesoSancionVersionId);
         }
 
+        public Boolean AvailableForEditing(int procesoSancionId, int procesoSancionVersionId)
+        {
+            return modeloSancionDal.AvailableForEditing(procesoSancionId, procesoSancionVersionId, (byte)EnumModeloSancionEstado.Edición);
+        }
+
         public ModeloSancionDto Get(int procesoSancionId, int procesoSancionVersionId)
         {
             return modeloSancionDal.Get(procesoSancionId, procesoSancionVersionId);
         }
 
-        public void DesactivarModeloSancion(int procesoSancionId, int procesoSancionVersionId, int usuarioId)
+        public ModeloSancionDto GetAvailableForEditing(int procesoSancionId, int procesoSancionVersionId)
         {
-            modeloSancionDal.DesactivarModeloSancion(procesoSancionId, procesoSancionVersionId, usuarioId);
+            return modeloSancionDal.GetAvailableForEditing(procesoSancionId, procesoSancionVersionId, (byte)EnumModeloSancionEstado.Edición);
         }
         #endregion
     }
