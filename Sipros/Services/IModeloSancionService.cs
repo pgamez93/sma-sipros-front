@@ -29,6 +29,14 @@ namespace Sipros.Services
         Task<List<CircunstanciaValorSeriedadDto>> CircunstanciaValorSeriedadFetchAll();
 
         /// <summary>
+        /// Función que retorna el resumen de un modelo sancionatorio determinado
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="id">Identificador del modelo sancionatorio</param>
+        /// <returns></returns>
+        Task<ModeloSancion> GetResumenModeloSancionByIdAsync(int procesoSancionId, int id);
+
+        /// <summary>
         /// Función que retorna el resumen completo de un modelo sancionatorio determinado.
         /// </summary>
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>

@@ -17,6 +17,14 @@ namespace Sipros.Models.IRepository
         Boolean Exists(int procesoSancionId, int procesoSancionVersionId);
 
         /// <summary>
+        /// Función que se encarga de validar si se encuentra disponible para edición el modelo sancionatorio de un proceso sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
+        /// <returns></returns>
+        Boolean AvailableForEditing(int procesoSancionId, int procesoSancionVersionId);
+
+        /// <summary>
         /// Función que retorna un registro de la tabla ModeloSancion.
         /// </summary>
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
@@ -25,11 +33,11 @@ namespace Sipros.Models.IRepository
         ModeloSancionDto Get(int procesoSancionId, int procesoSancionVersionId);
 
         /// <summary>
-        /// Método que permite desactivar la versión activa de un modelo sancionatorio.
+        /// Función que retorna el modelo sancionatorio disponible para edición de un proceso sancionatorio determinado
         /// </summary>
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
         /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
-        /// <param name="usuarioId">Identificador del usuario.</param>
-        void DesactivarModeloSancion(int procesoSancionId, int procesoSancionVersionId, int usuarioId);
+        /// <returns></returns>
+        ModeloSancionDto GetAvailableForEditing(int procesoSancionId, int procesoSancionVersionId);
     }
 }

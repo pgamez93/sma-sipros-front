@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using DataAccessObject;
-using System.Data.Entity;
 using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using DataTransferObject.Dto;
@@ -38,6 +37,52 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que se encarga de validar si se encuentra disponible para edición el modelo sancionatorio de un proceso sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
+        /// <param name="estadoEdicionId">Identificador del estado de edición del modelo sancionatorio.</param>
+        /// <returns></returns>
+        public Boolean AvailableForEditing(int procesoSancionId, int procesoSancionVersionId, byte estadoEdicionId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.ModeloSancion.Any(m => m.ProcesoSancionId == procesoSancionId && m.ProcesoSancionVersionId == procesoSancionVersionId && m.ModeloSancionEstadoId == estadoEdicionId && m.EstadoRegistroId);
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna el modelo sancionatorio disponible para edición de un proceso sancionatorio determinado
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
+        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
+        /// <param name="estadoEdicionId">Identificador del estado de edición del modelo sancionatorio.</param>
+        /// <returns></returns>
+        public ModeloSancionDto GetAvailableForEditing(int procesoSancionId, int procesoSancionVersionId, byte estadoEdicionId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.ModeloSancion.FirstOrDefault(m => m.ProcesoSancionId == procesoSancionId && m.ProcesoSancionVersionId == procesoSancionVersionId && m.ModeloSancionEstadoId == estadoEdicionId && m.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que retorna un registro de la tabla ModeloSancion.
         /// </summary>
         /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
@@ -50,55 +95,6 @@ namespace DataAccessLayer
                 using (var ctx = new SiprosEntities())
                 {
                     return ctx.ModeloSancion.SingleOrDefault(m => m.ProcesoSancionId == procesoSancionId && m.ProcesoSancionVersionId == procesoSancionVersionId && m.Vigente && m.EstadoRegistroId).ToDTO();
-                }
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-        
-        /// <summary>
-        /// Función que permite modificar un registro de la tabla ModeloSancion.
-        /// </summary>
-        /// <param name="modeloSancionDto">Objeto ModeloSancionDto.</param>
-        /// <returns></returns>
-        public ModeloSancionDto Update(ModeloSancionDto modeloSancionDto)
-        {
-            try
-            {
-                using (var ctx = new SiprosEntities())
-                {
-                    ctx.Entry(modeloSancionDto.ToEntity()).State = EntityState.Modified;
-                    ctx.SaveChanges();
-                    return modeloSancionDto;
-                }
-            }
-            catch (Exception ex)
-            {
-                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Método que permite desactivar la versión activa de un modelo sancionatorio.
-        /// </summary>
-        /// <param name="procesoSancionId">Identificador de la tabla ProcesoSancion.</param>
-        /// <param name="procesoSancionVersionId">Identificador de la tabla ProcesoSancionVersion.</param>
-        /// <param name="usuarioId">Identificador del usuario.</param>
-        public void DesactivarModeloSancion(int procesoSancionId, int procesoSancionVersionId, int usuarioId)
-        {
-            try
-            {
-                var modeloSancion = Get(procesoSancionId, procesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
-                if (modeloSancion != null) // Existe el registro.
-                {
-                    modeloSancion.FechaRegistro = DateTime.Now; // Se asocia la fecha y hora actual del sistema.
-                    modeloSancion.EstadoRegistroId = false; // Se desactiva el registro.
-                    modeloSancion.UsuarioId = usuarioId; // Se asocia el identificador del usuario.
-                    Update(modeloSancion); // Se actualiza un registro de la tabla ModeloSancion.
                 }
             }
             catch (Exception ex)
