@@ -148,10 +148,7 @@ namespace Sipros.Controllers
                 ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id); // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
-
-                var modeloSancion = modeloSancionRepository.Get(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene un registro de la tabla ModeloSancion.
-                ViewBag.ModeloSancionEstadoId = (modeloSancion != null) ? modeloSancion.ModeloSancionEstadoId : (byte?)null; // Se asocia el estado del modelo sancionatorio.
-
+                ViewBag.ModeloSancionDisponibleParaEdicion = modeloSancionRepository.AvailableForEditing(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
                 ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 var fechaNotificacionFdC = procesoSancionFechaRepository.ObtenerFecha(procesoSancion.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId); // Se obtiene la fecha de notificación de formulación de cargos.
                 ViewBag.FechaNotificacionFdC = fechaNotificacionFdC; // Se asocia la fecha de notificación de formulación de cargos.
@@ -904,7 +901,8 @@ namespace Sipros.Controllers
                 ViewBag.ListadoCircunstanciaValorSeriedad = await _modeloSancionService.CircunstanciaValorSeriedadFetchAll();
                 ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 ViewBag.ListadoTipoIncumplimientoPdc = new SelectList(await _modeloSancionService.ModeloSancionTipoIncumplimientoPdcFetchAll(), "ModeloSancionTipoIncumplimientoPdcId", "GlosaTipoIncumplimientoPdc");
-                return View(await _modeloSancionService.GetResumenModeloSancion(id, procesoSancionVersion.ProcesoSancionVersionId));
+                var modeloSancion = modeloSancionRepository.GetAvailableForEditing(id, procesoSancionVersion.ProcesoSancionVersionId);
+                return View(modeloSancion != null ? await _modeloSancionService.GetResumenModeloSancionByIdAsync(id, modeloSancion.ModeloSancionId) : await _modeloSancionService.GetResumenModeloSancion(id, procesoSancionVersion.ProcesoSancionVersionId));
             }
             catch (Exception ex)
             {
@@ -5138,7 +5136,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que válida las condiciones mínimos para generar un modelo sancionatorio.
+        /// Función que válida las condiciones mínimos para generar/modificar un modelo sancionatorio.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         /// <returns></returns>
@@ -5148,33 +5146,34 @@ namespace Sipros.Controllers
             if (!procesoSancionRepository.Exists(procesoSancionId))
             {
                 proceso.Respuesta = false;
-                proceso.Mensaje = "No existen registros de la Proceso Sancionatorio en el sistema.";
+                proceso.Mensaje = "No existen registros de la procedimiento sancionatorio en el sistema.";
                 return proceso;
             }
             if (!SmaHelper.ValidarAccesoProcesoSancion(procesoSancionId))
             {
                 proceso.Respuesta = false;
-                proceso.Mensaje = "El usuario no está asignado como encargado del Proceso Sancionatorio, por lo que no es posible visualizar la página.";
+                proceso.Mensaje = "El usuario no está asignado como encargado del procedimiento sancionatorio, por lo que no es posible visualizar la página.";
                 return proceso;
             }
             var procesoSancion = procesoSancionRepository.GetById(procesoSancionId);
             var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId);
-            var modeloSancion = await _modeloSancionService.GetResumenModeloSancion(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
-            if (modeloSancion != null && modeloSancion.Estado.EstadoId == (byte)EnumModeloSancionEstado.Terminado)
+            var existeModeloSancion = modeloSancionRepository.Exists(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
+            var disponibleParaEdicion = modeloSancionRepository.AvailableForEditing(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
+            if (existeModeloSancion && !disponibleParaEdicion)
             {
                 proceso.Respuesta = false;
                 proceso.Mensaje = "El estado del modelo sancionatorio no es válido para ejecutar la funcionalidad (ya que se encuentra terminado), por lo que no es posible visualizar la página.";
                 return proceso;
             }
             var listadoEstadoPosible = new List<byte>() { (byte)EnumProcesoSancionEstado.DictamenPendiente, (byte)EnumProcesoSancionEstado.DictamenProceso, (byte)EnumProcesoSancionEstado.TérminoInvestigación, (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido };
-            if (modeloSancion == null && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId))
+            if (!existeModeloSancion && !listadoEstadoPosible.Contains(procesoSancion.ProcesoSancionEstadoId) && SmaHelper.ObtenerListadoEstadoDsc().Contains(procesoSancion.ProcesoSancionEstadoId))
             {
                 proceso.Respuesta = false;
                 proceso.Mensaje = "El estado del procedimiento sancionatorio no es válido para ejecutar la funcionalidad, por lo que no es posible visualizar la página.";
                 return proceso;
             }
 
-            /******************************************** Eliminar proximamente ************************************************************/
+            /******************************************** Eliminar validación cuando se aborde la multi-titularidad ************************************************************/
             IProcesoSancionPersona procesoSancionPersonaRepository = new RProcesoSancionPersona();
             if (procesoSancionPersonaRepository.FetchAll(procesoSancionId).Count > 1)
             {
