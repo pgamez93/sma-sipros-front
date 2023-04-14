@@ -182,7 +182,6 @@ namespace Sipros.Controllers
                 ViewBag.ddlCategoriaClasificacionInfraccion = new SelectList(lstCategoriaClasificacion, "Value", "Text");
                 ViewBag.ddlInstructorDictamen = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
                 ViewBag.ddlInstructorApruebaPDC = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
-                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
                 ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
                 var esFaenaConstruccion = false;
                 var procesoSancionResumen = procesoSancionRepository.ResumenCompleto(id);

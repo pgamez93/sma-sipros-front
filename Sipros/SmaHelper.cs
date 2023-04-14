@@ -1169,8 +1169,8 @@ namespace Sipros
         /// <returns></returns>
         public static List<SelectListItem> ObtenerFiscalYSubrogante()
         {
-            var fiscal = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO" };
-            var subrogante = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
+            var fiscal = new SelectListItem() { Value = "13897", Text = "EMANUEL IBARRA SOTO" };
+            var subrogante = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO (S)" };
             var lstFiscalSubrogante = new List<SelectListItem>
             {
                 fiscal,
