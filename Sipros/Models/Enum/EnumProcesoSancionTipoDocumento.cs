@@ -63,6 +63,7 @@ namespace Sipros.Models.Enum
 	    ResolucionTieneIncorporadoAntecedentesQueIndica = 64,
 	    NotificacionRechazoPDC = 65,
 	    ResolucionTienePresente = 66,
-	    ResolucionPrevioProveerVengaEnForma = 67
+	    ResolucionPrevioProveerVengaEnForma = 67,
+        NotificacionOrdenaNuevasDiligenciasArt54 = 73
     }
 }
