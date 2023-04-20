@@ -28,6 +28,8 @@ namespace Sipros.Models.Enum
         TerminadoAbsolución = 23,
         Suspendido = 24,
         ResoluciónSancionatoriaPendienteSuperintendente = 26,
-        ReaperturaFormulaciónDeCargos = 27
+        ReaperturaFormulaciónDeCargos = 27,
+        DevueltoDSCPorArt54 = 28
+
     }
 }

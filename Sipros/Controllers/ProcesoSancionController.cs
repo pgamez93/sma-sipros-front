@@ -1608,6 +1608,11 @@ namespace Sipros.Controllers
                             (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
                         break;
+                    case (byte)EnumProcesoSancionEstado.DevueltoDSCPorArt54:
+                        if (procesoSancionFechaRepository.Exists(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificacionOrdenaNuevasDiligenciasArt54, procesoSancionVersion.ProcesoSancionVersionId))
+                            listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Dictamen);
+                        listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Otros);
+                        break;
                     default:
                         listadoTipoDocumento.AddRange(new List<Byte>()
                         {
