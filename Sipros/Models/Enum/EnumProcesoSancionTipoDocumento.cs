@@ -64,6 +64,7 @@ namespace Sipros.Models.Enum
 	    NotificacionRechazoPDC = 65,
 	    ResolucionTienePresente = 66,
 	    ResolucionPrevioProveerVengaEnForma = 67,
+        DictamenSinEfecto = 72,
         NotificacionOrdenaNuevasDiligenciasArt54 = 73
     }
 }
