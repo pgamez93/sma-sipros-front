@@ -137,235 +137,241 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <div class="row">
-                            @using (Html.BeginForm("AgregarDocumento", "ProcesoSancion", FormMethod.Post, new { id = "frmAgregarDocumento", @class = "form-horizontal", enctype = "multipart/form-data", @autocomplete = "off" }))
-                            {
-                                @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
-                                <div id="infoNotificacionFdC" class="hidden alert alert-warning" role="alert">
-                                    <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Considerar lo siguiente al seleccionar el tipo de notificación:
-                                    <ul class="fa-ul margin-top-10">
-                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Personal", se considerará la misma fecha del documento como fecha de notificación.</li>
-                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
-                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
-                                        <li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se considerará la misma fecha del documento como fecha de notificación</li>
-                                    </ul>
-                                </div>
-                                if ((ViewBag.ExisteModeloSancionatorio == false) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
-                                {
-                                    <div id="infoDictamen" class="alert alert-warning" role="alert">
-                                        <strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Para que aparezca el documento de tipo "Dictamen" en el listado, es necesario completar previamente el modelo sancionatorio. Para completar el modelo sancionatorio ahora mismo, haz clic @Html.ActionLink("aquí", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId }).
-                                    </div>
-                                }
-                                <div class="form-group">
-                                    @Html.Label("txtOrden", "Orden", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        @Html.TextBox("txtOrden", (int)ViewBag.OrdenDocumento, new { @class = "form-control", @readonly = "readonly" })
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    @Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        @Html.DropDownList("ddlTipoDocumento", null, "-", new { @class = "form-control" })
-                                    </div>
-                                </div>
-                                <div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
-                                    @Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        @Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    @Html.Label("txtFechaDocumento", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        <div class="input-group date" id="datetimepicker">
-                                            @Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control" })
-                                            <span class="input-group-addon">
-                                                <span class="glyphicon glyphicon-calendar"></span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="divNumeroAnno" style="display: none;" class="form-group">
-                                    @Html.Label("txtNumero", "N° / Año", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-3">
-                                        <input type="number" class="form-control" id="txtNumero" name="txtNumero" />
-                                    </div>
-                                    <div class="col-sm-1" style="text-align: center;">
-                                        <label class="control-label">/</label>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <input type="number" class="form-control" id="txtAño" name="txtAño" value="@DateTime.Today.Year" />
-                                    </div>
-                                </div>
-                                <div id="divAsistenciaTitular" class="form-group" style="display: none;">
-                                    @Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoAsistenciaTitular" type="radio" value="True"> Si
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoAsistenciaTitular" type="radio" value="False"> No
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="divFechaAproximadaTerminoEjecucionPdC" class="form-group" style="display: none">
-                                    @Html.Label("txtFechaAproximadaTerminoEjecucionPdC", "Fecha Aproximada Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        <div class="input-group date" id="datetimepicker2">
-                                            @Html.TextBox("txtFechaAproximadaTerminoEjecucionPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
-                                            <span class="input-group-addon">
-                                                <span class="glyphicon glyphicon-calendar"></span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="divFechaTerminoEjecucionPdC" class="form-group" style="display: none">
-                                    @Html.Label("txtFechaTerminoEjecucionPdC", "Fecha Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        <div class="input-group date" id="datetimepicker4">
-                                            @Html.TextBox("txtFechaTerminoEjecucionPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
-                                            <span class="input-group-addon">
-                                                <span class="glyphicon glyphicon-calendar"></span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="divFechaTerminoProbatorio" class="form-group" style="display: none">
-                                    @Html.Label("txtFechaTerminoProbatorio", "Fecha Término Probatorio", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        <div class="input-group date" id="datetimepicker3">
-                                            @Html.TextBox("txtFechaTerminoProbatorio", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
-                                            <span class="input-group-addon">
-                                                <span class="glyphicon glyphicon-calendar"></span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    @Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        @Html.TextBox("txtNombre", null, new { @class = "form-control" })
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    @Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-7">
-                                        <input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
-                                    </div>
-                                </div>
-                                <div id="divBifurcarSancionatorio" class="form-group" style="display: none;">
-                                    @Html.Label("rdoBifurcarSancionatorio", "Bifurcar el Proceso Sancionatorio", new { @class = "col-sm-5 control-label" })
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoBifurcarSancionatorio" type="radio" value="True"> Si
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="radio radio-inline">
-                                            <label>
-                                                <input name="rdoBifurcarSancionatorio" type="radio" value="False" checked="checked"> No
-                                                <span class="cr">
-                                                    <i class="cr-icon fa fa-check"></i>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div id="divInfraccionBifurcarSancionatorio" class="form-group" style="display: none;">
-                                    <div class="col-md-12">
-                                        <p style="font-weight: bold;">Seleccione los Hechos Infraccionales que el Titular se ha comprometido a cumplir <i style="color: darkorange;" class="cursor-pointer fa fa-question-circle fa-lg" data-toggle="tooltip" data-placement="top" title="Los hechos infraccionales que se hayan seleccionado, pararán a ser parte del nuevo procedimiento sancionatorio @ViewBag.NumeroSancionatorio. Por otro lado, los hechos que no se seleccionaron seguirán siendo parte del mismo procedimiento sancionatorio."></i></p>
-                                        <table id="tblHecho" class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width: 5%;">#</th>
-                                                    <th style="width: 30%;">Hecho</th>
-                                                    <th style="width: 25%;">Instrumento</th>
-                                                    <th style="width: 10%;">Infracción</th>
-                                                    <th style="width: 10%;">Clasificación</th>
-                                                    <th style="width: 10%;">Cuerpo Receptor</th>
-                                                    <th style="width: 10%;">Seleccionar</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (Hecho item in Model.Hechos)
-                                                {
-                                                    <tr>
-                                                        <td data-label="#">@item.Numero</td>
-                                                        <td data-label="Hecho">@item.Detalle</td>
-                                                        <td data-label="Instrumento">
-                                                            <ul class="fa-ul">
-                                                                @foreach (Instrumento i in item.InstrumentosSma.Instrumento)
-                                                                {
-                                                                    <li>
-                                                                        <b>@i.TipoInstrumento</b><br />@i.GlosaCompletaInstrumento
-                                                                        @if (i.IdSea != null)
-                                                                        {
-                                                                            <br /><a href="http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=@i.IdSea&modo=ficha" target="_blank"><i class="fa fa-link"></i> Ver Expediente SEA</a>
-                                                                        }
-                                                                    </li>
-                                                                }
-                                                            </ul>
-                                                        </td>
-                                                        <td data-label="Infracción">@(item.Infraccion.Nombre.Length > 60 ? item.Infraccion.Nombre.Substring(0, 60) + "..." : item.Infraccion.Nombre)</td>
-                                                        <td data-label="Clasificación">
-                                                            @if (item.ClasificacionInfraccion != null)
-                                                            {
-                                                                <b class="text-center">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</b><br />@(item.ClasificacionInfraccion.Nombre.Length > 60 ? item.ClasificacionInfraccion.Nombre.Substring(0, 60) + "..." : item.ClasificacionInfraccion.Nombre)
-                                                            }
-                                                        </td>
-                                                        <td data-label="Cuerpo Receptor">
-                                                            <ul class="fa-ul">
-                                                                @if (item.CuerposReceptores.MateriaAmbientalReceptor.Any())
-                                                                {
-                                                                    foreach (MateriaAmbientalReceptor cr in item.CuerposReceptores.MateriaAmbientalReceptor)
-                                                                    {
-                                                                        <li>
-                                                                            <i class="fa-li fa fa-angle-right"></i> @cr.Nombre
-                                                                        </li>
-                                                                    }
-                                                                }
-                                                                else
-                                                                {
-                                                                    <li>No Aplica</li>
-                                                                }
-                                                            </ul>
-                                                        </td>
-                                                        <td data-label="Seleccionar">
-                                                            <div class="checkbox">
-                                                                <label>
-                                                                    <input type="checkbox" name="chbHecho" value="@item.HechoId" />
-                                                                    <span class="cr">
-                                                                        <i class="cr-icon fa fa-check"></i>
-                                                                    </span>
-                                                                </label>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <button class="btn btn-default pull-right" type="submit">Agregar Documento</button>
-                            }
-                        </div>
+						<div class="row">
+							@using (Html.BeginForm("AgregarDocumento", "ProcesoSancion", FormMethod.Post, new { id = "frmAgregarDocumento", @class = "form-horizontal", enctype = "multipart/form-data", @autocomplete = "off" }))
+							{
+								@Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+								<div id="infoNotificacionFdC" class="hidden alert alert-warning" role="alert">
+									<strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Considerar lo siguiente al seleccionar el tipo de notificación:
+									<ul class="fa-ul margin-top-10">
+										<li><i class="fa fa-caret-right"></i> Si se elige la opción "Personal", se considerará la misma fecha del documento como fecha de notificación.</li>
+										<li><i class="fa fa-caret-right"></i> Si se elige la opción "Carta Certificada", se añadirán 3 días hábiles a la fecha del documento, quedando la resultante como fecha de notificación.</li>
+										<li><i class="fa fa-caret-right"></i> Si se elige la opción "Diario Oficial", se añadirá 1 día hábil a la fecha del documento, quedando la resultante como fecha de notificación</li>
+										<li><i class="fa fa-caret-right"></i> Si se elige la opción "Correo Electrónico", se considerará la misma fecha del documento como fecha de notificación</li>
+									</ul>
+								</div>
+								if ((ViewBag.ExisteModeloSancionatorio == false) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido))
+								{
+									<div id="infoDictamen" class="alert alert-warning" role="alert">
+										<strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Para que aparezca el documento de tipo "Dictamen" en el listado, es necesario completar previamente el modelo sancionatorio. Para completar el modelo sancionatorio ahora mismo, haz clic @Html.ActionLink("aquí", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId }).
+									</div>
+								}
+								if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DevueltoDSCPorArt54)
+								{
+									<div id="infoDictamenDevuelto" class="alert alert-warning" role="alert">
+										<strong><i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Información</strong> Para que aparezca el documento de tipo "Dictamen" en el listado, es necesario que fiscalía cargue previamente la notificación de la resolución que ordena nuevas diligencias y/o corrige vicios art 54
+									</div>
+								}
+								<div class="form-group">
+									@Html.Label("txtOrden", "Orden", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										@Html.TextBox("txtOrden", (int)ViewBag.OrdenDocumento, new { @class = "form-control", @readonly = "readonly" })
+									</div>
+								</div>
+								<div class="form-group">
+									@Html.Label("ddlTipoDocumento", "Tipo de Documento", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										@Html.DropDownList("ddlTipoDocumento", null, "-", new { @class = "form-control" })
+									</div>
+								</div>
+								<div id="divTipoNotificacionFdC" class="form-group" style="display: none;">
+									@Html.Label("sltProcesoSancionTipoNotificacion", "Tipo de Notificación", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										@Html.DropDownList("sltProcesoSancionTipoNotificacion", null, "-", new { @class = "form-control", @onchange = "selectTypeNotificaction()" })
+									</div>
+								</div>
+								<div class="form-group">
+									@Html.Label("txtFechaDocumento", "Fecha Documento", new { id = "lblFechaDocumento", @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										<div class="input-group date" id="datetimepicker">
+											@Html.TextBox("txtFechaDocumento", DateTime.Now.ToShortDateString(), new { @class = "form-control" })
+											<span class="input-group-addon">
+												<span class="glyphicon glyphicon-calendar"></span>
+											</span>
+										</div>
+									</div>
+								</div>
+								<div id="divNumeroAnno" style="display: none;" class="form-group">
+									@Html.Label("txtNumero", "N° / Año", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-3">
+										<input type="number" class="form-control" id="txtNumero" name="txtNumero" />
+									</div>
+									<div class="col-sm-1" style="text-align: center;">
+										<label class="control-label">/</label>
+									</div>
+									<div class="col-sm-3">
+										<input type="number" class="form-control" id="txtAño" name="txtAño" value="@DateTime.Today.Year" />
+									</div>
+								</div>
+								<div id="divAsistenciaTitular" class="form-group" style="display: none;">
+									@Html.Label("rdoAsistenciaTitular", "Asistencia Titular", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-2">
+										<div class="radio radio-inline">
+											<label>
+												<input name="rdoAsistenciaTitular" type="radio" value="True"> Si
+												<span class="cr">
+													<i class="cr-icon fa fa-check"></i>
+												</span>
+											</label>
+										</div>
+									</div>
+									<div class="col-sm-2">
+										<div class="radio radio-inline">
+											<label>
+												<input name="rdoAsistenciaTitular" type="radio" value="False"> No
+												<span class="cr">
+													<i class="cr-icon fa fa-check"></i>
+												</span>
+											</label>
+										</div>
+									</div>
+								</div>
+								<div id="divFechaAproximadaTerminoEjecucionPdC" class="form-group" style="display: none">
+									@Html.Label("txtFechaAproximadaTerminoEjecucionPdC", "Fecha Aproximada Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										<div class="input-group date" id="datetimepicker2">
+											@Html.TextBox("txtFechaAproximadaTerminoEjecucionPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+											<span class="input-group-addon">
+												<span class="glyphicon glyphicon-calendar"></span>
+											</span>
+										</div>
+									</div>
+								</div>
+								<div id="divFechaTerminoEjecucionPdC" class="form-group" style="display: none">
+									@Html.Label("txtFechaTerminoEjecucionPdC", "Fecha Término Ejecución PdC", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										<div class="input-group date" id="datetimepicker4">
+											@Html.TextBox("txtFechaTerminoEjecucionPdC", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+											<span class="input-group-addon">
+												<span class="glyphicon glyphicon-calendar"></span>
+											</span>
+										</div>
+									</div>
+								</div>
+								<div id="divFechaTerminoProbatorio" class="form-group" style="display: none">
+									@Html.Label("txtFechaTerminoProbatorio", "Fecha Término Probatorio", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										<div class="input-group date" id="datetimepicker3">
+											@Html.TextBox("txtFechaTerminoProbatorio", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+											<span class="input-group-addon">
+												<span class="glyphicon glyphicon-calendar"></span>
+											</span>
+										</div>
+									</div>
+								</div>
+								<div class="form-group">
+									@Html.Label("txtNombre", "Nombre Documento", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										@Html.TextBox("txtNombre", null, new { @class = "form-control" })
+									</div>
+								</div>
+								<div class="form-group">
+									@Html.Label("flDocumento", "Documento", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-7">
+										<input type="file" class="file" data-show-upload="false" id="flDocumento" name="flDocumento" accept="application/pdf,.zip,.rar" />
+									</div>
+								</div>
+								<div id="divBifurcarSancionatorio" class="form-group" style="display: none;">
+									@Html.Label("rdoBifurcarSancionatorio", "Bifurcar el Proceso Sancionatorio", new { @class = "col-sm-5 control-label" })
+									<div class="col-sm-2">
+										<div class="radio radio-inline">
+											<label>
+												<input name="rdoBifurcarSancionatorio" type="radio" value="True"> Si
+												<span class="cr">
+													<i class="cr-icon fa fa-check"></i>
+												</span>
+											</label>
+										</div>
+									</div>
+									<div class="col-sm-2">
+										<div class="radio radio-inline">
+											<label>
+												<input name="rdoBifurcarSancionatorio" type="radio" value="False" checked="checked"> No
+												<span class="cr">
+													<i class="cr-icon fa fa-check"></i>
+												</span>
+											</label>
+										</div>
+									</div>
+								</div>
+								<div id="divInfraccionBifurcarSancionatorio" class="form-group" style="display: none;">
+									<div class="col-md-12">
+										<p style="font-weight: bold;">Seleccione los Hechos Infraccionales que el Titular se ha comprometido a cumplir <i style="color: darkorange;" class="cursor-pointer fa fa-question-circle fa-lg" data-toggle="tooltip" data-placement="top" title="Los hechos infraccionales que se hayan seleccionado, pararán a ser parte del nuevo procedimiento sancionatorio @ViewBag.NumeroSancionatorio. Por otro lado, los hechos que no se seleccionaron seguirán siendo parte del mismo procedimiento sancionatorio."></i></p>
+										<table id="tblHecho" class="table table-bordered table-striped table-hover vertical-align-inherit">
+											<thead>
+												<tr>
+													<th style="width: 5%;">#</th>
+													<th style="width: 30%;">Hecho</th>
+													<th style="width: 25%;">Instrumento</th>
+													<th style="width: 10%;">Infracción</th>
+													<th style="width: 10%;">Clasificación</th>
+													<th style="width: 10%;">Cuerpo Receptor</th>
+													<th style="width: 10%;">Seleccionar</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (Hecho item in Model.Hechos)
+												{
+													<tr>
+														<td data-label="#">@item.Numero</td>
+														<td data-label="Hecho">@item.Detalle</td>
+														<td data-label="Instrumento">
+															<ul class="fa-ul">
+																@foreach (Instrumento i in item.InstrumentosSma.Instrumento)
+																{
+																	<li>
+																		<b>@i.TipoInstrumento</b><br />@i.GlosaCompletaInstrumento
+																		@if (i.IdSea != null)
+																		{
+																			<br /><a href="http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=@i.IdSea&modo=ficha" target="_blank"><i class="fa fa-link"></i> Ver Expediente SEA</a>
+																		}
+																	</li>
+																}
+															</ul>
+														</td>
+														<td data-label="Infracción">@(item.Infraccion.Nombre.Length > 60 ? item.Infraccion.Nombre.Substring(0, 60) + "..." : item.Infraccion.Nombre)</td>
+														<td data-label="Clasificación">
+															@if (item.ClasificacionInfraccion != null)
+															{
+																<b class="text-center">@item.ClasificacionInfraccion.CategoriaClasificacionInfraccion.Nombre</b><br />@(item.ClasificacionInfraccion.Nombre.Length > 60 ? item.ClasificacionInfraccion.Nombre.Substring(0, 60) + "..." : item.ClasificacionInfraccion.Nombre)
+															}
+														</td>
+														<td data-label="Cuerpo Receptor">
+															<ul class="fa-ul">
+																@if (item.CuerposReceptores.MateriaAmbientalReceptor.Any())
+																{
+																	foreach (MateriaAmbientalReceptor cr in item.CuerposReceptores.MateriaAmbientalReceptor)
+																	{
+																		<li>
+																			<i class="fa-li fa fa-angle-right"></i> @cr.Nombre
+																		</li>
+																	}
+																}
+																else
+																{
+																	<li>No Aplica</li>
+																}
+															</ul>
+														</td>
+														<td data-label="Seleccionar">
+															<div class="checkbox">
+																<label>
+																	<input type="checkbox" name="chbHecho" value="@item.HechoId" />
+																	<span class="cr">
+																		<i class="cr-icon fa fa-check"></i>
+																	</span>
+																</label>
+															</div>
+														</td>
+													</tr>
+												}
+											</tbody>
+										</table>
+									</div>
+								</div>
+								<button class="btn btn-default pull-right" type="submit">Agregar Documento</button>
+							}
+						</div>
                     </div>
                 </div>
             </div>

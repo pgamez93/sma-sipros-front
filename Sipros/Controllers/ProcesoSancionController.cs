@@ -182,7 +182,6 @@ namespace Sipros.Controllers
                 ViewBag.ddlCategoriaClasificacionInfraccion = new SelectList(lstCategoriaClasificacion, "Value", "Text");
                 ViewBag.ddlInstructorDictamen = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
                 ViewBag.ddlInstructorApruebaPDC = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
-                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
                 ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
                 var esFaenaConstruccion = false;
                 var procesoSancionResumen = procesoSancionRepository.ResumenCompleto(id);
@@ -1608,6 +1607,11 @@ namespace Sipros.Controllers
                             (byte) EnumProcesoSancionTipoDocumento.ReabreProcedimientoSuspendido,
                             (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
+                        break;
+                    case (byte)EnumProcesoSancionEstado.DevueltoDSCPorArt54:
+                        if (procesoSancionFechaRepository.Exists(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificacionOrdenaNuevasDiligenciasArt54, procesoSancionVersion.ProcesoSancionVersionId))
+                            listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Dictamen);
+                        listadoTipoDocumento.Add((byte)EnumProcesoSancionTipoDocumento.Otros);
                         break;
                     default:
                         listadoTipoDocumento.AddRange(new List<Byte>()
