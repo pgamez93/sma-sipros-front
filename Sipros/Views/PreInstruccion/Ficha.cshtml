@@ -530,7 +530,7 @@
                                                             <th>#</th>
                                                             <th>Expediente</th>
                                                             <th>Fecha Ingreso</th>
-                                                            <th>Estado DJU</th>
+                                                            <th>Estado Fiscalía</th>
                                                             <th>Detalle</th>
                                                         </tr>
                                                     </thead>
@@ -541,7 +541,7 @@
                                                                 <td data-label="#">@contadorMedida</td>
                                                                 <td data-label="Expediente">@item.Expediente</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                                <td data-label="Estado DJU">@item.Estado</td>
+                                                                <td data-label="Estado Fiscalía">@item.Estado</td>
                                                                 <td data-label="Link">
                                                                     <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
