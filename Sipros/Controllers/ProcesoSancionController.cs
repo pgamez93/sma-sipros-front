@@ -3283,9 +3283,6 @@ namespace Sipros.Controllers
                 {
                     if (procesoSancionDocumento.ProcesoSancionVersionId == procesoSancionVersionId) // Documentos actuales del sancionatorio (misma versión).
                     {
-                        if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.DictamenSinEfecto)
-                            continue;
-
                         if (SmaHelper.ObtenerListadoDocumentoDsc().Any(id => id == procesoSancionDocumento.ProcesoSancionTipoDocumentoId)) // Documento de DSC.
                         {
                             if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Dictamen) // Documento es Dictamen.
