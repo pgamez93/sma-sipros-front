@@ -16,6 +16,6 @@ namespace Sipros.Models.Enum
         Secretaria = 11,
         JefeDivisionDeSancionYCumplimiento = 12,
         JefeSeccionRecursosHidricosYTerritorio = 13,
-        JefeDivisionDeFiscalia = 14
+        JefeDivisionDeFiscalia = 15
     }
 }

@@ -6,6 +6,6 @@ namespace Sipros.Models.Enum
     {
         DivisiónFiscalización = 2,
         DivisiónSanciónCumplimiento = 26,
-        DivisiónFiscalía = 30
+        DivisiónFiscalía = 31
     }
 }
