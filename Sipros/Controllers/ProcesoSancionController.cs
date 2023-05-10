@@ -1109,7 +1109,7 @@ namespace Sipros.Controllers
             return new List<SelectListItem>()
             {
                 new SelectListItem() {Text = "Sancionatorios en DSC", Value = "1"},
-                new SelectListItem() {Text = "Sancionatorios en DJU", Value = "2"},
+                new SelectListItem() {Text = "Sancionatorios en Fiscalía", Value = "2"},
                 new SelectListItem() {Text = "Sancionatorios PdC en Ejecución", Value = "3"},
                 new SelectListItem() {Text = "Sancionatorios Terminados", Value = "4"},
 
@@ -2144,7 +2144,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a DJU.", true);
+                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true);
                         RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC);
                         actualizarSancionatorio = false;
                         break;
@@ -2213,7 +2213,7 @@ namespace Sipros.Controllers
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Aprobación de PdC", "Se aprueba el programa de cumplimiento presentado por el infractor, por lo que se suspende el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaAproximadaTerminoEjecucionPdC"]), "Término Aproximado de Ejecución Programa de Cumplimiento", "Fecha estimada de término de ejecución del programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                             GenerarNotificacionApruebaProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, procesoSancionDto.Expediente); // Se genera una notificación a jefatura de la aprobación del programa de cumplimiento.
-                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a DJU informando la aprobación del programa de cumplimiento.
+                            EnviarCorreoElectronicoPdcAprobacion(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a Fiscalía informando la aprobación del programa de cumplimiento.
                         }
                         else // Caso contrario.
                         {
@@ -2831,7 +2831,7 @@ namespace Sipros.Controllers
         {
             try
             {
-                var descripcion = String.Format("Se ha subido el dictamen asociado al proceso sancionatorio {0}, por lo que ha sido derivado al Departamento Jurídico. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
+                var descripcion = String.Format("Se ha subido el dictamen asociado al procedimiento sancionatorio {0}, por lo que ha sido derivado a Fiscalía. Para ver el detalle, <a href='" + Url.Action("Ficha", "ProcesoSancion", new { id = procesoSancionId }) + "'>clic aquí</a>.", expedienteSancionatorio);
                 var notificacion = SmaHelper.GenerarNotificacion((byte)EnumNotificacionTipo.Dictamen, descripcion, procesoSancionId); // Se genera la notificación de la asignación de encargados.
                 notificacion = notificacionRepository.Add(notificacion); // Se ingresa un nuevo registro en la tabla Notificacion.
                 foreach (var item in SmaHelper.ObtenerJefatura()) // Se recorre el listado. TODO añadir jefatura de fiscalía.
@@ -2866,7 +2866,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que genera el memorándum de derivación de Dictamen a DJU
+        /// Método que genera el memorándum de derivación de Dictamen a Fiscalía
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
         /// <param name="rutaDocumento">Ruta del documento a generar</param>
@@ -2945,7 +2945,7 @@ namespace Sipros.Controllers
             PdfPCell cell4 = new PdfPCell();
             cell4.AddElement(new Paragraph(new Chunk(procesoSancion.EncargadoSancion.Titular.ToUpper(), arialNegrita)));
             cell4.AddElement(new Paragraph(new Chunk("INSTRUCTOR(A)", arialNegrita)));
-            cell4.AddElement(new Paragraph(new Chunk("DEPARTAMENTO DE SANCIÓN Y CUMPLIMIENTO", arialNegrita)));
+            cell4.AddElement(new Paragraph(new Chunk("DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO", arialNegrita)));
             cell4.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
             cell4.PaddingBottom = 5f; // Se define el padding bottom de la celda.
             cell4.Border = 0;
@@ -3090,7 +3090,7 @@ namespace Sipros.Controllers
             cellfirma2.HorizontalAlignment = Element.ALIGN_CENTER;
             firma.AddCell(cellfirma2); // Se añade la celda a la tabla.
 
-            PdfPCell cellfirma3 = new PdfPCell(new Paragraph(new Chunk("DEPARTAMENTO DE SANCIÓN Y CUMPLIMIENTO", arialNormal)));
+            PdfPCell cellfirma3 = new PdfPCell(new Paragraph(new Chunk("DIVISIÓN DE SANCIÓN Y CUMPLIMIENTO", arialNormal)));
             cellfirma3.HorizontalAlignment = 50; // Se define el alineamiento al centro.
             cellfirma3.PaddingTop = 4f; // Se define el padding top de la celda.
             cellfirma3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
@@ -3126,14 +3126,14 @@ namespace Sipros.Controllers
             copias1.Border = 0;
             copias.AddCell(copias1); // Se añade la celda a la tabla.
 
-            PdfPCell copias2 = new PdfPCell(new Paragraph(new Chunk("1.- Departamento Jurídico", arialNormal)));
+            PdfPCell copias2 = new PdfPCell(new Paragraph(new Chunk("1.- Fiscalía", arialNormal)));
             copias2.HorizontalAlignment = 0; // Se define el alineamiento al centro.
             copias2.PaddingTop = 4f; // Se define el padding top de la celda.
             copias2.PaddingBottom = 5f; // Se define el padding bottom de la celda.
             copias2.Border = 0;
             copias.AddCell(copias2); // Se añade la celda a la tabla.
 
-            PdfPCell copias3 = new PdfPCell(new Paragraph(new Chunk("2.- Departamento de Sanción y Cumplimiento", arialNormal)));
+            PdfPCell copias3 = new PdfPCell(new Paragraph(new Chunk("2.- División de Sanción y Cumplimiento", arialNormal)));
             copias3.HorizontalAlignment = 0; // Se define el alineamiento al centro.
             copias3.PaddingTop = 4f; // Se define el padding top de la celda.
             copias3.PaddingBottom = 5f; // Se define el padding bottom de la celda.
@@ -3152,12 +3152,12 @@ namespace Sipros.Controllers
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
         private void EnviarCorreoElectronicoDictamen(int procesoSancionId)
         {
-            const string subject = "Derivación de Procedimiento Sancionatorio a DJU - SIPROS";
+            const string subject = "Derivación de Procedimiento Sancionatorio a Fiscalía - SIPROS";
             var sb = new StringBuilder();
             var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append($"<p>Desde SIPROS se comunica que se ha subido el dictamen asociado al procedimiento sancionatorio <b>{procesoSancion.ProcesoSancion.Expediente}</b>, por lo que éste se ha sido derivado al Departamento Jurídico. ");
+            sb.Append($"<p>Desde SIPROS se comunica que se ha subido el dictamen asociado al procedimiento sancionatorio <b>{procesoSancion.ProcesoSancion.Expediente}</b>, por lo que éste se ha sido derivado a Fiscalía. ");
             sb.Append("El detalle del procedimiento sancionatorio es el siguiente:</p>");
             sb.Append("<ul>");
             if (procesoSancion.Personas.Any()) // Existen personas asociadas.
