@@ -3285,22 +3285,19 @@ namespace Sipros.Controllers
                     {
                         if (SmaHelper.ObtenerListadoDocumentoDsc().Any(id => id == procesoSancionDocumento.ProcesoSancionTipoDocumentoId)) // Documento de DSC.
                         {
-                            if ((procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte) EnumProcesoSancionTipoDocumento.Dictamen)) // Documento es Dictamen.
+                            if (procesoSancionDocumento.ProcesoSancionTipoDocumentoId == (byte)EnumProcesoSancionTipoDocumento.Dictamen) // Documento es Dictamen.
                             {
-                                if (procesoSancionDocumento.Reservado == false) // Dictamen ya no es reservado.
+                                if (!procesoSancionDocumento.Reservado && !procesoSancionDocumento.ProcesoPublico) // Dictamen ya no es reservado.
                                 {
-                                    if (procesoSancionDocumento.ProcesoPublico == false) // Documento no publicado.
-                                    {
-                                        procesoSancionDocumento.ProcesoPublico = true; // Se activa el flag de documento público.
-                                        procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
-                                        procesoSancionDocumentoRepository.Update(procesoSancionDocumento); // Se actualiza un registro de la tabla ProcesoSancionDocumento.
-                                        IngresarHistorialPublicacionDocumento(procesoSancionDocumento.ProcesoSancionDocumentoId); // Se ingresa un registro en la tabla HistorialPublicacionDocumento.
-                                    }
+                                    procesoSancionDocumento.ProcesoPublico = true; // Se activa el flag de documento público.
+                                    procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
+                                    procesoSancionDocumentoRepository.Update(procesoSancionDocumento); // Se actualiza un registro de la tabla ProcesoSancionDocumento.
+                                    IngresarHistorialPublicacionDocumento(procesoSancionDocumento.ProcesoSancionDocumentoId); // Se ingresa un registro en la tabla HistorialPublicacionDocumento.
                                 }
                             }
                             else // Caso contrario.
                             {
-                                if (procesoSancionDocumento.ProcesoPublico == false) // Documento no publicado.
+                                if (!procesoSancionDocumento.ProcesoPublico) // Documento no publicado.
                                 {
                                     procesoSancionDocumento.ProcesoPublico = true; // Se activa el flag de documento público.
                                     procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
@@ -3312,7 +3309,7 @@ namespace Sipros.Controllers
                     }
                     else // Caso contrario.
                     {
-                        if (procesoSancionDocumento.ProcesoPublico == false) // Documento no publicado.
+                        if (!procesoSancionDocumento.ProcesoPublico) // Documento no publicado.
                         {
                             procesoSancionDocumento.ProcesoPublico = true; // Se activa el flag de documento público.
                             procesoSancionDocumento.UsuarioId = SmaSeguridad.UserId; // Se actualiza el identificador del usuario que realiza la acción.
