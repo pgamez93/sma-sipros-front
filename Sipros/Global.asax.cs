@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.Mvc;
-using System.Web.Optimization;
 using System.Web.Routing;
+using System.Web.Optimization;
 
 namespace Sipros
 {
@@ -13,11 +10,17 @@ namespace Sipros
         protected void Application_Start()
         {
             AreaRegistration.RegisterAllAreas();
+            MvcHandler.DisableMvcResponseHeader = true;
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
 
             Bootstrapper.Initialise();
+        }
+
+        protected void Application_PreSendRequestHeaders(object source, EventArgs e)
+        {
+            Response.Headers.Remove("Server");
         }
     }
 }
