@@ -92,6 +92,7 @@ namespace Sipros.Models.IRepository
         /// <summary>
         /// Función que retorna un listado de registros de procedimientos sancionatorios filtrados a través de un buscador.
         /// </summary>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable.</param>
         /// <param name="nombre">Nombre del titular o de la unidad fiscalizable.</param>
         /// <param name="listadoInstrumento">Listado de instrumentos filtrados.</param>
         /// <param name="listadoRegion">Listado de regiones filtradas.</param>
@@ -101,7 +102,7 @@ namespace Sipros.Models.IRepository
         /// <param name="expedienteFiscalizacion">Expediente de fiscalización.</param>
         /// <param name="expediente">Expediente del sancionatorio.</param>
         /// <returns></returns>
-        IList<DatoProcesoSancion> BuscarProcesoSancion(string nombre, int[] listadoInstrumento, int[] listadoRegion, int[] listadoComuna, int[] listadoCategoria, int[] listadoEstado, string expedienteFiscalizacion, string expediente);
+        IList<DatoProcesoSancion> BuscarProcesoSancion(int? unidadFiscalizableId, string nombre, int[] listadoInstrumento, int[] listadoRegion, int[] listadoComuna, int[] listadoCategoria, int[] listadoEstado, string expedienteFiscalizacion, string expediente);
 
         /// <summary>
         /// Función que retorna el penúltimo estado de un proceso sancionatorio determinado.

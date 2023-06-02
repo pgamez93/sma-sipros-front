@@ -89,6 +89,7 @@ namespace Sipros.Models.IRepository
         /// Función que retorna un listado de registros de pre-instrucción filtrados a través de un buscador.
         /// </summary>
         /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable.</param>
         /// <param name="nombreUnidadFiscalizable">Nombre de la unidad fiscalizable.</param>
         /// <param name="listadoRegion">Listado de regiones filtradas.</param>
         /// <param name="listadoComuna">Listado de comunas filtradas.</param>
@@ -96,7 +97,7 @@ namespace Sipros.Models.IRepository
         /// <param name="listadoInstrumento">Listado de instrumentos filtrados.</param>
         /// <param name="expediente">Expediente de Fiscalización.</param>
         /// <returns></returns>
-        IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, string nombreUnidadFiscalizable, int[] listadoRegion, int[] listadoComuna, int[] listadoEstado, int[] listadoInstrumento, string expediente);
+        IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, int? unidadFiscalizableId, string nombreUnidadFiscalizable, int[] listadoRegion, int[] listadoComuna, int[] listadoEstado, int[] listadoInstrumento, string expediente);
 
         /// <summary>
         /// Función que retorna un listado histórico de estados de una pre-instrucción determinada.

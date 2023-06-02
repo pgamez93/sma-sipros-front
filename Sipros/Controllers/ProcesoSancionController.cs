@@ -94,6 +94,7 @@ namespace Sipros.Controllers
             try
             {
                 var buscadorNombre = !string.IsNullOrEmpty(formCollection["txtNombre"]) ? formCollection["txtNombre"].Trim() : null; // Se obtiene el nombre del titular o de la unidad fiscalizable descrita en el buscador.
+                var buscadorUnidadFiscalizableId = !string.IsNullOrEmpty(formCollection["txtUnidadFiscalizableId"]) ? Convert.ToInt32(formCollection["txtUnidadFiscalizableId"].Trim()) : (int?)null; // Se obtiene el identificador de la unidad fiscalizable descrita en el buscador.
                 var buscadorInstrumento = !string.IsNullOrEmpty(formCollection["ddlInstrumento"]) ? (int[])formCollection.GetValue("ddlInstrumento").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de los instrumentos filtrados en el buscador.
                 var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
                 var buscadorComuna = !string.IsNullOrEmpty(formCollection["ddlComuna"]) ? (int[])formCollection.GetValue("ddlComuna").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las comunas filtradas en el buscador.
@@ -109,11 +110,12 @@ namespace Sipros.Controllers
                 ViewBag.ddlCategoria = new MultiSelectList(ListarCategoriaBuscador(), "Value", "Text", buscadorCategoria); // Se genera un dropdownlist de las categorías disponibles del buscador.
                 ViewBag.ddlEstado = new MultiSelectList(procesoSancionEstadoRepository.FetchAll(), "ProcesoSancionEstadoId", "GlosaEstado", buscadorEstado); // Se genera un dropdownlist con los estados de un procedimiento sancionatorio en DSC.
                 ViewBag.TxtNombre = buscadorNombre; // Se asocia el nombre de la unidad fiscalizable.
+                ViewBag.TxtUnidadFiscalizableId = buscadorUnidadFiscalizableId.ToString(); // Se asocia el identificador de la unidad fiscalizable.
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtFiscalizacion = buscadorFiscalizacion; // Se asocia el expediente de fiscalización.
                 ViewBag.txtSancionatorio = buscadorSancionatorio; // Se asocia el expediente del sancionatorio.
-                return View(procesoSancionRepository.BuscarProcesoSancion(buscadorNombre, buscadorInstrumento, buscadorRegion, buscadorComuna, buscadorCategoria, buscadorEstado, buscadorFiscalizacion, buscadorSancionatorio));
+                return View(procesoSancionRepository.BuscarProcesoSancion(buscadorUnidadFiscalizableId, buscadorNombre, buscadorInstrumento, buscadorRegion, buscadorComuna, buscadorCategoria, buscadorEstado, buscadorFiscalizacion, buscadorSancionatorio));
             }
             catch (Exception ex)
             {

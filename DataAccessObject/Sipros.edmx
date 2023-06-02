@@ -2545,6 +2545,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
         </Function>
         <Function Name="SPS_BuscarPreInstruccion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="preInstruccionId" Type="int" Mode="In" />
+          <Parameter Name="UfId" Type="int" Mode="In" />
           <Parameter Name="nombre" Type="varchar" Mode="In" />
           <Parameter Name="regiones" Type="varchar" Mode="In" />
           <Parameter Name="comunas" Type="varchar" Mode="In" />
@@ -2567,6 +2568,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Parameter Name="expediente" Type="varchar" Mode="In" />
         </Function>
         <Function Name="SPS_BuscarProcesoSancion" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="UfId" Type="int" Mode="In" />
           <Parameter Name="nombre" Type="varchar" Mode="In" />
           <Parameter Name="instrumentos" Type="varchar" Mode="In" />
           <Parameter Name="regiones" Type="varchar" Mode="In" />
@@ -4173,6 +4175,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           </AssociationSet>
           <FunctionImport Name="SPS_BuscarPreInstruccion" ReturnType="Collection(String)">
             <Parameter Name="preInstruccionId" Mode="In" Type="Int32" />
+            <Parameter Name="UfId" Mode="In" Type="Int32" />
             <Parameter Name="nombre" Mode="In" Type="String" />
             <Parameter Name="regiones" Mode="In" Type="String" />
             <Parameter Name="comunas" Mode="In" Type="String" />
@@ -4289,16 +4292,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="ProcesoSancionHecho" EntitySet="ProcesoSancionHecho" />
             <End Role="ProcesoSancionHechoMateriaReceptor" EntitySet="ProcesoSancionHechoMateriaReceptor" />
           </AssociationSet>
-          <FunctionImport Name="SPS_BuscarProcesoSancion" ReturnType="Collection(String)">
-            <Parameter Name="nombre" Mode="In" Type="String" />
-            <Parameter Name="instrumentos" Mode="In" Type="String" />
-            <Parameter Name="regiones" Mode="In" Type="String" />
-            <Parameter Name="comunas" Mode="In" Type="String" />
-            <Parameter Name="categorias" Mode="In" Type="String" />
-            <Parameter Name="estados" Mode="In" Type="String" />
-            <Parameter Name="expedienteFiscalizacion" Mode="In" Type="String" />
-            <Parameter Name="expediente" Mode="In" Type="String" />
-          </FunctionImport>
           <FunctionImport Name="SPS_ProcesoSancion" ReturnType="Collection(String)">
           <Parameter Name="ProcesoSancionId" Mode="In" Type="Int32" />
           </FunctionImport>
@@ -4760,6 +4753,17 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="ProcesoSancionTipoNotificacion" EntitySet="ProcesoSancionTipoNotificacion" />
             <End Role="ProcesoSancionNotificacion" EntitySet="ProcesoSancionNotificacion" />
           </AssociationSet>
+          <FunctionImport Name="SPS_BuscarProcesoSancion" ReturnType="Collection(String)">
+            <Parameter Name="UfId" Mode="In" Type="Int32" />
+            <Parameter Name="nombre" Mode="In" Type="String" />
+            <Parameter Name="instrumentos" Mode="In" Type="String" />
+            <Parameter Name="regiones" Mode="In" Type="String" />
+            <Parameter Name="comunas" Mode="In" Type="String" />
+            <Parameter Name="categorias" Mode="In" Type="String" />
+            <Parameter Name="estados" Mode="In" Type="String" />
+            <Parameter Name="expedienteFiscalizacion" Mode="In" Type="String" />
+            <Parameter Name="expediente" Mode="In" Type="String" />
+          </FunctionImport>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -7641,7 +7645,6 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <FunctionImportMapping FunctionImportName="SPS_BuscarProcesoSancion" FunctionName="SiprosModel.Store.SPS_BuscarProcesoSancion" />
           <FunctionImportMapping FunctionImportName="SPS_ProcesoSancion" FunctionName="SiprosModel.Store.SPS_ProcesoSancion" />
           <FunctionImportMapping FunctionImportName="SPS_AntecedenteProcesoFiscalizacion" FunctionName="SiprosModel.Store.SPS_AntecedenteProcesoFiscalizacion">
             <ResultMapping>
@@ -8467,6 +8470,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SPS_BuscarProcesoSancion" FunctionName="SiprosModel.Store.SPS_BuscarProcesoSancion" />
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
