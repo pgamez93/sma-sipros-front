@@ -113,6 +113,7 @@ namespace Sipros.Controllers
             {
                 var buscadorPreInstruccion = !string.IsNullOrEmpty(formCollection["txtPreInstruccion"]) ? Convert.ToInt32(formCollection["txtPreInstruccion"].Trim()) : (int?)null; // Se obtiene el nombre de la unidad fiscalizable descrita en el buscador.
                 var buscadorUnidadFiscalizable = !string.IsNullOrEmpty(formCollection["txtNombre"]) ? formCollection["txtNombre"].Trim() : null; // Se obtiene el nombre de la unidad fiscalizable descrita en el buscador.
+                var buscadorUnidadFiscalizableId = !string.IsNullOrEmpty(formCollection["txtUnidadFiscalizableId"]) ? Convert.ToInt32(formCollection["txtUnidadFiscalizableId"].Trim()) : (int?)null; // Se obtiene el identificador de la unidad fiscalizable descrita en el buscador.
                 var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
                 var buscadorComuna = !string.IsNullOrEmpty(formCollection["ddlComuna"]) ? (int[])formCollection.GetValue("ddlComuna").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las comunas filtradas en el buscador.
                 var buscadorEstado = !string.IsNullOrEmpty(formCollection["ddlEstado"]) ? (int[])formCollection.GetValue("ddlEstado").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de los estados filtrados en el buscador.
@@ -126,10 +127,11 @@ namespace Sipros.Controllers
                 ViewBag.ddlEstado = new MultiSelectList(preInstruccionEstadoRepository.FetchAll(), "PreInstruccionEstadoId", "GlosaEstado", buscadorEstado); // Se genera un dropdownlist con los estados de una pre-instrucción.
                 ViewBag.txtPreInstruccion = buscadorPreInstruccion.ToString(); // Se asocia el identificador de la pre-instrucción.
                 ViewBag.TxtNombre = buscadorUnidadFiscalizable; // Se asocia el nombre de la unidad fiscalizable.
+                ViewBag.TxtUnidadFiscalizableId = buscadorUnidadFiscalizableId.ToString(); // Se asocia el identificador de la unidad fiscalizable.
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtFiscalizacion = buscadorFiscalizacion; // Se asocia el expediente de fiscalización.
-                return View(preInstruccionRepository.BuscarPreInstruccion(buscadorPreInstruccion, buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorEstado, buscadorInstrumento, buscadorFiscalizacion));
+                return View(preInstruccionRepository.BuscarPreInstruccion(buscadorPreInstruccion, buscadorUnidadFiscalizableId, buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorEstado, buscadorInstrumento, buscadorFiscalizacion));
             }
             catch (Exception ex)
             {

@@ -236,14 +236,15 @@ namespace DataAccessLayer
         /// <param name="listadoInstrumento">Listado de instrumentos filtrados.</param>
         /// <param name="expediente">Expediente de Fiscalización.</param>
         /// <returns></returns>
-        public IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, string nombreUnidadFiscalizable, string listadoRegion, string listadoComuna, string listadoEstado, string listadoInstrumento, string expediente)
+        public IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, int? unidadFiscalizableId, string nombreUnidadFiscalizable, string listadoRegion, string listadoComuna, string listadoEstado, string listadoInstrumento, string expediente)
         {
             var doc = new XmlDocument();
             var csql = string.Empty;
             try
             {
-                string sql = String.Format("EXEC [Sipros].[dbo].[SPS_BuscarPreInstruccion] {0}, {1}, {2}, {3}, {4}, {5}, {6}",
+                string sql = String.Format("EXEC [Sipros].[dbo].[SPS_BuscarPreInstruccion] {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}",
                     (preInstruccionId != null) ? String.Format("{0}", preInstruccionId) : "NULL",
+                    (unidadFiscalizableId != null) ? String.Format("{0}", unidadFiscalizableId) : "NULL",
                     !string.IsNullOrEmpty(nombreUnidadFiscalizable) ? String.Format("'{0}'", nombreUnidadFiscalizable) : "NULL",
                     !string.IsNullOrEmpty(listadoRegion) ? String.Format("'{0}'", listadoRegion) : "NULL",
                     !string.IsNullOrEmpty(listadoComuna) ? String.Format("'{0}'", listadoComuna) : "NULL",

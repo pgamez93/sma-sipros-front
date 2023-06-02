@@ -278,14 +278,14 @@ namespace DataAccessLayer
         /// <param name="expedienteFiscalizacion">Expediente de fiscalización.</param>
         /// <param name="expediente">Expediente del sancionatorio.</param>
         /// <returns></returns>
-        public IList<DatoProcesoSancion> BuscarProcesoSancion(string nombre, string listadoInstrumento, string listadoRegion, string listadoComuna, string listadoCategoria, string listadoEstado, string expedienteFiscalizacion, string expediente)
+        public IList<DatoProcesoSancion> BuscarProcesoSancion(int? unidadFiscalizableId, string nombre, string listadoInstrumento, string listadoRegion, string listadoComuna, string listadoCategoria, string listadoEstado, string expedienteFiscalizacion, string expediente)
         {
             var doc = new XmlDocument();
             var csql = string.Empty;
             try
             {
                 using (var ctx = new SiprosEntities())
-                    csql = ctx.SPS_BuscarProcesoSancion(nombre, listadoInstrumento, listadoRegion, listadoComuna, listadoCategoria, listadoEstado, expedienteFiscalizacion, expediente).SingleOrDefault();
+                    csql = ctx.SPS_BuscarProcesoSancion(unidadFiscalizableId, nombre, listadoInstrumento, listadoRegion, listadoComuna, listadoCategoria, listadoEstado, expedienteFiscalizacion, expediente).SingleOrDefault();
                 if (string.IsNullOrEmpty(csql))
                     return new List<DatoProcesoSancion>();
                 doc.LoadXml(csql);
