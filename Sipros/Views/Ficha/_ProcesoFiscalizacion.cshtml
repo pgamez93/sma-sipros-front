@@ -43,7 +43,7 @@
                                 </div>
 
                                 <label class="col-sm-2 control-label" for="Etapa"> Estado </label>
-                                <div class="col-sm-4">@Model.NombreEstadoGeneral </div>
+                                <div class="col-sm-4" style="font-weight:bold">@Model.NombreEstadoGeneral </div>
                             </div>
                         </div>
                         <div class="row">
@@ -52,11 +52,12 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrigenHtml)
                                 </div>
-                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
-                                <div class="col-sm-4"> </div>
+                                <label class="col-sm-2 control-label" for="Conformidad"> Conformidad del IFA </label>
+                                <div class="col-sm-4" style="color:@(Model.ConformidadId == 1 ? "green" : "red"); font-weight:bold;">
+                                     @Html.Raw(Model.NombreConformidad)
+                                </div>
                             </div>
                         </div>
-
 
                         <div class="row">
                             <div>
@@ -77,6 +78,15 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrganismoPublicoHtml)
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Mes">  </label>
+                                <div class="col-sm-4"></div>
+                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
+                                <div class="col-sm-4"> </div>
                             </div>
                         </div>
                     </div>
@@ -521,7 +531,7 @@
             </div>
         </div>
     </div>
-</div> 
+</div>
 
 @*PREINSTRUCCION DOCUMENTOS*@
 <div class="row">
@@ -676,7 +686,7 @@
             });
         }*@
 
-        
+
 
         //$('#mapa').on('hidden.bs.collapse', function () {
         //    initMap();
