@@ -133,11 +133,15 @@ namespace DataAccessObject
         public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
         public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
     
-        public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
+        public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, Nullable<int> ufId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {
             var preInstruccionIdParameter = preInstruccionId.HasValue ?
                 new ObjectParameter("preInstruccionId", preInstruccionId) :
                 new ObjectParameter("preInstruccionId", typeof(int));
+    
+            var ufIdParameter = ufId.HasValue ?
+                new ObjectParameter("UfId", ufId) :
+                new ObjectParameter("UfId", typeof(int));
     
             var nombreParameter = nombre != null ?
                 new ObjectParameter("nombre", nombre) :
@@ -163,7 +167,7 @@ namespace DataAccessObject
                 new ObjectParameter("expediente", expediente) :
                 new ObjectParameter("expediente", typeof(string));
     
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarPreInstruccion", preInstruccionIdParameter, nombreParameter, regionesParameter, comunasParameter, estadosParameter, instrumentosParameter, expedienteParameter);
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarPreInstruccion", preInstruccionIdParameter, ufIdParameter, nombreParameter, regionesParameter, comunasParameter, estadosParameter, instrumentosParameter, expedienteParameter);
         }
     
         public virtual ObjectResult<Nullable<int>> SPS_NumeroExpediente(string tipo, Nullable<int> año)
@@ -226,43 +230,6 @@ namespace DataAccessObject
                 new ObjectParameter("identificadores", typeof(string));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_AgruparPreInstruccion", buscadorParameter, identificadoresParameter);
-        }
-    
-        public virtual ObjectResult<string> SPS_BuscarProcesoSancion(string nombre, string instrumentos, string regiones, string comunas, string categorias, string estados, string expedienteFiscalizacion, string expediente)
-        {
-            var nombreParameter = nombre != null ?
-                new ObjectParameter("nombre", nombre) :
-                new ObjectParameter("nombre", typeof(string));
-    
-            var instrumentosParameter = instrumentos != null ?
-                new ObjectParameter("instrumentos", instrumentos) :
-                new ObjectParameter("instrumentos", typeof(string));
-    
-            var regionesParameter = regiones != null ?
-                new ObjectParameter("regiones", regiones) :
-                new ObjectParameter("regiones", typeof(string));
-    
-            var comunasParameter = comunas != null ?
-                new ObjectParameter("comunas", comunas) :
-                new ObjectParameter("comunas", typeof(string));
-    
-            var categoriasParameter = categorias != null ?
-                new ObjectParameter("categorias", categorias) :
-                new ObjectParameter("categorias", typeof(string));
-    
-            var estadosParameter = estados != null ?
-                new ObjectParameter("estados", estados) :
-                new ObjectParameter("estados", typeof(string));
-    
-            var expedienteFiscalizacionParameter = expedienteFiscalizacion != null ?
-                new ObjectParameter("expedienteFiscalizacion", expedienteFiscalizacion) :
-                new ObjectParameter("expedienteFiscalizacion", typeof(string));
-    
-            var expedienteParameter = expediente != null ?
-                new ObjectParameter("expediente", expediente) :
-                new ObjectParameter("expediente", typeof(string));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarProcesoSancion", nombreParameter, instrumentosParameter, regionesParameter, comunasParameter, categoriasParameter, estadosParameter, expedienteFiscalizacionParameter, expedienteParameter);
         }
     
         public virtual ObjectResult<string> SPS_ProcesoSancion(Nullable<int> procesoSancionId)
@@ -770,6 +737,47 @@ namespace DataAccessObject
                 new ObjectParameter("UsuarioId", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SPS_PanelControlDilacion_Result>("SPS_PanelControlDilacion", opcionParameter, usuarioIdParameter);
+        }
+    
+        public virtual ObjectResult<string> SPS_BuscarProcesoSancion(Nullable<int> ufId, string nombre, string instrumentos, string regiones, string comunas, string categorias, string estados, string expedienteFiscalizacion, string expediente)
+        {
+            var ufIdParameter = ufId.HasValue ?
+                new ObjectParameter("UfId", ufId) :
+                new ObjectParameter("UfId", typeof(int));
+    
+            var nombreParameter = nombre != null ?
+                new ObjectParameter("nombre", nombre) :
+                new ObjectParameter("nombre", typeof(string));
+    
+            var instrumentosParameter = instrumentos != null ?
+                new ObjectParameter("instrumentos", instrumentos) :
+                new ObjectParameter("instrumentos", typeof(string));
+    
+            var regionesParameter = regiones != null ?
+                new ObjectParameter("regiones", regiones) :
+                new ObjectParameter("regiones", typeof(string));
+    
+            var comunasParameter = comunas != null ?
+                new ObjectParameter("comunas", comunas) :
+                new ObjectParameter("comunas", typeof(string));
+    
+            var categoriasParameter = categorias != null ?
+                new ObjectParameter("categorias", categorias) :
+                new ObjectParameter("categorias", typeof(string));
+    
+            var estadosParameter = estados != null ?
+                new ObjectParameter("estados", estados) :
+                new ObjectParameter("estados", typeof(string));
+    
+            var expedienteFiscalizacionParameter = expedienteFiscalizacion != null ?
+                new ObjectParameter("expedienteFiscalizacion", expedienteFiscalizacion) :
+                new ObjectParameter("expedienteFiscalizacion", typeof(string));
+    
+            var expedienteParameter = expediente != null ?
+                new ObjectParameter("expediente", expediente) :
+                new ObjectParameter("expediente", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<string>("SPS_BuscarProcesoSancion", ufIdParameter, nombreParameter, instrumentosParameter, regionesParameter, comunasParameter, categoriasParameter, estadosParameter, expedienteFiscalizacionParameter, expedienteParameter);
         }
     }
 }

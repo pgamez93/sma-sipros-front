@@ -30,6 +30,12 @@
                                 @using (Html.BeginForm("Resultado", "PreInstruccion", FormMethod.Post, new { id = "frmBuscarPreInstruccion", @class = "form-horizontal" }))
                                 {
                                     <div class="form-group">
+                                        @Html.Label("", "ID Unidad Fiscalizable", new { @class = "col-sm-5 control-label" })
+                                        <div class="col-sm-7">
+                                            @Html.TextBox("txtUnidadFiscalizableId", (string)ViewBag.TxtUnidadFiscalizableId, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "Ingresar datos" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
                                         @Html.Label("txtNombre", "Nombre Unidad Fiscalizable", new { @class = "col-sm-5 control-label" })
                                         <div class="col-sm-7">
                                             @Html.TextBox("txtNombre", (string)ViewBag.TxtNombre, new { @class = "form-control", @placeholder = "Ingresar datos" })
@@ -318,6 +324,7 @@
         }
         $('#btnLimpiar').click(function() {
             $("#txtNombre").val("");
+            $("#txtUnidadFiscalizableId").val("");
             $('.selectpicker').selectpicker('deselectAll');
             $("#txtFiscalizacion").val("");
             $("#txtPreInstruccion").val("");
@@ -359,7 +366,7 @@
             }
         });
         $('#btnEnviar').click(function (e) {
-            if ($("#txtNombre").val() === "" && $('#ddlRegion').val() === null && $("#ddlComuna").val() === null && $("#ddlEstado").val() === null && $("#ddlInstrumento").val() === null && $("#txtFiscalizacion").val() === "" && $("#txtPreInstruccion").val() === "") {
+            if ($("#txtUnidadFiscalizableId").val() === "" && $("#txtNombre").val() === "" && $('#ddlRegion').val() === null && $("#ddlComuna").val() === null && $("#ddlEstado").val() === null && $("#ddlInstrumento").val() === null && $("#txtFiscalizacion").val() === "" && $("#txtPreInstruccion").val() === "") {
                 $('#myModal').modal();
                 e.preventDefault();
             } else {
