@@ -1318,13 +1318,13 @@
             </div>
             <div class="modal-body padding-25 form-horizontal">
                 <div class="form-group">
-                    @Html.Label("", "Fiscal", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("ddlJefaturaCPP", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
-                        @Html.DropDownList("ddlFiscalYSubrogante", null, "-", new { @class = "form-control" })
+                        @Html.DropDownList("ddlJefaturaCPP", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("", "N° Resolución", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("txtNumeroResolucion", "N° Resolución", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         @Html.TextBox("txtNumeroResolucion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°" })
                     </div>
@@ -1341,13 +1341,13 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
+                    @Html.Label("ddlInstructorResolucion", "Instructor(a) Revisor", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
                         @Html.DropDownList("ddlInstructorResolucion", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("", "Plazo de Entrega", new { @class = "col-sm-5 control-label" })
+                    @Html.Label("txtPlazoEntrega", "Plazo de Entrega", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
                         @Html.TextBox("txtPlazoEntrega", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "Días hábiles" })
                     </div>
@@ -1485,12 +1485,12 @@
             let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarResolucionCPP")';
             var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
             var numeroResolucion = $('#txtNumeroResolucion').val();
-            var fiscalPersonaId = parseInt($('#ddlFiscalYSubrogante').val());
+            var jefaturaPersonaId = parseInt($('#ddlJefaturaCPP').val());
             var fechaCpp = $("#txtFechaResolucionCpp").val().split('-');
             var finalDateCpp = `${fechaCpp[2]}-${fechaCpp[1]}-${fechaCpp[0]}`;
             var revisorUsuarioId = parseInt($('#modalResolucionCpp #ddlInstructorResolucion').val());
             var plazoEntrega = $("#txtPlazoEntrega").val();
-            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroResolucion=${numeroResolucion}&fiscalPersonaId=${fiscalPersonaId}&fechaCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazoEntrega=${plazoEntrega}`;
+            var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroResolucion=${numeroResolucion}&jefaturaPersonaId=${jefaturaPersonaId}&fechaCpp=${finalDateCpp}&revisorUsuarioId=${revisorUsuarioId}&plazoEntrega=${plazoEntrega}`;
             var resp = await downloadDocumentByUrl(strUrl, `propuesta_cpp_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
             if (resp.status == 200) {
                 $("#modalResolucionCpp").modal('hide');
@@ -1541,11 +1541,11 @@
 
     function validarResolucionCpp() {
         var resp = true;
-        if (isNaN(parseInt($('#ddlFiscalYSubrogante').val()))) {
-            mensajeErrorTooltip('ddlFiscalYSubrogante', 'Seleccione fiscal', true);
+        if (isNaN(parseInt($('#ddlJefaturaCPP').val()))) {
+            mensajeErrorTooltip('ddlJefaturaCPP', 'Seleccione la jefatura', true);
             resp = false;
         } else {
-            mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+            mensajeErrorTooltip('ddlJefaturaCPP', '', false);
         }
         if ($("#txtNumeroResolucion").val() == "" || $("#txtNumeroResolucion").val() == null) {
             mensajeErrorTooltip('txtNumeroResolucion', 'Ingrese el número de la resolución', true);
@@ -1577,7 +1577,7 @@
     function validarResolucionFdc() {
         var resp = true;
         if (isNaN(parseInt($('#ddlJefaturaYSubrogante').val()))) {
-            mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione jefatura', true);
+            mensajeErrorTooltip('ddlJefaturaYSubrogante', 'Seleccione la jefatura', true);
             resp = false;
         } else {
             mensajeErrorTooltip('ddlJefaturaYSubrogante', '', false);
@@ -1598,7 +1598,7 @@
     }
 
     function limpiarModalResolucionCpp() {
-        $("#ddlFiscalYSubrogante").val('');
+        $("#ddlJefaturaCPP").val('');
         $("#txtNumeroResolucion").val('');
         $("#txtFechaResolucionCpp").val(fechaActual.replace(/-/g, '/'));
         $("#modalResolucionCpp #ddlInstructorResolucion").val('');
@@ -1614,7 +1614,7 @@
     }
 
     function limpiarTooltipResolucionCpp() {
-        mensajeErrorTooltip('ddlFiscalYSubrogante', '', false);
+        mensajeErrorTooltip('ddlJefaturaCPP', '', false);
         mensajeErrorTooltip('txtNumeroResolucion', '', false);
         mensajeErrorTooltip('txtFechaResolucionCpp', '', false);
         mensajeErrorTooltip('modalResolucionCpp #ddlInstructorResolucion', '', false);

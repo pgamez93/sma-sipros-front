@@ -171,12 +171,10 @@ namespace Sipros.Controllers
                 ViewBag.ReservaRol = (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) ? preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(id).Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
 
-                var listadoInstructor = SmaHelper.ObtenerInstructores(); // Se obtiene un listado de los instructores.
-                var lstFiscalSubrogante = SmaHelper.ObtenerFiscalYSubrogante();
                 var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
-                ViewBag.ddlFiscalYSubrogante = new SelectList(lstFiscalSubrogante, "Value", "Text", lstFiscalSubrogante[0]);
-                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text", lstJefaturaYSubrogante[0]);
-                ViewBag.ddlInstructorResolucion = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
+                ViewBag.ddlJefaturaCPP = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlInstructorResolucion = new SelectList(SmaHelper.ObtenerInstructores(), "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
 
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
