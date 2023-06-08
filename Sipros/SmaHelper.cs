@@ -1185,7 +1185,7 @@ namespace Sipros
         /// <returns></returns>
         public static List<SelectListItem> ObtenerJefacturaYSubrogante()
         {
-            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA" };
+            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
             var subrogante = new SelectListItem() { Value = "13843", Text = "DANIEL ISAAC GARCES PAREDES (S)" };
             var subroganteSuplente = new SelectListItem() { Value = "13876", Text = "ROMINA VALERIA CHAVEZ FICA (S)" };
             var lstJefaturaSubrogante = new List<SelectListItem>
