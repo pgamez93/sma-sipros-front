@@ -506,6 +506,7 @@
                 <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
                     <thead>
                         <tr>
+                            <th># </th>
                             <th>Tipo </th>
                             <th>Titulo</th>
                             <th>Fecha Documento</th>
@@ -514,17 +515,22 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @{
+                            var count = 1;
+                        }
                         @foreach (Documento item in Model.Documento)
                         {
                             <tr>
+                                <td>@count</td>
                                 <td>@item.TipoDocumento</td>
                                 <td nowrap>@item.TituloDocumento </td>
                                 <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
                                 <td nowrap>@item.FileName </td>
                                 <td>
-                                    <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                    <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
                                 </td>
                             </tr>
+                            count++;
                         }
                     </tbody>
                 </table>
