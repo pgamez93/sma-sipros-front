@@ -6657,10 +6657,8 @@ namespace Sipros.Controllers
             sb.Append("</ul>");
             sb.Append("<p>El detalle de la propuesta generada es el siguiente:</p>");
             sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
-            sb.Append("<p>Tipo de Propuesta: <b>" + "" + "</b>.</p>");
+            //sb.Append("<p>Tipo de Propuesta: <b>" + "" + "</b>.</p>");
             sb.Append("</p>");
-            //sb.Append("<p>Detalle: <b>" + detalle.Trim() + "</b>.</p>");
-            //sb.Append("<p>Para revisar los detalles, ingrese <a href='" + Functions.ObtenerUrlSistema() + Url.Action("Detalle", "Propuesta", new { id = preInstruccionPropuestaId }) + "'>aquí</a>.</p>");
             sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
             sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
             sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
