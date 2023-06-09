@@ -1,6 +1,7 @@
-﻿
+﻿@using Sipros.Models.Enum;
 @{
     ViewBag.Title = "Crear Pre-Instrucción";
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
 <div class="container contenido">
@@ -9,7 +10,7 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="titulo-pagina">
-                        <h4><i class="fa fa-folder-open"></i> @ViewBag.Title</h4>
+                        <h4><i class="fa fa-folder-open"></i> @(esJefatura ? "Crear Pre-Instrucción" : "Crear Solicitud de Pre-Instrucción")</h4>
                     </div>
                 </div>
             </div>
@@ -21,6 +22,8 @@
                 @using (Html.BeginForm("Nuevo", "PreInstruccion", FormMethod.Post, new { id = "frmCrearPreInstruccion", @class = "form-horizontal", @autocomplete = "off" }))
                 {
                     <input type="hidden" id="hdnUnidadFiscalizableId" value="" />
+                    @Html.Hidden("hdnUnidadesFiscalizables", "" )
+                    @*@Html.Hidden("hdnEsJefatura", esJefatura.ToString())*@
                     <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
                         <div class="row">
                             <div class="col-md-6">
@@ -199,7 +202,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-12">
-                                <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                                <button class="btn btn-default pull-right" type="submit">@(esJefatura ? "Crear Pre-Instrucción" : "Crear Solicitud de Pre-Instrucción")</button>
                             </div>
                         </div>
                     </div>
@@ -221,6 +224,8 @@
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
         var urlFichaRequerimientoIngreso = 'https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha';
+        @*$('#hdnEsJefatura').val('@esJefatura');*@
+
         $('.btnAgregarUnidadFiscalizable').click(function () {
             $('#mBuscarUnidadFiscalizable').modal();
         });
@@ -561,6 +566,9 @@
                             html += "<td style='display:none;'><input type='hidden' name='hdnUnidadFiscalizable' value='" + data.UnidadFiscalizable.UnidadFiscalizableId + "' /></td>";
                             html += "</tr>";
                             $('#tblUnidadFiscalizable tbody').append(html);
+                            var es = obtenerUnidadesFiscalizables();
+                            debugger
+                            $('#hdnUnidadesFiscalizables').val(JSON.stringify(obtenerUnidadesFiscalizables()));
                             $('#hdnUnidadFiscalizableId').val('');
                             setInterval(agregarAntecedente(data.UnidadFiscalizable.UnidadFiscalizableId), 3000);
                             RedimensionarColumnas();
@@ -576,6 +584,16 @@
                 mostrarVentanaInformacion("La unidad fiscalizable que se quiere añadir ya se encuentra incorporada en el listado.");
             }
         }
+        function obtenerUnidadesFiscalizables() {
+            var unidadesFiscalizables = [];
+            if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
+                $('#tblUnidadFiscalizable tbody tr').each(function (i, row) {
+                    unidadesFiscalizables.push({ Id: $(row).attr('id'), Nombre: $(row).find('td:eq(1)').text().trim() });
+                });
+            }
+            return unidadesFiscalizables;
+        }
+
         $('#hdnUnidadFiscalizableId').change(function (e) {
             agregarUnidadFiscalizable();
         });

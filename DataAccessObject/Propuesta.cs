@@ -17,9 +17,10 @@ namespace DataAccessObject
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public Propuesta()
         {
-            this.PropuestaAntecedente = new HashSet<PropuestaAntecedente>();
             this.PropuestaDerivacion = new HashSet<PropuestaDerivacion>();
             this.PropuestaMotivo = new HashSet<PropuestaMotivo>();
+            this.PropuestaAntecedente = new HashSet<PropuestaAntecedente>();
+            this.PropuestaDetalle1 = new HashSet<PropuestaDetalle>();
         }
     
         public int PropuestaId { get; set; }
@@ -35,12 +36,14 @@ namespace DataAccessObject
         public bool EstadoRegistroId { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<PropuestaAntecedente> PropuestaAntecedente { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PropuestaDerivacion> PropuestaDerivacion { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PropuestaMotivo> PropuestaMotivo { get; set; }
         public virtual PropuestaOrigen PropuestaOrigen { get; set; }
         public virtual PropuestaTipo PropuestaTipo { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PropuestaAntecedente> PropuestaAntecedente { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PropuestaDetalle> PropuestaDetalle1 { get; set; }
     }
 }
