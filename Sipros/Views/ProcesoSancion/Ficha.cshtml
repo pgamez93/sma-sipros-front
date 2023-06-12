@@ -795,6 +795,10 @@
                                     }
                                 </div>
                                 <div id="infraccion" class="tab-pane fade in">
+                                    @if (esJefatura && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.FormulaciónDeCargos || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis))
+                                    {
+                                        <a href="@Url.Action("Infraccion", new { id = Model.ProcesoSancion.ProcesoSancionId })" class="btn btn-default top-buffer" role="button"><i class="fa fa-plus"></i> Ingresar/Modificar Infracciones</a>
+                                    }
                                     <div class="top-buffer"></div>
                                     <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                         <thead>
