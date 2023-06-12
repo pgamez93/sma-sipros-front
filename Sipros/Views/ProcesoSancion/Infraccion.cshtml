@@ -1,0 +1,617 @@
+﻿@using DataTransferObject.Model;
+@using Sipros.Models.Enum
+@model DatoProcesoSancion
+
+@{
+    ViewBag.Title = " Ingresar/Modificar Hechos Infraccionales";
+    var contadorInstrumento = 1;
+    IList<GroupedSelectListItem> listadoClasificacion = ViewBag.ListadoClasificacion;
+    var listadoClasificacionMateria = new List<int>(new int[] { 1, 8, 2, 9, /*16*/ });
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <button class="btn btn-default btn-mostrar-resumen" type="button" style="display: inline-block;"><i class="fa fa-plus"></i> Mostrar Resumen Procedimiento Sancionatorio</button>
+                <button class="btn btn-default btn-ocultar-resumen" type="button" style="display: none;"><i class="fa fa-minus"></i> Ocultar Resumen Procedimiento Sancionatorio</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default panel-resumen">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h4>Resumen Procedimiento Sancionatorio</h4>
+                            <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit icono-color-base">
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Titular</th>
+                                        <th>Unidad Fiscalizable</th>
+                                        <th>Región</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td data-label="Expediente">
+                                            <i class="fa fa-gavel"></i> @Html.ActionLink(Model.ProcesoSancion.Expediente, "Ficha", new { id = Model.ProcesoSancion.ProcesoSancionId })
+                                        </td>
+                                        <td data-label="Titular">
+                                            @if (Model.Personas.Any())
+                                            {
+                                                if (Model.Personas.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.Personas)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-user"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-user"></i> @Model.Personas[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Unidad Fiscalizable">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (var item in Model.UnidadesFiscalizables)
+                                                        {
+                                                            <li>
+                                                                <i class="fa fa-building"></i> @item.Nombre
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-building"></i> @Model.UnidadesFiscalizables[0].Nombre
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Región">
+                                            @if (Model.UnidadesFiscalizables.Any())
+                                            {
+                                                if (Model.UnidadesFiscalizables.Count() > 1)
+                                                {
+                                                    <ul class="sin-orden">
+                                                        @foreach (string region in Model.UnidadesFiscalizables.Select(f => f.Region).Distinct().ToList())
+                                                        {
+                                                            <li><i class="fa fa-map-marker"></i> @region</li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-map-marker"></i> @Model.UnidadesFiscalizables.Select(f => f.Region).FirstOrDefault()
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @:-
+                                            }
+                                        </td>
+                                        <td data-label="Estado">
+                                            <i class="fa fa-signal"></i> <b>@Model.Estado.Nombre</b>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa fa-clipboard"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @using (Html.BeginForm("Infraccion", "ProcesoSancion", FormMethod.Post, new { id = "frmInfraccion", @class = "form-horizontal" }))
+                        {
+                            @Html.Hidden("hdnProcesoSancion", Model.ProcesoSancion.ProcesoSancionId)
+                            <a id="btnAgregarHecho" class="btn btn-default pointer" role="button"><i class="fa fa-plus"></i> Agregar Hecho</a>
+                            <div class="top-buffer"></div>
+                            <div class="panel-group accordion" id="accordion" role="tablist" aria-multiselectable="false">
+                                @if (Model.Hechos.Any())
+                                {
+                                    foreach (Hecho item in Model.Hechos)
+                                    {
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" role="tab">
+                                                <h4 class="panel-title">
+                                                    <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#tab-@item.Numero">
+                                                        Hecho #@item.Numero
+                                                        <i class="fa fa-trash-o"></i>
+                                                    </a>
+                                                </h4>
+                                            </div>
+                                            <div id="tab-@item.Numero" class="panel-collapse collapse @((item == Model.Hechos.First()) ? "in" : "")" role="tabpanel">
+                                                <div class="row padding-25">
+                                                    <div class="col-md-6">
+                                                        <h4>Detalle</h4>
+                                                        <div style="display: none;">
+                                                            @Html.Hidden("hdnHechoId", item.HechoId)
+                                                            @Html.Hidden("hdnNumero", item.Numero)
+                                                        </div>
+                                                        <div class="form-group" style="display: none;">
+                                                            @Html.Label("ddlTipoHecho", "Tipo Hecho", new { @class = "col-sm-4 control-label" })
+                                                            <div class="col-sm-8">
+                                                                <select id="ddlTipoHecho" name="ddlTipoHecho" class="form-control"></select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            @Html.Label("txtDetalle", "Descripción del Hecho", new { @class = "col-sm-4 control-label" })
+                                                            <div class="col-sm-8">
+                                                                @Html.TextArea("txtDetalle", item.Detalle, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            @Html.Label("ddlInfraccion", "Infracción de Competencia de la SMA (Art. 35 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                                                            <div class="col-sm-8">
+                                                                @Html.DropDownList("ddlInfraccion", new SelectList(ViewBag.ListadoInfraccion, "Value", "Text", item.Infraccion.InfraccionId), "-", new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            @Html.Label("ddlClasificacion", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                                                            <div class="col-sm-8">
+                                                                @Html.DropDownGroupList("ddlClasificacion", listadoClasificacion.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName, Selected = item.ClasificacionInfraccion.ClasificacionInfraccionId.ToString() == m.Value }), "-", new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                        @if (listadoClasificacionMateria.Contains(Convert.ToInt32(item.ClasificacionInfraccion.ClasificacionInfraccionId)))
+                                                        {
+                                                            switch (item.ClasificacionInfraccion.ClasificacionInfraccionId)
+                                                            {
+                                                                case 1:
+                                                                case 8:
+                                                                    <div id="divCuerpoReceptor" class="form-group">
+                                                                        @Html.Label("ddlCuerpoReceptor", "Lugar Afectado", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-8">
+                                                                            @Html.DropDownList("ddlCuerpoReceptor" + item.Numero, new MultiSelectList(ViewBag.ListadoMateriaAmbiente, "Value", "Text", item.CuerposReceptores.MateriaAmbientalReceptor.Select(c => c.MateriaAmbientalReceptorId).ToList()), "-", new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 2" })
+                                                                        </div>
+                                                                    </div>
+                                                                    break;
+                                                                case 2:
+                                                                case 9:
+                                                                    <div id="divCuerpoReceptor" class="form-group">
+                                                                        @Html.Label("ddlCuerpoReceptor", "Población Afectada", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-8">
+                                                                            @Html.DropDownList("ddlCuerpoReceptor" + item.Numero, new MultiSelectList(ViewBag.ListadoMateriaHumano, "Value", "Text", item.CuerposReceptores.MateriaAmbientalReceptor.Select(c => c.MateriaAmbientalReceptorId).ToList()), "-", new { @class = "selectpicker", @data_live_search = "true", @data_width = "100%", @data_size = "10", @multiple = "multiple", @data_selected_text_format = "count > 2" })
+                                                                        </div>
+                                                                    </div>
+                                                                    break;
+                                                                    @*case 16:
+                                                                        <div id="divCuerpoReceptor" class="form-group">
+                                                                            @Html.Label("ddlCuerpoReceptor", "Área Silvestre", new { @class = "col-sm-4 control-label" })
+                                                                            <div class="col-sm-8">
+                                                                            </div>
+                                                                        </div>
+                                                                        break;*@
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            var ddlNombre = "ddlCuerpoReceptor" + item.Numero;
+                                                            <div id="divCuerpoReceptor" style="display: none;" class="form-group">
+                                                                @Html.Label("ddlCuerpoReceptor", "Cuerpo Receptor", new { @class = "col-sm-4 control-label" })
+                                                                <div class="col-sm-8">
+                                                                    <select id="@ddlNombre" name="@ddlNombre" class="selectpicker" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-selected-text-format="count > 2"></select>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h4>Instrumentos Infringidos</h4>
+                                                        <a class="btn btn-default pointer btnAgregarInstrumento" data-backdrop="static" data-toggle="modal" data-target="#modalBuscarInstrumento" role="button"><i class="fa fa-plus"></i> Agregar Instrumento</a>
+                                                        <div class="top-buffer"></div>
+                                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>Detalle</th>
+                                                                    <th>Acción</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var instrumento in item.InstrumentosSma.Instrumento)
+                                                                {
+                                                                    <tr id="@instrumento.InstrumentoSmaId">
+                                                                        <td>@contadorInstrumento</td>
+                                                                        <td>
+                                                                            <b>@instrumento.TipoInstrumento</b><br />@instrumento.GlosaCompletaInstrumento
+                                                                        </td>
+                                                                        <td style="display: none;">
+                                                                            <input type="hidden" name="hdnInstrumentoSmaId" value="@instrumento.InstrumentoSmaId" />
+                                                                        </td>
+                                                                        <td nowrap>
+                                                                            <ul class="fa-ul">
+                                                                                @if (instrumento.TipoInstrumentoId == (int)EnumTipoInstrumento.ResoluciónCalificaciónAmbiental)
+                                                                                {
+                                                                                    <li>
+                                                                                        <a href="http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=@instrumento.IdSea" target=_blank><i class="fa-li fa fa-plus-square"></i> Ver Detalle</a>
+                                                                                    </li>
+                                                                                }
+                                                                                <li><a class="cursor-pointer linkEliminarInstrumento"><i class="fa-li fa fa-trash-o"></i> Eliminar</a></li>
+                                                                            </ul>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                        <div style="display: none;">
+                                                            @Html.Hidden("hdnCantidadInstrumento", item.InstrumentosSma.Instrumento.Count)
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab">
+                                            <h4 class="panel-title">
+                                                <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#tab-1">
+                                                    Hecho #1
+                                                    <i class="fa fa-trash-o"></i>
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="tab-1" class="panel-collapse collapse in" role="tabpanel">
+                                            <div class="row padding-25">
+                                                <div class="col-md-6">
+                                                    <h4>Detalle</h4>
+                                                    <div style="display: none;">
+                                                        @Html.Hidden("hdnHechoId", 0)
+                                                        @Html.Hidden("hdnNumero", 1)
+                                                    </div>
+                                                    <div class="form-group" style="display: none;">
+                                                        @Html.Label("ddlTipoHecho", "Tipo Hecho", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8">
+                                                            <select id="ddlTipoHecho" name="ddlTipoHecho" class="form-control"></select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        @Html.Label("txtDetalle", "Descripción del Hecho", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8">
+                                                            @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        @Html.Label("ddlInfraccion", "Infracción de Competencia de la SMA (Art. 35 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8">
+                                                            @Html.DropDownList("ddlInfraccion", new SelectList(ViewBag.ListadoInfraccion, "Value", "Text"), "-", new { @class = "form-control" })
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        @Html.Label("ddlClasificacion", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8">
+                                                            @Html.DropDownGroupList("ddlClasificacion", listadoClasificacion.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName }), "-", new { @class = "form-control" })
+                                                        </div>
+                                                    </div>
+                                                    <div id="divCuerpoReceptor" style="display: none;" class="form-group">
+                                                        @Html.Label("ddlCuerpoReceptor", "Cuerpo Receptor", new { @class = "col-sm-4 control-label" })
+                                                        <div class="col-sm-8">
+                                                            <select id="ddlCuerpoReceptor1" name="ddlCuerpoReceptor1" class="selectpicker" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-selected-text-format="count > 2"></select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h4>Instrumentos Infringidos</h4>
+                                                    <a class="btn btn-default pointer btnAgregarInstrumento" data-backdrop="static" data-toggle="modal" data-target="#modalBuscarInstrumento" role="button"><i class="fa fa-plus"></i> Agregar Instrumento</a>
+                                                    <div class="top-buffer"></div>
+                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Detalle</th>
+                                                                <th>Acción</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody></tbody>
+                                                    </table>
+                                                    <div style="display: none;">
+                                                        @Html.Hidden("hdnCantidadInstrumento", 0)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <button class="btn btn-default pull-right top-buffer" type="submit"><i class="fa fa-save"></i> Guardar Cambios</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-default template" style="display: none;">
+    <div class="panel-heading" role="tab">
+        <h4 class="panel-title">
+            <a class="collapsed" data-toggle="collapse" data-parent="#accordion" href="#template">
+                Template
+                <i class="fa fa-trash-o"></i>
+            </a>
+        </h4>
+    </div>
+    <div id="template" class="panel-collapse collapse in" role="tabpanel">
+        <div class="row padding-25">
+            <div class="col-md-6">
+                <h4>Detalle</h4>
+                <div style="display: none;">
+                    @Html.Hidden("hdnHechoId", 0)
+                    @Html.Hidden("hdnNumero", 0)
+                </div>
+                <div class="form-group" style="display: none;">
+                    @Html.Label("ddlTipoHecho", "Tipo Hecho", new { @class = "col-sm-4 control-label" })
+                    <div class="col-sm-8">
+                        <select id="ddlTipoHecho" name="ddlTipoHecho" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("txtDetalle", "Descripción del Hecho", new { @class = "col-sm-4 control-label" })
+                    <div class="col-sm-8">
+                        @Html.TextArea("txtDetalle", null, new { rows = "6", @class = "form-control", @placeholder = "Ingresar datos" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("ddlInfraccion", "Infracción de Competencia de la SMA (Art. 35 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                    <div class="col-sm-8">
+                        @Html.DropDownList("ddlInfraccion", new SelectList(ViewBag.ListadoInfraccion, "Value", "Text"), "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("ddlClasificacion", "Clasificación de la infracción (Art. 36 LO-SMA)", new { @class = "col-sm-4 control-label" })
+                    <div class="col-sm-8">
+                        @Html.DropDownGroupList("ddlClasificacion", listadoClasificacion.Select(m => new GroupedSelectListItem() { GroupKey = m.GroupKey, Text = m.Text, Value = m.Value, GroupName = m.GroupName }), "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div id="divCuerpoReceptor" style="display: none;" class="form-group">
+                    @Html.Label("ddlCuerpoReceptor", "Cuerpo Receptor", new { @class = "col-sm-4 control-label" })
+                    <div class="col-sm-8">
+                        <select name="ddlCuerpoReceptor" data-live-search="true" data-width="100%" data-size="10" multiple="multiple" data-selected-text-format="count > 2"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h4>Instrumentos Infringidos</h4>
+                <a class="btn btn-default pointer btnAgregarInstrumento" data-backdrop="static" data-toggle="modal" data-target="#modalBuscarInstrumento" role="button"><i class="fa fa-plus"></i> Agregar Instrumento</a>
+                <div class="top-buffer"></div>
+                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Detalle</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div style="display: none;">
+                    @Html.Hidden("hdnCantidadInstrumento", 0)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    Html.RenderAction("_Buscar", "Instrumento", new { unidadFiscalizableId = Model.UnidadesFiscalizables.Select(uf => uf.UnidadFiscalizableId).ToList() });
+    Html.RenderAction("_BuscarSinRestriccion", "Instrumento");
+}
+
+<script type="text/javascript">
+    var $filaHecho = new Object();
+    $(document).ready(function() {
+        var $template = $(".template");
+        var urlMateriaReceptor = '@Url.Action("GetMateriaAmbientalReceptorByTipoReceptorId", "Home")';
+        $("#btnAgregarHecho").on("click", function () {
+            $('#accordion .in').closest("div.panel.panel-default").find('.panel-title a').addClass("collapsed");;
+            $('#accordion .in').removeClass("in");
+            var hash = ($('#accordion .panel.panel-default:visible').length + 1);
+            var $newPanel = $template.clone();
+            $newPanel.removeClass("template");
+            $newPanel.find(".collapsed").attr("href", "#tab-" + hash).removeClass("collapsed").text("Hecho #" + hash).append("<i class='fa fa-trash-o'></i>");
+            $newPanel.find(".panel-collapse").attr("id", "tab-" + hash);
+            $newPanel.find("#hdnNumero").val(hash);
+            $newPanel.find("select[name='ddlCuerpoReceptor']").attr("name", "ddlCuerpoReceptor" + hash).addClass("selectpicker");
+            $("#accordion").append($newPanel.fadeIn());
+        });
+        function numeracionHecho() {
+            var hash = 1;
+            $('#accordion .panel.panel-default:visible').each(function(i, row) {
+                $(row).find("#hdnNumero").val(hash);
+                $(row).find(".panel-collapse").attr("id", "tab-" + hash);
+                $(row).find("select[name^='ddlCuerpoReceptor']").attr("name", "ddlCuerpoReceptor" + hash);
+                $(row).find(".panel-title").children('a').attr("href", "#tab-" + hash).text("Hecho #" + hash).append("<i class='fa fa-trash-o'></i>");
+                hash++;
+            });
+        }
+        $(document).on('click', '.fa-trash-o', function() {
+            $(this).parents('.panel').get(0).remove();
+            numeracionHecho();
+        });
+        function mostrarMateriaReceptor($hecho, tipoReceptorId) {
+            var $ddlCuerpoReceptor = $hecho.find("select[name^='ddlCuerpoReceptor']");
+            $.ajax({
+                url: urlMateriaReceptor,
+                type: 'POST',
+                data: { id: tipoReceptorId },
+                success: function(data) {
+                    if (data.Success == "True") {
+                        $ddlCuerpoReceptor.empty();
+                        if (data.listadoMateriaReceptor != null && data.listadoMateriaReceptor.length > 0) {
+                            $.each(data.listadoMateriaReceptor, function(i, materia) {
+                                $ddlCuerpoReceptor.append("<option value='" + materia.MateriaAmbientalReceptorId + "'>" + materia.Nombre + "</option>");
+                            });
+                            $ddlCuerpoReceptor.selectpicker('refresh');
+                        } else {
+                            $ddlCuerpoReceptor.empty();
+                            $ddlCuerpoReceptor.selectpicker('refresh');
+                        }
+                    } else
+                        mostrarVentanaError(data.Mensaje);
+                },
+                error: function(e) {
+                    $ddlCuerpoReceptor.empty();
+                    $ddlCuerpoReceptor.selectpicker('refresh');
+                }
+            });
+            $hecho.find("#divCuerpoReceptor").show();
+        }
+        $(document).on('change', "select[name^='ddlClasificacion']", function() {
+            var $hecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
+            switch ($(this).val()) {
+            case "1":
+            case "8":
+                $hecho.find('#divCuerpoReceptor label:first').text('Lugar Afectado');
+                mostrarMateriaReceptor($hecho, 1);
+                break;
+            case "2":
+            case "9":
+                $hecho.find('#divCuerpoReceptor label:first').text('Población Afectada');
+                mostrarMateriaReceptor($hecho, 2);
+                break;
+            case "16":
+                $hecho.find('#divCuerpoReceptor label:first').text('Área Silvestre');
+                //integrar listado.
+                break;
+            default:
+                $hecho.find("#divCuerpoReceptor").hide();
+                break;
+            }
+        });
+        $(document).on("click", ".btnAgregarInstrumento", function() {
+            $filaHecho = $("#" + $(this).parents('.panel-collapse.in').attr('id'));
+        });
+        $(document).on("click", ".linkEliminarInstrumento", function() {
+            var $padre = $(this).parents('.panel-collapse.in');
+            $(this).closest('tr').remove();
+            var contador = 0;
+            $padre.find('table tbody tr').each(function(i, row) {
+                $(row).find('td:eq(0)').text((++contador));
+            });
+        });
+        $('#frmInfraccion table').on('update', function() {
+            $('#frmInfraccion table').each(function() {
+                $("#" + $(this).parents('.panel-collapse').attr('id')).find("input[name^='hdnCantidadInstrumento']").val($(this).find('tbody tr').length);
+            });
+        });
+        function validarDetalleHecho(txtDetalle) {
+            if (txtDetalle.val().length < 10) {
+                mensajeErrorTooltipInput(txtDetalle, 'Mínimo 10 caracteres.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput(txtDetalle, '', false);
+                return true;
+            }
+        }
+        function validarInfraccion(ddlInfraccion) {
+            if (isNaN(parseInt(ddlInfraccion.val()))) {
+                mensajeErrorTooltipInput(ddlInfraccion, 'Seleccione la infracción.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput(ddlInfraccion, '', false);
+                return true;
+            }
+        }
+        function validarCategoriaInfraccion(ddlClasificacion) {
+            if (isNaN(parseInt(ddlClasificacion.val()))) {
+                mensajeErrorTooltipInput(ddlClasificacion, 'Seleccione la categoría de la infracción.', true);
+                return false;
+            } else {
+                mensajeErrorTooltipInput(ddlClasificacion, '', false);
+                return true;
+            }
+        }
+        function validarCuerpoReceptor(ddlClasificacion, ddlCuerpoReceptor) {
+            if (ddlClasificacion == "1" || ddlClasificacion == "2" || ddlClasificacion == "8" || ddlClasificacion == "9") {
+                if (ddlCuerpoReceptor.val() == null) {
+                    mensajeErrorTooltipInput(ddlCuerpoReceptor, 'Seleccione el cuerpo receptor.', true);
+                    return false;
+                } else {
+                    mensajeErrorTooltipInput(ddlCuerpoReceptor, '', false);
+                    return true;
+                }
+            } else {
+                mensajeErrorTooltipInput(ddlCuerpoReceptor, '', false);
+                return true;
+            }
+        }
+        function validarInputInfraccionMasivo() {
+            var resp = true;
+            if ($('#accordion .panel.panel-default').length) {
+                $('#accordion .panel.panel-default').each(function (i, row) {
+                    resp = validarDetalleHecho($(row).find('#txtDetalle'));
+                    if (!resp)
+                        return false;
+                    resp = validarInfraccion($(row).find('#ddlInfraccion option:selected'));
+                    if (!resp)
+                        return false;
+                    resp = validarCategoriaInfraccion($(row).find('#ddlClasificacion option:selected'));
+                    if (!resp)
+                        return false;
+                    resp = validarCuerpoReceptor($(row).find('#ddlClasificacion option:selected').val(), $(row).find("select[name^='ddlCuerpoReceptor']"));
+                    if (!resp)
+                        return false;
+                    resp = ($(row).find('table tbody tr').length);
+                    if (!resp) {
+                        mostrarVentanaError("No se encuentra registrada correctamente la información del instrumento en el " + $(row).find('.panel-title a').text() + ".");
+                        return false;
+                    }
+                });
+            }
+            return resp;
+        }
+        $('#frmInfraccion').submit(function (e) {
+            if ($('#accordion .panel.panel-default').length > 0) {
+                if (validarInputInfraccionMasivo())
+                    $('.js-loading-bar').modal('show');
+                else {
+                    mostrarVentanaError("No se encuentra registrada correctamente la información de una infracción.");
+                    e.preventDefault();
+                }
+            } else {
+                mostrarVentanaError("No se encuentra registrada correctamente la información de la infracción.");
+                e.preventDefault();
+            }
+        });
+    });
+</script>
