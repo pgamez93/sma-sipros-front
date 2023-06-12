@@ -43,7 +43,7 @@
                                 </div>
 
                                 <label class="col-sm-2 control-label" for="Etapa"> Estado </label>
-                                <div class="col-sm-4">@Model.NombreEtapa - @Model.NombreEstado </div>
+                                <div class="col-sm-4" style="font-weight:bold">@Model.NombreEtapa - @Model.NombreEstado </div>
                             </div>
                         </div>
                         <div class="row">
@@ -52,11 +52,12 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrigenHtml)
                                 </div>
-                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
-                                <div class="col-sm-4"> </div>
+                                <label class="col-sm-2 control-label" for="Conformidad"> Conformidad del IFA </label>
+                                <div class="col-sm-4" style="color:@(Model.ConformidadId == 1 ? "green" : "red"); font-weight:bold;">
+                                    @Html.Raw(Model.NombreConformidad)
+                                </div>
                             </div>
                         </div>
-
 
                         <div class="row">
                             <div>
@@ -77,6 +78,15 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrganismoPublicoHtml)
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Mes">  </label>
+                                <div class="col-sm-4"></div>
+                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
+                                <div class="col-sm-4"> </div>
                             </div>
                         </div>
                     </div>
@@ -149,8 +159,8 @@
                                                         <td>@Html.Raw(item.OrganismoPublicoHtml)</td>
                                                         <td>@((item.FechaEjecutado != null) ? Convert.ToDateTime(item.FechaEjecutado).ToShortDateString() : "")</td>
                                                         @*<td>
-                                                            <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
-                                                        </td>*@
+                                                                <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
+                                                            </td>*@
                                                     </tr>
                                                 }
                                             </tbody>
@@ -496,6 +506,7 @@
                 <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
                     <thead>
                         <tr>
+                            <th># </th>
                             <th>Tipo </th>
                             <th>Titulo</th>
                             <th>Fecha Documento</th>
@@ -504,18 +515,47 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @{
+                            var count = 1;
+                        }
                         @foreach (Documento item in Model.Documento)
                         {
                             <tr>
+                                <td>@count</td>
                                 <td>@item.TipoDocumento</td>
                                 <td nowrap>@item.TituloDocumento </td>
                                 <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
                                 <td nowrap>@item.FileName </td>
                                 <td>
-                                    <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                    <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
                                 </td>
                             </tr>
+                            count++;
                         }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@*Hallazgos*@
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4 data-toggle="collapse" data-target="#dHallazgo"><i class="fa fa-book" aria-hidden="true"></i> Hallazgos <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
+            <div id="dHallazgo">
+                <table id="tablaHallazgos"   class='table table-bordered table-condensed table-striped table-hover'>
+                    <thead>
+                        <tr>
+                            <th>N° Hecho </th>
+                            <th>Materia Objeto Fiscalización (MOF)</th>
+                            <th>MOF Normalizada</th>
+                            <th>Instrumentos</th>
+                            <th>Exigencia</th>
+                            <th>Hallazgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                     </tbody>
                 </table>
             </div>
@@ -529,7 +569,7 @@
         <div class="panel-body">
             <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Documentos PreInstrucción<i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
             <div id="dDocumento" class="collapse in">
-                <table id="tablaDocumentosPreInstruccion" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                <table id="tablaDocumentosPreInstruccion" data-dataTable='true' data-export='false'  class='table table-bordered table-condensed table-striped table-hover'>
                     <thead>
                         <tr>
                             <th>Tipo </th>
@@ -542,15 +582,15 @@
                     <tbody>
                         @foreach (Documento item in Model.PreInstruccionDocumento)
                         {
-                        <tr>
-                            <td>@item.TipoDocumento</td>
-                            <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
-                            <td nowrap>@item.FileName </td>
-                            <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
-                            <td>
-                                <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
-                            </td>
-                        </tr>
+                            <tr>
+                                <td>@item.TipoDocumento</td>
+                                <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                                <td nowrap>@item.FileName </td>
+                                <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
+                                <td>
+                                    <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                </td>
+                            </tr>
                         }
                     </tbody>
                 </table>
@@ -574,10 +614,63 @@
 
 <script type="text/javascript">
     $(document).ready(function () {
+        getHallazgos();
         searchMarker();
     });
 
-    function searchMarker() {
+    function getHallazgos() {
+        $.ajax({
+            type: "get",
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetHallazgosByProcesoFiscalizacion"))'.replace("{id}", @Model.ProcesoFiscalizacionId),
+            contentType: "application/json",
+            async: true,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                cargarHallazgos(data);
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status != 404) {
+                    mostrarVentanaError(xhr.responseJSON != null ? xhr.responseJSON.message : status);
+                }
+            }
+        });
+        crearInstanciaDataTable('#tablaHallazgos', false);
+    }
+
+    function cargarHallazgos(data) {
+        var html = "";
+        if (data.status == 200) {
+            $.each(data.data, function (i, row) {
+                html += "<tr>";
+                html += "<td>" + ((row.numero != null) ? row.numero : "-") + "</td>";
+                html += "<td>" + ((row.materiaObjetoFiscalizacion != null) ? row.materiaObjetoFiscalizacion : "-") + "</td>";
+                html += "<td>" + ((row.materiasFiscalizacion != null && row.materiasFiscalizacion.length > 0) ? setearListado(row.materiasFiscalizacion) : "-") + "</td>";
+                html += "<td nowrap>" + ((row.instrumentos != null && row.instrumentos.length > 0) ? setearListado(row.instrumentos) : "-") + "</td>";
+                html += "<td>" + ((row.exigencia != null) ? row.exigencia : "-") + "</td>";
+                html += "<td>" + ((row.hallazgo != null) ? row.hallazgo : "-") + "</td>";
+                html += "</tr>";
+            });
+            $('#tablaHallazgos tbody').append(html);
+        }
+        crearInstanciaDataTable('#tablaHallazgos', false);
+    }
+
+    function setearListado(listado) {
+        var html = "";
+        if (listado.length > 1) {
+            html += "<ul class='sin-orden'>";
+            $.each(listado, function (i, item) {
+                html += "<li>" + item.nombre + "</li>";
+            });
+            html += "</ul>";
+        } else {
+            html = listado[0].nombre;
+        }
+        return html;
+    }
+
+     function searchMarker() {
         $.ajax({
             type: "POST",
             url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
@@ -609,81 +702,4 @@
         });
     }
 </script>
-<script>
-    //var marker;
-    //var map;
-    //var infowindow;
-    //var activeInfoWindow;
-    //var bounds;
-        //searchMarker();
-        //function levantarEstacion(id, tipoBusqueda) {
-        //    $('#mEstaciones').on('shown.bs.modal', function (e) {
-        //        setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
-        //    });
-        //    mostrarModal("mEstaciones");
-        //}
 
-        //$('#dInformacion').on('shown.bs.collapse', function (e) {
-        //    searchMarker();
-        //});
-
-        //function initMap() {
-        //    map = new Microsoft.Maps.Map(document.getElementById("mapa"), {
-        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-        //        showLocateMeButton: false,
-        //        showMapTypeSelector: false,
-        //        enableClickableLogo: false,
-        //    });
-        //}
-
-        //function initMapEstacion(id, tipo) {
-        //    map = new Microsoft.Maps.Map(document.getElementById("mapaEstacion"), {
-        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-        //        showLocateMeButton: false,
-        //        showMapTypeSelector: false,
-        //        enableClickableLogo: false,
-        //    });
-        //}
-
-        @*function ObtenerCoordenadas( id, tipo) {
-            $.ajax({
-                type: "POST",
-                url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
-                data: { id: id, tipoBusqueda: tipo },
-                success: function (data) {
-
-                    $.each(data, function (i, item) {
-                        var infowindow;
-                        var image;
-
-                        if (item.EstacionTipoId == null) { //UF
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapDefault"]', item.UnidadFiscalizableId);
-                        } else {
-
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
-                        }
-                    });
-                },
-                beforeSend: function () {
-                    abrirCargando();
-                },
-                complete: function () {
-                    cerrarCargando();
-                },
-                error: function (xhr, status, error) {
-                    mostrarError(xhr, status, error);
-                }
-            });
-        }*@
-
-
-
-        //$('#mapa').on('hidden.bs.collapse', function () {
-        //    initMap();
-        //});
-
-        //$('#mapa').on('shown.bs.collapse', function () {
-        //    initMap();
-        //});
-
-</script>
