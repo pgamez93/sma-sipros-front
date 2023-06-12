@@ -1059,6 +1059,61 @@ namespace Sipros.Controllers
                 return View("Error");
             }
         }
+
+        /// <summary>
+        /// Función que retorna un formulario para actualizar las infracciones de un procedimiento sancionatorio
+        /// </summary>
+        /// <param name="id">Identificador del procedimiento sancionatorio</param>
+        /// <returns></returns>
+        public async Task<ActionResult> Infraccion(int id = 0)
+        {
+            try
+            {
+                if (!procesoSancionRepository.Exists(id))
+                {
+                    TempData["Error"] = "No existen registros del procedimiento sancionatorio en el sistema.";
+                    return View("Error");
+                }
+                ViewBag.ListadoInfraccion = await SmaHelper.ObtenerInfracciones();
+                ViewBag.ListadoClasificacion = await SmaHelper.ObtenerClasificacionInfraccion();
+                ViewBag.ListadoMateriaAmbiente = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioAmbiente);
+                ViewBag.ListadoMateriaHumano = SmaHelper.ObtenerMateriaReceptor((byte)EnumTipoReceptorAfectado.MedioHumano);
+                return View(procesoSancionRepository.ResumenCompleto(id));
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// Función que procesa las variables enviadas por 'post' desde el formulario.
+        /// Función que se encarga de agregar/modificar los hechos de un procedimiento sancionatorio.
+        /// </summary>
+        /// <param name="hdnProcesoSancion">Identificador del procedimiento sancionatorio</param>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult Infraccion(int hdnProcesoSancion, FormCollection formCollection)
+        {
+            try
+            {
+                var proceso = ValidarFormularioInfraccion(hdnProcesoSancion, formCollection);
+                if (!proceso.Respuesta)
+                {
+                    TempData["Error"] = proceso.Mensaje;
+                    return View("Error");
+                }
+                ActualizarInfraccionProcesoSancion(hdnProcesoSancion, formCollection);
+                return RedirectToAction("Ficha", new { id = hdnProcesoSancion });
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
         #endregion
 
         #region JsonResult
@@ -5596,6 +5651,124 @@ namespace Sipros.Controllers
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Función que válida las condiciones mínimos para agregar/modificar los hechos de un procedimiento sancionatorio
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del procedimiento sancionatorio</param>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario</param>
+        /// <returns></returns>
+        private Proceso ValidarFormularioInfraccion(int procesoSancionId, FormCollection formCollection)
+        {
+            var proceso = new Proceso { Respuesta = true };
+            if (!procesoSancionRepository.Exists(procesoSancionId))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "No existen registros del procedimiento sancionatorio en el sistema";
+                return proceso;
+            }
+            var posInstrumentoSmaId = 0;
+            if (string.IsNullOrEmpty(formCollection["hdnNumero"]))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "Se debe incorporar obligatoriamente un hecho infraccional al procedimiento sancionatorio";
+                return proceso;
+            }
+            var hdnNumero = (byte[])formCollection.GetValue("hdnNumero").ConvertTo(typeof(byte[]));
+            if (string.IsNullOrEmpty(formCollection["txtDetalle"]))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "Se debe incorporar obligatoriamente el detalle del hecho infraccional al procedimiento sancionatorio";
+                return proceso;
+            }
+            var txtDetalle = (string[])formCollection.GetValue("txtDetalle").ConvertTo(typeof(string[]));
+            if (string.IsNullOrEmpty(formCollection["ddlInfraccion"]))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "Se debe seleccionar obligatoriamente la infracción a todos los hechos del procedimiento sancionatorio";
+                return proceso;
+            }
+            var ddlInfraccion = (byte[])formCollection.GetValue("ddlInfraccion").ConvertTo(typeof(byte[]));
+            if (string.IsNullOrEmpty(formCollection["ddlClasificacion"]))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "Se debe seleccionar obligatoriamente la clasificación de la infracción a todos los hechos del procedimiento sancionatorio";
+                return proceso;
+            }
+            var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[]));
+            if (string.IsNullOrEmpty(formCollection["hdnInstrumentoSmaId"]) || string.IsNullOrEmpty(formCollection["hdnCantidadInstrumento"]))
+            {
+                proceso.Respuesta = false;
+                proceso.Mensaje = "Se debe incorporar obligatoriamente al menos un instrumento a todos los hechos del procedimiento sancionatorio";
+                return proceso;
+            }
+            var hdnInstrumentoSmaId = (string[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(string[]));
+            var hdnCantidadInstrumento = (int[])formCollection.GetValue("hdnCantidadInstrumento").ConvertTo(typeof(int[]));
+            for (var i = 0; i < hdnNumero.Length; i++)
+            {
+                if (string.IsNullOrEmpty(txtDetalle[i]))
+                {
+                    proceso.Respuesta = false;
+                    proceso.Mensaje = String.Format("Se debe ingresar el detalle del hecho n°{0}.", hdnNumero[i]);
+                    return proceso;
+                }
+                if (ddlInfraccion[i] == 0)
+                {
+                    proceso.Respuesta = false;
+                    proceso.Mensaje = String.Format("Se debe seleccionar la infracción del hecho n°{0}.", hdnNumero[i]);
+                    return proceso;
+                }
+                if (ddlClasificacion[i] == 0)
+                {
+                    proceso.Respuesta = false;
+                    proceso.Mensaje = String.Format("Se debe seleccionar la clasificación de la infracción del hecho n°{0}.", hdnNumero[i]);
+                    return proceso;
+                }
+                if (hdnCantidadInstrumento[i] == 0)
+                {
+                    proceso.Respuesta = false;
+                    proceso.Mensaje = String.Format("Se debe ingresar al menos un instrumento al hecho n°{0}.", hdnNumero[i]);
+                    return proceso;
+                }
+                for (var j = 0; j < hdnCantidadInstrumento[i]; j++)
+                {
+                    int validNumbers;
+                    if ((!int.TryParse(hdnInstrumentoSmaId[posInstrumentoSmaId], out validNumbers)))
+                    {
+                        proceso.Respuesta = false;
+                        proceso.Mensaje = String.Format("Instrumento inválido asociado al hecho n°{0}.", hdnNumero[i]);
+                        return proceso;
+                    }
+                    posInstrumentoSmaId++;
+                }
+            }
+            return proceso;
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar/modificar los hechos de un procedimiento sancionatorio
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del procedimiento sancionatorio</param>
+        /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario</param>
+        private void ActualizarInfraccionProcesoSancion(int procesoSancionId, FormCollection formCollection)
+        {
+            var posInstrumentoSmaId = 0;
+            var hdnHechoId = (int[])formCollection.GetValue("hdnHechoId").ConvertTo(typeof(int[]));
+            var hdnNumero = (byte[])formCollection.GetValue("hdnNumero").ConvertTo(typeof(byte[]));
+            var ddlTipoHecho = (!string.IsNullOrEmpty(formCollection["ddlTipoHecho"])) ? (byte[])formCollection.GetValue("ddlTipoHecho").ConvertTo(typeof(byte[])) : null;
+            var txtDetalle = (string[])formCollection.GetValue("txtDetalle").ConvertTo(typeof(string[]));
+            var ddlInfraccion = (byte[])formCollection.GetValue("ddlInfraccion").ConvertTo(typeof(byte[]));
+            var ddlClasificacion = (byte[])formCollection.GetValue("ddlClasificacion").ConvertTo(typeof(byte[]));
+            var hdnInstrumentoSmaId = (int[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(int[]));
+            var hdnCantidadInstrumento = (int[])formCollection.GetValue("hdnCantidadInstrumento").ConvertTo(typeof(int[]));
+            procesoSancionHechoRepository.Delete(procesoSancionId, hdnHechoId, SmaSeguridad.UserId);
+            for (var i = 0; i < hdnHechoId.Length; i++)
+            {
+                var procesoSancionHecho = RegistrarProcesoSancionHecho(procesoSancionId, hdnHechoId[i], ((ddlTipoHecho != null) ? ddlTipoHecho[i] : (byte?)null), ddlInfraccion[i], ddlClasificacion[i], hdnNumero[i], txtDetalle[i]);
+                posInstrumentoSmaId = RegistrarProcesoSancionHechoInstrumento(procesoSancionHecho.ProcesoSancionHechoId, hdnInstrumentoSmaId, hdnCantidadInstrumento[i], posInstrumentoSmaId);
+                RegistrarProcesoSancionHechoCuerpoReceptor(procesoSancionHecho.ProcesoSancionHechoId, ddlClasificacion[i], hdnNumero[i], formCollection);
             }
         }
         #endregion
