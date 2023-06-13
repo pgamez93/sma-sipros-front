@@ -243,37 +243,38 @@ namespace DataAccessLayer
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    var result = (from p in ctx.Propuesta
-                                  join po in ctx.PropuestaOrigen on p.PropuestaOrigenId equals po.PropuestaOrigenId
-                                  join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
-                                  where p.EstadoRegistroId && p.PropuestaOrigenId == propuestaTipoId && p.Resolucion == null
-                                  select new Propuesta
-                                  {
-                                      PropuestaId = p.PropuestaId,
-                                      PropuestaTipoId = p.PropuestaTipoId,
-                                      PropuestaOrigenId = p.PropuestaOrigenId,
-                                      FechaRegistro = p.FechaRegistro,
-                                      PropuestaDetalle = p.PropuestaDetalle,
-                                      ResponsableUsuarioId = p.ResponsableUsuarioId,
-                                      FechaResolucion = p.FechaResolucion,
-                                      DetalleResolucion = p.DetalleResolucion,
-                                      ResolucionUsuarioId = p.ResolucionUsuarioId,
-                                      Resolucion = p.Resolucion,
-                                      PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
-                                      {
-                                          PropuestaOrigenId = p.PropuestaOrigenId,
-                                          GlosaPropuestaOrigen = po.GlosaPropuestaOrigen,
-                                          EstadoRegistroId = po.EstadoRegistroId
-                                      },
-                                      PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
-                                      {
-                                          PropuestaTipoId = p.PropuestaTipoId,
-                                          GlosaPropuestaTipo = pt.GlosaPropuestaTipo,
-                                          EstadoRegistroId = pt.EstadoRegistroId
-                                      }
-                                  }).ToList().Distinct();                     
-
-                    return result.ToList();
+                    List<Propuesta> propuestas = new List<Propuesta>();
+                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && p.EstadoRegistroId == true).ToList();
+                    foreach (var item in propuestasCreacion)
+                    {
+                        var propuesta = new Propuesta
+                        {
+                            PropuestaId = item.PropuestaId,
+                            PropuestaTipoId = item.PropuestaTipoId,
+                            PropuestaOrigenId = item.PropuestaOrigenId,
+                            FechaRegistro = item.FechaRegistro,
+                            PropuestaDetalle = item.PropuestaDetalle,
+                            ResponsableUsuarioId = item.ResponsableUsuarioId,
+                            FechaResolucion = item.FechaResolucion,
+                            DetalleResolucion = item.DetalleResolucion,
+                            ResolucionUsuarioId = item.ResolucionUsuarioId,
+                            Resolucion = item.Resolucion,
+                            PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
+                            {
+                                PropuestaOrigenId = item.PropuestaOrigen.PropuestaOrigenId,
+                                GlosaPropuestaOrigen = item.PropuestaOrigen.GlosaPropuestaOrigen,
+                                EstadoRegistroId = item.PropuestaOrigen.EstadoRegistroId
+                            },
+                            PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
+                            {
+                                PropuestaTipoId = item.PropuestaTipo.PropuestaTipoId,
+                                GlosaPropuestaTipo = item.PropuestaTipo.GlosaPropuestaTipo,
+                                EstadoRegistroId = item.PropuestaTipo.EstadoRegistroId
+                            }
+                        };
+                        propuestas.Add(propuesta);
+                    }
+                    return propuestas.ToList();
                 }
 
             }
