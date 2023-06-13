@@ -23,7 +23,6 @@
                 {
                     <input type="hidden" id="hdnUnidadFiscalizableId" value="" />
                     @Html.Hidden("hdnUnidadesFiscalizables", "" )
-                    @*@Html.Hidden("hdnEsJefatura", esJefatura.ToString())*@
                     <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
                         <div class="row">
                             <div class="col-md-6">
@@ -224,7 +223,6 @@
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
         var urlFichaRequerimientoIngreso = 'https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha';
-        @*$('#hdnEsJefatura').val('@esJefatura');*@
 
         $('.btnAgregarUnidadFiscalizable').click(function () {
             $('#mBuscarUnidadFiscalizable').modal();
@@ -566,8 +564,6 @@
                             html += "<td style='display:none;'><input type='hidden' name='hdnUnidadFiscalizable' value='" + data.UnidadFiscalizable.UnidadFiscalizableId + "' /></td>";
                             html += "</tr>";
                             $('#tblUnidadFiscalizable tbody').append(html);
-                            var es = obtenerUnidadesFiscalizables();
-                            debugger
                             $('#hdnUnidadesFiscalizables').val(JSON.stringify(obtenerUnidadesFiscalizables()));
                             $('#hdnUnidadFiscalizableId').val('');
                             setInterval(agregarAntecedente(data.UnidadFiscalizable.UnidadFiscalizableId), 3000);
