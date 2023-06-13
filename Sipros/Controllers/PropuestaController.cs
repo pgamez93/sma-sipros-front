@@ -109,6 +109,7 @@ namespace Sipros.Controllers
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
                 IPropuesta rPropuesta = new RPropuesta();
                 ViewBag.PropuestasPendientes = rPropuesta.ObtenerPropuestasPendientes();
+                ViewBag.PropuestasCreacionPreInstruccion = rPropuesta.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion);
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)

@@ -236,6 +236,53 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    var result = (from p in ctx.Propuesta
+                                  join po in ctx.PropuestaOrigen on p.PropuestaOrigenId equals po.PropuestaOrigenId
+                                  join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
+                                  where p.EstadoRegistroId && p.PropuestaOrigenId == propuestaTipoId && p.Resolucion == null
+                                  select new Propuesta
+                                  {
+                                      PropuestaId = p.PropuestaId,
+                                      PropuestaTipoId = p.PropuestaTipoId,
+                                      PropuestaOrigenId = p.PropuestaOrigenId,
+                                      FechaRegistro = p.FechaRegistro,
+                                      PropuestaDetalle = p.PropuestaDetalle,
+                                      ResponsableUsuarioId = p.ResponsableUsuarioId,
+                                      FechaResolucion = p.FechaResolucion,
+                                      DetalleResolucion = p.DetalleResolucion,
+                                      ResolucionUsuarioId = p.ResolucionUsuarioId,
+                                      Resolucion = p.Resolucion,
+                                      PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
+                                      {
+                                          PropuestaOrigenId = p.PropuestaOrigenId,
+                                          GlosaPropuestaOrigen = po.GlosaPropuestaOrigen,
+                                          EstadoRegistroId = po.EstadoRegistroId
+                                      },
+                                      PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
+                                      {
+                                          PropuestaTipoId = p.PropuestaTipoId,
+                                          GlosaPropuestaTipo = pt.GlosaPropuestaTipo,
+                                          EstadoRegistroId = pt.EstadoRegistroId
+                                      }
+                                  }).ToList().Distinct();                     
+
+                    return result.ToList();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
     }
 }
