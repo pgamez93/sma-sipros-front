@@ -1240,7 +1240,7 @@ namespace Sipros
         }
 
         /// <summary>
-        /// Función que serializa un objeto te tipo T en un string xml.
+        /// Función que serializa un objeto de tipo T en un string xml.
         /// </summary>
         /// <typeparam name="T">Tipo del objeto a serializar</typeparam>
         /// <param name="value">Objeto a serializar</param>
@@ -1264,9 +1264,9 @@ namespace Sipros
         /// <summary>
         /// Función que deserializa un string xml en un objeto de tipo T
         /// </summary>
-        /// <typeparam name="T">Tiop de objeto a serializar</typeparam>
+        /// <typeparam name="T">Tipo de objeto a serializar</typeparam>
         /// <param name="xmlString">Cadena string de objeto xml</param>
-        /// <param name="nodeName">Nombre del </param>
+        /// <param name="nodeName">Nombre del nodo a deserializar</param>
         /// <returns></returns>
         public static T DeserializeXmlStringToObject<T>(string xmlString, string nodeName) where T : class
         {
