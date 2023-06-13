@@ -201,6 +201,22 @@ namespace DataAccessLayer
             }
         }
 
+        public DataTransferObject.Dto.PropuestaTipoDto ObtenerPropuestaTipoById(int tipoPropuestaId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PropuestaTipo.SingleOrDefault(p => p.PropuestaTipoId == tipoPropuestaId && p.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
         public DataTransferObject.Model.Propuesta Resumen(int id)
         {
             try

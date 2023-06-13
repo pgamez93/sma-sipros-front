@@ -19,6 +19,7 @@ namespace Sipros.Models.Enum
     public enum EnumPropuestaTipo
     {
         PropuestaDerivacion = 1,
+        CreacionPreIntruccion = 2
     }
 
     public enum EnumMemorandumOrigen

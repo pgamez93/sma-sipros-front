@@ -266,6 +266,7 @@
     </Compile>
     <Compile Include="Models\ApiRest\Ruido\InformeResultado.cs" />
     <Compile Include="Models\ApiRest\Siden\DocumentoDescarga.cs" />
+    <Compile Include="Models\ApiRest\Sif\RequerimientoIngreso.cs" />
     <Compile Include="Models\ApiRest\Sipros\ProcesoFiscalizacionRuidoNoAsignado.cs" />
     <Compile Include="Models\Constante\General.cs" />
     <Compile Include="Models\DataTableAjaxPostModel.cs" />
@@ -345,6 +346,7 @@
     <Compile Include="Models\IRepository\IProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\IRepository\IProgramaCumplimientoHistorialPublico.cs" />
     <Compile Include="Models\IRepository\IPropuesta.cs" />
+    <Compile Include="Models\IRepository\IPropuestaDetalle.cs" />
     <Compile Include="Models\IRepository\IPropuestaAntecedente.cs" />
     <Compile Include="Models\IRepository\IPropuestaDerivacion.cs" />
     <Compile Include="Models\IRepository\IPropuestaMotivo.cs" />
@@ -436,6 +438,7 @@
     <Compile Include="Models\Repository\RProcesoSancionProgramaCumplimiento.cs" />
     <Compile Include="Models\Repository\RProgramaCumplimientoHistorialPublico.cs" />
     <Compile Include="Models\Repository\RPropuesta.cs" />
+    <Compile Include="Models\Repository\RPropuestaDetalle.cs" />
     <Compile Include="Models\Repository\RPropuestaAntecedente.cs" />
     <Compile Include="Models\Repository\RPropuestaDerivacion.cs" />
     <Compile Include="Models\Repository\RPropuestaMotivo.cs" />
@@ -491,7 +494,10 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RRuidos.cs" />
+    <Compile Include="Models\Xml\PropuestaDetalle.cs" />
     <Compile Include="Services\CommonService.cs" />
+    <Compile Include="Services\IRequerimientoIngresoService.cs" />
+    <Compile Include="Services\RequerimientoIngresoService.cs" />
     <Compile Include="Services\DenunciaService.cs" />
     <Compile Include="Services\ICommonService.cs" />
     <Compile Include="Services\IDenunciaService.cs" />
