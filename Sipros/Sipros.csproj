@@ -494,8 +494,7 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RRuidos.cs" />
-    <Compile Include="Models\Xml\BaseXml.cs" />
-    <Compile Include="Models\Xml\SolicitudPreInstruccion.cs" />
+    <Compile Include="Models\Xml\PropuestaDetalle.cs" />
     <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\IRequerimientoIngresoService.cs" />
     <Compile Include="Services\RequerimientoIngresoService.cs" />
