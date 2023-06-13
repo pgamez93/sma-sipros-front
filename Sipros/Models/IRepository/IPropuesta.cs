@@ -45,7 +45,7 @@ namespace Sipros.Models.IRepository
         IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0, bool incluirResolucion = true);
 
         /// <summary>
-        /// Función que obntiene un objeto PropuestaTipo
+        /// Función que obtiene un objeto PropuestaTipo
         /// </summary>
         /// <param name="propuestaTipoId">Identificador de PropuestaTipo</param>
         /// <returns></returns>
