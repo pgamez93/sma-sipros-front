@@ -265,9 +265,9 @@ namespace Sipros.Controllers
                 }
                 else
                 {
-                    // Crear Solicitud Pre-Instrucción
+                    // Crear Propuesta de Creación Pre-Instrucción
                     string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
-                    var respPropuesta = IngresarPropuesta("", (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
+                    var respPropuesta = IngresarPropuesta(string.Empty, (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
                     if (respPropuesta == null)
                     {
                         TempData["Error"] = "Ocurrió un problema al ingresar la propuesta de creación de pre-instrucción";
@@ -280,7 +280,7 @@ namespace Sipros.Controllers
                         return View("Error");
                     }
                     EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
-                    return RedirectToAction("Propuesta", new { id = respPropuesta.PropuestaId });
+                    return View("Success");
                 }
             }
             catch (Exception ex)
@@ -6658,7 +6658,8 @@ namespace Sipros.Controllers
             sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
             sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
             var to = SmaHelper.ObtenerCorreoJefatura();
-            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to);
+            var cc = Functions.ObtenerInformacionUsuario().Email;
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
 
         public DataTransferObject.Model.Antecedente MapperRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
