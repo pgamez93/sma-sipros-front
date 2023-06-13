@@ -32,8 +32,6 @@ using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionT
 using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
 using Newtonsoft.Json;
 using DataTransferObject.Model;
-using System.Xml;
-using System.Xml.Linq;
 using Sipros.Models.ApiRest.Sif;
 
 namespace Sipros.Controllers
@@ -268,20 +266,20 @@ namespace Sipros.Controllers
                 else
                 {
                     // Crear Solicitud Pre-Instrucción
-                    var solicitudPreInstruccionCollection = await GenerarColeccionSolicitudPreInstruccion(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
+                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
                     var respPropuesta = IngresarPropuesta("", (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
                     if (respPropuesta == null)
                     {
                         TempData["Error"] = "Ocurrió un problema al ingresar la propuesta de creación de pre-instrucción";
                         return View("Error");
                     }
-                    var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, solicitudPreInstruccionCollection.GetXml().InnerXml.ToString());
+                    var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, propuestaCreacionDetalle);
                     if (respPropuestaDetalle == null)
                     {
                         TempData["Error"] = "Ocurrió un problema al ingresar el detalle de la propuesta";
                         return View("Error");
                     }
-                    EnviarEmailSolicitudCreacionPreInstruccion(respPropuesta.PropuestaId, ObtenerSolicitudPreInstruccionXml(solicitudPreInstruccionCollection.GetXml().InnerXml).FirstOrDefault());
+                    EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
                     return RedirectToAction("Propuesta", new { id = respPropuesta.PropuestaId });
                 }
             }
@@ -293,7 +291,7 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Función que genera la colección de solicitudes de pre-instrucción
+        /// Función que genera la colección de propuestas detalle
         /// </summary>
         /// <param name="instructorId">Identificador del titular encargado</param>
         /// <param name="suplenteId">Identificador del suplente encargado</param>
@@ -305,45 +303,45 @@ namespace Sipros.Controllers
         /// <param name="requerimientosIngreso">Colección de identificadores de erquerimientos de ingreso</param>
         /// <param name="reportesSeguimiento">Colección de identificadores de reportes de seguimiento</param>
         /// <returns></returns>
-        public async Task<SolicitudPreInstruccionCollection> GenerarColeccionSolicitudPreInstruccion(int? instructorId, int? suplenteId, int? tecnicoId, IList<Base> unidadesFiscalizables, IList<int> denuncias, IList<int> procesosFiscalizacion, IList<int> medidasProvisionales, IList<int> requerimientosIngreso, IList<int> reportesSeguimiento)
+        public async Task<string> GenerarXmlCreacionPropuestaDetalle(int? instructorId, int? suplenteId, int? tecnicoId, IList<Base> unidadesFiscalizables, IList<int> denuncias, IList<int> procesosFiscalizacion, IList<int> medidasProvisionales, IList<int> requerimientosIngreso, IList<int> reportesSeguimiento)
         {
-            var solicitudPreInstruccionCollection = new SolicitudPreInstruccionCollection();
-            var unidadesFiscalizablesCollection = new BaseXmlCollection();
-            var antecedenteCollection = new AntecedenteCollection();
+            var arrUnidadesFiscalizables = new List<Base>();
+            var arrAntecedentes = new List<DataTransferObject.Model.Antecedente>();
+
             foreach (var item in unidadesFiscalizables)
-                unidadesFiscalizablesCollection.Add(new BaseXml { Id = item.Id.ToString(), Nombre = item.Nombre });
+                arrUnidadesFiscalizables.Add(new Base { Id = item.Id, Nombre = item.Nombre });
 
             if (denuncias != null && denuncias.Count() > 0)
                 foreach (var denunciaId in denuncias)
-                    GenerarXmlAntecedente(antecedenteCollection, antecedenteRepository.GetDenunciaById(denunciaId));
+                    arrAntecedentes.Add(antecedenteRepository.GetDenunciaById(denunciaId));
             if (procesosFiscalizacion != null && procesosFiscalizacion.Count() > 0)
                 foreach (var procesoFiscalizacionId in procesosFiscalizacion)
-                    GenerarXmlAntecedente(antecedenteCollection, antecedenteRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId));
+                    arrAntecedentes.Add(antecedenteRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId));
             if (medidasProvisionales != null && medidasProvisionales.Count() > 0)
                 foreach (var medidaProvisionalId in medidasProvisionales)
-                    GenerarXmlAntecedente(antecedenteCollection, antecedenteRepository.GetMedidaProvisionalById(medidaProvisionalId));
+                    arrAntecedentes.Add(antecedenteRepository.GetMedidaProvisionalById(medidaProvisionalId));
             if (requerimientosIngreso != null && requerimientosIngreso.Count() > 0)
-            {
                 foreach (var requerimientoIngresoId in requerimientosIngreso)
-                    GenerarXmlAntecedente(antecedenteCollection, MapearRequerimientoIngresoToAntecedente(await _requerimientoIngresoService.GetRequerimientoIngresoByIdAsync(requerimientoIngresoId)));
-            }
+                {
+                    var antecedenteReq = MapperRequerimientoIngresoToAntecedente(await _requerimientoIngresoService.GetRequerimientoIngresoByIdAsync(requerimientoIngresoId));
+                    if(antecedenteReq != null) arrAntecedentes.Add(antecedenteReq);
+                }
             if (reportesSeguimiento != null && reportesSeguimiento.Count() > 0)
                 foreach (var reporteSeguimientoId in reportesSeguimiento)
-                    GenerarXmlAntecedente(antecedenteCollection, antecedenteRepository.GetReporteSeguimientoById(reporteSeguimientoId));
+                    arrAntecedentes.Add(antecedenteRepository.GetReporteSeguimientoById(reporteSeguimientoId));
 
-            SolicitudPreInstruccion solicitudPreInstruccion = new SolicitudPreInstruccion()
+            Models.Xml.PropuestaDetalle propuestaDetalle = new Models.Xml.PropuestaDetalle()
             {
-                TitularId = (int)instructorId > 0 ? instructorId.ToString() : null,
+                TitularId = (int)instructorId > 0 ? instructorId : null,
                 Titular = (int)instructorId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
-                SuplenteId = (int)suplenteId > 0 ? suplenteId.ToString() : null,
+                SuplenteId = (int)suplenteId > 0 ? suplenteId : null,
                 Suplente = (int)suplenteId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
-                TecnicoId = (int)tecnicoId > 0 ? tecnicoId.ToString() : null,
+                TecnicoId = (int)tecnicoId > 0 ? tecnicoId : null,
                 Tecnico = (int)tecnicoId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
-                UnidadesFiscalizables = unidadesFiscalizablesCollection.GetXml().InnerXml,
-                Antecedentes = antecedenteCollection.GetXml().InnerXml
+                UnidadesFiscalizables = arrUnidadesFiscalizables,
+                Antecedentes = arrAntecedentes
             };
-            solicitudPreInstruccionCollection.Add(solicitudPreInstruccion);
-            return solicitudPreInstruccionCollection;
+            return SmaHelper.SerializeXmlToString<Models.Xml.PropuestaDetalle>(propuestaDetalle);
         }
 
         /// <summary>
@@ -6581,37 +6579,36 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de enviar un correo electrónico informando que se ha generado una nueva solicitud creación de pre-instrucción.
+        /// Método que se encarga de enviar un correo electrónico informando que se ha generado una nueva propuesta.
         /// </summary>
         /// <param name="propuestaId">Identificador de la propuesta</param>
-        /// <param name="solicitudPreInstruccion">Objeto SolicitudPreinstruccion</param>
-        private void EnviarEmailSolicitudCreacionPreInstruccion(int propuestaId, SolicitudPreInstruccion solicitudPreInstruccion)
+        /// <param name="propuestaXml">Objeto PropuestaDetalle</param>
+        private void EnviarEmailPropuestaDetalle(int propuestaId, Models.Xml.PropuestaDetalle propuestaXml, int tipoPropuesta)
         {
-            //var unidadesFiscalizables = ObtenerBaseXml(solicitudPreInstruccion.UnidadesFiscalizables);
-            var antecedentesSolicitud = ObtenerAntecedenteXml(solicitudPreInstruccion.Antecedentes);
-
-            const string subject = "Propuesta de Solicitud de Creación Pre-Instrucción - SIPROS";
+            var unidadesFiscalizables = propuestaXml.UnidadesFiscalizables;
+            var antecedentesSolicitud = propuestaXml.Antecedentes;
+            RPropuesta repoPropuesta = new RPropuesta();
+            var propuestaTipo = repoPropuesta.ObtenerPropuestasTipoById(tipoPropuesta);
+            string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
             var sb = new StringBuilder();
-            //IPreInstruccionTipoPropuesta preInstruccionTipoPropuestaRepository = new RPreInstruccionTipoPropuesta();
-            //IPreInstruccionSubTipoPropuesta preInstruccionSubTipoPropuestaRepository = new RPreInstruccionSubTipoPropuesta();
-            //var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId);
+
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append("<p>Desde SIPROS se ha realizado una solicitud de creación de pre-instrucción:</p>");
+            sb.Append("<p>Desde SIPROS se ha creado una " + propuestaTipo.GlosaPropuestaTipo + "</p>");
             sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
             sb.Append("<li>Encargados<ul>");
-            sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", solicitudPreInstruccion.Titular));
-            sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", solicitudPreInstruccion.Suplente));
-            sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", solicitudPreInstruccion.Tecnico));
+            sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
+            sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
+            sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
             sb.Append("</ul></li>");
 
-            //if (unidadesFiscalizables.Any())
-            //{
-            //    sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
-            //    foreach (var unidadFiscalizable in unidadesFiscalizables)
-            //        sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
-            //    sb.Append("</ul></li>");
-            //}
+            if (unidadesFiscalizables.Any())
+            {
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in unidadesFiscalizables)
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
+            }
             if (antecedentesSolicitud.Any())
             {
                 sb.Append("<li>Antecedente(s)<ul>");
@@ -6655,7 +6652,6 @@ namespace Sipros.Controllers
             sb.Append("</ul>");
             sb.Append("<p>El detalle de la propuesta generada es el siguiente:</p>");
             sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
-            //sb.Append("<p>Tipo de Propuesta: <b>" + "" + "</b>.</p>");
             sb.Append("</p>");
             sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
             sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
@@ -6665,120 +6661,21 @@ namespace Sipros.Controllers
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to);
         }
 
-        /// <summary>
-        /// Función que retorna un listado de los antecedentes asociados a la solicitud de pre-instrucción.
-        /// </summary>
-        /// <param name="antecedenteXml">String que contiene el xml de los antecedentes de la solicitud de pre-instrucción.</param>
-        /// <returns></returns>
-        public static IList<Models.Xml.Antecedente> ObtenerAntecedenteXml(string antecedenteXml)
-        {
-            var doc = new XmlDocument();
-            try
-            {
-                if (!string.IsNullOrEmpty(antecedenteXml))
-                {
-                    doc.LoadXml(antecedenteXml);
-                    return (from x in XDocument.Parse(doc.OuterXml).Elements("AntecedenteCollection").Elements("Antecedente")
-                            select
-                                new Models.Xml.Antecedente
-                                {
-                                    AntecedenteId = Functions.GetValorString(Xml.GetValorElemento(x, "AntecedenteId")),
-                                    Tipo = Functions.GetValorString(Xml.GetValorElemento(x, "Tipo")),
-                                    Expediente = Functions.GetValorString(Xml.GetValorElemento(x, "Expediente")),
-                                    Nombre = Functions.GetValorString(Xml.GetValorElemento(x, "Nombre")),
-                                    FechaRegistro = Functions.GetValorString(Xml.GetValorElemento(x, "FechaRegistro")),
-                                    Estado = Functions.GetValorString(Xml.GetValorElemento(x, "Estado")),
-                                    PreInstruccionId = Functions.GetValorString(Xml.GetValorElemento(x, "PreInstruccionId")),
-                                    Agrupada = Functions.GetValorString(Xml.GetValorElemento(x, "Agrupada")),
-                                }).ToList();
-                }
-
-                return new List<Models.Xml.Antecedente>();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Función que retorna un listado de solicitudes de pre-instrucción desde una cadena string xml.
-        /// </summary>
-        /// <param name="solicitudXml">Cadena string de solicitudPreinstruccion</param>
-        /// <returns></returns>
-        public static IList<Models.Xml.SolicitudPreInstruccion> ObtenerSolicitudPreInstruccionXml(string solicitudXml)
-        {
-            var doc = new XmlDocument();
-            try
-            {
-                if (!string.IsNullOrEmpty(solicitudXml))
-                {
-                    doc.LoadXml(solicitudXml);
-                    return (from x in XDocument.Parse(doc.OuterXml).Elements("SolicitudPreInstruccionCollection").Elements("SolicitudPreInstruccion")
-                            select
-                                new SolicitudPreInstruccion
-                                {
-                                    UnidadesFiscalizables = Functions.GetValorString(Xml.GetValorElemento(x, "UnidadesFizcalizables")),
-                                    Antecedentes = Functions.GetValorString(Xml.GetValorElemento(x, "Antecedentes")),
-                                    TitularId = Functions.GetValorString(Xml.GetValorElemento(x, "TitularId")),
-                                    Titular = Functions.GetValorString(Xml.GetValorElemento(x, "Titular")),
-                                    SuplenteId = Functions.GetValorString(Xml.GetValorElemento(x, "SuplenteId")),
-                                    Suplente = Functions.GetValorString(Xml.GetValorElemento(x, "Suplente")),
-                                    TecnicoId = Functions.GetValorString(Xml.GetValorElemento(x, "TecnicoId")),
-                                    Tecnico = Functions.GetValorString(Xml.GetValorElemento(x, "Tecnico"))
-                                }).ToList();
-                }
-
-                return new List<Models.Xml.SolicitudPreInstruccion>();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Función que obtiene un listado de objetos XmlBase.
-        /// </summary>
-        /// <param name="baseXml">Cadena de string de objeto xml</param>
-        /// <returns></returns>
-        public static IList<BaseXml> ObtenerBaseXml(string baseXml)
-        {
-            var doc = new XmlDocument();
-            try
-            {
-                if (!string.IsNullOrEmpty(baseXml))
-                {
-                    doc.LoadXml(baseXml);
-                    return (from x in XDocument.Parse(doc.OuterXml).Elements("BaseXmlCollection").Elements("BaseXml")
-                            select
-                                new BaseXml
-                                {
-                                    Id = Functions.GetValorString(Xml.GetValorElemento(x, "Id")),
-                                    Nombre = Functions.GetValorString(Xml.GetValorElemento(x, "Nombre"))
-                                }).ToList();
-                }
-
-                return new List<Models.Xml.BaseXml>();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        public DataTransferObject.Model.Antecedente MapearRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
+        public DataTransferObject.Model.Antecedente MapperRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
         {
             if (requerimientoIngreso != null)
             {
                 return new DataTransferObject.Model.Antecedente()
                 {
                     AntecedenteId = requerimientoIngreso.RequerimientoIngresoId,
-                    Detalle = "",
-                    Estado = "",
                     Tipo = "REQ",
+                    Detalle = string.Empty,
                     Expediente = requerimientoIngreso.Expediente,
-                    FechaRegistro = requerimientoIngreso.FechaRegistro
+                    Nombre = string.Empty,
+                    FechaRegistro = requerimientoIngreso.FechaRegistro,
+                    EstadoId = 0,
+                    Estado = string.Empty,
+                    ProcesoPublico = requerimientoIngreso.ProcesoPublico
                 };
             }
             else
