@@ -266,7 +266,15 @@
     </Compile>
     <Compile Include="Models\ApiRest\Ruido\InformeResultado.cs" />
     <Compile Include="Models\ApiRest\Siden\DocumentoDescarga.cs" />
+    <Compile Include="Models\ApiRest\Sipros\AntecedenteDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\BaseDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\EncargadoDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\FechaDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\PreInstruccionBaseDTO.cs" />
     <Compile Include="Models\ApiRest\Sipros\ProcesoFiscalizacionRuidoNoAsignado.cs" />
+    <Compile Include="Models\ApiRest\Sipros\UbicacionDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\UbicacionUnidadFiscalizableDTO.cs" />
+    <Compile Include="Models\ApiRest\Sipros\UnidadFiscalizableDTO.cs" />
     <Compile Include="Models\Constante\General.cs" />
     <Compile Include="Models\DataTableAjaxPostModel.cs" />
     <Compile Include="Models\Enum\EnumAntecedenteEstado.cs" />
