@@ -36,6 +36,27 @@ namespace DataAccessLayer
         }
 
         /// <summary>
+        /// Función que obtiene un registro de la tabla PropuestaDetalle mediante identificador de propuesta.
+        /// </summary>
+        /// <param name="id">Identificador de la propuesta</param>
+        /// <returns></returns>
+        public PropuestaDetalleDto GetPropuestaDetalleByPropuestaId(int id)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PropuestaDetalle.SingleOrDefault(p => p.PropuestaId == id && p.EstadoRegistro).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Función que permite agregar un registro en la tabla PropuestaDetalle.
         /// </summary>
         /// <param name="propuestaDetalleDto">Objeto PropuestaDetalleDto.</param>

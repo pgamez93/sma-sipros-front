@@ -16,6 +16,7 @@ using LibreriaBaseSma.Enum;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using Sipros.Models.Repository;
+using LibreriaBaseSma.Servicios;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using AutenticacionSma.Models.ViewModel;
@@ -31,9 +32,11 @@ namespace Sipros.Controllers
     {
         #region Propiedades
         private ISiden sidenRepository = new RSiden();
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
+        private IPropuestaDetalle propuestaDetalleRepository = new RPropuestaDetalle();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
@@ -109,6 +112,7 @@ namespace Sipros.Controllers
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
                 IPropuesta rPropuesta = new RPropuesta();
                 ViewBag.PropuestasPendientes = rPropuesta.ObtenerPropuestasPendientes();
+                ViewBag.PropuestasCreacionPreInstruccion = rPropuesta.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion);
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -189,6 +193,49 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 return View(denunciaPropuesta);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la información de una propuesta de creación de pre-instrucción.
+        /// </summary>
+        /// <param name="id">Identificador de la propuesta.</param>
+        /// <returns></returns>
+        [AnonimoSma]
+        public ActionResult DetallePropuestaCreacion(int id)
+        {
+            try
+            {
+                var propuestaCreacion = propuestaRepository.GetById(id);
+                if (propuestaCreacion == null)
+                {
+                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
+                    return View("Error");
+                }
+                propuestaCreacion.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuestaCreacion.PropuestaTipoId);
+                ViewBag.PropuestaDato = propuestaCreacion;
+                var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
+                PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
+                ViewBag.PropuestaDetalle = detallePropuestaXml;
+                var unidadesFiscalizables = new List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable>();
+                foreach (var item in detallePropuestaXml.UnidadesFiscalizables)
+                {
+                    LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable uf = UnidadFiscalizable.GetUnidadFiscalizableById(item.Id);
+                    if (uf != null)
+                        unidadesFiscalizables.Add(uf);
+                }
+                ViewBag.UnidadesFiscalizables = unidadesFiscalizables;
+                if (propuestaDetalle == null)
+                {
+                    TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
+                    return View("Error");
+                }
+                return View(propuestaCreacion);
             }
             catch (Exception ex)
             {

@@ -1542,6 +1542,7 @@
     <Content Include="Scripts\ckeditor\samples\toolbarconfigurator\lib\codemirror\LICENSE" />
     <Content Include="Scripts\ckeditor\skins\moono-lisa\readme.md" />
     <Content Include="Views\Ruidos\DerivadoNoAsignado.cshtml" />
+    <Content Include="Views\Propuesta\DetallePropuestaCreacion.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

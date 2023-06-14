@@ -1,0 +1,332 @@
+﻿@using DataTransferObject.Dto;
+@using Sipros.Models.Xml;
+@model PropuestaDto
+
+@{
+    ViewBag.Title = "Detalle Propuesta Creación de Pre-Instrucción";
+    var propuestaDetalle = (PropuestaDetalle)ViewBag.PropuestaDetalle;
+    var unidadesFiscalizables = (List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable>)ViewBag.UnidadesFiscalizables;
+    int contadorUF = 1;
+    int contadorMedidas = 1;
+    int contadorProcesos = 1;
+    int contadorDenuncias = 1;
+    int contadorRequerimientos = 1;
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row form-horizontal">
+                            <fieldset class="panel-accion-ficha">
+                                <legend class="panel-accion-ficha">Resumen</legend>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Tipo de Propuesta</label>
+                                            <div class="col-sm-9">
+                                                @Model.PropuestaTipo.GlosaPropuestaTipo
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Responsable</label>
+                                            <div class="col-sm-9">
+                                                @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableUsuarioId })).FirstOrDefault().NombreCompleto
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Fecha</label>
+                                            <div class="col-sm-9">
+                                                @Model.FechaRegistro.ToShortDateString()
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Resolución</label>
+                                            <div class="col-sm-9">
+                                                @(Model.Resolucion == null ? "Sin Responder" : ((Model.Resolucion == true) ? "Aprobada" : "Rechazada"))
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Instructor</label>
+                                            <div class="col-sm-9">
+                                                @propuestaDetalle.Titular
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Suplente</label>
+                                            <div class="col-sm-9">
+                                                @propuestaDetalle.Suplente
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-sm-3 control-label">Técnico</label>
+                                            <div class="col-sm-9">
+                                                @propuestaDetalle.Tecnico
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="panel-accion-ficha">
+                                <legend class="panel-accion-ficha">Unidades Fiscalizables</legend>
+                                <table class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Nombre</th>
+                                            <th>Región</th>
+                                            <th>Comuna</th>
+                                            <th>&nbsp;</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in unidadesFiscalizables)
+                                        {
+                                            <tr>
+                                                <td data-label="#">@contadorUF</td>
+                                                <td data-label="Nombre">@item.Nombre</td>
+                                                <td data-label="Región">@item.Region</td>
+                                                <td data-label="Comuna">@item.Comuna</td>
+                                                <td>
+                                                    <a href="@Url.Action("UnidadFiscalizable", "Ficha", new {id = item.UnidadFiscalizableId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                </td>
+                                            </tr>
+                                            contadorUF++;
+                                        }
+                                    </tbody>
+                                </table>
+                            </fieldset>
+                            <fieldset class="panel-accion-ficha">
+                                <legend class="panel-accion-ficha">Atencedente(s) Asociado(s)</legend>
+                                <div class="row">
+                                    <div class="panel panel-default">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <ul class="nav nav-tabs responsive">
+                                                    <li class="active"><a data-toggle="tab" href="#denuncia"><i class="fa fa-bullhorn"></i> Denuncias (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "DEN")))</a></li>
+                                                    <li><a data-toggle="tab" href="#fiscalizacion"><i class="fa fa-search"></i> Procesos de Fiscalización (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "DFZ")))</a></li>
+                                                    <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "MP")))</a></li>
+                                                    <li><a data-toggle="tab" href="#req-ingreso"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "REQ")))</a></li>
+                                                    <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "SSA")))</a></li>
+                                                </ul>
+                                                <div class="tab-content responsive">
+                                                    <div id="denuncia" class="tab-pane fade in active">
+                                                        <div class="top-buffer"></div>
+                                                        @if (propuestaDetalle.Antecedentes.Any(a => a.Tipo == "DEN"))
+                                                        {
+                                                            <table id="tblDenuncia" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Expediente</th>
+                                                                        <th>Nombre</th>
+                                                                        <th>Fecha Derivación</th>
+                                                                        <th>Estado</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                        @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "DEN"))
+                                                                        {
+                                                                            <tr>
+                                                                                <td data-label="#">@contadorDenuncias</td>
+                                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                                <td data-label="Nombre">@item.Nombre</td>
+                                                                                <td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                                <td data-label="Estado">@item.Estado</td>
+                                                                                <td data-label="Link">
+                                                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                                </td>
+                                                                            </tr>
+                                                                            contadorDenuncias++;
+                                                                        }
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="alert alert-info top-buffer" role="alert">
+                                                                No existen denuncias asociadas por el momento.
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div id="fiscalizacion" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        @if (propuestaDetalle.Antecedentes.Any(a => a.Tipo == "DFZ"))
+                                                        {
+                                                            <table id="tblProcesoFiscalizacion" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Expediente</th>
+                                                                        <th>Estado</th>
+                                                                        <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "DFZ"))
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@contadorDenuncias</td>
+                                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                                            <td data-label="Estado">@item.Estado</td>
+                                                                            <td data-label="Estado">@item.Detalle</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
+                                                                        </tr>
+                                                                        contadorProcesos++;
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="alert alert-info top-buffer" role="alert">
+                                                                No existen procesos de fiscalización por el momento.
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div id="medida" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        @if (propuestaDetalle.Antecedentes.Any(a => a.Tipo == "MP"))
+                                                        {
+                                                            <table id="tblMedidaProvisional" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Expediente</th>
+                                                                        <th>Estado</th>
+                                                                        <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "MP"))
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@contadorMedidas</td>
+                                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                                            <td data-label="Estado">@item.Estado</td>
+                                                                            <td data-label="Detalle">@item.Detalle</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
+                                                                        </tr>
+                                                                        contadorMedidas++;
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="alert alert-info top-buffer" role="alert">
+                                                                No existen medidas provisionales por el momento.
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div id="req-ingreso" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        @if (propuestaDetalle.Antecedentes.Any(a => a.Tipo == "REQ"))
+                                                        {
+                                                            <table id="tblRequerimientoIngreso" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Expediente</th>
+                                                                        <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "REQ"))
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@contadorRequerimientos</td>
+                                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                                            <td data-label="Detalle">@(item.Detalle == string.Empty ? "No hay detalle" : item.Detalle)</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
+                                                                        </tr>
+                                                                        contadorRequerimientos++;
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="alert alert-info top-buffer" role="alert">
+                                                                No existen requerimientos de ingreso por el momento.
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div id="reporte" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
+                                                        @if (propuestaDetalle.Antecedentes.Any(a => a.Tipo == "SSA"))
+                                                        {
+                                                            <table id="tblReporteSeguimiento" class="tabla-fieldset table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Nombre Informe</th>
+                                                                        <th>Estado</th>
+                                                                        <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "SSA"))
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@contadorDenuncias</td>
+                                                                            <td data-label="Nombre">@item.Nombre</td>
+                                                                            <td data-label="Estado">@item.Estado</td>
+                                                                            <td data-label="Detalle">@item.Detalle</td>
+                                                                            <td data-label="Detalle">
+                                                                                <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
+                                                                        </tr>
+                                                                        contadorDenuncias++;
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="alert alert-info top-buffer" role="alert">
+                                                                No existen reportes de seguimiento por el momento.
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

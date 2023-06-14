@@ -16,6 +16,11 @@ namespace Sipros.Models.Repository
             return propuestaDetalleDal.GetByPropuestaDetalleId(id);
         }
 
+        public PropuestaDetalleDto GetPropuestaDetalleByPropuestaId(int id)
+        {
+            return propuestaDetalleDal.GetPropuestaDetalleByPropuestaId(id);
+        }
+
         public PropuestaDetalleDto Add(PropuestaDetalleDto propuestaDetalleDto)
         {
             return propuestaDetalleDal.Add(propuestaDetalleDto);
