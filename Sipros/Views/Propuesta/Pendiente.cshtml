@@ -147,7 +147,7 @@
                                                 <tr>
                                                     <td data-label="#">@contadorPropuestaCreacion</td>
                                                     <td data-label="Propuesta">
-                                                    <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaId</a>
+                                                    <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaId</a>
                                                     </td>
                                                     <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
                                                     <td data-label="Responsable">@SmaSeguridad.ObtenerUsuario(new List<int>() { item.ResponsableUsuarioId }).FirstOrDefault().NombreCompleto</td>
