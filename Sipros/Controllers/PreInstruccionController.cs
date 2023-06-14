@@ -2192,6 +2192,12 @@ namespace Sipros.Controllers
             return propuesta;
         }
 
+        /// <summary>
+        /// Función que ingresa un registro a la tabla PropuestaDetalle
+        /// </summary>
+        /// <param name="propuestaId">Indentificador de la Propuesta</param>
+        /// <param name="propuestaDetalle">Detalle de la propuesta</param>
+        /// <returns></returns>
         private PropuestaDetalleDto IngresarPropuestaDetalle(int propuestaId, string propuestaDetalle)
         {
             IPropuestaDetalle rPropuestaDetalle = new RPropuestaDetalle();
@@ -6662,6 +6668,11 @@ namespace Sipros.Controllers
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
 
+        /// <summary>
+        /// Función que mapea un objeto de tipo RequerimientoIngreso a un objeto Antecedente.
+        /// </summary>
+        /// <param name="requerimientoIngreso">Objeto RequerimientoIngreso</param>
+        /// <returns></returns>
         public DataTransferObject.Model.Antecedente MapperRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
         {
             if (requerimientoIngreso != null)
