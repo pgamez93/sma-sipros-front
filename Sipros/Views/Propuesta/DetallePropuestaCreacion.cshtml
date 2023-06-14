@@ -125,7 +125,6 @@
                                                     <li><a data-toggle="tab" href="#medida"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "MP")))</a></li>
                                                     <li><a data-toggle="tab" href="#req-ingreso"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "REQ")))</a></li>
                                                     <li><a data-toggle="tab" href="#reporte"><i class="fa fa-area-chart"></i> Reportes de Seguimiento (@(propuestaDetalle.Antecedentes.Count(a => a.Tipo == "SSA")))</a></li>
-                                                    @*<li><a data-toggle="tab" href="#enCurso"><i class="fa fa-file-o"></i> Antecedentes en Curso (0)</a></li>*@
                                                 </ul>
                                                 <div class="tab-content responsive">
                                                     <div id="denuncia" class="tab-pane fade in active">
@@ -140,7 +139,7 @@
                                                                         <th>Nombre</th>
                                                                         <th>Fecha Derivación</th>
                                                                         <th>Estado</th>
-                                                                        <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -152,7 +151,7 @@
                                                                                 <td data-label="Nombre">@item.Nombre</td>
                                                                                 <td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                                                 <td data-label="Estado">@item.Estado</td>
-                                                                                <td data-label="Acción">
+                                                                                <td data-label="Link">
                                                                                     <a href="@Url.Action("Denuncia", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                                 </td>
                                                                             </tr>
@@ -177,9 +176,9 @@
                                                                     <tr>
                                                                         <th>#</th>
                                                                         <th>Expediente</th>
-                                                                        @*<th>Fecha</th>*@
                                                                         <th>Estado</th>
                                                                         <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -187,9 +186,12 @@
                                                                     {
                                                                         <tr>
                                                                             <td data-label="#">@contadorDenuncias</td>
-                                                                            @*<td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>*@
                                                                             <td data-label="Expediente">@item.Expediente</td>
                                                                             <td data-label="Estado">@item.Estado</td>
+                                                                            <td data-label="Estado">@item.Detalle</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
                                                                         </tr>
                                                                         contadorProcesos++;
                                                                     }
@@ -212,9 +214,9 @@
                                                                     <tr>
                                                                         <th>#</th>
                                                                         <th>Expediente</th>
-                                                                        @*<th>Fecha Derivación</th>*@
                                                                         <th>Estado</th>
                                                                         <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -223,9 +225,11 @@
                                                                         <tr>
                                                                             <td data-label="#">@contadorMedidas</td>
                                                                             <td data-label="Expediente">@item.Expediente</td>
-                                                                            @*<td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>*@
                                                                             <td data-label="Estado">@item.Estado</td>
                                                                             <td data-label="Detalle">@item.Detalle</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
                                                                         </tr>
                                                                         contadorMedidas++;
                                                                     }
@@ -248,9 +252,8 @@
                                                                     <tr>
                                                                         <th>#</th>
                                                                         <th>Expediente</th>
-                                                                        @*<th>Tipo</th>*@
-                                                                        @*<th>Fecha</th>*@
                                                                         <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -259,9 +262,10 @@
                                                                         <tr>
                                                                             <td data-label="#">@contadorRequerimientos</td>
                                                                             <td data-label="Expediente">@item.Expediente</td>
-                                                                            @*<td data-label="Tipo">@item.</td>*@
-                                                                            @*<td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>*@
                                                                             <td data-label="Detalle">@(item.Detalle == string.Empty ? "No hay detalle" : item.Detalle)</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
                                                                         </tr>
                                                                         contadorRequerimientos++;
                                                                     }
@@ -284,9 +288,9 @@
                                                                     <tr>
                                                                         <th>#</th>
                                                                         <th>Nombre Informe</th>
-                                                                        @*<th>Fecha</th>*@
                                                                         <th>Estado</th>
                                                                         <th>Detalle</th>
+                                                                        <th>&nbsp;</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -295,9 +299,11 @@
                                                                         <tr>
                                                                             <td data-label="#">@contadorDenuncias</td>
                                                                             <td data-label="Nombre">@item.Nombre</td>
-                                                                            @*<td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>*@
                                                                             <td data-label="Estado">@item.Estado</td>
                                                                             <td data-label="Detalle">@item.Detalle</td>
+                                                                            <td data-label="Detalle">
+                                                                                <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
                                                                         </tr>
                                                                         contadorDenuncias++;
                                                                     }

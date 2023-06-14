@@ -281,7 +281,7 @@ namespace Sipros.Controllers
                         return View("Error");
                     }
                     EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
-                    return View("Success");
+                    return RedirectToAction("DetallePropuestaCreacion", "Propuesta", new { id = respPropuesta.PropuestaId });
                 }
             }
             catch (Exception ex)

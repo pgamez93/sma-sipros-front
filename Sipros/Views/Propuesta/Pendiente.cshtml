@@ -39,7 +39,7 @@
                         <div class="row">
                             <ul class="nav nav-tabs responsive">
                                 <li class="active"><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-o"></i> Acciones de Pre-Instrucción (@Model.Count(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))</a></li>
-                                <li><a data-toggle="tab" href="#propuestasCreacion"><i class="fa fa-braille"></i> Creación de Pre-Instrucción (@propuestasCreacionPreInstruccion.Count())</a></li>
+                                <li><a data-toggle="tab" href="#propuestasCreacion"><i class="fa fa-ticket"></i> Creación de Pre-Instrucción (@propuestasCreacionPreInstruccion.Count())</a></li>
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
                                 <li><a data-toggle="tab" href="#pendientes"><i class="fa fa-share-square-o"></i> Propuestas de Derivación (@propuestasPendientes.Count())</a></li>
@@ -128,16 +128,16 @@
                                         <table id="tblPropuestaCreacionPreInstruccion" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
-                                                    <th>#</th>
-                                                    <th>Propuesta</th>
-                                                    <th>Fecha</th>
-                                                    <th>Responsable</th>
+                                                    <th class="text-center">#</th>
+                                                    <th class="text-center">Propuesta</th>
+                                                    <th class="text-center">Fecha</th>
+                                                    <th class="text-center">Responsable</th>
                                                     @if (esJefatura)
                                                     {
 
-                                                        <th style="text-align:center">Acción</th>
-                                                        <th><i class="fa fa-check"></i> Aprobar</th>
-                                                        <th><i class="fa fa-times"></i> Rechazar</th>
+                                                        <th class="text-center">Acción</th>
+                                                        <th class="text-center"><i class="fa fa-check"></i> Aprobar</th>
+                                                        <th class="text-center"><i class="fa fa-times"></i> Rechazar</th>
                                                     }
                                                 </tr>
                                             </thead>
@@ -145,18 +145,18 @@
                                                 @foreach (DataTransferObject.Model.Propuesta item in propuestasCreacionPreInstruccion)
                                                 {
                                                 <tr>
-                                                    <td data-label="#">@contadorPropuestaCreacion</td>
-                                                    <td data-label="Propuesta">
-                                                    <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaId</a>
+                                                    <td class="text-center" data-label="#">@contadorPropuestaCreacion</td>
+                                                    <td class="text-center" data-label="Propuesta">
+                                                        <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaId</a>
                                                     </td>
-                                                    <td data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
-                                                    <td data-label="Responsable">@SmaSeguridad.ObtenerUsuario(new List<int>() { item.ResponsableUsuarioId }).FirstOrDefault().NombreCompleto</td>
+                                                    <td class="text-center" data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                    <td class="text-center" data-label="Responsable">@SmaSeguridad.ObtenerUsuario(new List<int>() { item.ResponsableUsuarioId }).FirstOrDefault().NombreCompleto</td>
                                                     @if (esJefatura)
                                                     {
-                                                        <td data-label="Acción">
+                                                        <td data-label="Acción" class="text-center">
                                                             <a href="@Url.Action("PreInstruccionRespuesta", "Propuesta", new {id = item.PropuestaId})"><i class="fa fa-reply"></i> Responder</a>
                                                         </td>
-                                                        <td data-label="Aprobar">
+                                                        <td class="text-center" data-label="Aprobar">
                                                             <div class="radio">
                                                                 <label>
                                                                     <input type="radio" name="rdo_@item.PropuestaId" value="@item.Resolucion" />
@@ -166,7 +166,7 @@
                                                                 </label>
                                                             </div>
                                                         </td>
-                                                        <td data-label="Rechazar">
+                                                        <td class="text-center" data-label="Rechazar">
                                                             <div class="radio">
                                                                 <label>
                                                                     <input type="radio" name="rdo_@item.PropuestaId" value="@item.Resolucion" />
@@ -178,7 +178,7 @@
                                                         </td>
                                                     }
                                                 </tr>
-                                                    contadorAntecedente++;
+                                                    contadorPropuestaCreacion++;
                                                 }
                                             </tbody>
                                         </table>
