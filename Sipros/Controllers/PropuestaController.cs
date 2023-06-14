@@ -219,7 +219,7 @@ namespace Sipros.Controllers
                 }
                 propuestaCreacion.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuestaCreacion.PropuestaTipoId);
                 ViewBag.PropuestaDato = propuestaCreacion;
-                var propuestaDetalle = propuestaDetalleRepository.GetByPropuestaDetalleByPropuestaId(id);
+                var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
                 PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
                 ViewBag.PropuestaDetalle = detallePropuestaXml;
                 var unidadesFiscalizables = new List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable>();

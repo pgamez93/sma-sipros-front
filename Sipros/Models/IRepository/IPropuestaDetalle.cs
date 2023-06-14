@@ -19,7 +19,7 @@ namespace Sipros.Models.IRepository
         /// </summary>
         /// <param name="id">Identificador de Propuesta</param>
         /// <returns></returns>
-        PropuestaDetalleDto GetByPropuestaDetalleByPropuestaId(int id);
+        PropuestaDetalleDto GetPropuestaDetalleByPropuestaId(int id);
 
         /// <summary>
         /// Función que permite agregar un registro en la tabla PropuestaDetalle.

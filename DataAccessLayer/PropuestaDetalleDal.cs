@@ -40,7 +40,7 @@ namespace DataAccessLayer
         /// </summary>
         /// <param name="id">Identificador de la propuesta</param>
         /// <returns></returns>
-        public PropuestaDetalleDto GetByPropuestaDetalleByPropuestaId(int id)
+        public PropuestaDetalleDto GetPropuestaDetalleByPropuestaId(int id)
         {
             try
             {
