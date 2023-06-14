@@ -43,6 +43,7 @@ namespace Sipros.Controllers
     public class PreInstruccionController : Controller
     {
         #region Propiedades
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
@@ -6587,8 +6588,7 @@ namespace Sipros.Controllers
         {
             var unidadesFiscalizables = propuestaXml.UnidadesFiscalizables;
             var antecedentesSolicitud = propuestaXml.Antecedentes;
-            RPropuesta repoPropuesta = new RPropuesta();
-            var propuestaTipo = repoPropuesta.ObtenerPropuestasTipoById(tipoPropuesta);
+            var propuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(tipoPropuesta);
             string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
             var sb = new StringBuilder();
 
