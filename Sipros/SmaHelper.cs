@@ -1268,9 +1268,9 @@ namespace Sipros
         /// <param name="xmlString">Cadena string de objeto xml</param>
         /// <param name="nodeName">Nombre del nodo a deserializar</param>
         /// <returns></returns>
-        public static T DeserializeXmlStringToObject<T>(string xmlString, string nodeName) where T : class
+        public static T DeserializeXmlStringToObject<T>(string xmlString, string rootNodeName) where T : class
         {
-            XmlSerializer serializer = new XmlSerializer(typeof(T), new XmlRootAttribute(nodeName));
+            XmlSerializer serializer = new XmlSerializer(typeof(T), new XmlRootAttribute(rootNodeName));
             StringReader stringReader = new StringReader(xmlString);
             return (T)serializer.Deserialize(stringReader);
         }

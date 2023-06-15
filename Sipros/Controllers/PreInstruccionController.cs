@@ -43,6 +43,7 @@ namespace Sipros.Controllers
     public class PreInstruccionController : Controller
     {
         #region Propiedades
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
@@ -280,7 +281,7 @@ namespace Sipros.Controllers
                         return View("Error");
                     }
                     EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
-                    return View("Success");
+                    return RedirectToAction("DetallePropuestaCreacion", "Propuesta", new { id = respPropuesta.PropuestaId });
                 }
             }
             catch (Exception ex)
@@ -2191,6 +2192,12 @@ namespace Sipros.Controllers
             return propuesta;
         }
 
+        /// <summary>
+        /// Función que ingresa un registro a la tabla PropuestaDetalle
+        /// </summary>
+        /// <param name="propuestaId">Indentificador de la Propuesta</param>
+        /// <param name="propuestaDetalle">Detalle de la propuesta</param>
+        /// <returns></returns>
         private PropuestaDetalleDto IngresarPropuestaDetalle(int propuestaId, string propuestaDetalle)
         {
             IPropuestaDetalle rPropuestaDetalle = new RPropuestaDetalle();
@@ -6587,8 +6594,7 @@ namespace Sipros.Controllers
         {
             var unidadesFiscalizables = propuestaXml.UnidadesFiscalizables;
             var antecedentesSolicitud = propuestaXml.Antecedentes;
-            RPropuesta repoPropuesta = new RPropuesta();
-            var propuestaTipo = repoPropuesta.ObtenerPropuestasTipoById(tipoPropuesta);
+            var propuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(tipoPropuesta);
             string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
             var sb = new StringBuilder();
 
@@ -6662,6 +6668,11 @@ namespace Sipros.Controllers
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
 
+        /// <summary>
+        /// Función que mapea un objeto de tipo RequerimientoIngreso a un objeto Antecedente.
+        /// </summary>
+        /// <param name="requerimientoIngreso">Objeto RequerimientoIngreso</param>
+        /// <returns></returns>
         public DataTransferObject.Model.Antecedente MapperRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
         {
             if (requerimientoIngreso != null)
