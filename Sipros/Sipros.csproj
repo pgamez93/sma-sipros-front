@@ -1373,6 +1373,7 @@
     <Content Include="Scripts\local\azure-maps.js" />
     <Content Include="Scripts\local\bing-map.js" />
     <Content Include="Scripts\local\ckeditor-sma-config.js" />
+    <Content Include="Scripts\local\ficha-transversal.js" />
     <Content Include="Scripts\local\funciones.js" />
     <Content Include="Scripts\local\google-map.js" />
     <Content Include="Scripts\local\sistema.js" />
