@@ -359,6 +359,7 @@ function activarMenuBuscarItem(menu, tag, nivel, idx, item) {
     }
 }
 
+/******************INICIO DATATABLE******************/
 function crearInstanciaDataTable(tag, exp) {
     var btns = [];
     var row = $(tag + 'tbody tr').length;
@@ -448,15 +449,57 @@ function dibujarTablas() {
 
 // Funcion para corregir los DataTables
 function corregirDataTables() {
-    $(".dataTables_scrollHeadInner").css("width", "100%");
-    $(".dataTables_scrollHeadInner > table").css("width", "100%");
-
-    $("table[data-dataTable='true']").each(function () {
-        $.each($.fn.dataTable.tables(true), function () {
-            $(this).DataTable().columns.adjust().responsive.recalc().draw();
-        });
+    $.each($.fn.dataTable.tables(true), function () {
+        $(this).DataTable().columns.adjust();
     });
 }
+
+function dynamicDatatable(tableId, urlData, rowId, columns, pageLength = 25, searching = true, functionName = undefined) {
+    $('#' + tableId).DataTable({
+        'serverSide': true,
+        "lengthChange": true,
+        "sScrollY": "600px",
+        "sScrollX": "100%",
+        "sScrollXInner": "100%",
+        "bScrollCollapse": true,
+        "searching": searching,
+        "orderMulti": false,
+        "pageLength": pageLength,
+        'ajax': {
+            url: urlData,
+            type: 'POST',
+            dataType: "json",
+            complete: function (data) {
+                if (functionName !== undefined) {
+                    eval(functionName + "(" + JSON.stringify(data) + ")");
+                }
+            }
+        },
+        rowId: rowId,
+        columns: columns,
+        language: {
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ning&uacute;n dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar:",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "&Uacute;ltimo",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            }
+        }
+    });
+}
+/******************FIN DATATABLE******************/
 
 $(window).load(function () {
 
@@ -965,4 +1008,13 @@ async function downloadDocumentByUrl(url, nombreArchivo) {
         console.log(e);
     });
     return resp;
+}
+
+function generarListadoHtml(listado) {
+    var html = "<ul class='fa-ul'>";
+    $.each(listado, function (i, item) {
+        html += `<li><i class='fa-li fa fa-angle-right'></i> ${item}</li>`;
+    });
+    html += "</ul>";
+    return html;
 }
