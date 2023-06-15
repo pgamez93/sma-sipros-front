@@ -4,6 +4,8 @@ using System.Web.Mvc;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using Sipros.Models.ApiRest.Sipros;
+using Sipros.Models;
 
 namespace Sipros.Services
 {
@@ -146,5 +148,18 @@ namespace Sipros.Services
         /// <param name="usuarioId">Identificador del usuario revisor del documento</param>
         /// <returns></returns>
         Task<Boolean> GuardarMemoDesignaFiscalInstructorAsync(int preInstruccionId, DateTime fechaMemo, int usuarioId);
+
+        /// <summary>
+        /// Retorna pre-instrucciones bajo ciertos criterios de búsqueda
+        /// </summary>
+        /// <param name="estadoId">Estados de la preinstruccion</param>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="personaId">Identificador del titular</param>
+        /// <param name="antecedenteId">Identificador del antecedente asociado a la preinstruccion</param>
+        /// <param name="tipoAntecenteId">Identificador del Tipo de Antecedente</param>
+        /// <param name="page">Número de página</param>
+        /// <param name="pageSize">Resultados por página</param>
+        /// <returns></returns>
+        Task<PagedResult<PreInstruccionBaseDTO>> BuscarPreInstruccionAsync(IEnumerable<byte> estadoId, int? unidadFiscalizableId, int? personaId, int? antecedenteId, byte? tipoAntecenteId, int page = 1, int pageSize = 25);
     }
 }

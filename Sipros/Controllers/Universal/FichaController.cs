@@ -274,6 +274,7 @@ namespace Sipros.Controllers.Universal
             {
                 FichaUnidadFiscalizable unidad = Busqueda.ObtenerFichaUnidadFiscalizable(id);
                 ViewBag.UnidadFiscalizableId = id;
+                ViewBag.SistemaId = Functions.ObtenerValorAppSettingsInt("SistemaId");
                 if (unidad != null)
                     return PartialView(unidad);
                 TempData["Error"] = "No existen registros de la Unidad Fiscalizable en el sistema.";
