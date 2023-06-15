@@ -178,6 +178,7 @@ namespace Sipros.Controllers.Universal
             try
             {
                 var medidaProvisional = Busqueda.ObtenerFichaMedidaProvisional(id); // Se obtiene la ficha de una medida provisional determinada.
+                ViewBag.SistemaId = Functions.ObtenerValorAppSettingsInt("SistemaId");
                 if (medidaProvisional != null) // Existe el registro.
                     return PartialView(medidaProvisional);
                 TempData["Error"] = "No existen registros de la medida provisional en el sistema.";
