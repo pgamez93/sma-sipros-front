@@ -1,8 +1,10 @@
-﻿@using LibreriaBaseSma.Base
-@using LibreriaBaseSma.Enum
+﻿@using Sipros.Models.Enum;
+@using LibreriaBaseSma.Base;
+@using LibreriaBaseSma.Enum;
 @model LibreriaBaseSma.BusquedaService.FichaDenuncia
 
 @{
+    int sistemaId = ViewBag.SistemaId;
     int contadorDenunciante = 1, contadorDocumento = 1, contadorSafa = 1, contadorProcesoFiscalizacion = 1, contadorProcesoSancion = 1;
 }
 
@@ -167,7 +169,7 @@
                                             <ul class="fa-ul">
                                                 <li>
                                                     <i class="fa-li fa fa-caret-right"></i>
-                                                    <p>@item.NombreRazonSocial<br/>@item.RutOriginal</p>
+                                                    <p>@item.NombreRazonSocial<br />@item.RutOriginal</p>
                                                 </li>
                                             </ul>
                                         }
@@ -213,6 +215,7 @@
         <div class="row">
             <div class="panel panel-default">
                 <div class="panel-body">
+                    <h4>Información</h4>
                     <div class="row">
                         <div class="panel with-nav-tabs panel-template">
                             <div class="panel-heading">
@@ -222,6 +225,10 @@
                                     <li><a data-toggle="tab" href="#tab-denuncia-documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documento.Count())</a></li>
                                     <li><a data-toggle="tab" href="#tab-denuncia-safa"><i class="fa fa-inbox"></i> SAFA (@Model.Safa.Count())</a></li>
                                     <li><a data-toggle="tab" href="#tab-denuncia-proceso-fiscalizacion"><i class="fa fa-search"></i> Fiscalizaciones (@Model.ProcesoFiscalizacion.Count())</a></li>
+                                    @if (sistemaId == (int)EnumSistema.Sipros)
+                                    {
+                                        <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
+                                    }
                                     <li><a data-toggle="tab" href="#tab-denuncia-proceso-sancionatorio"><i class="fa fa-gavel"></i> Sancionatorios (@Model.ProcesoSancion.Count())</a></li>
                                 </ul>
                             </div>
@@ -266,21 +273,21 @@
                                     {
                                         <table id="tblHecho" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit margin-top-10">
                                             <thead>
-                                            <tr>
-                                                <th class="col-xs-1">#</th>
-                                                <th class="col-xs-6">Detalle</th>
-                                                <th class="col-xs-5">Análisis</th>
-                                            </tr>
+                                                <tr>
+                                                    <th class="col-xs-1">#</th>
+                                                    <th class="col-xs-6">Detalle</th>
+                                                    <th class="col-xs-5">Análisis</th>
+                                                </tr>
                                             </thead>
                                             <tbody>
-                                            @foreach (var item in Model.Hecho.ToList())
-                                            {
-                                                <tr>
-                                                    <td data-label="#">@item.Numero</td>
-                                                    <td data-label="Detalle">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "-")</td>
-                                                    <td data-label="Análisis">@(!string.IsNullOrEmpty(item.Analisis) ? item.Analisis : "-")</td>
-                                                </tr>
-                                            }
+                                                @foreach (var item in Model.Hecho.ToList())
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@item.Numero</td>
+                                                        <td data-label="Detalle">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "-")</td>
+                                                        <td data-label="Análisis">@(!string.IsNullOrEmpty(item.Analisis) ? item.Analisis : "-")</td>
+                                                    </tr>
+                                                }
                                             </tbody>
                                         </table>
                                     }
@@ -420,6 +427,26 @@
                                         </div>
                                     }
                                 </div>
+                                @if (sistemaId == (int)EnumSistema.Sipros)
+                                {
+                                    <div class="tab-pane fade" id="p_pi">
+                                        <table id="tablaPreInstruccion" class="table table-bordered table-condensed table-striped table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Número</th>
+                                                    <th>Antecedentes</th>
+                                                    <th>Encargados</th>
+                                                    <th>Estado</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                        <div id="divTablaPreInstruccion" class="alert alert-info" role="alert">
+                                            <i class="fa fa-info-circle"></i> No existen pre-instrucciones asociadas a la unidad fiscalizable
+                                        </div>
+                                    </div>
+                                }
                                 <div id="tab-denuncia-proceso-sancionatorio" class="tab-pane fade in">
                                     @if (Model.ProcesoSancion.Any())
                                     {
@@ -688,7 +715,25 @@
     });
 </script>
 
+@if (sistemaId == (int)EnumSistema.Sipros)
+{
+    @:<script src="@Url.Content("~/Scripts/local/ficha-transversal.js")"></script>
+}
+
 <script type="text/javascript">
+    @if (sistemaId == (int)EnumSistema.Sipros)
+    {
+        <text>
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var urlData = '@Url.Action("CustomServerSideSearchAction", "PreInstruccion")';
+        $(document).ready(function() {
+            setTimeout(function () {
+                urlData += `?tipoAntecenteId=1&antecedenteId=@Model.DenunciaId`;
+                dynamicDatatable('tablaPreInstruccion', urlData, 'Id', obtenerColumnasDataTablePreInstruccion(urlFichaPreInstruccion), 10, false, 'mostrarTablaPreInstruccion');
+            }, 250);
+        });
+        </text>
+    }
     $(document).ready(function () {
 
         /** Modal denuncia digital **/
