@@ -10,7 +10,7 @@ namespace Sipros.Models.IRepository
     interface ISisfa
     {
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalización.</param>
         /// <param name="antecedenteProcesoFiscalizacionId">Identificador del proceso de fiscalización en el saco de SIPROS.</param>
@@ -40,5 +40,12 @@ namespace Sipros.Models.IRepository
         /// <param name="instrumentoSmaId">Identificador del Instrumento Sma</param>
         /// <returns></returns>
         Task<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>> GetProcesoFiscalizacionDerivadoPorIntrumento(int instrumentoSmaId);
+
+        /// <summary>
+        /// Obtiene los encargados del proceso de fiscalización
+        /// </summary>
+        /// <param name="id">Identificador del proceso de fiscalización</param>
+        /// <returns></returns>
+        Task<DataTransferObject.Model.Participante> GetProcesoFiscalizacionParticipantes(int id);
     }
 }
