@@ -140,6 +140,7 @@ namespace Sipros.Controllers.Universal
                 if (denuncia != null) // Existe el registro.
                 {
                     ViewBag.ListadoRegion = Diccionario.FetchAllRegion();
+                    ViewBag.SistemaId = Functions.ObtenerValorAppSettingsInt("SistemaId");
                     return PartialView(denuncia);
                 }
 
