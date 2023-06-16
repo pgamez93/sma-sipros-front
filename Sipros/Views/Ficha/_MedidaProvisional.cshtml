@@ -1,6 +1,7 @@
-﻿@model LibreriaBaseSma.BusquedaService.FichaMedidaProvisional
-
+﻿@using Sipros.Models.Enum;
+@model LibreriaBaseSma.BusquedaService.FichaMedidaProvisional
 @{
+    int sistemaId = ViewBag.SistemaId;
     int contadorDocumento = 1, contadorProcesoSancion = 1;
 }
 
@@ -106,6 +107,10 @@
                             <div class="panel-heading">
                                 <ul class="nav nav-tabs nav-justified responsive">
                                     <li class="active"><a data-toggle="tab" href="#tab-medida-provisional-documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documento.Count())</a></li>
+                                    @if (sistemaId == (int)EnumSistema.Sipros)
+                                    {
+                                        <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
+                                    }
                                     <li><a data-toggle="tab" href="#tab-medida-provisional-proceso-sancion"><i class="fa fa-gavel"></i> Procedimientos Sancionatorios (@Model.ProcesoSancion.Count())</a></li>
                                 </ul>
                             </div>
@@ -115,30 +120,30 @@
                                     {
                                         <table id="tblDocumento" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit margin-top-10">
                                             <thead>
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Fecha</th>
-                                                <th>Tipo</th>
-                                                <th>Nombre</th>
-                                                <th>N°/Año</th>
-                                                <th>Acciones</th>
-                                            </tr>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Fecha</th>
+                                                    <th>Tipo</th>
+                                                    <th>Nombre</th>
+                                                    <th>N°/Año</th>
+                                                    <th>Acciones</th>
+                                                </tr>
                                             </thead>
                                             <tbody>
-                                            @foreach (var item in Model.Documento.ToList())
-                                            {
-                                                <tr>
-                                                    <td data-label="#">@contadorDocumento</td>
-                                                    <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
-                                                    <td data-label="Tipo">@item.TipoDocumento</td>
-                                                    <td data-label="Nombre">@item.FileName</td>
-                                                    <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
-                                                    <td data-label="Acciones">
-                                                        <a href="@item.Link" title="Descargar" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-download fa-xs"></i></a>
-                                                    </td>
-                                                </tr>
-                                                contadorDocumento++;
-                                            }
+                                                @foreach (var item in Model.Documento.ToList())
+                                                {
+                                                    <tr>
+                                                        <td data-label="#">@contadorDocumento</td>
+                                                        <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
+                                                        <td data-label="Tipo">@item.TipoDocumento</td>
+                                                        <td data-label="Nombre">@item.FileName</td>
+                                                        <td data-label="N°/Año">@(item.Numero != null ? String.Format("{0}/{1}", item.Numero, item.Año) : "-")</td>
+                                                        <td data-label="Acciones">
+                                                            <a href="@item.Link" title="Descargar" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-download fa-xs"></i></a>
+                                                        </td>
+                                                    </tr>
+                                                    contadorDocumento++;
+                                                }
                                             </tbody>
                                         </table>
                                     }
@@ -149,6 +154,26 @@
                                         </div>
                                     }
                                 </div>
+                                @if (sistemaId == (int)EnumSistema.Sipros)
+                                {
+                                    <div class="tab-pane fade" id="p_pi">
+                                        <table id="tablaPreInstruccion" class="table table-bordered table-condensed table-striped table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Número</th>
+                                                    <th>Antecedentes</th>
+                                                    <th>Encargados</th>
+                                                    <th>Estado</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                        <div id="divTablaPreInstruccion" class="alert alert-info" role="alert">
+                                            <i class="fa fa-info-circle"></i> No existen pre-instrucciones asociadas a la medida provisional
+                                        </div>
+                                    </div>
+                                }
                                 <div id="tab-medida-provisional-proceso-sancion" class="tab-pane fade in">
                                     @if (Model.ProcesoSancion.Any())
                                     {
@@ -201,9 +226,26 @@
     </div>
 </div>
 
+@if (sistemaId == (int)EnumSistema.Sipros)
+{
+    @:<script src="@Url.Content("~/Scripts/local/ficha-transversal.js")"></script>
+}
+
 <script type="text/javascript">
+    @if (sistemaId == (int)EnumSistema.Sipros)
+    {
+        <text>
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var urlData = '@Url.Action("CustomServerSideSearchAction", "PreInstruccion")';
+        $(document).ready(function() {
+            setTimeout(function () {
+                urlData += `?tipoAntecenteId=3&antecedenteId=@Model.MedidaProvisionalId`;
+                dynamicDatatable('tablaPreInstruccion', urlData, 'Id', obtenerColumnasDataTablePreInstruccion(urlFichaPreInstruccion), 10, false, 'mostrarTablaPreInstruccion');
+            }, 250);
+        });
+        </text>
+    }
     $(document).ready(function () {
-        
         @if (Model.UnidadFiscalizable.Any())
         {
             foreach (var item in Model.UnidadFiscalizable)
