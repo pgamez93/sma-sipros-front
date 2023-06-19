@@ -237,14 +237,14 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId)
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
                     List<Propuesta> propuestas = new List<Propuesta>();
-                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && p.EstadoRegistroId == true).ToList();
+                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && p.Resolucion == estadoResolucion && p.EstadoRegistroId == true).ToList();
                     foreach (var item in propuestasCreacion)
                     {
                         var propuesta = new Propuesta

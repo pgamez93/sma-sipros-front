@@ -48,8 +48,9 @@ namespace Sipros.Models.IRepository
         /// Función que obtiene una collección de propuestas por tipo de propuesta
         /// </summary>
         /// <param name="propuestaTipoId">Identificador del tipo de propuesta</param>
+        /// /// <param name="estadoResolucion">Estado de la resolución de la propuesta</param>
         /// <returns></returns>
-        IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId);
+        IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion);
 
         /// <summary>
         /// Función que obntiene un objeto PropuestaTipo
