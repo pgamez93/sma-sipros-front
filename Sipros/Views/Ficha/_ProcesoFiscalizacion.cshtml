@@ -828,17 +828,12 @@
     }
 
     function setearListado(listado) {
-        var html = "";
-        if (listado.length > 1) {
-            html += "<ul class='sin-orden'>";
-            $.each(listado, function (i, item) {
-                html += "<li>" + item.nombre + "</li>";
-            });
-            html += "</ul>";
-        } else {
-            html = listado[0].nombre;
-        }
-        return html;
+        var element = [];
+        $.each(listado, function (i, item) {
+            if (item != null)
+                element.push(item.nombre);
+        });
+        return generarListadoHtml(element);
     }
 
      function searchMarker() {
