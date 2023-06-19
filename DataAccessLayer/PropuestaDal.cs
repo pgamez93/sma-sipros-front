@@ -244,7 +244,7 @@ namespace DataAccessLayer
                 using (var ctx = new SiprosEntities())
                 {
                     List<Propuesta> propuestas = new List<Propuesta>();
-                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && p.Resolucion == estadoResolucion && p.EstadoRegistroId == true).ToList();
+                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && (estadoResolucion == null ? p.Resolucion == estadoResolucion : p.Resolucion == true || p.Resolucion == false) && p.EstadoRegistroId == true).ToList();
                     foreach (var item in propuestasCreacion)
                     {
                         var propuesta = new Propuesta

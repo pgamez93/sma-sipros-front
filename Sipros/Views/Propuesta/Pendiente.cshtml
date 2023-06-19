@@ -163,7 +163,7 @@
                                                             <td class="text-center" data-label="Aprobar">
                                                                 <div class="radio">
                                                                     <label>
-                                                                        <input type="radio" name="rdo_@item.PropuestaId" value="@item.Resolucion" />
+                                                                        <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
                                                                         <span class="cr">
                                                                             <i class="cr-icon fa fa-check"></i>
                                                                         </span>
@@ -173,7 +173,7 @@
                                                             <td class="text-center" data-label="Rechazar">
                                                                 <div class="radio">
                                                                     <label>
-                                                                        <input type="radio" name="rdo_@item.PropuestaId" value="@item.Resolucion" />
+                                                                        <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
                                                                         <span class="cr">
                                                                             <i class="cr-icon fa fa-check"></i>
                                                                         </span>
@@ -381,7 +381,6 @@
         var urlRespuestaMasiva = '@Url.Action("RespuestaMasivaPreInstruccion", "Propuesta")';
         var urlRespuestaMasivaAntecedente = '@Url.Action("AntecedenteRespuestaMasiva", "Propuesta")';
         var urlRespuestaMasivaAgrupacion = '@Url.Action("AgrupacionRespuestaMasiva", "Propuesta")';
-        var urlRespuestaMasivaPorpuestaCreacion = '@Url.Action("PropuestaCreacionRespuestaMasiva", "Propuesta")';
         $('#btnResponderAccion').click(function () {
             var aprobar = [], rechazar = [];
             $("#tblPreInstruccion tbody tr").each(function (i, row) {
@@ -508,7 +507,7 @@
             mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
         } else {
             $.ajax({
-                url: urlRespuestaMasivaPorpuestaCreacion,
+                url: '@Url.Action("PropuestaCreacionRespuestaMasiva", "Propuesta")',
                 contentType: 'application/json',
                 type: 'POST',
                 data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar }),

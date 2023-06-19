@@ -648,7 +648,7 @@ namespace Sipros.Controllers
                         else
                             throw new Exception("La Propuesta #" + propuestaId + " no existe en el sistema.");
                     }
-                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, true);
+                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, true, true);
                     usuariosPropuestas.Clear();
                 }
                 if (propuestaRechazada != null && propuestaRechazada.Count > 0)
@@ -667,7 +667,7 @@ namespace Sipros.Controllers
                         else
                             throw new Exception("La Propuesta #" + propuestaId + " no existe en el sistema.");
                     }
-                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, false);
+                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, false, true);
                     usuariosPropuestas.Clear();
                 }
                 var result = new { Success = "True" };
@@ -718,7 +718,7 @@ namespace Sipros.Controllers
                         if (propuestaUpdated == null) response = false;
                     }
                     if (response)
-                        EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, resolucion);
+                        EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, resolucion, false);
                 }
                 else
                 {
@@ -1624,7 +1624,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="usuariosPropuestas">Colección de usuarios y tupla de propuestas y preInstrucciones</param>
         /// <param name="estadoResolucion">Estado de las respuestas</param>
-        private void EnviarEmailPropuestaCreacionRespuesta(Dictionary<int, Dictionary<int, int>> usuariosPropuestas, bool estadoResolucion)
+        private void EnviarEmailPropuestaCreacionRespuesta(Dictionary<int, Dictionary<int, int>> usuariosPropuestas, bool estadoResolucion, bool esRespuestaMasiva)
         {
             var usuariosDestinatarios = usuariosPropuestas.Select(x => x.Key).Distinct().ToList();
             const string subject = "Respuesta a Propuesta de creación de Pre-Instrucción - SIPROS";
@@ -1769,7 +1769,8 @@ namespace Sipros.Controllers
                             sb.Append("</ul></li>");
                         }
                         sb.Append("</ul>");
-                        sb.Append(String.Format("<p>Detalle resolución: {0}</p>", propuesta.DetalleResolucion != null && propuesta.DetalleResolucion != string.Empty ? propuesta.DetalleResolucion : "Sin detalle"));
+                        if (!esRespuestaMasiva)
+                            sb.Append(String.Format("<p>Detalle resolución: {0}</p>", propuesta.DetalleResolucion != null && propuesta.DetalleResolucion != string.Empty ? propuesta.DetalleResolucion : "Sin detalle"));
                     }
                     sb.Append("</ol>");
                 }
@@ -1780,7 +1781,7 @@ namespace Sipros.Controllers
             sb.Append("<p>La respuesta fue realizada por: <b>" + SmaSeguridad.UserName + "</b>, indicando lo siguiente:</p>");
             sb.Append("<p>Respuesta: <b>" + ((estadoResolucion) ? "Aprobada" : "Rechazada") + "</b><br />");
             sb.Append("Fecha Respuesta: <b>" + DateTime.Today.ToShortDateString() + "</b><br />");
-            if (usuariosPropuestas.Values.Count() > 1)
+            if (esRespuestaMasiva)
                 sb.Append("Detalle Respuesta: <b>" + ((estadoResolucion) ? "Aprobada masivamente" : "Rechazada masivamente") + "</b></p>");
             sb.Append("<p>Para visualizar los detalles de la(s) " + (estadoResolucion ? "pre-instrucción(es)" : "propuesta(s)") + " y/o dar una respuesta, ir al SIPROS.");
             sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
