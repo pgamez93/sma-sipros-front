@@ -91,6 +91,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlAño = new SelectList(SmaHelper.ObtenerFechaHistoricoDropDownList().OrderByDescending(r => r)); // Se genera un dropdownlist con los años de existencia de la SMA.
                 ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
                 ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.Publicacion, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
+                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, true);
                 ViewBag.DenunciaRespondida = sidenRepository.ListarPropuestaPreInstruccion(ddlAño); // Se obtiene un listado de propuestas respondidas de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas(ddlAño));
             }
@@ -110,9 +111,8 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
-                IPropuesta rPropuesta = new RPropuesta();
-                ViewBag.PropuestasPendientes = rPropuesta.ObtenerPropuestasPendientes();
-                ViewBag.PropuestasCreacionPreInstruccion = rPropuesta.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, null);
+                ViewBag.PropuestasPendientes = propuestaRepository.ObtenerPropuestasPendientes();
+                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, null);
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
