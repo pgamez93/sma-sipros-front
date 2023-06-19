@@ -1,5 +1,9 @@
-﻿@using LibreriaBaseSma.BusquedaService
+﻿@using Sipros.Models.Enum;
+@using LibreriaBaseSma.BusquedaService
 @model FichaUnidadFiscalizable
+@{
+    int sistemaId = ViewBag.SistemaId;
+}
 
 <div class="row">
     <div class="panel panel-default">
@@ -66,7 +70,6 @@
     <div class="panel panel-default">
         <div class="panel-body">
             <h4>Información</h4>
-
             <div class="panel with-nav-tabs panel-template">
                 <div class="panel-heading">
                     <ul class="nav nav-tabs nav-justified responsive">
@@ -75,6 +78,10 @@
                         <li><a href="#p_3" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
                         <li><a href="#p_4" data-toggle="tab"><i class="fa fa-search"></i> Fiscalización</a></li>
                         <li><a href="#p_5" data-toggle="tab"><i class="fa fa-hourglass-end"></i> Medidas Provisionales</a></li>
+                        @if (sistemaId == (int)EnumSistema.Sipros)
+                        {
+                            <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
+                        }
                         <li><a href="#p_6" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
                     </ul>
                 </div>
@@ -97,7 +104,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var p in Model.Instrumentos.Where(f=>f.TipoInstrumentoId != 9).ToList())
+                                    @foreach (var p in Model.Instrumentos.Where(f => f.TipoInstrumentoId != 9).ToList())
                                     {
 
                                         <tr>
@@ -110,7 +117,7 @@
                                             <td nowrap>@p.NombreAutoridad</td>
                                             <td nowrap>@p.EstadoEdicion</td>
                                             <td>
-                                                <a title='Ver Ficha' id="@p.InstrumentoSmaId" class="btn btn-default btn-xs" @(p.SiglaInstrumento == "RCA"? "onclick=verFicha(" + p.InstrumentoSmaId + ")" :  "href=" + p.LinkDocumentoExterno)><i class='fa fa-search '></i></a>
+                                                <a title='Ver Ficha' id="@p.InstrumentoSmaId" class="btn btn-default btn-xs" @(p.SiglaInstrumento == "RCA" ? "onclick=verFicha(" + p.InstrumentoSmaId + ")" : "href=" + p.LinkDocumentoExterno)><i class='fa fa-search '></i></a>
                                             </td>
                                         </tr>
                                     }
@@ -123,7 +130,6 @@
                         }
                     </div>
                     <div class="tab-pane fade" id="p_2">
-
                         @if (Model.SeguimientosAmbientales != null && Model.SeguimientosAmbientales.Any())
                         {
                             <table id="tablaSeguimiento" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
@@ -166,7 +172,6 @@
                         }
                     </div>
                     <div class="tab-pane fade" id="p_3">
-
                         @if (Model.Denuncias != null && Model.Denuncias.Any())
                         {
                             <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
@@ -197,14 +202,14 @@
                                                 <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' target="_blank" class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
                                             </td>
                                         </tr>
-                                                }
+                                    }
                                 </tbody>
                             </table>
-                                                }
-                                                else
-                                                {
-                                                    <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Denuncias asociadas a la Unidad Fiscalizable</div>
-                                                }
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Denuncias asociadas a la Unidad Fiscalizable</div>
+                        }
                     </div>
                     <div class="tab-pane fade" id="p_4">
                         @if (Model.ProcesosFiscalizaciones != null && Model.ProcesosFiscalizaciones.Any())
@@ -248,43 +253,63 @@
 
                     </div>
                     <div class="tab-pane fade" id="p_5">
-                     
-                            @if (Model.MedidasProvisionales != null && Model.MedidasProvisionales.Any())
-                            {
-                                <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
-                                    <thead>
+
+                        @if (Model.MedidasProvisionales != null && Model.MedidasProvisionales.Any())
+                        {
+                            <table id="tablaMedida" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Estado</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Término</th>
+                                        <th>Personas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var m in Model.MedidasProvisionales)
+                                    {
                                         <tr>
-                                            <th>Expediente</th>
-                                            <th>Estado</th>
-                                            <th>Fecha Inicio</th>
-                                            <th>Fecha Término</th>
-                                            <th>Personas</th>
-                                            <th>Acciones</th>
+                                            <td>@m.Expediente</td>
+                                            <td>@m.Estado</td>
+                                            <td nowrap>@m.FechaInicio</td>
+                                            <td>@m.FechaTermino</td>
+                                            <td nowrap>@Html.Raw(m.PersonaHtml)</td>
+                                            <td>
+                                                <a href="@Url.Action("MedidaProvisional", "Ficha", new {id = m.MedidaProvisionalId})" title="Ver detalle" class="btn btn-default btn-xs" target="_blank"><i class="fa fa fa-search fa-fw"></i></a>
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var m in Model.MedidasProvisionales)
-                                        {
-                                            <tr>
-                                                <td>@m.Expediente</td>
-                                                <td>@m.Estado</td>
-                                                <td nowrap>@m.FechaInicio</td>
-                                                <td>@m.FechaTermino</td>
-                                                <td nowrap>@Html.Raw(m.PersonaHtml)</td>
-                                                <td>
-                                                    <a href="@Url.Action("MedidaProvisional", "Ficha", new {id = m.MedidaProvisionalId})" title="Ver detalle" class="btn btn-default btn-xs" target="_blank"><i class="fa fa fa-search fa-fw"></i></a>
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else
-                            {
-                                <div class="alert alert-info" role="alert">No existen Medidas Provisionales asociados a la Unidad Fiscalizable</div>
-                            }
-                       
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert">No existen Medidas Provisionales asociados a la Unidad Fiscalizable</div>
+                        }
+
                     </div>
+                    @if (sistemaId == (int)EnumSistema.Sipros)
+                    {
+                        <div class="tab-pane fade" id="p_pi">
+                            <table id="tablaPreInstruccion" class="table table-bordered table-condensed table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Antecedentes</th>
+                                        <th>Encargados</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                            <div id="divTablaPreInstruccion" class="alert alert-info" role="alert">
+                                <i class="fa fa-info-circle"></i> No existen pre-instrucciones asociadas a la unidad fiscalizable
+                            </div>
+                        </div>
+                    }
                     <div class="tab-pane fade" id="p_6">
                         @if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
                         {
@@ -329,6 +354,11 @@
     </div>
 </div>
 
+@if (sistemaId == (int)EnumSistema.Sipros)
+{
+    @:<script src="@Url.Content("~/Scripts/local/ficha-transversal.js")"></script>
+}
+
 <script type="text/javascript">
     function verFicha(id) {
         var url = "@Url.Action("RCA", "Ficha", new {id = "_Id"})".replace("_Id", id);
@@ -337,5 +367,19 @@
 
     if ('@Model.Latitud' != null && '@Model.Longitud' != null && '@Model.Latitud' != '' && '@Model.Longitud' != '') {
         añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', '@Model.Nombre', null, @Model.UnidadFiscalizableId);
+    }
+
+    @if (sistemaId == (int)EnumSistema.Sipros)
+    {
+        <text>
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var urlData = '@Url.Action("CustomServerSideSearchAction", "PreInstruccion")';
+        $(document).ready(function() {
+            setTimeout(function() {
+                urlData += `?unidadFiscalizableId=@Model.UnidadFiscalizableId`;
+                dynamicDatatable('tablaPreInstruccion', urlData, 'Id', obtenerColumnasDataTablePreInstruccion(urlFichaPreInstruccion), 10, false, 'mostrarTablaPreInstruccion');
+            }, 250);
+        });
+        </text>
     }
 </script>
