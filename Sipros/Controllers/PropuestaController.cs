@@ -206,7 +206,6 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la propuesta.</param>
         /// <returns></returns>
-        [AnonimoSma]
         public ActionResult DetallePropuestaCreacion(int id)
         {
             try
@@ -618,7 +617,7 @@ namespace Sipros.Controllers
         /// <param name="propuestaAprobada">Lista que contiene las propuestas que se aprobaran.</param>
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
-        [HttpPost][AnonimoSma]
+        [HttpPost]
         public JsonResult PropuestaCreacionRespuestaMasiva(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
         {
             //Dictionary = <UsuarioResponsableId, (PopuestaId, PreInstruccion)>
@@ -688,7 +687,7 @@ namespace Sipros.Controllers
         /// <param name="resolucion">Estado de la resolución de la propuesta</param>
         /// <param name="detalle">Detalle de la resolución de la propuesta</param>
         /// <returns></returns>
-        [HttpPost][AnonimoSma]
+        [HttpPost]
         public JsonResult PropuestaCreacionRespuesta(int propuestaId, bool resolucion, string detalle)
         {
             try
