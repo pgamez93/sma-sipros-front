@@ -198,6 +198,7 @@ namespace Sipros.Controllers.Universal
             {
                 ViewBag.Id = id;
                 FichaProcesoFiscalizacion proceso = Busqueda.ObtenerFichaProcesoFiscalizacion(id, SmaSeguridad.UserId);
+                ViewBag.SistemaId = Functions.ObtenerValorAppSettingsInt("SistemaId");
                 if (proceso != null)
                     return PartialView(proceso);
                 TempData["Error"] = "No existen registros del proceso de fiscalización en el sistema.";
