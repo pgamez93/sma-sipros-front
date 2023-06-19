@@ -55,12 +55,53 @@
                                                 @Model.FechaRegistro.ToShortDateString()
                                             </div>
                                         </div>
-                                        <div class="form-group">
-                                            <label class="col-sm-3 control-label">Resolución</label>
-                                            <div class="col-sm-9">
-                                                @(Model.Resolucion == null ? "Sin Responder" : ((Model.Resolucion == true) ? "Aprobada" : "Rechazada"))
+                                        @if (Model.Resolucion == null)
+                                        {
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Responder</label>
+                                                <div class="col-sm-3">
+                                                    <div class="radio radio-inline">
+                                                        <label>
+                                                            <input name="rdoResolucion" type="radio" value="1">Aprobar
+                                                            <span class="cr">
+                                                                <i class="cr-icon fa fa-check"></i>
+                                                            </span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="radio radio-inline">
+                                                        <label>
+                                                            <input name="rdoResolucion" type="radio" value="0">Rechazar
+                                                            <span class="cr">
+                                                                <i class="cr-icon fa fa-check"></i>
+                                                            </span>
+                                                        </label>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Detalle Resolución</label>
+                                                <div class="col-sm-9">
+                                                    @Html.TextArea("txtDetalleResolucion", null, new { rows = "3", @class = "form-control", placeholder = "Ingresar detalle", onkeypress = "return vletrasnumeros(event)", maxlength = 2500 })
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">&nbsp;</label>
+                                                <div class="col-sm-9">
+                                                    <button type="button" id="btnResponderPropuesta" style="margin-top:0" class="btn btn-default top-buffer pull-left"><i class="fa fa-reply" style="color:white"></i> Responder</button>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="form-group">
+                                                <label class="col-sm-3 control-label">Resolución</label>
+                                                <div class="col-sm-9">
+                                                    @(Model.Resolucion == true ? "Aprobada" : "Rechazada")
+                                                </div>
+                                            </div>
+                                        }
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group">
@@ -330,3 +371,39 @@
         </div>
     </div>
 </div>
+<script type="text/javascript">
+    var propuestaId = parseInt(@(Model.PropuestaId));
+    $(document).ready(function () {
+        $('#btnResponderPropuesta').click(function (e) {
+            if ($('input[name=rdoResolucion]:checked').val() == undefined && $("#txtDetalleResolucion").val().length == 0) {
+                mostrarVentanaInformacion("Seleccione si aprueba o rechaza propuesta e ingrese el detalle de la resolución.")
+                e.preventDefault();
+            } else {
+                var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
+                $.when(
+                    $.ajax({
+                        url: "@Url.Action("PropuestaCreacionRespuesta", "Propuesta")",
+                        contentType: 'application/json',
+                        type: 'POST',
+                        data: JSON.stringify({ 'propuestaId': propuestaId, 'resolucion': resolucion, 'detalle': $("#txtDetalleResolucion").val() }),
+                        beforeSend: function (x) {
+                            $('.js-loading-bar').modal('show');
+                        },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                location.reload();
+                            } else {
+                                mostrarVentanaError(data.Mensaje);
+                            }
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al responder la propuesta.");
+                        }
+                    })
+                ).then(function (data, textStatus, jqXHR) {
+                    console.log(jqXHR);
+                });
+            }
+        });
+    });
+</script>
