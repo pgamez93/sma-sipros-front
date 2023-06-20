@@ -5,6 +5,7 @@ namespace Sipros.Models.Enum
     {
         PDC = 1,
         FDC = 2,
-        MEMO = 3
+        MemoPublicacion = 3,
+        ResolucionArchivoDenuncia = 4
     }
 }
