@@ -753,9 +753,10 @@
                 if (data.data != null) {
                     $('#divTablaRequerimiento').hide();
                     crearTablaRequerimientoIngreso(data.data);
-                } else
+                } else {
                     $('#tablaRequerimiento').hide();
                     $('#divTablaRequerimiento').show();
+                }
             },
             error: function (xhr, status, error) {
                 if (xhr.status == 404) {
@@ -772,7 +773,7 @@
 
     function crearTablaRequerimientoIngreso(req) {
         var html = "", cont = 1;
-        var urlFichaRequerimiento = "@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
+        var urlFichaRequerimiento = "@(sistemaId == (int)EnumSistema.Sif ? Url.Action("Ficha", "RequerimientoIngreso") : LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
         var splitDate = req.fechaRequerimientoIngreso != null ? req.fechaRequerimientoIngreso.substr(0, 10).split('-') : '';
         var date = req.fechaRequerimientoIngreso != null ? [splitDate[2], splitDate[1], splitDate[0]].join('-') : 'Sin Información';
 
@@ -781,7 +782,12 @@
         html += "<td nowrap>" + req.expediente + "</td>";
         html += "<td>" + (req?.tipo?.nombre ?? '') + "</td>";
         html += "<td>" + date + "</td>";
-        html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+
+        if (@(sistemaId) == @((int)EnumSistema.Sif)) {
+            html += "<td><a href='" + urlFichaRequerimiento + "/" + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        } else {
+            html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        }
         html += "</tr>";
 
         $('#tablaRequerimiento tbody').html(html);
