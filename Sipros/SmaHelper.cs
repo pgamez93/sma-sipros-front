@@ -811,17 +811,43 @@ namespace Sipros
             }
         }
 
+        private static string  ObtenerGlosaTipoPublicacion(byte tipoPublicacionId)
+        {
+            string tipoPublicacionTexto;
+
+            switch (tipoPublicacionId)
+            {
+                case (byte)EnumTipoPublicacion.FDC:
+                    tipoPublicacionTexto = "Formulación de cargo";
+                    break;
+                case (byte)EnumTipoPublicacion.PDC:
+                    tipoPublicacionTexto = "Programa de cumplimiento";
+                    break;
+                case (byte)EnumTipoPublicacion.ResolucionArchivoDenuncia:
+                    tipoPublicacionTexto = "Resolución de archivo denuncia";
+                    break;
+                case (byte)EnumTipoPublicacion.MemoPublicacion:
+                    tipoPublicacionTexto = "Memorándum de publicación";
+                    break;
+                default:
+                    tipoPublicacionTexto = "";
+                    break;
+            }
+            return tipoPublicacionTexto;
+        }
+
         /// <summary>
         /// Método que se encarga de enviar un correo electrónico informando la publicación de un procedimiento sancionatorio en SNIFA.
         /// </summary>
         /// <param name="procesoSancion">Objeto DatoProcesoSancionatorio.</param>
-        private static void EnviarCorreoElectronicoPublicacionIFA(List<Antecedente> antecedentes, List<SmaUsuario> listadoUsuario, int tipo)
+        private static void EnviarCorreoElectronicoPublicacionIFA(List<Antecedente> antecedentes, List<SmaUsuario> listadoUsuario, byte tipoPublicacionId)
         {
+            var glosaTipoPublicacion = ObtenerGlosaTipoPublicacion(tipoPublicacionId);
             const string subject = "Publicación de Proceso de Fiscalización en SNIFA";
             var sb = new StringBuilder();
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append($"<p>Desde SIPROS se comunica que se ha publicado un proceso de Fiscalización en SNIFA mediante {(tipo == (byte)EnumTipoPublicacion.FDC ? "Formulación de cargo" : "Programa de Cumplimiento")}. ");
+            sb.Append($"<p>Desde SIPROS se comunica que se ha publicado un proceso de Fiscalización en SNIFA mediante {glosaTipoPublicacion}. ");
             sb.Append("El detalle es el siguiente:</p>");
             sb.Append("<ul>");
             if (antecedentes.Any())
