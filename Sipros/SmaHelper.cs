@@ -2,6 +2,7 @@
 using System.IO;
 using System.Web;
 using System.Linq;
+using System.Text;
 using System.Web.Mvc;
 using System.Net.Http;
 using Newtonsoft.Json;
@@ -15,6 +16,7 @@ using System.Globalization;
 using Newtonsoft.Json.Linq;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
+using DataTransferObject.Model;
 using System.Net.Http.Headers;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
@@ -24,8 +26,6 @@ using DataTransferObject.General;
 using System.Text.RegularExpressions;
 using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
-using DataTransferObject.Model;
-using System.Text;
 
 namespace Sipros
 {
