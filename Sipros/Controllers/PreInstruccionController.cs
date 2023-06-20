@@ -1349,8 +1349,8 @@ namespace Sipros.Controllers
                     {
                         var preInstruccionAccionId = preInstruccionAccionRepository.Get(hdnPreInstruccion, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId;
                         _preInstruccionService.RegistrarPreInstruccionAccionDocumento(hdnPreInstruccion, (byte)EnumPreInstruccionTipoDocumento.MemorandumPublicacion, preInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento2"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero2"]) ? Convert.ToInt32(formCollection["txtNumero2"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño2"]) ? Convert.ToInt16(formCollection["txtAño2"].Trim()) : (Int16?)null, flMemoPublicacion, SmaSeguridad.UserId, true);
-                        List<int> listaProcesosAsociadosPreInstruccion = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
-                        await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
+                        List<int> procesoFiscalizacionDenunciaIds = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
+                        await PublicarProcesoFiscalizacion((byte)EnumTipoPublicacion.ResolucionArchivoDenuncia, procesoFiscalizacionDenunciaIds, hdnPreInstruccion);
                     }
                 }
                 else
@@ -1363,11 +1363,10 @@ namespace Sipros.Controllers
                             PreInstruccionPublicacionEnSnifa(item.PreInstruccionId, tipoDevolucionMotivo, formCollection, flDocumento);
                     }
                     else
-                    {
                         PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
-                    }
 
-                    await PublicarProcesoFiscalizacion(hdnPreInstruccion);
+                    var procesoFiscalizacionIds = ObtenerProcesoFiscalizacionDisponibleDevolucion(hdnPreInstruccion).ToList();
+                    await PublicarProcesoFiscalizacion((byte)EnumTipoPublicacion.MemoPublicacion, procesoFiscalizacionIds, hdnPreInstruccion);
                     GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 }
                 _preInstruccionService.CambiarEstadoPreInstruccionEnBaseAntecedente(hdnPreInstruccion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
@@ -5191,6 +5190,7 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "Se debe incorporar el documento obligatoriamente.";
                 return proceso;
             }
+
             var denunciasId = formCollection["hdnDenunciaId"].Trim();
             if (!string.IsNullOrEmpty(denunciasId))
             {
@@ -5265,6 +5265,28 @@ namespace Sipros.Controllers
             }
         }
 
+        private List<DataTransferObject.Model.Antecedente> ObtenerAntecedenteDisponible(int preInstruccionId, List<int> procesoFiscalizacionIds)
+        {
+            var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa };
+
+            try
+            {
+                IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente();
+                var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización);
+
+                var listadoAntecedente = antecedenteRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.Intersect(procesoFiscalizacionIds).ToList())
+                    .Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).ToList();
+
+                return listadoAntecedente;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+
         /// <summary>
         /// Se filtran los procesos de fiscalziacion que no se encuentran devueltos o ya publicados en snifa
         /// </summary>
@@ -5282,7 +5304,7 @@ namespace Sipros.Controllers
             {
                 throw;
             }
-        }
+}
 
         /// <summary>
         /// Función que permite generar el objeto Documento que contiene la información del archivo de devolución.
@@ -5313,34 +5335,20 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de realizar la publicación de los procesos de fiscalización de una pre-instrucción determinada.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        private async Task PublicarProcesoFiscalizacion(int preInstruccionId)
-        {
-            var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
-            var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-            var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
-            var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesoFiscalizacionId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-            await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
-            //DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
-        }
-
-        /// <summary>
         /// Funcion que publica los procesos de fiscalizacion asociados a una denuncia de una preinstruccion
         /// </summary>
-        /// <param name="listadoProcesoFiscalizacionId">listado de identificadores de los procesos de fiscalizacion</param>
+        /// <param name="procesoFiscalizacionIds">listado de identificadores de los procesos de fiscalizacion</param>
         /// <param name="preInstruccionId"> identificador de la pre-instruccion</param>
         /// <returns></returns>
-        private async Task PublicarProcesoFiscalizacion(List<int> listadoProcesoFiscalizacionId, int preInstruccionId)
+        private async Task PublicarProcesoFiscalizacion(byte tipoPublicacion, List<int> procesoFiscalizacionIds, int preInstruccionId)
         {
             var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
             var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-            var listadoProcesosFiscalizacionDisponiblesId = ObtenerProcesoFiscalizacionDisponible(listadoProcesoFiscalizacionId); // Se obtienen los proceso de fiscalización disponibles
+            var antecedentes = ObtenerAntecedenteDisponible(preInstruccionId, procesoFiscalizacionIds); // Se obtienen los proceso de fiscalización disponibles
             var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesosFiscalizacionDisponiblesId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-            await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesosFiscalizacionDisponiblesId, SmaSeguridad.UserId);
+            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, antecedentes.Select(a=>a.AntecedenteId).ToList(), (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+
+            await SmaHelper.PublicacionProcesoFiscalizacion(tipoPublicacion, antecedentes, SmaSeguridad.UserId);
         }
 
         /// <summary>
