@@ -2,6 +2,7 @@
 using System.IO;
 using System.Web;
 using System.Linq;
+using Sipros.Models;
 using System.Web.Mvc;
 using System.Diagnostics;
 using Sipros.Models.Enum;
@@ -10,6 +11,7 @@ using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
+using Sipros.Models.ApiRest.Sipros;
 
 namespace Sipros.Services
 {
@@ -313,6 +315,24 @@ namespace Sipros.Services
             var response = await SmaHelper.ConsumePostRestService<dynamic>(url, memorandum);
 
             return response.status == 200;
+        }
+
+        public async Task<PagedResult<PreInstruccionBaseDTO>> BuscarPreInstruccionAsync(IEnumerable<byte> estadoId, int? unidadFiscalizableId, int? personaId, int? antecedenteId, byte? tipoAntecenteId, int page = 1, int pageSize = 25)
+        {
+            var headers = new Dictionary<string, string>();
+            var url = Functions.ObtenerValorAppSettings("GetPreInstrucciones");
+            headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeySiprosBackend"));
+            if (estadoId != null && estadoId.Any())
+                foreach(var estado in estadoId)
+                    url += $"&estadoId={estado}";
+            if (unidadFiscalizableId != null)
+                url += $"&unidadFiscalizableId={unidadFiscalizableId}";
+            if (personaId != null)
+                url += $"&personaId={personaId}";
+            if (antecedenteId != null && tipoAntecenteId != null)
+                url += $"&antecedenteId={antecedenteId}&tipoAntecenteId={tipoAntecenteId}";
+            url = url.Replace("{page}", page.ToString()).Replace("{pageSize}", pageSize.ToString());
+            return await SmaHelper.ConsumeGetRestService<PagedResult<PreInstruccionBaseDTO>>(url, headers: headers);
         }
         #endregion
     }
