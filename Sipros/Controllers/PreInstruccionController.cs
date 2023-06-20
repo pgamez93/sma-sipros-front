@@ -3,6 +3,7 @@ using System.IO;
 using System.Web;
 using System.Text;
 using System.Linq;
+using Sipros.Models;
 using System.Web.Mvc;
 using Sipros.Services;
 using AutenticacionSma;
@@ -18,6 +19,7 @@ using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using DataTransferObject.General;
+using Sipros.Models.ApiRest.Sipros;
 using AutenticacionSma.Models.ViewModel;
 using Encargado = Sipros.Models.Xml.Encargado;
 using Antecedente = Sipros.Models.Xml.Antecedente;
@@ -1883,6 +1885,30 @@ namespace Sipros.Controllers
         #endregion
 
         #region JsonResult
+        /// <summary>
+        /// Retorna pre-instrucciones bajo ciertos criterios de búsqueda
+        /// </summary>
+        /// <param name="estadoId">Identificador del estado de la pre-instrucción</param>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="personaId">Identificador del titular</param>
+        /// <param name="antecedenteId">Identificador del antecedente asociado a la pre-instrucción</param>
+        /// <param name="tipoAntecenteId">Identificador del tipo de antecedente</param>
+        /// <param name="model">DTO DataTableAjaxPostModel</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<JsonResult> CustomServerSideSearchAction(IEnumerable<byte> estadoId, int? unidadFiscalizableId, int? personaId, int? antecedenteId, byte? tipoAntecenteId, DataTableAjaxPostModel model)
+        {
+            var page = (model.start / model.length) + 1;
+            var resultRest = await _preInstruccionService.BuscarPreInstruccionAsync(estadoId, unidadFiscalizableId, personaId, antecedenteId, tipoAntecenteId, page, model.length);
+            return Json(new
+            {
+                draw = model.draw,
+                recordsTotal = resultRest?.RowCount ?? 0,
+                recordsFiltered = resultRest?.RowCount ?? 0,
+                data = resultRest?.Results ?? new List<PreInstruccionBaseDTO>()
+            });
+        }
+
         /// <summary>
         /// Función que se encarga de retorna uno o más antecedentes (denuncias, medidas provisionales, procesos de fiscalización, reportes de seguimiento) asociadas a una unidad fiscalizable determinada.
         /// </summary>
