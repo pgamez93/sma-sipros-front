@@ -180,7 +180,7 @@
                         </table>
                     </div>
                     <div class="tab-pane fade" id="p_3">
-                        @*@if (Model.Denuncias != null && Model.Denuncias.Any())
+                       @if (Model.Denuncias != null && Model.Denuncias.Any())
                         {
                             <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -217,10 +217,10 @@
                         else
                         {
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen denuncias asociadas al proceso de fiscalización</div>
-                        }*@
+                        }
                     </div>
                     <div class="tab-pane fade" id="p_4">
-                        @*@if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
+                        @if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
                         {
                             <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -255,7 +255,7 @@
                         else
                         {
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen procedimientos sancionatorios asociados al proceso de fiscalización</div>
-                        }*@
+                        }
                     </div>
                     @if (sistemaId == (int)EnumSistema.Sipros)
                     {
