@@ -180,7 +180,7 @@
                         </table>
                     </div>
                     <div class="tab-pane fade" id="p_3">
-                       @if (Model.Denuncias != null && Model.Denuncias.Any())
+                       @if (Model.Denuncia != null && Model.Denuncia.Any())
                         {
                             <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -196,7 +196,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var denuncia in Model.Denuncias)
+                                    @foreach (var denuncia in Model.Denuncia)
                                     {
                                         <tr>
                                             <td>@denuncia.Expediente</td>
@@ -220,7 +220,7 @@
                         }
                     </div>
                     <div class="tab-pane fade" id="p_4">
-                        @if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
+                        @if (Model.ProcesoSancion != null && Model.ProcesoSancion.Any())
                         {
                             <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -235,7 +235,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var s in Model.ProcesosSancionatorios)
+                                    @foreach (var s in Model.ProcesoSancion)
                                     {
                                         <tr>
                                             <td>@s.Expediente</td>
