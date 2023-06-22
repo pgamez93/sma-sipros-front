@@ -74,14 +74,12 @@ namespace Sipros.Controllers
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
         #endregion
         private readonly IPreInstruccionService _preInstruccionService;
-        private readonly IProcesoSancionService _procesoSancionService;
         private readonly IRequerimientoIngresoService _requerimientoIngresoService;
 
 
-        public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService, IRequerimientoIngresoService requerimientoIngresoService)
+        public PreInstruccionController(IPreInstruccionService preInstruccionService, IRequerimientoIngresoService requerimientoIngresoService)
         {
             _preInstruccionService = preInstruccionService;
-            _procesoSancionService = procesoSancionService;
             _requerimientoIngresoService = requerimientoIngresoService;
         }
 
@@ -283,6 +281,7 @@ namespace Sipros.Controllers
                         return View("Error");
                     }
                     EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
+                    TempData["CreacionPropuesta"] = true;
                     return RedirectToAction("DetallePropuestaCreacion", "Propuesta", new { id = respPropuesta.PropuestaId });
                 }
             }

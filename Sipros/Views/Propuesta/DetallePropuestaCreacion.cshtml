@@ -374,6 +374,9 @@
 <script type="text/javascript">
     var propuestaId = parseInt(@(Model.PropuestaId));
     $(document).ready(function () {
+        if ('@TempData["CreacionPropuesta"]' == 'True')
+            setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta #" + propuestaId); }, 500);
+
         $('#btnResponderPropuesta').click(function (e) {
             if ($('input[name=rdoResolucion]:checked').val() == undefined && $("#txtDetalleResolucion").val().length == 0) {
                 mostrarVentanaInformacion("Seleccione si aprueba o rechaza propuesta e ingrese el detalle de la resolución.")
