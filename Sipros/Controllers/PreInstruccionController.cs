@@ -187,6 +187,11 @@ namespace Sipros.Controllers
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
+                Dictionary<int, string> lstAntecedentes = new Dictionary<int, string>();
+                List<int> ufIds = resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList();
+                foreach (var antecedente in resumen.Antecedentes)
+                    lstAntecedentes.Add(antecedente.AntecedenteId, antecedente.Tipo);
+                ViewBag.OtrosAntecedentes = ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
 
                 return View(resumen);
             }
@@ -6719,6 +6724,34 @@ namespace Sipros.Controllers
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Función que obtiene otros antecedentes asociados a las unidades fiscalizables y separa de los antecedentes ya asociados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Colección de identificadores de unidades fiscalizables</param>
+        /// <param name="antecedentesAsociados">Colección diccionario de antecedentes y su tipo para descartar del listado de retorno</param>
+        /// <returns></returns>
+        public List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> ObtenerOtrosAntecedentes(IEnumerable<int> unidadFiscalizableId, IDictionary<int, string> antecedentesAsociados)
+        {
+            List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = new List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto>();
+            if (unidadFiscalizableId.Count() > 0)
+            {
+                foreach (var ufId in unidadFiscalizableId)
+                {
+                    var antecedentesUF = antecedenteRepository.GetAntecedenteByUnidadFiscalizableId(ufId);
+                    foreach (var item in antecedentesUF)
+                    {
+                        var antecedente = antecedentesAsociados.FirstOrDefault(a => a.Key == item.AntecedenteId && a.Value == item.Tipo);
+                        if (antecedente.Key == 0)
+                        {
+                            otrosAntecedentes.Add(item);
+                        }
+
+                    }
+                }
+            }
+            return otrosAntecedentes;
         }
         #endregion
     }
