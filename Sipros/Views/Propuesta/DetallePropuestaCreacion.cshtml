@@ -1,5 +1,6 @@
 ﻿@using DataTransferObject.Dto;
 @using Sipros.Models.Xml;
+@using Sipros.Models.Enum;
 @model PropuestaDto
 
 @{
@@ -185,20 +186,20 @@
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
-                                                                        @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "DEN"))
-                                                                        {
-                                                                            <tr>
-                                                                                <td data-label="#">@contadorDenuncias</td>
-                                                                                <td data-label="Expediente">@item.Expediente</td>
-                                                                                <td data-label="Nombre">@item.Nombre</td>
-                                                                                <td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>
-                                                                                <td data-label="Estado">@item.Estado</td>
-                                                                                <td data-label="Link">
-                                                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                                </td>
-                                                                            </tr>
-                                                                            contadorDenuncias++;
-                                                                        }
+                                                                    @foreach (var item in propuestaDetalle.Antecedentes.Where(a => a.Tipo == "DEN"))
+                                                                    {
+                                                                        <tr>
+                                                                            <td data-label="#">@contadorDenuncias</td>
+                                                                            <td data-label="Expediente">@item.Expediente</td>
+                                                                            <td data-label="Nombre">@item.Nombre</td>
+                                                                            <td data-label="Fecha de Ingreso">@item.FechaRegistro.ToShortDateString()</td>
+                                                                            <td data-label="Estado">@item.Estado</td>
+                                                                            <td data-label="Link">
+                                                                                <a href="@Url.Action("Denuncia", "Ficha", new { id = item.AntecedenteId })" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                            </td>
+                                                                        </tr>
+                                                                        contadorDenuncias++;
+                                                                    }
                                                                 </tbody>
                                                             </table>
                                                         }
