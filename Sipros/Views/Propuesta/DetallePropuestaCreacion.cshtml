@@ -11,6 +11,7 @@
     int contadorProcesos = 1;
     int contadorDenuncias = 1;
     int contadorRequerimientos = 1;
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
 <div class="container contenido">
@@ -55,7 +56,7 @@
                                                 @Model.FechaRegistro.ToShortDateString()
                                             </div>
                                         </div>
-                                        @if (Model.Resolucion == null)
+                                        @if (Model.Resolucion == null && esJefatura)
                                         {
                                             <div class="form-group">
                                                 <label class="col-sm-3 control-label">Responder</label>
@@ -98,7 +99,7 @@
                                             <div class="form-group">
                                                 <label class="col-sm-3 control-label">Resolución</label>
                                                 <div class="col-sm-9">
-                                                    @(Model.Resolucion == true ? "Aprobada" : "Rechazada")
+                                                    @(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))
                                                 </div>
                                             </div>
                                         }
