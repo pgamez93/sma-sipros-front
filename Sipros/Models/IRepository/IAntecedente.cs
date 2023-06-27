@@ -7,7 +7,7 @@ namespace Sipros.Models.IRepository
     /// <summary>
     /// Interfaz que contiene las funciones de acceso a los antecedentes derivados a DSC.
     /// </summary>
-    interface IAntecedente
+    public interface IAntecedente
     {
         /// <summary>
         /// Función que retorna un registro de la tabla Denuncia.

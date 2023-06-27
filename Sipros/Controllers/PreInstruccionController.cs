@@ -73,14 +73,16 @@ namespace Sipros.Controllers
         private IRelPreInstruccionUnidadFiscalizable relPreInstruccionUnidadFiscalizableRepository = new RRelPreInstruccionUnidadFiscalizable();
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
         #endregion
+        private readonly ICommonService _commonService;
         private readonly IPreInstruccionService _preInstruccionService;
         private readonly IRequerimientoIngresoService _requerimientoIngresoService;
 
 
-        public PreInstruccionController(IPreInstruccionService preInstruccionService, IRequerimientoIngresoService requerimientoIngresoService)
+        public PreInstruccionController(IPreInstruccionService preInstruccionService, IRequerimientoIngresoService requerimientoIngresoService, ICommonService commonService)
         {
             _preInstruccionService = preInstruccionService;
             _requerimientoIngresoService = requerimientoIngresoService;
+            _commonService = commonService;
         }
 
         #region ActionResult
@@ -187,11 +189,11 @@ namespace Sipros.Controllers
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
-                Dictionary<int, string> lstAntecedentes = new Dictionary<int, string>();
+                List<Tuple<int, string>> lstAntecedentes = new List<Tuple<int, string>>();
                 List<int> ufIds = resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList();
                 foreach (var antecedente in resumen.Antecedentes)
-                    lstAntecedentes.Add(antecedente.AntecedenteId, antecedente.Tipo);
-                ViewBag.OtrosAntecedentes = ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
+                    lstAntecedentes.Add(new Tuple<int, string>(antecedente.AntecedenteId, antecedente.Tipo));
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
 
                 return View(resumen);
             }
