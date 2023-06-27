@@ -151,6 +151,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PropuestaAntecedenteDal.cs" />
     <Compile Include="PropuestaDal.cs" />
+    <Compile Include="PropuestaDetalleDal.cs" />
     <Compile Include="PropuestaDerivacionDal.cs" />
     <Compile Include="PropuestaMotivoDal.cs" />
     <Compile Include="RelPreInstruccionAgrupacionDal.cs" />

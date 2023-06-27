@@ -201,6 +201,22 @@ namespace DataAccessLayer
             }
         }
 
+        public DataTransferObject.Dto.PropuestaTipoDto ObtenerPropuestaTipoById(int tipoPropuestaId)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return ctx.PropuestaTipo.SingleOrDefault(p => p.PropuestaTipoId == tipoPropuestaId && p.EstadoRegistroId).ToDTO();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
         public DataTransferObject.Model.Propuesta Resumen(int id)
         {
             try
@@ -213,6 +229,54 @@ namespace DataAccessLayer
                 {
                     return ObtenerPropuestas(id).FirstOrDefault();
                 }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
+        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    List<Propuesta> propuestas = new List<Propuesta>();
+                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && (estadoResolucion == null ? p.Resolucion == estadoResolucion : p.Resolucion == true || p.Resolucion == false) && p.EstadoRegistroId == true).ToList();
+                    foreach (var item in propuestasCreacion)
+                    {
+                        var propuesta = new Propuesta
+                        {
+                            PropuestaId = item.PropuestaId,
+                            PropuestaTipoId = item.PropuestaTipoId,
+                            PropuestaOrigenId = item.PropuestaOrigenId,
+                            FechaRegistro = item.FechaRegistro,
+                            PropuestaDetalle = item.PropuestaDetalle,
+                            ResponsableUsuarioId = item.ResponsableUsuarioId,
+                            FechaResolucion = item.FechaResolucion,
+                            DetalleResolucion = item.DetalleResolucion,
+                            ResolucionUsuarioId = item.ResolucionUsuarioId,
+                            Resolucion = item.Resolucion,
+                            PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
+                            {
+                                PropuestaOrigenId = item.PropuestaOrigen.PropuestaOrigenId,
+                                GlosaPropuestaOrigen = item.PropuestaOrigen.GlosaPropuestaOrigen,
+                                EstadoRegistroId = item.PropuestaOrigen.EstadoRegistroId
+                            },
+                            PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
+                            {
+                                PropuestaTipoId = item.PropuestaTipo.PropuestaTipoId,
+                                GlosaPropuestaTipo = item.PropuestaTipo.GlosaPropuestaTipo,
+                                EstadoRegistroId = item.PropuestaTipo.EstadoRegistroId
+                            }
+                        };
+                        propuestas.Add(propuesta);
+                    }
+                    return propuestas.ToList();
+                }
+
             }
             catch (Exception ex)
             {

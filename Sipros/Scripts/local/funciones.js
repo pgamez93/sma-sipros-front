@@ -1018,3 +1018,29 @@ function generarListadoHtml(listado) {
     html += "</ul>";
     return html;
 }
+
+/*PNotify*/
+const typeNoticie = "noticie";
+const typeInfo = "info";
+const typeSuccess = "success";
+const typeError = "error";
+
+function funcionNotificacion(type, title, text) {
+    var hide = true;
+    if (type == typeError) {
+        hide = false;
+    }
+    new PNotify({
+        title: title,
+        text: text,
+        styling: "bootstrap3",
+        delay: 10000,
+        type: type,     //Type of the notice. "notice", "info", "success", or "error".
+        remove: true,   // Remove the notice's elements from the DOM after it is removed.
+        hide: hide,     // After a delay, remove the notice.
+        buttons: {
+            closer: true,
+            sticker: false
+        },
+    });
+}

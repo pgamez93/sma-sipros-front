@@ -45,6 +45,21 @@ namespace Sipros.Models.IRepository
         IList<Propuesta> ObtenerPropuestasPendientes(int antecedenteTipoId = 0, int antecedenteId = 0, bool incluirResolucion = true);
 
         /// <summary>
+        /// Función que obtiene una collección de propuestas por tipo de propuesta
+        /// </summary>
+        /// <param name="propuestaTipoId">Identificador del tipo de propuesta</param>
+        /// /// <param name="estadoResolucion">Estado de la resolución de la propuesta</param>
+        /// <returns></returns>
+        IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion);
+
+        /// <summary>
+        /// Función que obntiene un objeto PropuestaTipo
+        /// </summary>
+        /// <param name="propuestaTipoId">Identificador de PropuestaTipo</param>
+        /// <returns></returns>
+        PropuestaTipoDto ObtenerPropuestasTipoById(int propuestaTipoId);
+
+        /// <summary>
         /// Función que retorna un resumen de una propuesta determinada.
         /// </summary>
         /// <param name="id">Identificador de la tabla Propuesta.</param>
