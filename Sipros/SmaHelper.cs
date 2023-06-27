@@ -24,6 +24,8 @@ using DataTransferObject.General;
 using System.Text.RegularExpressions;
 using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
+using System.Xml.Serialization;
+using System.Xml;
 
 namespace Sipros
 {
@@ -1235,6 +1237,42 @@ namespace Sipros
             if (antecedentes.Any(a => a.Tipo == "DFZ"))
                 return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(antecedentes.Where(a => a.Tipo == "DFZ").Select(p => p.AntecedenteId).ToList());
             return null;
+        }
+
+        /// <summary>
+        /// Función que serializa un objeto de tipo T en un string xml.
+        /// </summary>
+        /// <typeparam name="T">Tipo del objeto a serializar</typeparam>
+        /// <param name="value">Objeto a serializar</param>
+        /// <returns></returns>
+        public static string SerializeXmlToString<T>(T value)
+        {
+            var emptyNamespaces = new XmlSerializerNamespaces(new[] { XmlQualifiedName.Empty });
+            var serializer = new XmlSerializer(value.GetType());
+            var settings = new XmlWriterSettings();
+            settings.Indent = true;
+            settings.OmitXmlDeclaration = true;
+
+            using (var stream = new StringWriter())
+            using (var writer = XmlWriter.Create(stream, settings))
+            {
+                serializer.Serialize(writer, value, emptyNamespaces);
+                return stream.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Función que deserializa un string xml en un objeto de tipo T
+        /// </summary>
+        /// <typeparam name="T">Tipo de objeto a serializar</typeparam>
+        /// <param name="xmlString">Cadena string de objeto xml</param>
+        /// <param name="nodeName">Nombre del nodo a deserializar</param>
+        /// <returns></returns>
+        public static T DeserializeXmlStringToObject<T>(string xmlString, string rootNodeName) where T : class
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(T), new XmlRootAttribute(rootNodeName));
+            StringReader stringReader = new StringReader(xmlString);
+            return (T)serializer.Deserialize(stringReader);
         }
         #endregion
     }

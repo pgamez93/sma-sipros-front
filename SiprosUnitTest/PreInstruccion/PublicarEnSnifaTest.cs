@@ -14,12 +14,14 @@ namespace SiprosUnitTest.PreInstruccion
     {
         PreInstruccionController preInstruccionController;
         Mock<IPreInstruccionService> mockPreInstruccionService;
+        Mock<IRequerimientoIngresoService> mockRequerimientoIngresoService;
 
         [TestInitialize]
         public void Setup()
         {
             mockPreInstruccionService = new Mock<IPreInstruccionService>();
-            preInstruccionController = new PreInstruccionController(mockPreInstruccionService.Object);
+            mockRequerimientoIngresoService = new Mock<IRequerimientoIngresoService>();
+            preInstruccionController = new PreInstruccionController(mockPreInstruccionService.Object, mockRequerimientoIngresoService.Object);
         }
 
         [TestMethod]

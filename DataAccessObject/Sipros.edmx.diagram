@@ -214,6 +214,8 @@
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionFecha" />
         <EntityTypeShape EntityType="SiprosModel.ProcesoSancionTipoNotificacion" Width="1.5" PointX="0.75" PointY="0.875" />
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
+        <EntityTypeShape EntityType="SiprosModel.PropuestaDetalle" Width="1.5" PointX="29.625" PointY="4.125" />
+        <AssociationConnector Association="SiprosModel.FK_DETALLE_REFERENCE_PROPUESTA" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
