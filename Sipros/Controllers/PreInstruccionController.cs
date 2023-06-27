@@ -45,6 +45,7 @@ namespace Sipros.Controllers
     public class PreInstruccionController : Controller
     {
         #region Propiedades
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
