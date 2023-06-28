@@ -235,11 +235,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
                     return View("Error");
                 }
-                List<Tuple<int, string>> lstAntecedentes = new List<Tuple<int, string>>();
-                List<int> ufIds = unidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList();
-                foreach (var antecedente in detallePropuestaXml.Antecedentes)
-                    lstAntecedentes.Add(new Tuple<int, string>(antecedente.AntecedenteId, antecedente.Tipo));
-                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(unidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), detallePropuestaXml.Antecedentes.ToList());
                 return View(propuestaCreacion);
             }
             catch (Exception ex)

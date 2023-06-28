@@ -203,11 +203,7 @@ namespace Sipros.Controllers
                         }
                     }
                 }
-                List<Tuple<int, string>> lstAntecedentes = new List<Tuple<int, string>>();
-                List<int> ufIds = procesoSancionResumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList();
-                foreach (var antecedente in procesoSancionResumen.Antecedentes)
-                    lstAntecedentes.Add(new Tuple<int, string>(antecedente.AntecedenteId, antecedente.Tipo));
-                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(procesoSancionResumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), procesoSancionResumen.Antecedentes.ToList());
                 ViewBag.esFaenaConstruccion = esFaenaConstruccion;
                 ViewBag.UnidadesFiscalizables = procesoSancionResumen.UnidadesFiscalizables.ToArray();
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(procesoSancionResumen.Antecedentes);
