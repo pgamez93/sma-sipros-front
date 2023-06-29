@@ -333,6 +333,9 @@
     <Compile Include="PropuestaDerivacion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="PropuestaDetalle.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PropuestaMotivo.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

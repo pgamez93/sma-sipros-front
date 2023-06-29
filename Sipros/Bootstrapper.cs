@@ -26,6 +26,7 @@ namespace Sipros
             container.RegisterType<IModeloSancionService, ModeloSancionService>();
             container.RegisterType<IProcesoSancionService, ProcesoSancionService>();
             container.RegisterType<IPreInstruccionService, PreInstruccionService>();
+            container.RegisterType<IRequerimientoIngresoService, RequerimientoIngresoService>();
 
             container.RegisterType<IRuidos, RRuidos>();
             container.RegisterType<IPreInstruccion, RPreInstruccion>();

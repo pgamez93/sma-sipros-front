@@ -180,7 +180,7 @@
                         </table>
                     </div>
                     <div class="tab-pane fade" id="p_3">
-                        @*@if (Model.Denuncias != null && Model.Denuncias.Any())
+                       @if (Model.Denuncia != null && Model.Denuncia.Any())
                         {
                             <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -196,7 +196,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var denuncia in Model.Denuncias)
+                                    @foreach (var denuncia in Model.Denuncia)
                                     {
                                         <tr>
                                             <td>@denuncia.Expediente</td>
@@ -217,10 +217,10 @@
                         else
                         {
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen denuncias asociadas al proceso de fiscalización</div>
-                        }*@
+                        }
                     </div>
                     <div class="tab-pane fade" id="p_4">
-                        @*@if (Model.ProcesosSancionatorios != null && Model.ProcesosSancionatorios.Any())
+                        @if (Model.ProcesoSancion != null && Model.ProcesoSancion.Any())
                         {
                             <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
                                 <thead>
@@ -235,7 +235,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var s in Model.ProcesosSancionatorios)
+                                    @foreach (var s in Model.ProcesoSancion)
                                     {
                                         <tr>
                                             <td>@s.Expediente</td>
@@ -255,7 +255,7 @@
                         else
                         {
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen procedimientos sancionatorios asociados al proceso de fiscalización</div>
-                        }*@
+                        }
                     </div>
                     @if (sistemaId == (int)EnumSistema.Sipros)
                     {
@@ -753,9 +753,10 @@
                 if (data.data != null) {
                     $('#divTablaRequerimiento').hide();
                     crearTablaRequerimientoIngreso(data.data);
-                } else
+                } else {
                     $('#tablaRequerimiento').hide();
                     $('#divTablaRequerimiento').show();
+                }
             },
             error: function (xhr, status, error) {
                 if (xhr.status == 404) {
@@ -772,7 +773,7 @@
 
     function crearTablaRequerimientoIngreso(req) {
         var html = "", cont = 1;
-        var urlFichaRequerimiento = "@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
+        var urlFichaRequerimiento = "@(sistemaId == (int)EnumSistema.Sif ? Url.Action("Ficha", "RequerimientoIngreso") : LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
         var splitDate = req.fechaRequerimientoIngreso != null ? req.fechaRequerimientoIngreso.substr(0, 10).split('-') : '';
         var date = req.fechaRequerimientoIngreso != null ? [splitDate[2], splitDate[1], splitDate[0]].join('-') : 'Sin Información';
 
@@ -781,7 +782,12 @@
         html += "<td nowrap>" + req.expediente + "</td>";
         html += "<td>" + (req?.tipo?.nombre ?? '') + "</td>";
         html += "<td>" + date + "</td>";
-        html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
+
+        if (@(sistemaId) == @((int)EnumSistema.Sif)) {
+            html += "<td><a href='" + urlFichaRequerimiento + "/" + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        } else {
+            html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        }
         html += "</tr>";
 
         $('#tablaRequerimiento tbody').html(html);

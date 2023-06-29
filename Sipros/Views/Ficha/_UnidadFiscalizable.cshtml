@@ -83,6 +83,7 @@
                             <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
                         }
                         <li><a href="#p_6" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
+                        <li><a href="#p_7" data-toggle="tab"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso</a></li>
                     </ul>
                 </div>
                 <div class="tab-content">
@@ -348,6 +349,21 @@
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Procesos Sancionatorios asociados a la Unidad Fiscalizable</div>
                         }
                     </div>
+                    <div class="tab-pane fade" id="p_7">
+                        <table id="tablaRequerimiento" class='table table-bordered table-condensed table-striped table-hover' style="display:none">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Expediente</th>
+                                    <th>Tipología</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <div id="divTablaRequerimiento" class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen Requerimientos de Ingreso asociados a la Unidad Fiscalizable</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -360,6 +376,8 @@
 }
 
 <script type="text/javascript">
+    var sistemaId = @sistemaId;
+
     function verFicha(id) {
         var url = "@Url.Action("RCA", "Ficha", new {id = "_Id"})".replace("_Id", id);
         window.location.href = url;
@@ -368,6 +386,61 @@
     if ('@Model.Latitud' != null && '@Model.Longitud' != null && '@Model.Latitud' != '' && '@Model.Longitud' != '') {
         añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', '@Model.Nombre', null, @Model.UnidadFiscalizableId);
     }
+
+    function crearTablaRequerimientoIngreso(data) {
+        var html = "", cont = 1;
+        var urlFichaRequerimiento = "@(sistemaId == (int)EnumSistema.Sif ? Url.Action("Ficha", "RequerimientoIngreso") : LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
+
+        $.each(data, function (i, req) {
+            var splitDate = req.fechaRequerimientoIngreso != null ? req.fechaRequerimientoIngreso.substr(0, 10).split('-') : '';
+            var date = req.fechaRequerimientoIngreso != null ? [splitDate[2], splitDate[1], splitDate[0]].join('-') : 'Sin Información';
+
+            html += "<tr>";
+            html += "<td>" + cont + "</td>";
+            html += "<td nowrap>" + req.expediente + "</td>";
+            html += "<td>" + req?.tipo?.nombre + "</td>";
+            html += "<td>" + date + "</td>";
+
+            if (@(sistemaId) == @((int)EnumSistema.Sif)) {
+                html += "<td><a href='" + urlFichaRequerimiento + "/" + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+            } else {
+                html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+            }
+
+            html += "</tr>";
+            cont++;
+        });
+
+        $('#tablaRequerimiento tbody').html(html);
+        $('#tablaRequerimiento').show();
+        crearInstanciaDataTable('#tablaRequerimiento', true);
+    }
+
+    function getRequerimientosIngreso() {
+        $.ajax({
+            type: 'GET',
+            url:'@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngresoByUnidadFiscalizable"))'.replace('{id}', @Model.UnidadFiscalizableId),
+            success: function (data) {
+                $('#divTablaRequerimiento').hide();
+                crearTablaRequerimientoIngreso(data.data);
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status == 404) {
+                    $('#divTablaRequerimiento').show();
+                } else {
+                    setTimeout(function () {
+                        mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                    }, 250);
+                }
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        setTimeout(function () {
+            getRequerimientosIngreso();
+        }, 250);
+    });
 
     @if (sistemaId == (int)EnumSistema.Sipros)
     {

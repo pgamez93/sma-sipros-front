@@ -1,4 +1,5 @@
 ﻿@using Sipros.Models.Enum;
+@using DataTransferObject.Dto;
 @using DataTransferObject.Model;
 @model DatoProcesoSancion
 
@@ -19,6 +20,7 @@
     bool existeNotificacionFallidaFdC = ViewBag.ExisteNotificacionFallidaFdC;
     bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
     var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
+    List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
 }
 
 @functions {
@@ -227,7 +229,7 @@
                                             <ul>
                                                 @foreach (Persona item in Model.Personas)
                                                 {
-                                                   @Html.Hidden("hdnTitularId")
+                                                    @Html.Hidden("hdnTitularId")
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
                                                         <ul style="margin-bottom: -45px;">
@@ -236,7 +238,7 @@
                                                                     Representante Legal
                                                                     @if (esJefatura || EsEncargadoSancionatorio())
                                                                     {
-                                                                        <a href="#modalBuscarPersona" style= "height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
+                                                                        <a href="#modalBuscarPersona" style="height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
                                                                             <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
                                                                         </a>
                                                                     }
@@ -347,7 +349,7 @@
                     <fieldset id="accion-sancionatorio" class="panel-accion-ficha">
                         <legend class="panel-accion-ficha">Acciones Procedimiento Sancionatorio</legend>
                         <div class="row">
-                            @if (( ((ViewBag.FechaNotificacionFdC != null || existeNotificacionFallidaFdC) || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminadoArchivado) && (esJefatura || EsEncargadoSancionatorio())))
+                            @if ((((ViewBag.FechaNotificacionFdC != null || existeNotificacionFallidaFdC) || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminadoArchivado) && (esJefatura || EsEncargadoSancionatorio())))
                             {
                                 <div class="col-md-@mdTamaño">
                                     @if (Model.ProcesoSancion.ProcesoPublico)
@@ -450,7 +452,7 @@
                                 <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
                                 @if (esJefatura || EsEncargadoSancionatorio())
                                 {
-                                    <li><a data-toggle="tab" href="#nuevosAntecedentes"><i class="fa fa-file-o"></i> Nuevos Antecedentes</a></li>
+                                    <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-files-o"></i> Otros Antecedentes (@otrosAntecedentes.Count())</a></li>
                                 }
                             </ul>
                             <div class="tab-content responsive">
@@ -2200,24 +2202,195 @@
                                 <div id="calendario" class="tab-pane fade in">
                                     <div id="calendar" name="calendar" class="top-buffer"></div>
                                 </div>
-                                <div id="nuevosAntecedentes" class="tab-pane fade in">
-                                    <fieldset class="panel-accion-ficha">
-                                        <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (<label id="lblContDenuncias"></label>)</legend>
-                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblNuevosAntecedentes">
-                                            <thead>
-                                                <tr>
-                                                    <th class="col-xs-1">#</th>
-                                                    <th class="col-xs-3">Expediente</th>
-                                                    <th class="col-xs-2">Fecha Ingreso</th>
-                                                    <th class="col-xs-2">Estado Denuncia</th>
-                                                    <th class="col-xs-2">Publicado</th>
-                                                    <th class="col-xs-2">Detalle</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                            </tbody>
-                                        </table>
-                                    </fieldset>
+                                <div id="otrosAntecedentes" class="tab-pane fade in">
+                                    @if (otrosAntecedentes.Any())
+                                    {
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("DEN")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@otrosAntecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Nombre</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Denuncia</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorDenuncia</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Nombre">@item.Nombre</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado Denuncia">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorDenuncia++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@otrosAntecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalización</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorFiscalizacion</td>
+                                                                <td data-label="Expediente">
+                                                                    @if (item.Expediente.Contains(","))
+                                                                    {
+                                                                        <ul class="sin-orden">
+                                                                            @foreach (var expediente in item.Expediente.Split(','))
+                                                                            {
+                                                                                <li>@expediente.Trim()</li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @item.Expediente
+                                                                    }
+                                                                </td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorFiscalizacion++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("MP")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@otrosAntecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalía</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("MP")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorMedida</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado Fiscalía">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorMedida++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("REQ")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@otrosAntecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Tipo</th>
+                                                            <th>Fecha</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("REQ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorRequerimiento</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Tipo">@item.Detalle</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Link">
+                                                                    <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorRequerimiento++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("SSA")))
+                                        {
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@otrosAntecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
+                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Nombre</th>
+                                                            <th>Fecha</th>
+                                                            <th>Tipo</th>
+                                                            <th>Estado</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("SSA")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contadorReporte</td>
+                                                                <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
+                                                                <td data-label="Fecha">@item.Fecha</td>
+                                                                <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
+                                                                <td data-label="Estado">@item.Estado</td>
+                                                                <td data-label="Detalle">
+                                                                    <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorReporte++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            El proceso sanción no cuenta con otros antecedentes por el momento.
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -2919,7 +3092,7 @@
 </div>
 
 @{
-    Html.RenderAction("_Buscar", "Persona", new { tabla = 3});//para mostrar buscador representante en la ficha del  proceso sancionatorio
+    Html.RenderAction("_Buscar", "Persona", new { tabla = 3 });//para mostrar buscador representante en la ficha del  proceso sancionatorio
     Html.RenderAction("_Ingresar", "Persona");
 }
 
@@ -3715,8 +3888,6 @@
                 }
             });
         });
-
-        cargarNuevosAntecedentes();
     });
     @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
@@ -3815,73 +3986,6 @@
             }
         });
 
-    }
-
-    function cargarNuevosAntecedentes() {
-        const arrUnidades = @Html.Raw(Json.Encode(ViewBag.UnidadesFiscalizables));
-        const anio = '@Model.ProcesoSancion.FechaInicio.Year';
-        const fechaFDC = new Date(@Model.ProcesoSancion.FechaInicio.Year, @(Model.ProcesoSancion.FechaInicio.Month - 1), @Model.ProcesoSancion.FechaInicio.Day);
-        var arrDenuncias = [], errCont = 0;
-        var promise;
-        $.each(arrUnidades, function (i, uf) {
-            let arrComunaId = uf.ComunaId;
-            let nombre = uf.Nombre;
-            let urlGet = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetBusquedaDenuncias")'+`?AnioDenuncia=${anio}&ComunaIds=${arrComunaId}&NombreUnidadFiscalizable=${nombre}`;
-            promise = $.when(promise,
-                $.ajax({
-                    url: urlGet,
-                    type: 'GET',
-                    cache: false,
-                    contentType: false,
-                    processData: false,
-                    success: function (resp) {
-                        if (resp != null && resp.data.length > 0) {
-                            $.each(resp.data, function (i, denuncia) {
-                                arrDenuncias.push(denuncia);
-                            });
-                        }
-                    },
-                    error: function (e) {
-                        errCont++;
-                    }
-                })
-            );
-        });
-
-        $.when(promise).always(function () {
-            var html = '', cont = 0;
-            if (arrDenuncias.length > 0) {
-                var arrAntecedentes = obtenerAntecedentes();
-                $.each(arrDenuncias, function (i, d) {
-                    var fechaDenuncia = new Date(d.fechaIngreso);
-                    var dateStr = d.fechaIngreso.split('T')[0].split('-');
-                    if (fechaDenuncia > fechaFDC && !arrAntecedentes.includes(d.denunciaId)) {
-                        cont++;
-                        html += "<tr>";
-                        html += "<td>" + cont + "</td>";
-                        html += "<td nowrap>" + ((d.expediente != null) ? d.expediente : 'Sin Información') + "</td>";
-                        html += "<td nowrap>" + dateStr[2] + "-" + dateStr[1] + "-" + dateStr[0] + "</td>";
-                        html += "<td>" + d.estado.nombre + "</td>";
-                        html += "<td data-label='Publicado' class='"+ ((d.procesoPublico) ? "publicado" : "no-publicado") + "'><i class='"+((d.procesoPublico) ? "fa fa-check" : "fa fa-times") + "'></i></td>";
-                        html += "<td><a href='" + urlFichaDenuncia + "/" + d.denunciaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td>";
-                        html += "</tr>";
-                    }
-                });
-                $("#lblContDenuncias").text(cont);
-                if (cont == 0) {
-                    html += "<tr>";
-                    html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
-                    html += "</tr>";
-                }
-            }else {
-                html += "<tr>";
-                html += "<td colspan='8' style='text-align:center;'>No se han encontrado resultados.</td>";
-                html += "</tr>";
-            }
-            $('#tblNuevosAntecedentes tbody').append(html);
-            if (errCont > 0)
-                mostrarVentanaError('Hubo un problema al obtener nuevos antecedentes del proceso sancionatorio.');
-        });
     }
 
     function obtenerAntecedentes() {
