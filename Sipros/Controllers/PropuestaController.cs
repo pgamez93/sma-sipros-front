@@ -50,12 +50,13 @@ namespace Sipros.Controllers
         private IPreInstruccionPropuestaDevolucion preInstruccionPropuestaDevolucionRepository = new RPreInstruccionPropuestaDevolucion();
         private IPreInstruccionPropuestaAntecedente preInstruccionPropuestaAntecedenteRepository = new RPreInstruccionPropuestaAntecedente();
         #endregion
-
+        private readonly ICommonService _commonService;
         private readonly IPreInstruccionService _preInstruccionService;
 
-        public PropuestaController(IPreInstruccionService preInstruccionService)
+        public PropuestaController(IPreInstruccionService preInstruccionService, ICommonService commonService)
         {
             _preInstruccionService = preInstruccionService;
+            _commonService = commonService;
         }
 
         #region ActionResult
@@ -234,6 +235,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
                     return View("Error");
                 }
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(unidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), detallePropuestaXml.Antecedentes.ToList());
                 return View(propuestaCreacion);
             }
             catch (Exception ex)

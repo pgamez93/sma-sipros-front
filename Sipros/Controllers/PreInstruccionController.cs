@@ -189,11 +189,7 @@ namespace Sipros.Controllers
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
-                List<Tuple<int, string>> lstAntecedentes = new List<Tuple<int, string>>();
-                List<int> ufIds = resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList();
-                foreach (var antecedente in resumen.Antecedentes)
-                    lstAntecedentes.Add(new Tuple<int, string>(antecedente.AntecedenteId, antecedente.Tipo));
-                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(ufIds, lstAntecedentes);
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), resumen.Antecedentes.ToList());
 
                 return View(resumen);
             }

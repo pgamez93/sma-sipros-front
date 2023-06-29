@@ -50,9 +50,12 @@ namespace Sipros.Services
             return await SmaHelper.ConsumeGetRestService<List<SancionDto>>(Functions.ObtenerValorAppSettings("SancionFetchAll"));
         }
 
-        public List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> ObtenerOtrosAntecedentes(IEnumerable<int> unidadFiscalizableId, List<Tuple<int,string>> antecedentesAsociados)
+        public List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> ObtenerOtrosAntecedentes(IEnumerable<int> unidadFiscalizableId, IEnumerable<DataTransferObject.Model.Antecedente> antecedentesAsociados)
         {
-            List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = new List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto>();
+            List<Tuple<int, string>> lstAntecedentes = new List<Tuple<int, string>>();
+            List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> resultOtrosAntecedentes = new List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto>();
+            foreach (var antecedente in antecedentesAsociados)
+                lstAntecedentes.Add(new Tuple<int, string>(antecedente.AntecedenteId, antecedente.Tipo));
             if (unidadFiscalizableId.Count() > 0)
             {
                 foreach (var ufId in unidadFiscalizableId)
@@ -60,13 +63,13 @@ namespace Sipros.Services
                     var antecedentesUF = _antecedenteRepository.GetAntecedenteByUnidadFiscalizableId(ufId);
                     foreach (var item in antecedentesUF)
                     {
-                        var antecedente = antecedentesAsociados.FirstOrDefault(a => a.Item1 == item.AntecedenteId && a.Item2 == item.Tipo);
+                        var antecedente = lstAntecedentes.FirstOrDefault(a => a.Item1 == item.AntecedenteId && a.Item2 == item.Tipo);
                         if (antecedente == null)
-                            otrosAntecedentes.Add(item);
+                            resultOtrosAntecedentes.Add(item);
                     }
                 }
             }
-            return otrosAntecedentes;
+            return resultOtrosAntecedentes;
         }
         #endregion
     }
