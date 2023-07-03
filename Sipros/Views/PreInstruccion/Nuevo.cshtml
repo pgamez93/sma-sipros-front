@@ -691,7 +691,6 @@
             var procesoFiscalizacionId = $(this).val();
             var $fila = $(this).closest('tr');
             var denunciaId = $fila.attr('denuncia');
-            debugger;
             var requerimientoIngresoId = $fila.attr('requerimientoIngreso');
             if ($(this).is(':checked')) {
                 if (denunciaId.length > 0) {
@@ -776,7 +775,7 @@
                     $.each(procesoFiscalizacionId.split(","), function (i, id) {
                         if ($('#tblProcesoFiscalizacion tbody tr#' + id).length) {
                             if ($('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").is(':checked')) {
-                                var procesos = $('#tblProcesoFiscalizacion tbody tr#' + id).attr('procesofiscalizacion');
+                                var procesos = $('#tblProcesoFiscalizacion tbody tr#' + id).attr('id');
                                 if (procesos.length > 0) {
                                     $.each(procesos.split(","), function (i, id2) {
                                         if (requerimientoIngresoId !== id2) {
