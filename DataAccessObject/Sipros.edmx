@@ -6052,11 +6052,12 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Type="String" Name="Nombre" Nullable="true" MaxLength="250" />
           <Property Type="String" Name="Fecha" Nullable="true" MaxLength="15" />
           <Property Type="String" Name="Estado" Nullable="true" MaxLength="150" />
-          <Property Type="String" Name="DenunciaId" Nullable="true" MaxLength="250" />
-          <Property Type="String" Name="ProcesoFiscalizacionId" Nullable="true" MaxLength="250" />
+          <Property Type="String" Name="DenunciaId" Nullable="true" MaxLength="3000" />
+          <Property Type="String" Name="ProcesoFiscalizacionId" Nullable="true" MaxLength="3000" />
           <Property Type="String" Name="Detalle" Nullable="true" MaxLength="50" />
-          <Property Type="String" Name="PreInstruccionId" Nullable="true" MaxLength="250" />
-          <Property Type="String" Name="ProcesoSancionId" Nullable="true" MaxLength="250" />
+          <Property Type="String" Name="PreInstruccionId" Nullable="true" MaxLength="3000" />
+          <Property Type="String" Name="ProcesoSancionId" Nullable="true" MaxLength="3000" />
+          <Property Type="String" Name="RequerimientoIngresoId" Nullable="true" MaxLength="3000" />
           </ComplexType>
         <EntityType Name="ProcesoSancionDocumento">
           <Key>
@@ -8165,6 +8166,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="Detalle" ColumnName="Detalle" />
                 <ScalarProperty Name="PreInstruccionId" ColumnName="PreInstruccionId" />
                 <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
+                <ScalarProperty Name="RequerimientoIngresoId" ColumnName="RequerimientoIngresoId" />
                 </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>

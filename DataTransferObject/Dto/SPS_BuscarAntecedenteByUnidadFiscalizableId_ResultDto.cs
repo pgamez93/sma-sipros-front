@@ -49,11 +49,14 @@ namespace DataTransferObject.Dto
         [DataMember()]
         public string ProcesoSancionId { get; set; }
 
+        [DataMember()]
+        public string RequerimientoIngresoId { get; set; }
+
         public SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto()
         {
         }
 
-        public SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto(int? antecedenteId, string tipo, string expediente, string nombre, string fecha, string estado, string denunciaId, string procesoFiscalizacionId, string detalle, string preInstruccionId, string procesoSancionId)
+        public SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto(int? antecedenteId, string tipo, string expediente, string nombre, string fecha, string estado, string denunciaId, string procesoFiscalizacionId, string detalle, string preInstruccionId, string procesoSancionId, string requerimientoIngresoId)
         {
 			this.AntecedenteId = antecedenteId;
 			this.Tipo = tipo;
@@ -66,6 +69,7 @@ namespace DataTransferObject.Dto
 			this.Detalle = detalle;
 			this.PreInstruccionId = preInstruccionId;
 			this.ProcesoSancionId = procesoSancionId;
+            this.RequerimientoIngresoId = requerimientoIngresoId;
         }
     }
 }

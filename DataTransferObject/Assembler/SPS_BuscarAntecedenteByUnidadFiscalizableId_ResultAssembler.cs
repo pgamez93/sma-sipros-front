@@ -82,6 +82,7 @@ namespace DataTransferObject.Assembler
             dto.Detalle = entity.Detalle;
             dto.PreInstruccionId = entity.PreInstruccionId;
             dto.ProcesoSancionId = entity.ProcesoSancionId;
+            dto.RequerimientoIngresoId = entity.RequerimientoIngresoId;
 
             entity.OnDTO(dto);
 
