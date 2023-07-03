@@ -3280,22 +3280,20 @@ namespace Sipros.Controllers
         /// <param name="resumenProcesoSancion">Objeto DatoProcesoSancion.</param>
         private async Task PublicarProcesoFiscalizacion(DatoProcesoSancion resumenProcesoSancion)
         {
-            try
-            {
-                if (resumenProcesoSancion.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
-                {
-                    var listadoProcesoFiscalizacionId = resumenProcesoSancion.Antecedentes
-                        .Where(a => a.Tipo.Equals("DFZ") && !a.ProcesoPublico)
-                        .Select(a => a.AntecedenteId).ToList();
+            var antecedentesDFZ = resumenProcesoSancion.Antecedentes.Where(a => a.Tipo.Equals("DFZ") && !a.ProcesoPublico).ToList();
 
-                    await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
-                }
-            }
-            catch (Exception)
+            if (antecedentesDFZ.Any())
             {
-                throw;
+                var programaCumplimiento = antecedentesDFZ.Where(a => !a.ProcesoPublico && a.Expediente.Contains("-PC-")).ToList();
+                var formulacion = antecedentesDFZ.Where(a => !a.ProcesoPublico && !a.Expediente.Contains("-PC-")).ToList();
+
+                if(programaCumplimiento.Any())
+                    await SmaHelper.PublicacionProcesoFiscalizacion((byte)EnumTipoPublicacion.PDC, programaCumplimiento, SmaSeguridad.UserId);
+                else if(formulacion.Any())
+                    await SmaHelper.PublicacionProcesoFiscalizacion((byte)EnumTipoPublicacion.FDC, formulacion, SmaSeguridad.UserId);
             }
         }
+
 
         /// <summary>
         /// Método que se encarga de publicar en SNIFA un proceso sancionatorio determinado.
@@ -3469,7 +3467,7 @@ namespace Sipros.Controllers
                 sb.Append("</ul></li>");
             }
             sb.Append("</ul>");
-            sb.Append("<p>Para revisar la información publicada en SNIFA ingrese al siguiente <a href='http://snifa.sma.gob.cl/v2/Sancionatorio'>link</a>.</p>");
+            sb.Append("<p>Para revisar la información publicada en SNIFA ingrese al siguiente <a href='http://snifa.sma.gob.cl/Sancionatorio'>link</a>.</p>");
             sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
             sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
             sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
@@ -3478,6 +3476,7 @@ namespace Sipros.Controllers
             var cc = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct()); // Se asocian los destinatarios que se copian en el correo.
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
         }
+
 
         /// <summary>
         /// Función que válida las condiciones mínimos para realizar una suspensión a un proceso sancionatorio determinado.

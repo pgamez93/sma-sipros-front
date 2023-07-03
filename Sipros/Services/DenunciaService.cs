@@ -20,7 +20,7 @@ namespace Sipros.Services
                     usuarioId = usuarioId
                 };
                 var response = await Functions.ConsumePostRestService<dynamic>(uri, sendObj);
-                return (response != null && response.Data != null);
+                return (response != null && response.Status != 200);
             }
             catch (Exception ex)
             {

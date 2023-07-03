@@ -144,12 +144,14 @@ namespace Sipros.Services
         public async Task<List<int>> ObtenerProcesoFiscalizacionDenuncia(int preInstruccionId, List<int> denuncias)
         {
             List<int> listaProcesosAsociadosPreInstruccion = new List<int>();
-            foreach (var denuncia in denuncias)
+            foreach (var denunciaId in denuncias)
             {
-                List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("ProcesoFiscalizacionPorDenuncia") + denuncia + "/procesoFiscalizacion");
-                foreach (var id in listaProcesos)
-                    if (_preInstruccionAntecedente.Exists(preInstruccionId, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, id))
-                        listaProcesosAsociadosPreInstruccion.Add(id);
+                var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionIdByDenuncia").Replace("{id}", denunciaId.ToString());
+                var listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(url);
+
+                foreach (var procesoFiscalizacionId in listaProcesos)
+                    if (_preInstruccionAntecedente.Exists(preInstruccionId, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, procesoFiscalizacionId))
+                        listaProcesosAsociadosPreInstruccion.Add(procesoFiscalizacionId);
             }
             return listaProcesosAsociadosPreInstruccion;
         }
