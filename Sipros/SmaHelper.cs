@@ -820,16 +820,16 @@ namespace Sipros
             switch (tipoPublicacionId)
             {
                 case (byte)EnumTipoPublicacion.FDC:
-                    tipoPublicacionTexto = "Formulación de cargo";
+                    tipoPublicacionTexto = "a raíz de una formulación de cargos";
                     break;
                 case (byte)EnumTipoPublicacion.PDC:
-                    tipoPublicacionTexto = "Programa de cumplimiento";
+                    tipoPublicacionTexto = "a raíz del análisis de la fiscalización del programa de cumplimiento";
                     break;
                 case (byte)EnumTipoPublicacion.ResolucionArchivoDenuncia:
-                    tipoPublicacionTexto = "Resolución de archivo denuncia";
+                    tipoPublicacionTexto = "a raíz de un archivo de denuncia";
                     break;
                 case (byte)EnumTipoPublicacion.MemoPublicacion:
-                    tipoPublicacionTexto = "Memorándum de publicación";
+                    tipoPublicacionTexto = "por medio de un memorándum de publicación en etapa de pre-instrucción";
                     break;
                 default:
                     tipoPublicacionTexto = "";
@@ -849,7 +849,7 @@ namespace Sipros
             var sb = new StringBuilder();
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append($"<p>Desde SIPROS se comunica que se ha publicado un proceso de Fiscalización en SNIFA mediante {glosaTipoPublicacion}. ");
+            sb.Append($"<p>Desde SIPROS se {(antecedentes.Count > 1 ? "han publicado unos procesos de fiscalización" : "ha publicado un proceso de fiscalización")} en SNIFA {glosaTipoPublicacion}. ");
             sb.Append("El detalle es el siguiente:</p>");
             sb.Append("<ul>");
             if (antecedentes.Any())
