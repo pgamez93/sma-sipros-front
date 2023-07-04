@@ -1635,10 +1635,10 @@ namespace Sipros.Controllers
 
             if (estadoResolucion)
             {
-                sb.Append("<p>Desde SIPROS ha sido respondida una(s) propuesta(s) de agrupación de las siguientes pre-instrucciones:</p>");
+                sb.Append("<p>Desde SIPROS ha sido respondida una(s) propuesta(s) de creación de las siguientes pre-instrucciones:</p>");
                 foreach (var item in usuariosPropuestas)
                 {
-                    sb.Append(String.Format("<p><b>- {0}</b></p>", @"SMA\" + SmaHelper.ObtenerInformacionUsuario(item.Key).Email));
+                    sb.Append(String.Format("<p><b>- {0}</b></p>", SmaHelper.ObtenerInformacionUsuario(item.Key).NombreUsuario));
                     sb.Append("<ol>");
                     foreach (var tupleValue in item.Value)
                     {
@@ -1703,7 +1703,7 @@ namespace Sipros.Controllers
                 sb.Append("<p>Desde SIPROS se ha(n) respondido la(s) siguiente(s) propuesta(s):</p>");
                 foreach (var item in usuariosPropuestas)
                 {
-                    sb.Append(String.Format("<p><b>- {0}</b></p>", @"SMA\" + SmaHelper.ObtenerInformacionUsuario(item.Key).Email));
+                    sb.Append(String.Format("<p><b>- {0}</b></p>", SmaHelper.ObtenerInformacionUsuario(item.Key).NombreUsuario));
                     sb.Append("<ol>");
                     foreach (var tupleValue in item.Value)
                     {
