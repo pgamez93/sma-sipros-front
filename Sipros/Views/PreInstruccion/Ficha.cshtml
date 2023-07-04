@@ -413,7 +413,7 @@
                                 <li><a data-toggle="tab" href="#documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documentos.Count())</a></li>
                                 <li><a data-toggle="tab" href="#bitacora"><i class="fa fa-pencil-square-o"></i> Bitácora (@Model.Bitacoras.Count())</a></li>
                                 <li><a data-toggle="tab" href="#historial"><i class="fa fa-history"></i> Historial</a></li>
-                                <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-file-o"></i> Otros Antecedentes (@otrosAntecedentes.Count())</a></li>
+                                <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-file-o"></i> Otros Antecedentes (@otrosAntecedentes.Count(a => !a.Tipo.Equals("SSA")))</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="antecedente" class="tab-pane fade in active">
@@ -1223,14 +1223,14 @@
                                 </div>
                                 <div id="otrosAntecedentes" class="tab-pane fade in active">
                                     <div class="top-buffer"></div>
-                                    @if (otrosAntecedentes.Any())
+                                    @if (otrosAntecedentes.Any(a => !a.Tipo.Equals("SSA")))
                                     {
                                         if (otrosAntecedentes.Any(a => a.Tipo.Equals("DEN")))
                                         {
                                             contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@otrosAntecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
-                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <table id="tbl-otra-denuncia" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -1265,7 +1265,7 @@
                                             contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@otrosAntecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
-                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <table id="tbl-otra-fiscalizacion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -1312,7 +1312,7 @@
                                             contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@otrosAntecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
-                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <table id="tbl-otra-medida" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -1345,7 +1345,7 @@
                                             contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@otrosAntecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
-                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                <table id="tbl-otro-requerimiento" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -1373,50 +1373,13 @@
                                                 </table>
                                             </fieldset>
                                         }
-                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("SSA")))
-                                        {
-                                            contador = 1;
-                                            <fieldset class="panel-accion-ficha">
-                                                <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@otrosAntecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
-                                                <table class="table table-bordered table-striped table-hover vertical-align-inherit">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Nombre</th>
-                                                            <th>Fecha</th>
-                                                            <th>Tipo</th>
-                                                            <th>Estado</th>
-                                                            <th>Detalle</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("SSA")))
-                                                        {
-                                                            <tr>
-                                                                <td data-label="#">@contador</td>
-                                                                <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
-                                                                <td data-label="Fecha">@item.Fecha</td>
-                                                                <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
-                                                                <td data-label="Estado">@item.Estado</td>
-                                                                <td data-label="Detalle">
-                                                                    <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-                                                                </td>
-                                                            </tr>
-                                                            contador++;
-                                                        }
-                                                    </tbody>
-                                                </table>
-                                            </fieldset>
-                                        }
-
                                     }
                                     else
                                     {
                                         <div class="alert alert-info top-buffer" role="alert">
-                                            La pre-instrucción no cuenta con otros antecedentes por el momento.
+                                            No se identifican denuncias, procesos de fiscalización, medidas provisionales y requerimientos de ingresos fuera del expediente de la pre-instrucción
                                         </div>
                                     }
-
                                 </div>
                             </div>
                         </div>
