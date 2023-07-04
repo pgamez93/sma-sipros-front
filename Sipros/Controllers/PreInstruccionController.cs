@@ -3,6 +3,7 @@ using System.IO;
 using System.Web;
 using System.Text;
 using System.Linq;
+using Sipros.Models;
 using System.Web.Mvc;
 using Sipros.Services;
 using AutenticacionSma;
@@ -18,6 +19,7 @@ using Sipros.Models.IRepository;
 using LibreriaBaseSma.Servicios;
 using System.Collections.Generic;
 using DataTransferObject.General;
+using Sipros.Models.ApiRest.Sipros;
 using AutenticacionSma.Models.ViewModel;
 using Encargado = Sipros.Models.Xml.Encargado;
 using Antecedente = Sipros.Models.Xml.Antecedente;
@@ -30,6 +32,9 @@ using EnumPreInstruccionEstado = Sipros.Models.Enum.EnumPreInstruccionEstado;
 using EnumProcesoFiscalizacionEstado = Sipros.Models.Enum.EnumProcesoFiscalizacionEstado;
 using EnumProcesoSancionTipoAntecedente = Sipros.Models.Enum.EnumProcesoSancionTipoAntecedente;
 using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionAntecedenteTipo;
+using Newtonsoft.Json;
+using DataTransferObject.Model;
+using Sipros.Models.ApiRest.Sif;
 
 namespace Sipros.Controllers
 {
@@ -40,6 +45,7 @@ namespace Sipros.Controllers
     public class PreInstruccionController : Controller
     {
         #region Propiedades
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
@@ -67,14 +73,16 @@ namespace Sipros.Controllers
         private IRelPreInstruccionUnidadFiscalizable relPreInstruccionUnidadFiscalizableRepository = new RRelPreInstruccionUnidadFiscalizable();
         private IPreInstruccionRequerimientoInformacion preInstruccionRequerimientoInformacionRepository = new RPreInstruccionRequerimientoInformacion();
         #endregion
+        private readonly ICommonService _commonService;
         private readonly IPreInstruccionService _preInstruccionService;
-        private readonly IProcesoSancionService _procesoSancionService;
+        private readonly IRequerimientoIngresoService _requerimientoIngresoService;
 
 
-        public PreInstruccionController(IPreInstruccionService preInstruccionService, IProcesoSancionService procesoSancionService)
+        public PreInstruccionController(IPreInstruccionService preInstruccionService, IRequerimientoIngresoService requerimientoIngresoService, ICommonService commonService)
         {
             _preInstruccionService = preInstruccionService;
-            _procesoSancionService = procesoSancionService;
+            _requerimientoIngresoService = requerimientoIngresoService;
+            _commonService = commonService;
         }
 
         #region ActionResult
@@ -113,6 +121,7 @@ namespace Sipros.Controllers
             {
                 var buscadorPreInstruccion = !string.IsNullOrEmpty(formCollection["txtPreInstruccion"]) ? Convert.ToInt32(formCollection["txtPreInstruccion"].Trim()) : (int?)null; // Se obtiene el nombre de la unidad fiscalizable descrita en el buscador.
                 var buscadorUnidadFiscalizable = !string.IsNullOrEmpty(formCollection["txtNombre"]) ? formCollection["txtNombre"].Trim() : null; // Se obtiene el nombre de la unidad fiscalizable descrita en el buscador.
+                var buscadorUnidadFiscalizableId = !string.IsNullOrEmpty(formCollection["txtUnidadFiscalizableId"]) ? Convert.ToInt32(formCollection["txtUnidadFiscalizableId"].Trim()) : (int?)null; // Se obtiene el identificador de la unidad fiscalizable descrita en el buscador.
                 var buscadorRegion = !string.IsNullOrEmpty(formCollection["ddlRegion"]) ? (int[])formCollection.GetValue("ddlRegion").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las regiones filtradas en el buscador.
                 var buscadorComuna = !string.IsNullOrEmpty(formCollection["ddlComuna"]) ? (int[])formCollection.GetValue("ddlComuna").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de las comunas filtradas en el buscador.
                 var buscadorEstado = !string.IsNullOrEmpty(formCollection["ddlEstado"]) ? (int[])formCollection.GetValue("ddlEstado").ConvertTo(typeof(int[])) : null; // Se genera una lista de enteros de los estados filtrados en el buscador.
@@ -126,10 +135,11 @@ namespace Sipros.Controllers
                 ViewBag.ddlEstado = new MultiSelectList(preInstruccionEstadoRepository.FetchAll(), "PreInstruccionEstadoId", "GlosaEstado", buscadorEstado); // Se genera un dropdownlist con los estados de una pre-instrucción.
                 ViewBag.txtPreInstruccion = buscadorPreInstruccion.ToString(); // Se asocia el identificador de la pre-instrucción.
                 ViewBag.TxtNombre = buscadorUnidadFiscalizable; // Se asocia el nombre de la unidad fiscalizable.
+                ViewBag.TxtUnidadFiscalizableId = buscadorUnidadFiscalizableId.ToString(); // Se asocia el identificador de la unidad fiscalizable.
                 ViewBag.RegionSeleccionada = buscadorRegion; // Se asocia el listado de las regiones filtradas en el buscador.
                 ViewBag.ComunaSeleccionada = buscadorComuna; // Se asocia el listado de comunas filtradas en el buscador.
                 ViewBag.txtFiscalizacion = buscadorFiscalizacion; // Se asocia el expediente de fiscalización.
-                return View(preInstruccionRepository.BuscarPreInstruccion(buscadorPreInstruccion, buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorEstado, buscadorInstrumento, buscadorFiscalizacion));
+                return View(preInstruccionRepository.BuscarPreInstruccion(buscadorPreInstruccion, buscadorUnidadFiscalizableId, buscadorUnidadFiscalizable, buscadorRegion, buscadorComuna, buscadorEstado, buscadorInstrumento, buscadorFiscalizacion));
             }
             catch (Exception ex)
             {
@@ -179,6 +189,7 @@ namespace Sipros.Controllers
                 var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), resumen.Antecedentes.ToList());
 
                 return View(resumen);
             }
@@ -217,16 +228,12 @@ namespace Sipros.Controllers
         /// <param name="formCollection">Colección que contiene todos los valores enviados por el formulario.</param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Nuevo(FormCollection formCollection)
+        public async Task<ActionResult> Nuevo(FormCollection formCollection)
         {
             try
             {
-                var proceso = ValidarFormularioNuevo(formCollection); // Se validan las condiciones mínimas para realizar la acción.
-                if (!proceso.Respuesta) // Existe algún error de validación.
-                {
-                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
-                    return View("Error"); // Redirecciona a la página de error.
-                }
+                var esJefatura = Functions.ObtenerUsuarioPorPerfil(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador })).Any(us => us.UsuarioId == SmaSeguridad.UserId);//SmaHelper.ObtenerJefatura().Any(us => us.UsuarioId == SmaSeguridad.UserId);
+                var arrUnidadesFiscalizables = JsonConvert.DeserializeObject<List<Base>>(formCollection["hdnUnidadesFiscalizables"]);
                 var hdnIntructor = !string.IsNullOrEmpty(formCollection["ddlInstructor"]) ? Convert.ToInt32(formCollection["ddlInstructor"].Trim()) : (int?)null; // Se obtiene el instructor asignado de la pre-instrucción.
                 var hdnSuplente = !string.IsNullOrEmpty(formCollection["ddlSuplente"]) ? Convert.ToInt32(formCollection["ddlSuplente"].Trim()) : (int?)null; // Se obtiene el instructor suplente asignado de la pre-instrucción.
                 var hdnTecnico = !string.IsNullOrEmpty(formCollection["ddlTecnico"]) ? Convert.ToInt32(formCollection["ddlTecnico"].Trim()) : (int?)null; // Se obtiene el técnico asignado de la pre-instrucción.
@@ -235,25 +242,111 @@ namespace Sipros.Controllers
                 var chbMedidaProvisional = !string.IsNullOrEmpty(formCollection["chbMedidaProvisional"]) ? (int[])formCollection.GetValue("chbMedidaProvisional").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de las medidas provisionales a asignar como antecedentes de pre-instrucción.
                 var chbRequerimientoIngreso = !string.IsNullOrEmpty(formCollection["chbRequerimientoIngreso"]) ? (int[])formCollection.GetValue("chbRequerimientoIngreso").ConvertTo(typeof(int[])) : (int[])null;
                 var chbReporteSeguimiento = !string.IsNullOrEmpty(formCollection["chbReporteSeguimiento"]) ? (int[])formCollection.GetValue("chbReporteSeguimiento").ConvertTo(typeof(int[])) : (int[])null; // Se obtiene el listado de los reportes de seguimiento a asignar como antecedentes de pre-instrucción.
-                var respuesta = preInstruccionRepository.CrearPreInstruccion(hdnIntructor, hdnSuplente, hdnTecnico, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento, SmaSeguridad.UserId); // Se genera la pre-instrucción.
-                if (!respuesta.Respuesta) // Ocurrió un problema al ejecutar el procedimiento almacenado.
+
+                var proceso = ValidarFormularioNuevo(formCollection); // Se validan las condiciones mínimas para realizar la acción.
+                if (!proceso.Respuesta) // Existe algún error de validación.
                 {
-                    TempData["Error"] = respuesta.Mensaje; // Se parametriza el mensaje de error.
+                    TempData["Error"] = proceso.Mensaje; // Se parametriza el mensaje de error.
                     return View("Error"); // Redirecciona a la página de error.
                 }
-                if (chbProcesoFiscalizacion != null) // Se asociaron procesos de fiscalización.
-                    SmaHelper.ActualizarEstadoProcesoFiscalizacion(chbProcesoFiscalizacion, (int)EnumEstadoProcesoFiscalizacion.PreInstruccionEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados.
-                var preInstruccionId = Convert.ToInt32(respuesta.Mensaje.Split(';')[1]); // Se obtienen el identificador de la pre-instrucción generada.
-                var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(hdnIntructor, hdnSuplente, hdnTecnico)); // Se obtiene una listado de encargados con su respectiva información.
-                GenerarNotificacionEncargados(preInstruccionId, listadoUsuario); // Se genera una notificación en cada usuario.
-                EnviarEmailAsignarEncargadoMasivo(new List<int>{ preInstruccionId }, listadoUsuario, hdnIntructor, hdnSuplente, hdnTecnico); // Se envía un correo electrónico a los encargados y jefatura informando la creación y asignación de la pre-instrucción.
-                return RedirectToAction("Ficha", new {id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
+
+                if (esJefatura)
+                {
+                    // Crear Pre-Instrucción
+                    var respuesta = preInstruccionRepository.CrearPreInstruccion(hdnIntructor, hdnSuplente, hdnTecnico, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento, SmaSeguridad.UserId); // Se genera la pre-instrucción.
+                    if (!respuesta.Respuesta) // Ocurrió un problema al ejecutar el procedimiento almacenado.
+                    {
+                        TempData["Error"] = respuesta.Mensaje; // Se parametriza el mensaje de error.
+                        return View("Error"); // Redirecciona a la página de error.
+                    }
+                    if (chbProcesoFiscalizacion != null) // Se asociaron procesos de fiscalización.
+                        SmaHelper.ActualizarEstadoProcesoFiscalizacion(chbProcesoFiscalizacion, (int)EnumEstadoProcesoFiscalizacion.PreInstruccionEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados.
+                    var preInstruccionId = Convert.ToInt32(respuesta.Mensaje.Split(';')[1]); // Se obtienen el identificador de la pre-instrucción generada.
+                    var listadoUsuario = SmaSeguridad.ObtenerUsuario(ObtenerListaEncargado(hdnIntructor, hdnSuplente, hdnTecnico)); // Se obtiene una listado de encargados con su respectiva información.
+                    GenerarNotificacionEncargados(preInstruccionId, listadoUsuario); // Se genera una notificación en cada usuario.
+                    EnviarEmailAsignarEncargadoMasivo(new List<int> { preInstruccionId }, listadoUsuario, hdnIntructor, hdnSuplente, hdnTecnico); // Se envía un correo electrónico a los encargados y jefatura informando la creación y asignación de la pre-instrucción.
+                    return RedirectToAction("Ficha", new {id = preInstruccionId }); // Redirecciona a la ficha de la pre-instrucción.
+                }
+                else
+                {
+                    // Crear Propuesta de Creación Pre-Instrucción
+                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
+                    var respPropuesta = IngresarPropuesta(string.Empty, (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
+                    if (respPropuesta == null)
+                    {
+                        TempData["Error"] = "Ocurrió un problema al ingresar la propuesta de creación de pre-instrucción";
+                        return View("Error");
+                    }
+                    var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, propuestaCreacionDetalle);
+                    if (respPropuestaDetalle == null)
+                    {
+                        TempData["Error"] = "Ocurrió un problema al ingresar el detalle de la propuesta";
+                        return View("Error");
+                    }
+                    EnviarEmailPropuestaDetalle(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.PropuestaDetalle>(propuestaCreacionDetalle,"PropuestaDetalle"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
+                    TempData["CreacionPropuesta"] = true;
+                    return RedirectToAction("DetallePropuestaCreacion", "Propuesta", new { id = respPropuesta.PropuestaId });
+                }
             }
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
+        }
+
+        /// <summary>
+        /// Función que genera la colección de propuestas detalle
+        /// </summary>
+        /// <param name="instructorId">Identificador del titular encargado</param>
+        /// <param name="suplenteId">Identificador del suplente encargado</param>
+        /// <param name="tecnicoId">Identificador del técnico encargado</param>
+        /// <param name="unidadesFiscalizables">Colección de unidades fiscalizables</param>
+        /// <param name="denuncias">Colección de identificadores de denuncias</param>
+        /// <param name="procesosFiscalizacion">Colección de identificadores de procesos fiscalización</param>
+        /// <param name="medidasProvisionales">Colección de identificadores de medidas provisinoales</param>
+        /// <param name="requerimientosIngreso">Colección de identificadores de erquerimientos de ingreso</param>
+        /// <param name="reportesSeguimiento">Colección de identificadores de reportes de seguimiento</param>
+        /// <returns></returns>
+        public async Task<string> GenerarXmlCreacionPropuestaDetalle(int? instructorId, int? suplenteId, int? tecnicoId, IList<Base> unidadesFiscalizables, IList<int> denuncias, IList<int> procesosFiscalizacion, IList<int> medidasProvisionales, IList<int> requerimientosIngreso, IList<int> reportesSeguimiento)
+        {
+            var arrUnidadesFiscalizables = new List<Base>();
+            var arrAntecedentes = new List<DataTransferObject.Model.Antecedente>();
+
+            foreach (var item in unidadesFiscalizables)
+                arrUnidadesFiscalizables.Add(new Base { Id = item.Id, Nombre = item.Nombre });
+
+            if (denuncias != null && denuncias.Count() > 0)
+                foreach (var denunciaId in denuncias)
+                    arrAntecedentes.Add(antecedenteRepository.GetDenunciaById(denunciaId));
+            if (procesosFiscalizacion != null && procesosFiscalizacion.Count() > 0)
+                foreach (var procesoFiscalizacionId in procesosFiscalizacion)
+                    arrAntecedentes.Add(antecedenteRepository.GetProcesoFiscalizacionById(procesoFiscalizacionId));
+            if (medidasProvisionales != null && medidasProvisionales.Count() > 0)
+                foreach (var medidaProvisionalId in medidasProvisionales)
+                    arrAntecedentes.Add(antecedenteRepository.GetMedidaProvisionalById(medidaProvisionalId));
+            if (requerimientosIngreso != null && requerimientosIngreso.Count() > 0)
+                foreach (var requerimientoIngresoId in requerimientosIngreso)
+                {
+                    var antecedenteReq = MapperRequerimientoIngresoToAntecedente(await _requerimientoIngresoService.GetRequerimientoIngresoByIdAsync(requerimientoIngresoId));
+                    if(antecedenteReq != null) arrAntecedentes.Add(antecedenteReq);
+                }
+            if (reportesSeguimiento != null && reportesSeguimiento.Count() > 0)
+                foreach (var reporteSeguimientoId in reportesSeguimiento)
+                    arrAntecedentes.Add(antecedenteRepository.GetReporteSeguimientoById(reporteSeguimientoId));
+
+            Models.Xml.PropuestaDetalle propuestaDetalle = new Models.Xml.PropuestaDetalle()
+            {
+                TitularId = (int)instructorId > 0 ? instructorId : null,
+                Titular = (int)instructorId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
+                SuplenteId = (int)suplenteId > 0 ? suplenteId : null,
+                Suplente = (int)suplenteId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
+                TecnicoId = (int)tecnicoId > 0 ? tecnicoId : null,
+                Tecnico = (int)tecnicoId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
+                UnidadesFiscalizables = arrUnidadesFiscalizables,
+                Antecedentes = arrAntecedentes
+            };
+            return SmaHelper.SerializeXmlToString<Models.Xml.PropuestaDetalle>(propuestaDetalle);
         }
 
         /// <summary>
@@ -1347,8 +1440,8 @@ namespace Sipros.Controllers
                     {
                         var preInstruccionAccionId = preInstruccionAccionRepository.Get(hdnPreInstruccion, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId;
                         _preInstruccionService.RegistrarPreInstruccionAccionDocumento(hdnPreInstruccion, (byte)EnumPreInstruccionTipoDocumento.MemorandumPublicacion, preInstruccionAccionId, Convert.ToDateTime(formCollection["txtFechaDocumento2"].Trim()), !string.IsNullOrEmpty(formCollection["txtNumero2"]) ? Convert.ToInt32(formCollection["txtNumero2"].Trim()) : (int?)null, !string.IsNullOrEmpty(formCollection["txtAño2"]) ? Convert.ToInt16(formCollection["txtAño2"].Trim()) : (Int16?)null, flMemoPublicacion, SmaSeguridad.UserId, true);
-                        List<int> listaProcesosAsociadosPreInstruccion = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
-                        await PublicarProcesoFiscalizacion(listaProcesosAsociadosPreInstruccion, hdnPreInstruccion);
+                        List<int> procesoFiscalizacionDenunciaIds = await _preInstruccionService.ObtenerProcesoFiscalizacionDenuncia(hdnPreInstruccion, denuncias);
+                        await PublicarProcesoFiscalizacion((byte)EnumTipoPublicacion.ResolucionArchivoDenuncia, procesoFiscalizacionDenunciaIds, hdnPreInstruccion);
                     }
                 }
                 else
@@ -1361,11 +1454,10 @@ namespace Sipros.Controllers
                             PreInstruccionPublicacionEnSnifa(item.PreInstruccionId, tipoDevolucionMotivo, formCollection, flDocumento);
                     }
                     else
-                    {
                         PreInstruccionPublicacionEnSnifa(hdnPreInstruccion, tipoDevolucionMotivo, formCollection, flDocumento);
-                    }
 
-                    await PublicarProcesoFiscalizacion(hdnPreInstruccion);
+                    var procesoFiscalizacionIds = ObtenerProcesoFiscalizacionDisponibleDevolucion(hdnPreInstruccion).ToList();
+                    await PublicarProcesoFiscalizacion((byte)EnumTipoPublicacion.MemoPublicacion, procesoFiscalizacionIds, hdnPreInstruccion);
                     GenerarNotificacionPublicacionEnSnifa(hdnPreInstruccion);
                 }
                 _preInstruccionService.CambiarEstadoPreInstruccionEnBaseAntecedente(hdnPreInstruccion, Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()), SmaSeguridad.UserId);
@@ -1795,6 +1887,30 @@ namespace Sipros.Controllers
 
         #region JsonResult
         /// <summary>
+        /// Retorna pre-instrucciones bajo ciertos criterios de búsqueda
+        /// </summary>
+        /// <param name="estadoId">Identificador del estado de la pre-instrucción</param>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="personaId">Identificador del titular</param>
+        /// <param name="antecedenteId">Identificador del antecedente asociado a la pre-instrucción</param>
+        /// <param name="tipoAntecenteId">Identificador del tipo de antecedente</param>
+        /// <param name="model">DTO DataTableAjaxPostModel</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<JsonResult> CustomServerSideSearchAction(IEnumerable<byte> estadoId, int? unidadFiscalizableId, int? personaId, int? antecedenteId, byte? tipoAntecenteId, DataTableAjaxPostModel model)
+        {
+            var page = (model.start / model.length) + 1;
+            var resultRest = await _preInstruccionService.BuscarPreInstruccionAsync(estadoId, unidadFiscalizableId, personaId, antecedenteId, tipoAntecenteId, page, model.length);
+            return Json(new
+            {
+                draw = model.draw,
+                recordsTotal = resultRest?.RowCount ?? 0,
+                recordsFiltered = resultRest?.RowCount ?? 0,
+                data = resultRest?.Results ?? new List<PreInstruccionBaseDTO>()
+            });
+        }
+
+        /// <summary>
         /// Función que se encarga de retorna uno o más antecedentes (denuncias, medidas provisionales, procesos de fiscalización, reportes de seguimiento) asociadas a una unidad fiscalizable determinada.
         /// </summary>
         /// <param name="id">Identificador de una unidad fiscalizable.</param>
@@ -2079,6 +2195,51 @@ namespace Sipros.Controllers
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que ingresa un nuevo registro en la tabla Propuesta.
+        /// </summary>
+        /// <param name="propuestaDetalle"></param>
+        /// <param name="propuestaOrigen"></param>
+        /// <param name="propuestaTipo"></param>
+        /// <returns></returns>
+        private PropuestaDto IngresarPropuesta(string propuestaDetalle, int propuestaOrigen, int propuestaTipo)
+        {
+            IPropuesta rPropuesta = new RPropuesta();
+            var propuesta = new PropuestaDto
+            {
+                PropuestaTipoId = propuestaTipo,
+                PropuestaOrigenId = propuestaOrigen,
+                FechaRegistro = DateTime.Now,
+                PropuestaDetalle = propuestaDetalle,
+                ResponsableUsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuesta = rPropuesta.Add(propuesta);
+            return propuesta;
+        }
+
+        /// <summary>
+        /// Función que ingresa un registro a la tabla PropuestaDetalle
+        /// </summary>
+        /// <param name="propuestaId">Indentificador de la Propuesta</param>
+        /// <param name="propuestaDetalle">Detalle de la propuesta</param>
+        /// <returns></returns>
+        private PropuestaDetalleDto IngresarPropuestaDetalle(int propuestaId, string propuestaDetalle)
+        {
+            IPropuestaDetalle rPropuestaDetalle = new RPropuestaDetalle();
+            var propuestaDetalleDto = new PropuestaDetalleDto
+            {
+                PropuestaId = propuestaId,
+                FechaRegistro = DateTime.Now,
+                DetalleXml = propuestaDetalle,
+                UsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuestaDetalleDto = rPropuestaDetalle.Add(propuestaDetalleDto);
+            return propuestaDetalleDto;
+        }
+
 
         /// <summary>
         /// Función que se encarga de generar una notificación de la asignación de los encargados de una pre-instrucción.
@@ -5189,6 +5350,7 @@ namespace Sipros.Controllers
                 proceso.Mensaje = "Se debe incorporar el documento obligatoriamente.";
                 return proceso;
             }
+
             var denunciasId = formCollection["hdnDenunciaId"].Trim();
             if (!string.IsNullOrEmpty(denunciasId))
             {
@@ -5263,6 +5425,28 @@ namespace Sipros.Controllers
             }
         }
 
+        private List<DataTransferObject.Model.Antecedente> ObtenerAntecedenteDisponible(int preInstruccionId, List<int> procesoFiscalizacionIds)
+        {
+            var listadoEstadoNoDisponible = new List<int> { (int)EnumProcesoFiscalizacionEstado.Devuelto, (int)EnumProcesoFiscalizacionEstado.EnSnifa };
+
+            try
+            {
+                IPreInstruccionAntecedente preInstruccionAntecedenteRepository = new RPreInstruccionAntecedente();
+                var listadoAntecedenteId = preInstruccionAntecedenteRepository.ObtenerListadoAntecedenteId(preInstruccionId, (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización);
+
+                var listadoAntecedente = antecedenteRepository.GetProcesoFiscalizacionById(listadoAntecedenteId.Intersect(procesoFiscalizacionIds).ToList())
+                    .Where(e => !listadoEstadoNoDisponible.Contains(e.EstadoId)).ToList();
+
+                return listadoAntecedente;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+
         /// <summary>
         /// Se filtran los procesos de fiscalziacion que no se encuentran devueltos o ya publicados en snifa
         /// </summary>
@@ -5280,7 +5464,7 @@ namespace Sipros.Controllers
             {
                 throw;
             }
-        }
+}
 
         /// <summary>
         /// Función que permite generar el objeto Documento que contiene la información del archivo de devolución.
@@ -5311,34 +5495,20 @@ namespace Sipros.Controllers
         }
 
         /// <summary>
-        /// Método que se encarga de realizar la publicación de los procesos de fiscalización de una pre-instrucción determinada.
-        /// </summary>
-        /// <param name="preInstruccionId">Identificador de la pre-instrucción.</param>
-        private async Task PublicarProcesoFiscalizacion(int preInstruccionId)
-        {
-            var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
-            var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-            var listadoProcesoFiscalizacionId = ObtenerProcesoFiscalizacionDisponibleDevolucion(preInstruccionId); // Se obtienen los proceso de fiscalización asociados a una pre-instrucción que no esten devueltos ni publicados en SNIFA.
-            var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesoFiscalizacionId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-            await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesoFiscalizacionId, SmaSeguridad.UserId);
-            //DevolucionAntecedenteProcesoFiscalizacion(listadoProcesoFiscalizacionId); // Se actualiza el estado de los antecedentes de procesos de fiscalización.
-        }
-
-        /// <summary>
         /// Funcion que publica los procesos de fiscalizacion asociados a una denuncia de una preinstruccion
         /// </summary>
-        /// <param name="listadoProcesoFiscalizacionId">listado de identificadores de los procesos de fiscalizacion</param>
+        /// <param name="procesoFiscalizacionIds">listado de identificadores de los procesos de fiscalizacion</param>
         /// <param name="preInstruccionId"> identificador de la pre-instruccion</param>
         /// <returns></returns>
-        private async Task PublicarProcesoFiscalizacion(List<int> listadoProcesoFiscalizacionId, int preInstruccionId)
+        private async Task PublicarProcesoFiscalizacion(byte tipoPublicacion, List<int> procesoFiscalizacionIds, int preInstruccionId)
         {
             var preInstruccionAccionId = preInstruccionAccionRepository.Get(preInstruccionId, (byte)EnumPreInstruccionTipoAccion.PublicaciónEnSnifa).PreInstruccionAccionId; // Se obtiene un registro de la tabla PreInstruccionAccion.
             var preInstruccionDevolucionId = preInstruccionDevolucionRepository.GetByPreInstruccionAccionId(preInstruccionAccionId).PreInstruccionDevolucionId; // Se obtiene un registro de la tabla PreInstruccionDevolucion.
-            var listadoProcesosFiscalizacionDisponiblesId = ObtenerProcesoFiscalizacionDisponible(listadoProcesoFiscalizacionId); // Se obtienen los proceso de fiscalización disponibles
+            var antecedentes = ObtenerAntecedenteDisponible(preInstruccionId, procesoFiscalizacionIds); // Se obtienen los proceso de fiscalización disponibles
             var preInstruccionDocumento = preInstruccionDocumentoRepository.ObtenerUltimoDocumento(preInstruccionId);
-            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, listadoProcesosFiscalizacionDisponiblesId, (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
-            await SmaHelper.PublicacionProcesoFiscalizacion(listadoProcesosFiscalizacionDisponiblesId, SmaSeguridad.UserId);
+            IngresarPreInstruccionDevolucionProcesoFiscalizacion(preInstruccionDevolucionId, preInstruccionDocumento.PreInstruccionDocumentoId, antecedentes.Select(a=>a.AntecedenteId).ToList(), (int)LibreriaBaseSma.Enum.EnumSistemaSma.Snifa); // Se ingresa un registro en la tabla PreInstruccionDevolucionProcesoFiscalizacion.
+
+            await SmaHelper.PublicacionProcesoFiscalizacion(tipoPublicacion, antecedentes, SmaSeguridad.UserId);
         }
 
         /// <summary>
@@ -6449,6 +6619,145 @@ namespace Sipros.Controllers
             sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
             var cc = SmaHelper.ObtenerCorreoJefatura();
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
+        }
+
+        /// <summary>
+        /// Método que se encarga de enviar un correo electrónico informando que se ha generado una nueva propuesta.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="propuestaXml">Objeto PropuestaDetalle</param>
+        private void EnviarEmailPropuestaDetalle(int propuestaId, Models.Xml.PropuestaDetalle propuestaXml, int tipoPropuesta)
+        {
+            var unidadesFiscalizables = propuestaXml.UnidadesFiscalizables;
+            var antecedentesSolicitud = propuestaXml.Antecedentes;
+            var propuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(tipoPropuesta);
+            string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
+            var sb = new StringBuilder();
+
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se ha creado una <b>" + propuestaTipo.GlosaPropuestaTipo + "</b>. El contenido de la propuesta es la siguiente:</p>");
+            sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
+            sb.Append("<li>Encargados<ul>");
+            sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
+            sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
+            sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
+            sb.Append("</ul></li>");
+
+            if (unidadesFiscalizables.Any())
+            {
+                sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                foreach (var unidadFiscalizable in unidadesFiscalizables)
+                    sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                sb.Append("</ul></li>");
+            }
+            if (antecedentesSolicitud.Any())
+            {
+                sb.Append("<li>Antecedente(s)<ul>");
+                if (antecedentesSolicitud.Any(a => a.Tipo.Equals("DFZ")))
+                {
+                    sb.Append("<li>Informes de Fiscalización<ul>");
+                    foreach (var informe in antecedentesSolicitud.Where(a => a.Tipo.Equals("DFZ")))
+                        sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (antecedentesSolicitud.Any(a => a.Tipo.Equals("DEN")))
+                {
+                    sb.Append("<li>Denuncias<ul>");
+                    foreach (var denuncia in antecedentesSolicitud.Where(a => a.Tipo.Equals("DEN")))
+                        sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (antecedentesSolicitud.Any(a => a.Tipo.Equals("MP")))
+                {
+                    sb.Append("<li>Medidas Provisionales<ul>");
+                    foreach (var medidaProvisional in antecedentesSolicitud.Where(a => a.Tipo.Equals("MP")))
+                        sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (antecedentesSolicitud.Any(a => a.Tipo.Equals("REQ")))
+                {
+                    sb.Append("<li>Requerimientos de Ingreso<ul>");
+                    foreach (var requerimientoIngreso in antecedentesSolicitud.Where(a => a.Tipo.Equals("REQ")))
+                        sb.Append(String.Format("<li><b>{0}</b></li>", requerimientoIngreso.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                if (antecedentesSolicitud.Any(a => a.Tipo.Equals("SSA")))
+                {
+                    sb.Append("<li>Reportes de Seguimiento<ul>");
+                    foreach (var reporteSeguimiento in antecedentesSolicitud.Where(a => a.Tipo.Equals("SSA")))
+                        sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                    sb.Append("</ul></li>");
+                }
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>El detalle de la propuesta generada es el siguiente:</p>");
+            sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
+            sb.Append("</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura();
+            var cc = Functions.ObtenerInformacionUsuario().Email;
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
+        }
+
+        /// <summary>
+        /// Función que mapea un objeto de tipo RequerimientoIngreso a un objeto Antecedente.
+        /// </summary>
+        /// <param name="requerimientoIngreso">Objeto RequerimientoIngreso</param>
+        /// <returns></returns>
+        public DataTransferObject.Model.Antecedente MapperRequerimientoIngresoToAntecedente(RequerimientoIngreso requerimientoIngreso)
+        {
+            if (requerimientoIngreso != null)
+            {
+                return new DataTransferObject.Model.Antecedente()
+                {
+                    AntecedenteId = requerimientoIngreso.RequerimientoIngresoId,
+                    Tipo = "REQ",
+                    Detalle = string.Empty,
+                    Expediente = requerimientoIngreso.Expediente,
+                    Nombre = string.Empty,
+                    FechaRegistro = requerimientoIngreso.FechaRegistro,
+                    EstadoId = 0,
+                    Estado = string.Empty,
+                    ProcesoPublico = requerimientoIngreso.ProcesoPublico
+                };
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Función que obtiene otros antecedentes asociados a las unidades fiscalizables y separa de los antecedentes ya asociados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Colección de identificadores de unidades fiscalizables</param>
+        /// <param name="antecedentesAsociados">Colección diccionario de antecedentes y su tipo para descartar del listado de retorno</param>
+        /// <returns></returns>
+        public List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> ObtenerOtrosAntecedentes(IEnumerable<int> unidadFiscalizableId, IDictionary<int, string> antecedentesAsociados)
+        {
+            List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = new List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto>();
+            if (unidadFiscalizableId.Count() > 0)
+            {
+                foreach (var ufId in unidadFiscalizableId)
+                {
+                    var antecedentesUF = antecedenteRepository.GetAntecedenteByUnidadFiscalizableId(ufId);
+                    foreach (var item in antecedentesUF)
+                    {
+                        var antecedente = antecedentesAsociados.FirstOrDefault(a => a.Key == item.AntecedenteId && a.Value == item.Tipo);
+                        if (antecedente.Key == 0)
+                        {
+                            otrosAntecedentes.Add(item);
+                        }
+
+                    }
+                }
+            }
+            return otrosAntecedentes;
         }
         #endregion
     }

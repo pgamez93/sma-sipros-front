@@ -1,4 +1,5 @@
-﻿@using System.Globalization
+﻿@using Sipros.Models.Enum;
+@using System.Globalization
 @using System.Web.Configuration
 @using LibreriaBaseSma.BusquedaService
 @model FichaProcesoFiscalizacion
@@ -9,6 +10,7 @@
     var pdc = 0;
     var mp = 0;
     var req = 0;
+    int sistemaId = ViewBag.SistemaId;
 }
 
 <div class="row">
@@ -17,7 +19,6 @@
             <b class="b2">@Model.ProcesoFiscalizacionId - <i class='fa fa-folder-o' aria-hidden='true'></i> @Model.Expediente</b>
             <h4 data-toggle="collapse" data-target="#dInformacion"><i class="fa fa-address-card-o" aria-hidden="true"></i> Información <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
             <div id="dInformacion" class="collapse in">
-
                 <div class="row">
                     <div class="col-md-8">
                         <div class="row">
@@ -43,7 +44,7 @@
                                 </div>
 
                                 <label class="col-sm-2 control-label" for="Etapa"> Estado </label>
-                                <div class="col-sm-4">@Model.NombreEstadoGeneral </div>
+                                <div class="col-sm-4" style="font-weight:bold">@Model.NombreEtapa - @Model.NombreEstado </div>
                             </div>
                         </div>
                         <div class="row">
@@ -52,11 +53,12 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrigenHtml)
                                 </div>
-                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
-                                <div class="col-sm-4"> </div>
+                                <label class="col-sm-2 control-label" for="Conformidad"> Conformidad del IFA </label>
+                                <div class="col-sm-4" style="color:@(Model.ConformidadId == 1 ? "green" : "red"); font-weight:bold;">
+                                    @Html.Raw(Model.NombreConformidad)
+                                </div>
                             </div>
                         </div>
-
 
                         <div class="row">
                             <div>
@@ -79,6 +81,15 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Mes">  </label>
+                                <div class="col-sm-4"></div>
+                                <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
+                                <div class="col-sm-4"> </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-md-4">
@@ -91,6 +102,226 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <h4>Información</h4>
+            <div class="panel with-nav-tabs panel-template">
+                <div class="panel-heading">
+                    <ul class="nav nav-tabs nav-justified responsive">
+                        <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-file-text-o"></i> Expediente</a></li>
+                        <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Hallazgos</a></li>
+                        <li><a href="#p_3" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
+                        @if (sistemaId == (int)EnumSistema.Sipros)
+                        {
+                            <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
+                        }
+                        <li><a href="#p_4" data-toggle="tab"><i class="fa fa-gavel"></i> Sancionatorios</a></li>
+                        <li><a href="#p_5" data-toggle="tab"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso</a></li>
+                        @if (Model.PreInstruccionDocumento.Any())
+                        {
+                            <li><a href="#p_6" data-toggle="tab"><i class="fa fa-gavel"></i> Análisis Sanción</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="tab-content">
+                    <div class="tab-pane fade active in" id="p_1">
+                        <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                            <thead>
+                                <tr>
+                                    <th># </th>
+                                    <th>Tipo </th>
+                                    <th>Titulo</th>
+                                    <th>Fecha Documento</th>
+                                    <th>Nombre </th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var count = 1;
+                                }
+                                @foreach (Documento item in Model.Documento)
+                                {
+                                    <tr>
+                                        <td>@count</td>
+                                        <td>@item.TipoDocumento</td>
+                                        <td nowrap>@item.TituloDocumento </td>
+                                        <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                                        <td nowrap>@item.FileName </td>
+                                        <td>
+                                            <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                        </td>
+                                    </tr>
+                                    count++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="p_2">
+                        <table id="tablaHallazgos" class='table table-bordered table-condensed table-striped table-hover'>
+                            <thead>
+                                <tr>
+                                    <th>N° Hecho </th>
+                                    <th>Materia Objeto Fiscalización (MOF)</th>
+                                    <th>MOF Normalizada</th>
+                                    <th>Instrumentos</th>
+                                    <th>Exigencia</th>
+                                    <th>Hallazgo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="p_3">
+                       @if (Model.Denuncia != null && Model.Denuncia.Any())
+                        {
+                            <table id="tablaDenuncia" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Nombre Denuncia</th>
+                                        <th>Fecha Ingreso</th>
+                                        <th>Fecha Respuesta</th>
+                                        <th>Estado</th>
+                                        <th>Prioridad</th>
+                                        <th>Tipología</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var denuncia in Model.Denuncia)
+                                    {
+                                        <tr>
+                                            <td>@denuncia.Expediente</td>
+                                            <td>@denuncia.Nombre</td>
+                                            <td>@{ var fecha = Convert.ToDateTime(denuncia.FechaIngreso).ToShortDateString(); }@fecha</td>
+                                            <td>@{ var fechaRespuesta = Convert.ToDateTime(denuncia.FechaRespuesta).ToShortDateString(); }@fechaRespuesta</td>
+                                            <td nowrap>@denuncia.Estado</td>
+                                            <td>@denuncia.Clasificacion</td>
+                                            <td>@denuncia.Tipologia</td>
+                                            <td>
+                                                <a href='@Url.Action("Denuncia", "Ficha", new {id = @denuncia.DenunciaId})' title='Ver Ficha' target="_blank" class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen denuncias asociadas al proceso de fiscalización</div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="p_4">
+                        @if (Model.ProcesoSancion != null && Model.ProcesoSancion.Any())
+                        {
+                            <table id="tablaProceso" data-dataTable='true' data-export='true' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Expediente</th>
+                                        <th>Tipologia</th>
+                                        <th>Estado</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Término</th>
+                                        <th>Instrumentos</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in Model.ProcesoSancion)
+                                    {
+                                        <tr>
+                                            <td>@s.Expediente</td>
+                                            <td>@s.Tipologia</td>
+                                            <td>@s.Estado</td>
+                                            <td nowrap>@s.FechaInicio</td>
+                                            <td>@s.FechaTermino</td>
+                                            <td nowrap>@Html.Raw(s.InstrumentoCortoHtml)</td>
+                                            <td>
+                                                <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen procedimientos sancionatorios asociados al proceso de fiscalización</div>
+                        }
+                    </div>
+                    @if (sistemaId == (int)EnumSistema.Sipros)
+                    {
+                        <div class="tab-pane fade" id="p_pi">
+                            <table id="tablaPreInstruccion" class="table table-bordered table-condensed table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Antecedentes</th>
+                                        <th>Encargados</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                            <div id="divTablaPreInstruccion" class="alert alert-info" role="alert">
+                                <i class="fa fa-info-circle"></i> No existen pre-instrucciones asociadas al proceso de fiscalización
+                            </div>
+                        </div>
+                    }
+                    <div class="tab-pane fade" id="p_5">
+                        <table id="tablaRequerimiento" class="table table-bordered table-condensed table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Expediente</th>
+                                    <th>Tipología</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <div id="divTablaRequerimiento" class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen requerimientos de ingreso asociados al proceso de fiscalización</div>
+                    </div>
+                    @if (Model.PreInstruccionDocumento.Any())
+                    {
+                        <div class="tab-pane fade" id="p_6">
+                            <table id="tablaDocumentosPreInstruccion" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
+                                <thead>
+                                    <tr>
+                                        <th>Tipo </th>
+                                        <th>Fecha Documento</th>
+                                        <th>Nombre </th>
+                                        <th>N°/Año</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (Documento item in Model.PreInstruccionDocumento)
+                                    {
+                                        <tr>
+                                            <td>@item.TipoDocumento</td>
+                                            <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
+                                            <td nowrap>@item.FileName </td>
+                                            <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
+                                            <td>
+                                                <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -149,8 +380,8 @@
                                                         <td>@Html.Raw(item.OrganismoPublicoHtml)</td>
                                                         <td>@((item.FechaEjecutado != null) ? Convert.ToDateTime(item.FechaEjecutado).ToShortDateString() : "")</td>
                                                         @*<td>
-                                                            <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
-                                                        </td>*@
+                                                                <button type="button" class="btn btn-default btn-xs" title="Ver Estaciones" onclick="levantarEstacion(@item.ActividadFiscalizacionId, 0)"> <i class='fa fa-dot-circle-o'></i></button>
+                                                            </td>*@
                                                     </tr>
                                                 }
                                             </tbody>
@@ -487,77 +718,7 @@
         </div>
     </div>
 }
-@*DOCUMENTOS*@
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Expediente <i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
-            <div id="dDocumento" class="collapse in">
-                <table id="tablaDocumentos" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                    <thead>
-                        <tr>
-                            <th>Tipo </th>
-                            <th>Titulo</th>
-                            <th>Fecha Documento</th>
-                            <th>Nombre </th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (Documento item in Model.Documento)
-                        {
-                            <tr>
-                                <td>@item.TipoDocumento</td>
-                                <td nowrap>@item.TituloDocumento </td>
-                                <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
-                                <td nowrap>@item.FileName </td>
-                                <td>
-                                    <a href="@Url.Action("DescargarDocumento", "Ficha" , new {id = @item.DocumentoId})" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div> 
 
-@*PREINSTRUCCION DOCUMENTOS*@
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4 data-toggle="collapse" data-target="#dDocumento"><i class="fa fa-book" aria-hidden="true"></i> Documentos PreInstrucción<i class="fa fa-chevron-circle-up fa-pull-right" aria-hidden="true"></i></h4>
-            <div id="dDocumento" class="collapse in">
-                <table id="tablaDocumentosPreInstruccion" data-dataTable='true' data-export='false' class='table table-bordered table-condensed table-striped table-hover'>
-                    <thead>
-                        <tr>
-                            <th>Tipo </th>
-                            <th>Fecha Documento</th>
-                            <th>Nombre </th>
-                            <th>N°/Año</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (Documento item in Model.PreInstruccionDocumento)
-                        {
-                        <tr>
-                            <td>@item.TipoDocumento</td>
-                            <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
-                            <td nowrap>@item.FileName </td>
-                            <td data-label="N°/Año">@(item.Numero != null ? $"{item.Numero}/{item.Año}" : "-")</td>
-                            <td>
-                                <a href="@item.Link" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
-                            </td>
-                        </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
 <div class="modal fade" id="mEstaciones" role="dialog" data-backdrop="static" aria-labelledby="myModalLabel" style="display: none;">
     <div class="modal-dialog" style="width: 50%" role="document">
         <div class="modal-content">
@@ -572,12 +733,116 @@
     </div>
 </div>
 
+@if (sistemaId == (int)EnumSistema.Sipros)
+{
+    @:<script src="@Url.Content("~/Scripts/local/ficha-transversal.js")"></script>
+}
+
 <script type="text/javascript">
     $(document).ready(function () {
         searchMarker();
+        getHallazgos();
+        getRequerimientosIngreso();
     });
 
-    function searchMarker() {
+    function getRequerimientosIngreso() {
+        $.ajax({
+            type: 'GET',
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngreso"))0?procesoFiscalizacionId=@Model.ProcesoFiscalizacionId',
+            success: function (data) {
+                if (data.data != null) {
+                    $('#divTablaRequerimiento').hide();
+                    crearTablaRequerimientoIngreso(data.data);
+                } else {
+                    $('#tablaRequerimiento').hide();
+                    $('#divTablaRequerimiento').show();
+                }
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status == 404) {
+                    $('#tablaRequerimiento').hide();
+                    $('#divTablaRequerimiento').show();
+                } else {
+                    setTimeout(function () {
+                        mostrarVentanaError(xhr.responseJSON.message, xhr.responseJSON.name);
+                    }, 250);
+                }
+            }
+        });
+    }
+
+    function crearTablaRequerimientoIngreso(req) {
+        var html = "", cont = 1;
+        var urlFichaRequerimiento = "@(sistemaId == (int)EnumSistema.Sif ? Url.Action("Ficha", "RequerimientoIngreso") : LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("SnifaLinkReq"))";
+        var splitDate = req.fechaRequerimientoIngreso != null ? req.fechaRequerimientoIngreso.substr(0, 10).split('-') : '';
+        var date = req.fechaRequerimientoIngreso != null ? [splitDate[2], splitDate[1], splitDate[0]].join('-') : 'Sin Información';
+
+        html += "<tr>";
+        html += "<td>" + cont + "</td>";
+        html += "<td nowrap>" + req.expediente + "</td>";
+        html += "<td>" + (req?.tipo?.nombre ?? '') + "</td>";
+        html += "<td>" + date + "</td>";
+
+        if (@(sistemaId) == @((int)EnumSistema.Sif)) {
+            html += "<td><a href='" + urlFichaRequerimiento + "/" + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        } else {
+            html += "<td><a href='" + urlFichaRequerimiento + req.requerimientoIngresoId + "' title='Ver Ficha' target='_blank' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a></td>";
+        }
+        html += "</tr>";
+
+        $('#tablaRequerimiento tbody').html(html);
+        $('#tablaRequerimiento').show();
+        crearInstanciaDataTable('#tablaRequerimiento', false);
+    }
+
+    function getHallazgos() {
+        $.ajax({
+            type: "get",
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetHallazgosByProcesoFiscalizacion"))'.replace("{id}", @Model.ProcesoFiscalizacionId),
+            contentType: "application/json",
+            async: true,
+            global: true,
+            dataType: "json",
+            success: function (data) {
+                cargarHallazgos(data);
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status != 404) {
+                    mostrarVentanaError(xhr.responseJSON != null ? xhr.responseJSON.message : status);
+                }
+                crearInstanciaDataTable('#tablaHallazgos', false);
+            }
+        });
+    }
+
+    function cargarHallazgos(data) {
+        var html = "";
+        if (data.status == 200) {
+            $.each(data.data, function (i, row) {
+                html += "<tr>";
+                html += "<td>" + ((row.numero != null) ? row.numero : "-") + "</td>";
+                html += "<td>" + ((row.materiaObjetoFiscalizacion != null) ? row.materiaObjetoFiscalizacion : "-") + "</td>";
+                html += "<td>" + ((row.materiasFiscalizacion != null && row.materiasFiscalizacion.length > 0) ? setearListado(row.materiasFiscalizacion) : "-") + "</td>";
+                html += "<td nowrap>" + ((row.instrumentos != null && row.instrumentos.length > 0) ? setearListado(row.instrumentos) : "-") + "</td>";
+                html += "<td>" + ((row.exigencia != null) ? row.exigencia : "-") + "</td>";
+                html += "<td>" + ((row.hallazgo != null) ? row.hallazgo : "-") + "</td>";
+                html += "</tr>";
+            });
+            $('#tablaHallazgos tbody').append(html);
+            crearInstanciaDataTable('#tablaHallazgos', false);
+        }
+    }
+
+    function setearListado(listado) {
+        var element = [];
+        $.each(listado, function (i, item) {
+            if (item != null)
+                element.push(item.nombre);
+        });
+        return generarListadoHtml(element);
+    }
+
+     function searchMarker() {
         $.ajax({
             type: "POST",
             url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
@@ -608,82 +873,18 @@
             }
         });
     }
-</script>
-<script>
-    //var marker;
-    //var map;
-    //var infowindow;
-    //var activeInfoWindow;
-    //var bounds;
-        //searchMarker();
-        //function levantarEstacion(id, tipoBusqueda) {
-        //    $('#mEstaciones').on('shown.bs.modal', function (e) {
-        //        setTimeout(function () { ObtenerCoordenadas(id, tipoBusqueda); }, 50);
-        //    });
-        //    mostrarModal("mEstaciones");
-        //}
 
-        //$('#dInformacion').on('shown.bs.collapse', function (e) {
-        //    searchMarker();
-        //});
-
-        //function initMap() {
-        //    map = new Microsoft.Maps.Map(document.getElementById("mapa"), {
-        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-        //        showLocateMeButton: false,
-        //        showMapTypeSelector: false,
-        //        enableClickableLogo: false,
-        //    });
-        //}
-
-        //function initMapEstacion(id, tipo) {
-        //    map = new Microsoft.Maps.Map(document.getElementById("mapaEstacion"), {
-        //        center: new Microsoft.Maps.Location(-33.44013046984926, -70.65530508756638),
-        //        showLocateMeButton: false,
-        //        showMapTypeSelector: false,
-        //        enableClickableLogo: false,
-        //    });
-        //}
-
-        @*function ObtenerCoordenadas( id, tipo) {
-            $.ajax({
-                type: "POST",
-                url: '@Url.Action("ObtenerCoordenadas", "Busqueda")',
-                data: { id: id, tipoBusqueda: tipo },
-                success: function (data) {
-
-                    $.each(data, function (i, item) {
-                        var infowindow;
-                        var image;
-
-                        if (item.EstacionTipoId == null) { //UF
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapDefault"]', item.UnidadFiscalizableId);
-                        } else {
-
-                            añadirPuntoMapa(item.Latitud.toString(), item.Longitud.toString(), item.UnidadFiscalizableNombre, '@WebConfigurationManager.AppSettings["makerMapEstacion"]', item.UnidadFiscalizableId);
-                        }
-                    });
-                },
-                beforeSend: function () {
-                    abrirCargando();
-                },
-                complete: function () {
-                    cerrarCargando();
-                },
-                error: function (xhr, status, error) {
-                    mostrarError(xhr, status, error);
-                }
-            });
-        }*@
-
-        
-
-        //$('#mapa').on('hidden.bs.collapse', function () {
-        //    initMap();
-        //});
-
-        //$('#mapa').on('shown.bs.collapse', function () {
-        //    initMap();
-        //});
-
+    @if (sistemaId == (int)EnumSistema.Sipros)
+    {
+        <text>
+        var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
+        var urlData = '@Url.Action("CustomServerSideSearchAction", "PreInstruccion")';
+        $(document).ready(function() {
+            setTimeout(function () {
+                urlData += `?tipoAntecenteId=2&antecedenteId=@Model.ProcesoFiscalizacionId`;
+                dynamicDatatable('tablaPreInstruccion', urlData, 'Id', obtenerColumnasDataTablePreInstruccion(urlFichaPreInstruccion), 10, false, 'mostrarTablaPreInstruccion');
+            }, 250);
+        });
+        </text>
+    }
 </script>

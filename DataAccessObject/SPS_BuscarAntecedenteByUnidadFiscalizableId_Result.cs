@@ -24,5 +24,6 @@ namespace DataAccessObject
         public string Detalle { get; set; }
         public string PreInstruccionId { get; set; }
         public string ProcesoSancionId { get; set; }
+        public string RequerimientoIngresoId { get; set; }
     }
 }

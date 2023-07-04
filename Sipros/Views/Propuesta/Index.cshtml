@@ -1,4 +1,5 @@
-﻿@using Sipros.Models.Enum;
+﻿@using AutenticacionSma;
+@using Sipros.Models.Enum;
 @using DataTransferObject.Dto;
 @using LibreriaBaseSma.SidenService;
 @model IList<VWS_ListadoPropuestaDto>
@@ -8,9 +9,13 @@
     int contadorPreInstruccion = 1, contadorAntecedente = 1, contadorAgrupacion = 1, contadorDenuncia = 1;
     var listadoPropuestaAccion = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.ArchivoProvisional, (byte)EnumPreInstruccionTipoPropuesta.FormulaciónCargos, (byte)EnumPreInstruccionTipoPropuesta.RequerimientoInformación, (byte)EnumPreInstruccionTipoPropuesta.SolicitudRevisión, (byte)EnumPreInstruccionTipoPropuesta.Derivacion, (byte)EnumPreInstruccionTipoPropuesta.AsistenciaCorrecciónTemprana });
     var listadoPropuestaAntecedente = new List<byte>(new byte[] { (byte)EnumPreInstruccionTipoPropuesta.AgregarAntecedente, (byte)EnumPreInstruccionTipoPropuesta.EliminarAntecedente });
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+
     IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoAgrupacionRespondida = ViewBag.AgrupacionRespondida;
     IList<DenunciaPropuesta> listadoDenunciaRespondida = ViewBag.DenunciaRespondida;
     IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoDevolucionRespondida = ViewBag.DevolucionRespondida;
+    List<DataTransferObject.Model.Propuesta> propuestasCreacionPreInstruccion = ViewBag.PropuestasCreacionPreInstruccion;
+    int contadorPropuestaCreacion = 1;
 }
 
 
@@ -72,6 +77,10 @@
                             <div class="row">
                                 <ul class="nav nav-tabs responsive">
                                     <li class="active"><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-o"></i> Acciones de Pre-Instrucción (@Model.Count(l => listadoPropuestaAccion.Contains(l.TipoPropuestaId)))</a></li>
+                                    @if (esJefatura)
+                                    { 
+                                        <li><a data-toggle="tab" href="#propuestasCreacion"><i class="fa fa-ticket"></i> Creación de Pre-Instrucción (@propuestasCreacionPreInstruccion.Count())</a></li>
+                                    }
                                     <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                     <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
                                     <li><a data-toggle="tab" href="#denuncia"><i class="fa fa-file-text-o"></i> Denuncias (@listadoDenunciaRespondida.Count)</a></li>
@@ -168,6 +177,52 @@
                                             </div>
                                         }
                                     </div>
+                                    @if (esJefatura)
+                                    {
+                                        <div id="propuestasCreacion" class="tab-pane fade in">
+                                            @if (propuestasCreacionPreInstruccion.Count() > 0)
+                                            {
+                                                <table id="tblPropuestaCreacionPreInstruccion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">#</th>
+                                                            <th class="text-center">Propuesta</th>
+                                                            <th class="text-center">Fecha</th>
+                                                            <th class="text-center">Responsable</th>
+                                                            <th class="text-center">Fecha Resolución</th>
+                                                            <th class="text-center">Resolución</th>
+                                                            <th class="text-center">&nbsp;</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (DataTransferObject.Model.Propuesta item in propuestasCreacionPreInstruccion)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center" data-label="#">@contadorPropuestaCreacion</td>
+                                                                <td class="text-center" data-label="Propuesta">
+                                                                    <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-book"></i> @item.PropuestaId</a>
+                                                                </td>
+                                                                <td class="text-center" data-label="Fecha" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td class="text-center" data-label="Responsable">@SmaSeguridad.ObtenerUsuario(new List<int>() { item.ResponsableUsuarioId }).FirstOrDefault().NombreCompleto</td>
+                                                                <td class="text-center" data-label="Fecha" nowrap="nowrap">@Convert.ToDateTime(item.FechaResolucion).ToShortDateString()</td>
+                                                                <td class="text-center" data-label="Resolución">@((item.Resolucion == true) ? "Aprobado" : "Rechazado")</td>
+                                                                <td class="text-center" data-label="Ver Detalle" nowrap>
+                                                                    <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = item.PropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contadorPropuestaCreacion++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-info top-buffer" role="alert">
+                                                    No existen propuestas de creación de pre-instrucción por el momento.
+                                                </div>
+                                            }
+                                        </div>
+                                    }
                                     <div id="antecedente" class="tab-pane fade in">
                                         @if (Model.Any(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))
                                         {

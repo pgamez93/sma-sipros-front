@@ -138,11 +138,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, string nombreUnidadFiscalizable, int[] listadoRegion, int[] listadoComuna, int[] listadoEstado, int[] listadoInstrumento, string expediente)
+        public IList<DatoPreInstruccion> BuscarPreInstruccion(int? preInstruccionId, int? unidadFiscalizableId, string nombreUnidadFiscalizable, int[] listadoRegion, int[] listadoComuna, int[] listadoEstado, int[] listadoInstrumento, string expediente)
         {
             try
             {
-                return preInstruccionDal.BuscarPreInstruccion(preInstruccionId, nombreUnidadFiscalizable, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, (listadoEstado != null) ? string.Join(",", listadoEstado) : null, (listadoInstrumento != null) ? string.Join(",", listadoInstrumento) : null, expediente);
+                return preInstruccionDal.BuscarPreInstruccion(preInstruccionId, unidadFiscalizableId, nombreUnidadFiscalizable, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, (listadoEstado != null) ? string.Join(",", listadoEstado) : null, (listadoInstrumento != null) ? string.Join(",", listadoInstrumento) : null, expediente);
             }
             catch (Exception ex)
             {

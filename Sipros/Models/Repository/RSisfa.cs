@@ -46,6 +46,12 @@ namespace Sipros.Models.Repository
             var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionDerivadoPorIntrumento").Replace("{instrumentoSmaId}", instrumentoSmaId.ToString());
             return await SmaHelper.ConsumeGetRestService<List<DataTransferObject.Model.ProcesoFiscalizacionDerivado>>(url);
         }
+
+        public async Task<DataTransferObject.Model.Participante> GetProcesoFiscalizacionParticipantes(int id)
+        {
+            var url = Functions.ObtenerValorAppSettings("GetProcesoFiscalizacionParticipantes").Replace("{id}", id.ToString());
+            return await SmaHelper.ConsumeGetRestService<DataTransferObject.Model.Participante>(url);
+        }
         #endregion
     }
 }

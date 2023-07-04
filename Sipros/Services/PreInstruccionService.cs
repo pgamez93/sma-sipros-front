@@ -2,6 +2,7 @@
 using System.IO;
 using System.Web;
 using System.Linq;
+using Sipros.Models;
 using System.Web.Mvc;
 using System.Diagnostics;
 using Sipros.Models.Enum;
@@ -10,6 +11,7 @@ using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
+using Sipros.Models.ApiRest.Sipros;
 
 namespace Sipros.Services
 {
@@ -142,12 +144,14 @@ namespace Sipros.Services
         public async Task<List<int>> ObtenerProcesoFiscalizacionDenuncia(int preInstruccionId, List<int> denuncias)
         {
             List<int> listaProcesosAsociadosPreInstruccion = new List<int>();
-            foreach (var denuncia in denuncias)
+            foreach (var denunciaId in denuncias)
             {
-                List<int> listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(Functions.ObtenerValorAppSettings("ProcesoFiscalizacionPorDenuncia") + denuncia + "/procesoFiscalizacion");
-                foreach (var id in listaProcesos)
-                    if (_preInstruccionAntecedente.Exists(preInstruccionId, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, id))
-                        listaProcesosAsociadosPreInstruccion.Add(id);
+                var url = Functions.ObtenerValorAppSettings("ProcesoFiscalizacionIdByDenuncia").Replace("{id}", denunciaId.ToString());
+                var listaProcesos = await SmaHelper.ConsumeGetRestService<List<int>>(url);
+
+                foreach (var procesoFiscalizacionId in listaProcesos)
+                    if (_preInstruccionAntecedente.Exists(preInstruccionId, (int)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización, procesoFiscalizacionId))
+                        listaProcesosAsociadosPreInstruccion.Add(procesoFiscalizacionId);
             }
             return listaProcesosAsociadosPreInstruccion;
         }
@@ -313,6 +317,24 @@ namespace Sipros.Services
             var response = await SmaHelper.ConsumePostRestService<dynamic>(url, memorandum);
 
             return response.status == 200;
+        }
+
+        public async Task<PagedResult<PreInstruccionBaseDTO>> BuscarPreInstruccionAsync(IEnumerable<byte> estadoId, int? unidadFiscalizableId, int? personaId, int? antecedenteId, byte? tipoAntecenteId, int page = 1, int pageSize = 25)
+        {
+            var headers = new Dictionary<string, string>();
+            var url = Functions.ObtenerValorAppSettings("GetPreInstrucciones");
+            headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeySiprosBackend"));
+            if (estadoId != null && estadoId.Any())
+                foreach(var estado in estadoId)
+                    url += $"&estadoId={estado}";
+            if (unidadFiscalizableId != null)
+                url += $"&unidadFiscalizableId={unidadFiscalizableId}";
+            if (personaId != null)
+                url += $"&personaId={personaId}";
+            if (antecedenteId != null && tipoAntecenteId != null)
+                url += $"&antecedenteId={antecedenteId}&tipoAntecenteId={tipoAntecenteId}";
+            url = url.Replace("{page}", page.ToString()).Replace("{pageSize}", pageSize.ToString());
+            return await SmaHelper.ConsumeGetRestService<PagedResult<PreInstruccionBaseDTO>>(url, headers: headers);
         }
         #endregion
     }

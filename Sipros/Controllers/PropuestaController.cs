@@ -16,6 +16,7 @@ using LibreriaBaseSma.Enum;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
 using Sipros.Models.Repository;
+using LibreriaBaseSma.Servicios;
 using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using AutenticacionSma.Models.ViewModel;
@@ -31,9 +32,11 @@ namespace Sipros.Controllers
     {
         #region Propiedades
         private ISiden sidenRepository = new RSiden();
+        private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
+        private IPropuestaDetalle propuestaDetalleRepository = new RPropuestaDetalle();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
@@ -47,12 +50,13 @@ namespace Sipros.Controllers
         private IPreInstruccionPropuestaDevolucion preInstruccionPropuestaDevolucionRepository = new RPreInstruccionPropuestaDevolucion();
         private IPreInstruccionPropuestaAntecedente preInstruccionPropuestaAntecedenteRepository = new RPreInstruccionPropuestaAntecedente();
         #endregion
-
+        private readonly ICommonService _commonService;
         private readonly IPreInstruccionService _preInstruccionService;
 
-        public PropuestaController(IPreInstruccionService preInstruccionService)
+        public PropuestaController(IPreInstruccionService preInstruccionService, ICommonService commonService)
         {
             _preInstruccionService = preInstruccionService;
+            _commonService = commonService;
         }
 
         #region ActionResult
@@ -88,6 +92,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlAño = new SelectList(SmaHelper.ObtenerFechaHistoricoDropDownList().OrderByDescending(r => r)); // Se genera un dropdownlist con los años de existencia de la SMA.
                 ViewBag.AgrupacionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción, ddlAño); // Se obtiene un listado de propuestas de agrupación de pre-instrucción respondidas por año.
                 ViewBag.DevolucionRespondida = preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas((byte)EnumPreInstruccionTipoPropuesta.Publicacion, ddlAño); // Se obtiene un listado de propuestas de devolución de pre-instrucción respondidas por año.
+                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, true);
                 ViewBag.DenunciaRespondida = sidenRepository.ListarPropuestaPreInstruccion(ddlAño); // Se obtiene un listado de propuestas respondidas de denuncias derivadas a pre-instrucción.
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasRespondidas(ddlAño));
             }
@@ -107,8 +112,8 @@ namespace Sipros.Controllers
             try
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
-                IPropuesta rPropuesta = new RPropuesta();
-                ViewBag.PropuestasPendientes = rPropuesta.ObtenerPropuestasPendientes();
+                ViewBag.PropuestasPendientes = propuestaRepository.ObtenerPropuestasPendientes();
+                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, null);
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -189,6 +194,49 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 return View(denunciaPropuesta);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// Función que retorna la información de una propuesta de creación de pre-instrucción.
+        /// </summary>
+        /// <param name="id">Identificador de la propuesta.</param>
+        /// <returns></returns>
+        public ActionResult DetallePropuestaCreacion(int id)
+        {
+            try
+            {
+                var propuestaCreacion = propuestaRepository.GetById(id);
+                if (propuestaCreacion == null)
+                {
+                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
+                    return View("Error");
+                }
+                propuestaCreacion.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuestaCreacion.PropuestaTipoId);
+                ViewBag.PropuestaDato = propuestaCreacion;
+                var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
+                PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
+                ViewBag.PropuestaDetalle = detallePropuestaXml;
+                var unidadesFiscalizables = new List<LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable>();
+                foreach (var item in detallePropuestaXml.UnidadesFiscalizables)
+                {
+                    LibreriaBaseSma.UnidadFiscalizableService.UnidadFiscalizable uf = UnidadFiscalizable.GetUnidadFiscalizableById(item.Id);
+                    if (uf != null)
+                        unidadesFiscalizables.Add(uf);
+                }
+                ViewBag.UnidadesFiscalizables = unidadesFiscalizables;
+                if (propuestaDetalle == null)
+                {
+                    TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
+                    return View("Error");
+                }
+                ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(unidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), detallePropuestaXml.Antecedentes.ToList());
+                return View(propuestaCreacion);
             }
             catch (Exception ex)
             {
@@ -564,9 +612,204 @@ namespace Sipros.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
         }
+
+        /// <summary>
+        /// Función JsonResult que aprobará/rechazará propuestas de creación de pre-instrucción.
+        /// </summary>
+        /// <param name="propuestaAprobada">Lista que contiene las propuestas que se aprobaran.</param>
+        /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult PropuestaCreacionRespuestaMasiva(IList<int> propuestaAprobada, IList<int> propuestaRechazada)
+        {
+            //Dictionary = <UsuarioResponsableId, (PopuestaId, PreInstruccion)>
+            Dictionary<int, Dictionary<int, int>> usuariosPropuestas = new Dictionary<int, Dictionary<int, int>>();
+            try
+            {
+                if (propuestaAprobada != null && propuestaAprobada.Count > 0)
+                {
+                    foreach (int propuestaId in propuestaAprobada)
+                    {
+                        var propuesta = propuestaRepository.GetById(propuestaId);
+                        if (propuesta != null)
+                        {
+                            var respCrearPreinstruccion = EjecutarAccionPropuesta(propuesta);
+                            if (respCrearPreinstruccion.Respuesta)
+                            {
+                                int preInstruccionId = Convert.ToInt32(respCrearPreinstruccion.Mensaje);
+                                if (usuariosPropuestas.ContainsKey(propuesta.ResponsableUsuarioId))
+                                    usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, preInstruccionId);
+                                else
+                                    usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, preInstruccionId } });
+                                var propuestaUpdated = ActualizarResolucionPropuesta(propuesta.PropuestaId, true, "Aprobado masivamente.");
+                            }
+                            else
+                                throw new Exception(respCrearPreinstruccion.Mensaje);
+                        }
+                        else
+                            throw new Exception("La Propuesta #" + propuestaId + " no existe en el sistema.");
+                    }
+                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, true, true);
+                    usuariosPropuestas.Clear();
+                }
+                if (propuestaRechazada != null && propuestaRechazada.Count > 0)
+                {
+                    foreach (int propuestaId in propuestaRechazada)
+                    {
+                        var propuesta = propuestaRepository.GetById(propuestaId);
+                        if (propuesta != null)
+                        {
+                            if (usuariosPropuestas.ContainsKey(propuesta.ResponsableUsuarioId))
+                                usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, 0);
+                            else
+                                usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, 0 } });
+                            var propuestaUpdated = ActualizarResolucionPropuesta(propuestaId, false, "Rechazado masivamente.");
+                        }
+                        else
+                            throw new Exception("La Propuesta #" + propuestaId + " no existe en el sistema.");
+                    }
+                    EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, false, true);
+                    usuariosPropuestas.Clear();
+                }
+                var result = new { Success = "True" };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Función JsonResult que aprobará/rechazará una propuesta de creación de pre-instrucción.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="resolucion">Estado de la resolución de la propuesta</param>
+        /// <param name="detalle">Detalle de la resolución de la propuesta</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult PropuestaCreacionRespuesta(int propuestaId, bool resolucion, string detalle)
+        {
+            try
+            {
+                var response = true;
+                var propuesta = propuestaRepository.GetById(propuestaId);
+                if (propuesta != null)
+                {
+                    Dictionary<int, Dictionary<int, int>> usuariosPropuestas = new Dictionary<int, Dictionary<int, int>>();
+                    if (resolucion)
+                    {
+                        var respCrearPreinstruccion = EjecutarAccionPropuesta(propuesta);
+                        if (respCrearPreinstruccion.Respuesta)
+                        {
+                            int preInstruccionId = Convert.ToInt32(respCrearPreinstruccion.Mensaje);
+                            usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, preInstruccionId } });
+                            var propuestaUpdated = ActualizarResolucionPropuesta(propuesta.PropuestaId, resolucion, detalle);
+                            if (propuestaUpdated == null) response = false;
+                        }
+                        else
+                            response = false;
+                    }
+                    else
+                    {
+                        usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, 0 } });
+                        var propuestaUpdated = ActualizarResolucionPropuesta(propuesta.PropuestaId, resolucion, detalle);
+                        if (propuestaUpdated == null) response = false;
+                    }
+                    if (response)
+                        EnviarEmailPropuestaCreacionRespuesta(usuariosPropuestas, resolucion, false);
+                }
+                else
+                {
+                    response = false;
+                }
+                var result = new { Success = response ? "True" : "False"};
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
         #endregion
 
         #region Métodos
+
+        /// <summary>
+        /// Función que actualiza el estado de la resolución de una propuesta.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de Propuesta</param>
+        /// <param name="resolucion">Estado de la resolución</param>
+        /// <param name="detalle">Detalle de la resolución</param>
+        /// <returns></returns>
+        public PropuestaDto ActualizarResolucionPropuesta(int propuestaId, bool resolucion, string detalle)
+        {
+            try
+            {
+                var propuestaUpdate = propuestaRepository.GetById(propuestaId);
+                if (propuestaUpdate != null)
+                {
+                    propuestaUpdate.ResolucionUsuarioId = SmaSeguridad.UserId;
+                    propuestaUpdate.DetalleResolucion = detalle;
+                    propuestaUpdate.FechaResolucion = DateTime.Now;
+                    propuestaUpdate.Resolucion = resolucion;
+                    propuestaRepository.Update(propuestaUpdate);
+                }
+                return propuestaUpdate;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        /// <summary>
+        /// Función que ejecuta una acción de propuesta.
+        /// </summary>
+        /// <param name="propuestaDto">Objeto PropuestaDto</param>
+        /// <returns></returns>
+        public DataTransferObject.General.Proceso EjecutarAccionPropuesta(PropuestaDto propuestaDto)
+        {
+            try
+            {
+                var result = new DataTransferObject.General.Proceso() { Respuesta = false, Mensaje = "" };
+                switch (propuestaDto.PropuestaTipoId)
+                {
+                    case (int)EnumPropuestaTipo.CreacionPreIntruccion:
+                        var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(propuestaDto.PropuestaId);
+                        if (propuestaDetalle == null)
+                        {
+                            result.Mensaje = "No existe registro del detalle de la propuesta en el sistema";
+                            return result;
+                        }
+                        else
+                        {
+                            var propuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
+                            var denuncias = propuestaXml.Antecedentes.Where(a => a.Tipo == "DEN").Select(x => x.AntecedenteId).ToArray<int>();
+                            var procesosFiscalizacion = propuestaXml.Antecedentes.Where(a => a.Tipo == "DFZ").Select(x => x.AntecedenteId).ToArray<int>();
+                            var medidasProvisionales = propuestaXml.Antecedentes.Where(a => a.Tipo == "MP").Select(x => x.AntecedenteId).ToArray<int>();
+                            var requerimientosIngreso = propuestaXml.Antecedentes.Where(a => a.Tipo == "REQ").Select(x => x.AntecedenteId).ToArray<int>();
+                            var reporteSeguimientp = propuestaXml.Antecedentes.Where(a => a.Tipo == "SSA").Select(x => x.AntecedenteId).ToArray<int>();
+                            var respCrearPreInstruccion = preInstruccionRepository.CrearPreInstruccion(propuestaXml.TitularId, propuestaXml.SuplenteId, propuestaXml.TecnicoId, denuncias, procesosFiscalizacion, medidasProvisionales, requerimientosIngreso, reporteSeguimientp, SmaSeguridad.UserId);
+                            if (respCrearPreInstruccion.Respuesta)
+                                return new DataTransferObject.General.Proceso() { Respuesta = true, Mensaje = respCrearPreInstruccion.Mensaje.Split(';')[1] };
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
         /// <summary>
         /// Función que válida las condiciones mínimos para realizar subir un requerimiento de información de una pre-instrucción determinada.
         /// </summary>
@@ -1375,6 +1618,180 @@ namespace Sipros.Controllers
             var to = string.Join(", ", listadoUsuario.Select(u => u.Email).Distinct()); // Se obtienen los destinatarios del correo electrónico.
             var cc = SmaHelper.ObtenerCorreoJefatura(); // Se asocian los destinatarios que se copian en el correo.
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc); // Se envía el correo electrónico.
+        }
+
+        /// <summary>
+        /// Método que se encarga de enviar un correo electrónico informando la respuesta de la propuesta de creación pre-instrucción.
+        /// </summary>
+        /// <param name="usuariosPropuestas">Colección de usuarios y tupla de propuestas y preInstrucciones</param>
+        /// <param name="estadoResolucion">Estado de las respuestas</param>
+        private void EnviarEmailPropuestaCreacionRespuesta(Dictionary<int, Dictionary<int, int>> usuariosPropuestas, bool estadoResolucion, bool esRespuestaMasiva)
+        {
+            var usuariosDestinatarios = usuariosPropuestas.Select(x => x.Key).Distinct().ToList();
+            const string subject = "Respuesta a Propuesta de creación de Pre-Instrucción - SIPROS";
+            var sb = new StringBuilder();
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+
+            if (estadoResolucion)
+            {
+                sb.Append("<p>Desde SIPROS ha sido respondida una(s) propuesta(s) de creación de las siguientes pre-instrucciones:</p>");
+                foreach (var item in usuariosPropuestas)
+                {
+                    sb.Append(String.Format("<p><b>- {0}</b></p>", SmaHelper.ObtenerInformacionUsuario(item.Key).NombreUsuario));
+                    sb.Append("<ol>");
+                    foreach (var tupleValue in item.Value)
+                    {
+                        int propuestaId = tupleValue.Key;
+                        int preInstruccionId = tupleValue.Value;
+                        var preInstruccion = preInstruccionRepository.Resumen(preInstruccionId);
+                        sb.Append(String.Format("<li>Pre-Instrucción Id: {0} <ul>", preInstruccion.PreInstruccion.PreInstruccionId));
+                        if (preInstruccion.Personas.Any())
+                        {
+                            sb.Append("<li>Titular(es)<ul>");
+                            foreach (var persona in preInstruccion.Personas)
+                                sb.Append(String.Format("<li><b>{0}</b>, <b>{1}</b></li>", persona.Nombre, persona.Rut));
+                            sb.Append("</ul></li>");
+                        }
+                        if (preInstruccion.UnidadesFiscalizables.Any())
+                        {
+                            sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                            foreach (var unidadFiscalizable in preInstruccion.UnidadesFiscalizables)
+                                sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                            sb.Append("</ul></li>");
+                        }
+                        if (preInstruccion.Antecedentes.Any())
+                        {
+                            sb.Append("<li>Antecedente(s)<ul>");
+                            if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                            {
+                                sb.Append("<li>Informes de Fiscalización<ul>");
+                                foreach (var informe in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
+                            {
+                                sb.Append("<li>Denuncias<ul>");
+                                foreach (var denuncia in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("MP")))
+                            {
+                                sb.Append("<li>Medidas Provisionales<ul>");
+                                foreach (var medidaProvisional in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("MP")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (preInstruccion.Antecedentes.Any(a => a.Tipo.Equals("SSA")))
+                            {
+                                sb.Append("<li>Reportes de Seguimiento<ul>");
+                                foreach (var reporteSeguimiento in preInstruccion.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            sb.Append("</ul></li>");
+                        }
+                        sb.Append("</ul></li>");
+                    }
+                    sb.Append("</ol>");
+                }
+            }
+            else
+            {
+                sb.Append("<p>Desde SIPROS se ha(n) respondido la(s) siguiente(s) propuesta(s):</p>");
+                foreach (var item in usuariosPropuestas)
+                {
+                    sb.Append(String.Format("<p><b>- {0}</b></p>", SmaHelper.ObtenerInformacionUsuario(item.Key).NombreUsuario));
+                    sb.Append("<ol>");
+                    foreach (var tupleValue in item.Value)
+                    {
+                        var propuesta = propuestaRepository.GetById(tupleValue.Key);
+                        var propuestaDetelle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(tupleValue.Key);
+                        var propuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetelle.DetalleXml, "PropuestaDetalle");
+                        var unidadesFiscalizables = propuestaXml.UnidadesFiscalizables;
+                        var antecedentesSolicitud = propuestaXml.Antecedentes;
+                        sb.Append(String.Format("<b>Propuesta Id: {0}</b>", tupleValue.Key));
+                        sb.Append("<li>Encargados<ul>");
+                        sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
+                        sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
+                        sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
+                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TitularId));
+                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.SuplenteId));
+                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TecnicoId));
+                        sb.Append("</ul></li>");
+                        sb.Append("<ul>");
+                        if (unidadesFiscalizables.Any())
+                        {
+                            sb.Append("<li>Unidad(es) Fiscalizable(s)<ul>");
+                            foreach (var unidadFiscalizable in unidadesFiscalizables)
+                                sb.Append(String.Format("<li><b>{0}</b></li>", unidadFiscalizable.Nombre));
+                            sb.Append("</ul></li>");
+                        }
+                        if (antecedentesSolicitud.Any())
+                        {
+                            sb.Append("<li>Antecedente(s)<ul>");
+                            if (antecedentesSolicitud.Any(a => a.Tipo.Equals("DFZ")))
+                            {
+                                sb.Append("<li>Informes de Fiscalización<ul>");
+                                foreach (var informe in antecedentesSolicitud.Where(a => a.Tipo.Equals("DFZ")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", informe.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (antecedentesSolicitud.Any(a => a.Tipo.Equals("DEN")))
+                            {
+                                sb.Append("<li>Denuncias<ul>");
+                                foreach (var denuncia in antecedentesSolicitud.Where(a => a.Tipo.Equals("DEN")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", denuncia.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (antecedentesSolicitud.Any(a => a.Tipo.Equals("MP")))
+                            {
+                                sb.Append("<li>Medidas Provisionales<ul>");
+                                foreach (var medidaProvisional in antecedentesSolicitud.Where(a => a.Tipo.Equals("MP")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", medidaProvisional.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (antecedentesSolicitud.Any(a => a.Tipo.Equals("REQ")))
+                            {
+                                sb.Append("<li>Requerimientos de Ingreso<ul>");
+                                foreach (var requerimientoIngreso in antecedentesSolicitud.Where(a => a.Tipo.Equals("REQ")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", requerimientoIngreso.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            if (antecedentesSolicitud.Any(a => a.Tipo.Equals("SSA")))
+                            {
+                                sb.Append("<li>Reportes de Seguimiento<ul>");
+                                foreach (var reporteSeguimiento in antecedentesSolicitud.Where(a => a.Tipo.Equals("SSA")))
+                                    sb.Append(String.Format("<li><b>{0}</b></li>", reporteSeguimiento.Expediente));
+                                sb.Append("</ul></li>");
+                            }
+                            sb.Append("</ul></li>");
+                        }
+                        sb.Append("</ul>");
+                        if (!esRespuestaMasiva)
+                            sb.Append(String.Format("<p>Detalle resolución: {0}</p>", propuesta.DetalleResolucion != null && propuesta.DetalleResolucion != string.Empty ? propuesta.DetalleResolucion : "Sin detalle"));
+                    }
+                    sb.Append("</ol>");
+                }
+            }
+            var correosDestinatarios = new List<string>();
+            foreach (var item in usuariosDestinatarios)
+                correosDestinatarios.Add(SmaHelper.ObtenerInformacionUsuario(item).Email);
+            sb.Append("<p>La respuesta fue realizada por: <b>" + SmaSeguridad.UserName + "</b>, indicando lo siguiente:</p>");
+            sb.Append("<p>Respuesta: <b>" + ((estadoResolucion) ? "Aprobada" : "Rechazada") + "</b><br />");
+            sb.Append("Fecha Respuesta: <b>" + DateTime.Today.ToShortDateString() + "</b><br />");
+            if (esRespuestaMasiva)
+                sb.Append("Detalle Respuesta: <b>" + ((estadoResolucion) ? "Aprobada masivamente" : "Rechazada masivamente") + "</b></p>");
+            sb.Append("<p>Para visualizar los detalles de la(s) " + (estadoResolucion ? "pre-instrucción(es)" : "propuesta(s)") + " y/o dar una respuesta, ir al SIPROS.");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = string.Join(", ", correosDestinatarios.ToList());
+            var cc = SmaHelper.ObtenerCorreoJefatura();
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
 
         /// <summary>

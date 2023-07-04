@@ -6,7 +6,7 @@
 
 @{
     ViewBag.Title = $"Pre-Instrucción #{Model.PreInstruccion.PreInstruccionId}";
-    int contadorDenuncia = 1, contadorFiscalizacion = 1, contadorMedida = 1, contadorRequerimiento = 1, contadorReporte = 1, contadorInfraccion = 1, contadorRequerimientoInformacion = 1, contadorArchivoProvisional = 1, contadorCorreccionTemprana = 1, contadorDevolucionDefinitiva = 1, contadorPublicacionSnifa = 1, contadorDocumento = 1, contadorBitacora = 1, contadorEstado = 1, contadorEncargado = 1, contadorPropuesta = 1;
+    int contador = 1;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     var mdTamaño = ObtenerTamañoColumna();
     IList<SPS_PreInstruccionHistorialEstado_ResultDto> historialEstados = ViewBag.HistorialEstados;
@@ -24,6 +24,7 @@
 
     bool sinPropuestasPendientes = ViewBag.SinPropuestasPendientes;
     string superacionNormaRuido = ViewBag.SuperacionNormaRuido;
+    List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
 }
 
 <style>
@@ -412,6 +413,7 @@
                                 <li><a data-toggle="tab" href="#documento"><i class="fa fa-file-text-o"></i> Documentos (@Model.Documentos.Count())</a></li>
                                 <li><a data-toggle="tab" href="#bitacora"><i class="fa fa-pencil-square-o"></i> Bitácora (@Model.Bitacoras.Count())</a></li>
                                 <li><a data-toggle="tab" href="#historial"><i class="fa fa-history"></i> Historial</a></li>
+                                <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-file-o"></i> Otros Antecedentes (@otrosAntecedentes.Count(a => !a.Tipo.Equals("SSA")))</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="antecedente" class="tab-pane fade in active">
@@ -442,6 +444,7 @@
                                     {
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DEN")))
                                         {
+                                            contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@Model.Antecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -459,7 +462,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DEN")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorDenuncia</td>
+                                                                <td data-label="#">@contador</td>
                                                                 <td data-label="Expediente">@item.Expediente</td>
                                                                 <td data-label="Nombre">@item.Nombre</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
@@ -468,7 +471,7 @@
                                                                     <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
-                                                            contadorDenuncia++;
+                                                            contador++;
                                                         }
                                                     </tbody>
                                                 </table>
@@ -476,6 +479,7 @@
                                         }
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("DFZ")))
                                         {
+                                            contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@Model.Antecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -492,7 +496,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("DFZ")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorFiscalizacion</td>
+                                                                <td data-label="#">@contador</td>
                                                                 <td data-label="Expediente">
                                                                     @if (item.Expediente.Contains(","))
                                                                     {
@@ -514,7 +518,7 @@
                                                                     <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
-                                                            contadorFiscalizacion++;
+                                                            contador++;
                                                         }
                                                     </tbody>
                                                 </table>
@@ -522,6 +526,7 @@
                                         }
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("MP")))
                                         {
+                                            contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@Model.Antecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -538,7 +543,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("MP")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorMedida</td>
+                                                                <td data-label="#">@contador</td>
                                                                 <td data-label="Expediente">@item.Expediente</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
                                                                 <td data-label="Estado Fiscalía">@item.Estado</td>
@@ -546,7 +551,7 @@
                                                                     <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
-                                                            contadorMedida++;
+                                                            contador++;
                                                         }
                                                     </tbody>
                                                 </table>
@@ -554,6 +559,7 @@
                                         }
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("REQ")))
                                         {
+                                            contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@Model.Antecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -570,7 +576,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("REQ")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorRequerimiento</td>
+                                                                <td data-label="#">@contador</td>
                                                                 <td data-label="Expediente">@item.Expediente</td>
                                                                 <td data-label="Tipo">@item.Detalle</td>
                                                                 <td data-label="Fecha Ingreso">@item.FechaRegistro.ToShortDateString()</td>
@@ -578,7 +584,7 @@
                                                                     <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
-                                                            contadorRequerimiento++;
+                                                            contador++;
                                                         }
                                                     </tbody>
                                                 </table>
@@ -586,6 +592,7 @@
                                         }
                                         if (Model.Antecedentes.Any(a => a.Tipo.Equals("SSA")))
                                         {
+                                            contador = 1;
                                             <fieldset class="panel-accion-ficha">
                                                 <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@Model.Antecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
                                                 <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -603,7 +610,7 @@
                                                         @foreach (Antecedente item in Model.Antecedentes.Where(a => a.Tipo.Equals("SSA")))
                                                         {
                                                             <tr>
-                                                                <td data-label="#">@contadorReporte</td>
+                                                                <td data-label="#">@contador</td>
                                                                 <td data-label="Nombre">@(!string.IsNullOrEmpty(item.Nombre) ? item.Nombre : "No Aplica")</td>
                                                                 <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
                                                                 <td data-label="Tipo">@(!string.IsNullOrEmpty(item.Detalle) ? item.Detalle : "Sin Información")</td>
@@ -612,7 +619,7 @@
                                                                     <a href="@Url.Action("SeguimientoAmbiental", "Ficha", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
-                                                            contadorReporte++;
+                                                            contador++;
                                                         }
                                                     </tbody>
                                                 </table>
@@ -636,6 +643,7 @@
                                     }
                                     @if (Model.Hechos.Any())
                                     {
+                                        contador = 1;
                                         <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
@@ -652,7 +660,7 @@
                                                 @foreach (Hecho item in Model.Hechos)
                                                 {
                                                     <tr>
-                                                        <td data-label="#">@contadorInfraccion</td>
+                                                        <td data-label="#">@contador</td>
                                                         @*<td data-label="Tipo de Hecho">@item.TipoHechoId</td>*@
                                                         <td data-label="Hecho">@item.Detalle</td>
                                                         <td data-label="Instrumento">
@@ -694,7 +702,7 @@
                                                             </ul>
                                                         </td>
                                                     </tr>
-                                                    contadorInfraccion++;
+                                                    contador++;
                                                 }
                                             </tbody>
                                         </table>
@@ -710,6 +718,7 @@
                                     <div class="top-buffer"></div>
                                     @if (listadoRequerimientoInformacion.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Requerimientos de Información</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -727,7 +736,7 @@
                                                     @foreach (RequerimientoInformacion item in listadoRequerimientoInformacion)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorRequerimientoInformacion</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Tipo">@item.Tipo</td>
                                                             <td data-label="Destinatario">@item.Destinatario</td>
@@ -736,7 +745,7 @@
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
                                                             </td>
                                                         </tr>
-                                                        contadorRequerimientoInformacion++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
@@ -744,6 +753,7 @@
                                     }
                                     @if (listadoArchivoProvisional.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Archivo Provisional</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -759,11 +769,11 @@
                                                     {
                                                         DateTime fechaArchivoProvisional = item.Fecha ?? item.FechaRegistro;
                                                         <tr>
-                                                            <td data-label="#">@contadorArchivoProvisional</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@fechaArchivoProvisional.ToShortDateString()</td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                         </tr>
-                                                        contadorArchivoProvisional++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
@@ -771,6 +781,7 @@
                                     }
                                     @if (listadoCorreccionTemprana.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Asistencia Para Corrección Temprana</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -786,14 +797,14 @@
                                                     @foreach (PreInstruccionAccion item in listadoCorreccionTemprana)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorCorreccionTemprana</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Detalle">@item.Detalle</td>
                                                             <td data-label="Link">
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
                                                             </td>
                                                         </tr>
-                                                        contadorCorreccionTemprana++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
@@ -801,6 +812,7 @@
                                     }
                                     @if (listadoDevolucionDefinitiva.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Devolución Definitiva de Informe</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -817,7 +829,7 @@
                                                     @foreach (DevolucionDefinitiva item in listadoDevolucionDefinitiva)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorDevolucionDefinitiva</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Tipo">
                                                                 <ul class="fa-ul">
@@ -834,7 +846,7 @@
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
                                                             </td>
                                                         </tr>
-                                                        contadorDevolucionDefinitiva++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
@@ -842,6 +854,7 @@
                                     }
                                     @if (listadoPublicacionSnifa.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Publicación en SNIFA</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -858,7 +871,7 @@
                                                     @foreach (DevolucionDefinitiva item in listadoPublicacionSnifa)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorPublicacionSnifa</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Tipo">
                                                                 <ul class="fa-ul">
@@ -875,7 +888,7 @@
                                                                 <a href="@Url.Action("Descargar", "Documento" , new {id=item.DocumentoId, t=(byte)EnumModuloTipoDocumento.PreInstrucción})" target="_blank"><i class="fa fa-download"></i> Descargar</a>
                                                             </td>
                                                         </tr>
-                                                        contadorPublicacionSnifa++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
@@ -974,6 +987,7 @@
                                     }
                                     @if (Model.Documentos.Any())
                                     {
+                                        contador = 1;
                                         <table id="tblDocumento" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
@@ -990,7 +1004,7 @@
                                                 @foreach (Documento item in Model.Documentos.ToList())
                                                 {
                                                     <tr id="@item.DocumentoId">
-                                                        <td data-label="#">@contadorDocumento</td>
+                                                        <td data-label="#">@contador</td>
                                                         <td data-label="Fecha">@item.FechaDocumento.ToShortDateString()</td>
                                                         <td data-label="Tipo Documento">@item.TipoDocumento</td>
                                                         <td data-label="Nombre Documento">@item.Nombre</td>
@@ -1030,7 +1044,7 @@
                                                             </ul>
                                                         </td>
                                                     </tr>
-                                                    contadorDocumento++;
+                                                    contador++;
                                                 }
                                             </tbody>
                                         </table>
@@ -1050,6 +1064,7 @@
                                     }
                                     @if (Model.Bitacoras.Any())
                                     {
+                                        contador = 1;
                                         <table class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
@@ -1063,12 +1078,12 @@
                                                 @foreach (Bitacora item in Model.Bitacoras.ToList())
                                                 {
                                                     <tr>
-                                                        <td data-label="#">@contadorBitacora</td>
+                                                        <td data-label="#">@contador</td>
                                                         <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                         <td data-label="Detalle">@item.Detalle</td>
                                                         <td data-label="Usuario">@item.Usuario</td>
                                                     </tr>
-                                                    contadorBitacora++;
+                                                    contador++;
                                                 }
                                             </tbody>
                                         </table>
@@ -1096,15 +1111,16 @@
                                             <tbody>
                                                 @if (historialEstados.Any())
                                                 {
+                                                    contador = 1;
                                                     foreach (var item in historialEstados)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorEstado</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Estado">@item.Estado</td>
                                                             <td data-label="Usuario">@item.Usuario</td>
                                                         </tr>
-                                                        contadorEstado++;
+                                                        contador++;
                                                     }
                                                 }
                                             </tbody>
@@ -1126,17 +1142,18 @@
                                             <tbody>
                                                 @if (historialEncargados.Any())
                                                 {
+                                                    contador = 1;
                                                     foreach (var item in historialEncargados)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorEncargado</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha Asignación">@item.FechaRegistro.ToShortDateString()</td>
                                                             <td data-label="Titular">@(!string.IsNullOrEmpty(item.Titular) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(item.Titular) : "Sin Información")</td>
                                                             <td data-label="Suplente">@(!string.IsNullOrEmpty(item.Suplente) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(item.Suplente) : "Sin Información")</td>
                                                             <td data-label="Técnico">@(!string.IsNullOrEmpty(item.Tecnico) ? LibreriaBaseSma.Base.Functions.CambiarPrimeraLetraMayusculaPorPalabra(item.Tecnico) : "Sin Información")</td>
                                                             <td data-label="Asignado por">@item.Usuario</td>
                                                         </tr>
-                                                        contadorEncargado++;
+                                                        contador++;
                                                     }
                                                 }
                                             </tbody>
@@ -1144,6 +1161,7 @@
                                     </fieldset>
                                     @if (historialPropuestas.Any())
                                     {
+                                        contador = 1;
                                         <fieldset class="panel-accion-ficha">
                                             <legend class="panel-accion-ficha">Historial de Propuestas</legend>
                                             <table class="table table-bordered table-striped table-hover vertical-align-inherit">
@@ -1162,7 +1180,7 @@
                                                     @foreach (var item in historialPropuestas)
                                                     {
                                                         <tr>
-                                                            <td data-label="#">@contadorPropuesta</td>
+                                                            <td data-label="#">@contador</td>
                                                             <td data-label="Fecha">@item.Fecha.ToShortDateString()</td>
                                                             <td data-label="Responsable">
                                                                 @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableId })).FirstOrDefault().NombreUsuario
@@ -1196,11 +1214,171 @@
                                                                 <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                             </td>
                                                         </tr>
-                                                        contadorPropuesta++;
+                                                        contador++;
                                                     }
                                                 </tbody>
                                             </table>
                                         </fieldset>
+                                    }
+                                </div>
+                                <div id="otrosAntecedentes" class="tab-pane fade in active">
+                                    <div class="top-buffer"></div>
+                                    @if (otrosAntecedentes.Any(a => !a.Tipo.Equals("SSA")))
+                                    {
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("DEN")))
+                                        {
+                                            contador = 1;
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@otrosAntecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
+                                                <table id="tbl-otra-denuncia" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Nombre</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Denuncia</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("DEN")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contador</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Nombre">@item.Nombre</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado Denuncia">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Denuncia", "Ficha", new { id= item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("DFZ")))
+                                        {
+                                            contador = 1;
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@otrosAntecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
+                                                <table id="tbl-otra-fiscalizacion" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalización</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("DFZ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contador</td>
+                                                                <td data-label="Expediente">
+                                                                    @if (item.Expediente.Contains(","))
+                                                                    {
+                                                                        <ul class="sin-orden">
+                                                                            @foreach (var expediente in item.Expediente.Split(','))
+                                                                            {
+                                                                                <li>@expediente.Trim()</li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @item.Expediente
+                                                                    }
+                                                                </td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("ProcesoFiscalizacion", "Ficha" , new { id=item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("MP")))
+                                        {
+                                            contador = 1;
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@otrosAntecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
+                                                <table id="tbl-otra-medida" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Fecha Ingreso</th>
+                                                            <th>Estado Fiscalía</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("MP")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contador</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Estado Fiscalía">@item.Estado</td>
+                                                                <td data-label="Link">
+                                                                    <a href="@Url.Action("Ficha", "MedidaProvisional", new {id = item.AntecedenteId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                        if (otrosAntecedentes.Any(a => a.Tipo.Equals("REQ")))
+                                        {
+                                            contador = 1;
+                                            <fieldset class="panel-accion-ficha">
+                                                <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@otrosAntecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
+                                                <table id="tbl-otro-requerimiento" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Expediente</th>
+                                                            <th>Tipo</th>
+                                                            <th>Fecha</th>
+                                                            <th>Detalle</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto item in otrosAntecedentes.Where(a => a.Tipo.Equals("REQ")))
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#">@contador</td>
+                                                                <td data-label="Expediente">@item.Expediente</td>
+                                                                <td data-label="Tipo">@item.Detalle</td>
+                                                                <td data-label="Fecha Ingreso">@item.Fecha</td>
+                                                                <td data-label="Link">
+                                                                    <a href="https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha/@item.AntecedenteId" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </fieldset>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No se identifican denuncias, procesos de fiscalización, medidas provisionales y requerimientos de ingresos fuera del expediente de la pre-instrucción
+                                        </div>
                                     }
                                 </div>
                             </div>

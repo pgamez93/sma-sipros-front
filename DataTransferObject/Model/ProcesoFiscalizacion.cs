@@ -46,4 +46,10 @@ namespace DataTransferObject.Model
         public string RutOriginal { get; set; }
         public string NombreRazonSocial { get; set; }
     }
+
+    public class Participante
+    {
+        public int Elaborador { get; set; }
+        public int Aprobador { get; set; }
+    }
 }

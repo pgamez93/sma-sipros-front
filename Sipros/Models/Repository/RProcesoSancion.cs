@@ -154,11 +154,11 @@ namespace Sipros.Models.Repository
             }
         }
 
-        public IList<DatoProcesoSancion> BuscarProcesoSancion(string nombre, int[] listadoInstrumento, int[] listadoRegion, int[] listadoComuna, int[] listadoCategoria, int[] listadoEstado, string expedienteFiscalizacion, string expediente)
+        public IList<DatoProcesoSancion> BuscarProcesoSancion(int? buscadorUnidadFiscalizableId, string nombre, int[] listadoInstrumento, int[] listadoRegion, int[] listadoComuna, int[] listadoCategoria, int[] listadoEstado, string expedienteFiscalizacion, string expediente)
         {
             try
             {
-                return procesoSancionDal.BuscarProcesoSancion(nombre, (listadoInstrumento != null) ? string.Join(",", listadoInstrumento) : null, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, (listadoCategoria != null) ? string.Join(",", listadoCategoria) : null, (listadoEstado != null) ? string.Join(",", listadoEstado) : null, expedienteFiscalizacion, expediente);
+                return procesoSancionDal.BuscarProcesoSancion(buscadorUnidadFiscalizableId, nombre, (listadoInstrumento != null) ? string.Join(",", listadoInstrumento) : null, (listadoRegion != null) ? string.Join(",", listadoRegion) : null, (listadoComuna != null) ? string.Join(",", listadoComuna) : null, (listadoCategoria != null) ? string.Join(",", listadoCategoria) : null, (listadoEstado != null) ? string.Join(",", listadoEstado) : null, expedienteFiscalizacion, expediente);
             }
             catch (Exception ex)
             {

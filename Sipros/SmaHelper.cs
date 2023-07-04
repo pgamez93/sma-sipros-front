@@ -2,6 +2,7 @@
 using System.IO;
 using System.Web;
 using System.Linq;
+using System.Text;
 using System.Web.Mvc;
 using System.Net.Http;
 using Newtonsoft.Json;
@@ -15,6 +16,7 @@ using System.Globalization;
 using Newtonsoft.Json.Linq;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
+using DataTransferObject.Model;
 using System.Net.Http.Headers;
 using Sipros.Models.Repository;
 using Sipros.Models.IRepository;
@@ -24,6 +26,8 @@ using DataTransferObject.General;
 using System.Text.RegularExpressions;
 using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
+using System.Xml.Serialization;
+using System.Xml;
 
 namespace Sipros
 {
@@ -809,6 +813,79 @@ namespace Sipros
             }
         }
 
+        private static string  ObtenerGlosaTipoPublicacion(byte tipoPublicacionId)
+        {
+            string tipoPublicacionTexto;
+
+            switch (tipoPublicacionId)
+            {
+                case (byte)EnumTipoPublicacion.FDC:
+                    tipoPublicacionTexto = "a raíz de una formulación de cargos";
+                    break;
+                case (byte)EnumTipoPublicacion.PDC:
+                    tipoPublicacionTexto = "a raíz del análisis de la fiscalización del programa de cumplimiento";
+                    break;
+                case (byte)EnumTipoPublicacion.ResolucionArchivoDenuncia:
+                    tipoPublicacionTexto = "a raíz de un archivo de denuncia";
+                    break;
+                case (byte)EnumTipoPublicacion.MemoPublicacion:
+                    tipoPublicacionTexto = "por medio de un memorándum de publicación en etapa de pre-instrucción";
+                    break;
+                default:
+                    tipoPublicacionTexto = "";
+                    break;
+            }
+            return tipoPublicacionTexto;
+        }
+
+        /// <summary>
+        /// Método que se encarga de enviar un correo electrónico informando la publicación de un procedimiento sancionatorio en SNIFA.
+        /// </summary>
+        /// <param name="procesoSancion">Objeto DatoProcesoSancionatorio.</param>
+        private static void EnviarCorreoElectronicoPublicacionIFA(List<Antecedente> antecedentes, List<SmaUsuario> listadoUsuario, byte tipoPublicacionId)
+        {
+            var glosaTipoPublicacion = ObtenerGlosaTipoPublicacion(tipoPublicacionId);
+            const string subject = "Publicación de Proceso de Fiscalización en SNIFA";
+            var sb = new StringBuilder();
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append($"<p>Desde SIPROS se {(antecedentes.Count > 1 ? "han publicado unos procesos de fiscalización" : "ha publicado un proceso de fiscalización")} en SNIFA {glosaTipoPublicacion}. ");
+            sb.Append("El detalle es el siguiente:</p>");
+            sb.Append("<ul>");
+            if (antecedentes.Any())
+            {
+                sb.Append("<li>Informes de Fiscalización<ul>");
+                foreach (var informe in antecedentes)
+                    sb.Append($"<li><b>{informe.Expediente}</b></li>");
+                sb.Append("</ul></li>");
+            }
+            sb.Append("</ul>");
+            sb.Append("<p>Para revisar la información publicada en SNIFA, ingrese al siguiente <a href='http://snifa.sma.gob.cl/Fiscalizacion'>link</a>.</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct());
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to);
+        }
+
+        public static async Task PublicacionProcesoFiscalizacion(byte publicacionTipo, List<Antecedente> antecedentes, int usuarioId)
+        {
+            var procesoFiscalizacionIds = antecedentes.Select(a => a.AntecedenteId);
+            await PublicacionProcesoFiscalizacion(procesoFiscalizacionIds.ToList(), usuarioId);
+
+            List<int> participantes = new List<int>();
+            foreach (var procesoFiscalizacionId in procesoFiscalizacionIds)
+            {
+                var participante = await ObtenerProcesoFiscalizacionParticipantes(procesoFiscalizacionId);
+                participantes.Add(participante.Elaborador);
+                participantes.Add(participante.Aprobador);
+            }
+
+            var usuarios = ObtenerUsuarios(participantes.Distinct().ToList());
+            EnviarCorreoElectronicoPublicacionIFA(antecedentes, usuarios, publicacionTipo);
+        }
+
         /// <summary>
         /// Método que se encarga de publicar un listado de procesos de fiscalización en SNIFA.
         /// </summary>
@@ -837,6 +914,15 @@ namespace Sipros
                     ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 }
             }
+        }
+
+        public static List<SmaUsuario> ObtenerUsuarios(List<int> personaIds)
+        {
+            List<SmaUsuario> usuarios = new List<SmaUsuario>();
+            foreach (var id in personaIds)
+                usuarios.Add(SmaSeguridad.ObtenerUsuarioPorPersonaId(id));
+
+            return usuarios.Where(u => u != null).ToList();
         }
 
         /// <summary>
@@ -1235,6 +1321,48 @@ namespace Sipros
             if (antecedentes.Any(a => a.Tipo == "DFZ"))
                 return await rRuidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(antecedentes.Where(a => a.Tipo == "DFZ").Select(p => p.AntecedenteId).ToList());
             return null;
+        }
+
+        /// <summary>
+        /// Función que serializa un objeto de tipo T en un string xml.
+        /// </summary>
+        /// <typeparam name="T">Tipo del objeto a serializar</typeparam>
+        /// <param name="value">Objeto a serializar</param>
+        /// <returns></returns>
+        public static string SerializeXmlToString<T>(T value)
+        {
+            var emptyNamespaces = new XmlSerializerNamespaces(new[] { XmlQualifiedName.Empty });
+            var serializer = new XmlSerializer(value.GetType());
+            var settings = new XmlWriterSettings();
+            settings.Indent = true;
+            settings.OmitXmlDeclaration = true;
+
+            using (var stream = new StringWriter())
+            using (var writer = XmlWriter.Create(stream, settings))
+            {
+                serializer.Serialize(writer, value, emptyNamespaces);
+                return stream.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Función que deserializa un string xml en un objeto de tipo T
+        /// </summary>
+        /// <typeparam name="T">Tipo de objeto a serializar</typeparam>
+        /// <param name="xmlString">Cadena string de objeto xml</param>
+        /// <param name="nodeName">Nombre del nodo a deserializar</param>
+        /// <returns></returns>
+        public static T DeserializeXmlStringToObject<T>(string xmlString, string rootNodeName) where T : class
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(T), new XmlRootAttribute(rootNodeName));
+            StringReader stringReader = new StringReader(xmlString);
+            return (T)serializer.Deserialize(stringReader);
+        }
+
+        public static async Task<Participante> ObtenerProcesoFiscalizacionParticipantes(int id)
+        {
+            var _sisfaRepository = new RSisfa();
+            return await _sisfaRepository.GetProcesoFiscalizacionParticipantes(id);
         }
         #endregion
     }

@@ -1,6 +1,7 @@
-﻿
+﻿@using Sipros.Models.Enum;
 @{
     ViewBag.Title = "Crear Pre-Instrucción";
+    var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
 <div class="container contenido">
@@ -9,7 +10,7 @@
             <div class="row">
                 <div class="panel panel-default">
                     <div class="titulo-pagina">
-                        <h4><i class="fa fa-folder-open"></i> @ViewBag.Title</h4>
+                        <h4><i class="fa fa-folder-open"></i> @(esJefatura ? "Crear Pre-Instrucción" : "Crear Solicitud de Pre-Instrucción")</h4>
                     </div>
                 </div>
             </div>
@@ -21,6 +22,7 @@
                 @using (Html.BeginForm("Nuevo", "PreInstruccion", FormMethod.Post, new { id = "frmCrearPreInstruccion", @class = "form-horizontal", @autocomplete = "off" }))
                 {
                     <input type="hidden" id="hdnUnidadFiscalizableId" value="" />
+                    @Html.Hidden("hdnUnidadesFiscalizables", "" )
                     <div class="contenido" style="padding-left: 8px; padding-right: 8px; padding-bottom: 0;">
                         <div class="row">
                             <div class="col-md-6">
@@ -199,7 +201,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-12">
-                                <button class="btn btn-default pull-right" type="submit">@ViewBag.Title</button>
+                                <button class="btn btn-default pull-right" type="submit">@(esJefatura ? "Crear Pre-Instrucción" : "Crear Solicitud de Pre-Instrucción")</button>
                             </div>
                         </div>
                     </div>
@@ -221,6 +223,7 @@
         var urlFichaPreInstruccion = '@Url.Action("Ficha", "PreInstruccion")';
         var urlFichaProcesoSancion = '@Url.Action("Ficha", "ProcesoSancion")';
         var urlFichaRequerimientoIngreso = 'https://snifa.sma.gob.cl/RequerimientoIngreso/Ficha';
+
         $('.btnAgregarUnidadFiscalizable').click(function () {
             $('#mBuscarUnidadFiscalizable').modal();
         });
@@ -459,7 +462,7 @@
                                 }
                                 if (antecedente.Tipo === "DFZ") {
                                     if (validarProcesoFiscalizacionIngresado(antecedente.AntecedenteId)) {
-                                        htmlProcesoFiscalizacion += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "' denuncia='" + (antecedente.DenunciaId != null ? antecedente.DenunciaId : "") + "'>";
+                                        htmlProcesoFiscalizacion += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "' denuncia='" + (antecedente.DenunciaId != null ? antecedente.DenunciaId : "") + "' requerimientoIngreso='" + (antecedente.RequerimientoIngresoId != null ? antecedente.RequerimientoIngresoId : "")  +"'>";
                                         htmlProcesoFiscalizacion += "<td></td>";
                                         htmlProcesoFiscalizacion += "<td nowrap>" + antecedente.Expediente + "</td>";
                                         htmlProcesoFiscalizacion += "<td>" + antecedente.Fecha + "</td>";
@@ -505,7 +508,7 @@
                                 }
                                 if (antecedente.Tipo === "REQ") {
                                     if (validarRequerimientoIngresoIngresada(antecedente.AntecedenteId)) {
-                                        htmlRequerimientoIngreso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "'>";
+                                        htmlRequerimientoIngreso += "<tr id='" + antecedente.AntecedenteId + "' unidadfiscalizable='" + unidadFiscalizableId + "' unidadfiscalizable='" + unidadFiscalizableId + "' procesofiscalizacion='" + (antecedente.ProcesoFiscalizacionId != null ? antecedente.ProcesoFiscalizacionId : "")  + "'>"; //+ "'>"; //
                                         htmlRequerimientoIngreso += "<td></td>";
                                         htmlRequerimientoIngreso += "<td nowrap>" + antecedente.Expediente + "</td>";
                                         htmlRequerimientoIngreso += "<td>" + antecedente.Detalle + "</td>";
@@ -561,6 +564,7 @@
                             html += "<td style='display:none;'><input type='hidden' name='hdnUnidadFiscalizable' value='" + data.UnidadFiscalizable.UnidadFiscalizableId + "' /></td>";
                             html += "</tr>";
                             $('#tblUnidadFiscalizable tbody').append(html);
+                            $('#hdnUnidadesFiscalizables').val(JSON.stringify(obtenerUnidadesFiscalizables()));
                             $('#hdnUnidadFiscalizableId').val('');
                             setInterval(agregarAntecedente(data.UnidadFiscalizable.UnidadFiscalizableId), 3000);
                             RedimensionarColumnas();
@@ -576,6 +580,16 @@
                 mostrarVentanaInformacion("La unidad fiscalizable que se quiere añadir ya se encuentra incorporada en el listado.");
             }
         }
+        function obtenerUnidadesFiscalizables() {
+            var unidadesFiscalizables = [];
+            if ($('#tblUnidadFiscalizable tbody').find('tr').length) {
+                $('#tblUnidadFiscalizable tbody tr').each(function (i, row) {
+                    unidadesFiscalizables.push({ Id: $(row).attr('id'), Nombre: $(row).find('td:eq(1)').text().trim() });
+                });
+            }
+            return unidadesFiscalizables;
+        }
+
         $('#hdnUnidadFiscalizableId').change(function (e) {
             agregarUnidadFiscalizable();
         });
@@ -677,6 +691,7 @@
             var procesoFiscalizacionId = $(this).val();
             var $fila = $(this).closest('tr');
             var denunciaId = $fila.attr('denuncia');
+            var requerimientoIngresoId = $fila.attr('requerimientoIngreso');
             if ($(this).is(':checked')) {
                 if (denunciaId.length > 0) {
                     $.each(denunciaId.split(","), function (i, id) {
@@ -685,7 +700,14 @@
                         }
                     });
                 }
-            } else {
+                if (requerimientoIngresoId.length > 0) {
+                    $.each(requerimientoIngresoId.split(","), function (i, id) {
+                        if ($('#tblRequerimientoIngreso tbody tr#' + id).length) {
+                            $('#tblRequerimientoIngreso tbody tr#' + id).find("input[name='chbRequerimientoIngreso']").prop('checked', true);
+                        }
+                    });
+                }
+            }else {
                 if (denunciaId.length > 0) {
                     var existeChequed = false;
                     $.each(denunciaId.split(","), function (i, id) {
@@ -709,8 +731,71 @@
                         }
                     });
                 }
+                if (requerimientoIngresoId.length > 0) {
+                    var existeChequed = false;
+                    $.each(requerimientoIngresoId.split(","), function (i, id) {
+                        if ($('#tblRequerimientoIngreso tbody tr#' + id).length) {
+                            if ($('#tblRequerimientoIngreso tbody tr#' + id).find("input[name='chbRequerimientoIngreso']").is(':checked')) {
+                                var procesos = $('#tblRequerimientoIngreso tbody tr#' + id).attr('procesofiscalizacion');
+                                if (procesos.length > 0) {
+                                    $.each(procesos.split(","), function (i, id2) {
+                                        if (procesoFiscalizacionId !== id2) {
+                                            if ($('#tblProcesoFiscalizacion tbody tr#' + id2).length) {
+                                                if ($('#tblProcesoFiscalizacion tbody tr#' + id2).find("input[name='chbProcesoFiscalizacion']").is(':checked')) {
+                                                    existeChequed = true;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                                if (existeChequed === false)
+                                    $('#tblRequerimientoIngreso tbody tr#' + id).find("input[name='chbRequerimientoIngreso']").prop('checked', false);
+                            }
+                        }
+                    });
+                }
             }
         });
+
+        $('#tblRequerimientoIngreso').on("click", "input[name='chbRequerimientoIngreso']", function () {
+            var requerimientoIngresoId = $(this).val();
+            var $fila = $(this).closest('tr');
+            var procesoFiscalizacionId = $fila.attr('procesofiscalizacion');
+            if ($(this).is(':checked')) {
+                if (procesoFiscalizacionId.length > 0) {
+                    $.each(procesoFiscalizacionId.split(","), function (i, id) {
+                        if ($('#tblProcesoFiscalizacion tbody tr#' + id).length) {
+                            $('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").prop('checked', true);
+                        }
+                    });
+                }
+            } else {
+                if (procesoFiscalizacionId.length > 0) {
+                    var existeChequed = false;
+                    $.each(procesoFiscalizacionId.split(","), function (i, id) {
+                        if ($('#tblProcesoFiscalizacion tbody tr#' + id).length) {
+                            if ($('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").is(':checked')) {
+                                var procesos = $('#tblProcesoFiscalizacion tbody tr#' + id).attr('id');
+                                if (procesos.length > 0) {
+                                    $.each(procesos.split(","), function (i, id2) {
+                                        if (requerimientoIngresoId !== id2) {
+                                            if ($('#tblRequerimientoIngreso tbody tr#' + id2).length) {
+                                                if ($('#tblRequerimientoIngreso tbody tr#' + id2).find("input[name='chbRequerimientoIngreso']").is(':checked')) {
+                                                    existeChequed = true;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                                if (existeChequed === false)
+                                    $('#tblProcesoFiscalizacion tbody tr#' + id).find("input[name='chbProcesoFiscalizacion']").prop('checked', false);
+                            }
+                        }
+                    });
+                }
+            }
+        });
+
         function validarSelectInstructor() {
             if (isNaN(parseInt($('#ddlInstructor').val())))
                 return false;

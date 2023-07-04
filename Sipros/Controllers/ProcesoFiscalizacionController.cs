@@ -158,7 +158,7 @@ namespace Sipros.Controllers
             return PartialView();
         }
         #endregion
-        
+
         #region Métodos
         /// <summary>
         /// Función que retorna un listado de los estados disponibles del buscador de procesos de fiscalización.

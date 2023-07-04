@@ -40,5 +40,14 @@ namespace Sipros.Services
         /// </summary>
         /// <returns></returns>
         Task<List<SancionDto>> SancionFetchAll();
+
+        /// <summary>
+        /// Función que obtiene otros antecedentes asociados a las unidades fiscalizables y separa de los antecedentes ya asociados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Colección de identificadores de unidades fiscalizables</param>
+        /// <param name="antecedentesAsociados">Colección de antecedentes ya asociados para descartar del listado de retorno</param>
+        /// <returns></returns>
+        List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> ObtenerOtrosAntecedentes(IEnumerable<int> unidadFiscalizableId, IEnumerable<DataTransferObject.Model.Antecedente> antecedentesAsociados);
+
     }
 }
