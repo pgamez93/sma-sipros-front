@@ -367,6 +367,7 @@
                                                         }
                                                     </div>
                                                     <div id="otrosAntecedentes" class="tab-pane fade in">
+                                                        <div class="top-buffer"></div>
                                                         @if (otrosAntecedentes.Any())
                                                         {
                                                             if (otrosAntecedentes.Any(a => a.Tipo.Equals("DEN")))
@@ -374,7 +375,7 @@
                                                                 contador = 1;
                                                                 <fieldset class="panel-accion-ficha">
                                                                     <legend class="panel-accion-ficha"><i class="fa fa-bullhorn"></i> Denuncias (@otrosAntecedentes.Count(a => a.Tipo.Equals("DEN")))</legend>
-                                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <table id="tbl-otra-denuncia" data-dataTable="true" data-export="false" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                                         <thead>
                                                                             <tr>
                                                                                 <th>#</th>
@@ -409,7 +410,7 @@
                                                                 contador = 1;
                                                                 <fieldset class="panel-accion-ficha">
                                                                     <legend class="panel-accion-ficha"><i class="fa fa-search"></i> Procesos de Fiscalización (@otrosAntecedentes.Count(a => a.Tipo.Equals("DFZ")))</legend>
-                                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <table id="tbl-otra-fiscalizacion" data-dataTable="true" data-export="false" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                                         <thead>
                                                                             <tr>
                                                                                 <th>#</th>
@@ -456,7 +457,7 @@
                                                                 contador = 1;
                                                                 <fieldset class="panel-accion-ficha">
                                                                     <legend class="panel-accion-ficha"><i class="fa fa-hourglass-end"></i> Medidas Provisionales (@otrosAntecedentes.Count(a => a.Tipo.Equals("MP")))</legend>
-                                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <table id="tbl-otra-medida" data-dataTable="true" data-export="false" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                                         <thead>
                                                                             <tr>
                                                                                 <th>#</th>
@@ -489,7 +490,7 @@
                                                                 contador = 1;
                                                                 <fieldset class="panel-accion-ficha">
                                                                     <legend class="panel-accion-ficha"><i class="fa fa-sign-in"></i> Requerimientos de Ingreso (@otrosAntecedentes.Count(a => a.Tipo.Equals("REQ")))</legend>
-                                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <table id="tbl-otro-requerimiento" data-dataTable="true" data-export="false" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                                         <thead>
                                                                             <tr>
                                                                                 <th>#</th>
@@ -522,7 +523,7 @@
                                                                 contador = 1;
                                                                 <fieldset class="panel-accion-ficha">
                                                                     <legend class="panel-accion-ficha"><i class="fa fa-area-chart"></i> Reporte Seguimiento Ambiental (@otrosAntecedentes.Count(a => a.Tipo.Equals("SSA")))</legend>
-                                                                    <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                                                    <table id="tbl-otro-informe" data-dataTable="true" data-export="false" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                                                         <thead>
                                                                             <tr>
                                                                                 <th>#</th>
@@ -557,7 +558,7 @@
                                                         else
                                                         {
                                                             <div class="alert alert-info top-buffer" role="alert">
-                                                                El proceso sanción no cuenta con otros antecedentes por el momento.
+                                                                No existen antecedentes adicionales que no hayan sido considerados en esta propuesta
                                                             </div>
                                                         }
                                                     </div>
