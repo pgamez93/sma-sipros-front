@@ -63,6 +63,9 @@ namespace Sipros.Controllers
                 {
                     foreach (var item in procesosRuidoAsignados)// listado de preinstrucciones
                     {
+                        if (item.Antecedente == null)
+                            continue;
+
                         List<int> procesoFiscalizacionList = item.Antecedente.Split(';').Select(Int32.Parse).ToList();
                         var informeResultadoRuidoList = await _ruidos.GetInformeResultadoRuidoPorProcesoFiscalizacion(procesoFiscalizacionList);
 
