@@ -6639,9 +6639,9 @@ namespace Sipros.Controllers
             sb.Append("<p>Desde SIPROS se ha creado una <b>" + propuestaTipo.GlosaPropuestaTipo + "</b>. El contenido de la propuesta es la siguiente:</p>");
             sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
             sb.Append("<li>Encargados<ul>");
-            sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
-            sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
-            sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
+            sb.Append(String.Format("<li>Fiscal Instructor: <b>{0}</b></li>", propuestaXml.Titular ?? "Sin Información"));
+            sb.Append(String.Format("<li>Fiscal Instructor Suplente: <b>{0}</b></li>", propuestaXml.Suplente ?? "Sin Información"));
+            sb.Append(String.Format("<li>Profesional de las Ciencias: <b>{0}</b></li>", propuestaXml.Tecnico ?? "Sin Información"));
             sb.Append("</ul></li>");
 
             if (unidadesFiscalizables.Any())
