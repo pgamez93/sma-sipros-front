@@ -270,7 +270,7 @@ namespace Sipros.Controllers
                 else
                 {
                     // Crear Propuesta de Creación Pre-Instrucción
-                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
+                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
                     var respPropuesta = IngresarPropuesta(string.Empty, (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
                     if (respPropuesta == null)
                     {
@@ -337,12 +337,12 @@ namespace Sipros.Controllers
 
             Models.Xml.PropuestaDetalle propuestaDetalle = new Models.Xml.PropuestaDetalle()
             {
-                TitularId = (int)instructorId > 0 ? instructorId : null,
-                Titular = (int)instructorId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
-                SuplenteId = (int)suplenteId > 0 ? suplenteId : null,
-                Suplente = (int)suplenteId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
-                TecnicoId = (int)tecnicoId > 0 ? tecnicoId : null,
-                Tecnico = (int)tecnicoId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
+                TitularId = instructorId != null ? instructorId : null,
+                Titular = instructorId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
+                SuplenteId = suplenteId != null ? suplenteId : null,
+                Suplente = suplenteId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
+                TecnicoId = tecnicoId != null ? tecnicoId : null,
+                Tecnico = tecnicoId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
                 UnidadesFiscalizables = arrUnidadesFiscalizables,
                 Antecedentes = arrAntecedentes
             };

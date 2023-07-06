@@ -106,19 +106,19 @@
                                         <div class="form-group">
                                             <label class="col-sm-3 control-label">Instructor</label>
                                             <div class="col-sm-9">
-                                                @propuestaDetalle.Titular
+                                                @(propuestaDetalle.Titular != null ? propuestaDetalle.Titular : "Sin información")
                                             </div>
                                         </div>
                                         <div class="form-group">
                                             <label class="col-sm-3 control-label">Suplente</label>
                                             <div class="col-sm-9">
-                                                @propuestaDetalle.Suplente
+                                                @(propuestaDetalle.Suplente != null ? propuestaDetalle.Suplente : "Sin información")
                                             </div>
                                         </div>
                                         <div class="form-group">
                                             <label class="col-sm-3 control-label">Técnico</label>
                                             <div class="col-sm-9">
-                                                @propuestaDetalle.Tecnico
+                                                @(propuestaDetalle.Tecnico != null ? propuestaDetalle.Tecnico : "Sin información")
                                             </div>
                                         </div>
                                     </div>
