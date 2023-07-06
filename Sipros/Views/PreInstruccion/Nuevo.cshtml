@@ -31,19 +31,19 @@
                                         <div class="panel-body">
                                             <h4>Paso N°1: Encargados</h4>
                                             <div class="form-group top-buffer">
-                                                @Html.Label("ddlInstructor", "Instructor", new { @class = "col-sm-4 control-label" })
+                                                @Html.Label("ddlInstructor", "Fiscal Instructor", new { @class = "col-sm-4 control-label" })
                                                 <div class="col-sm-8">
                                                     @Html.DropDownList("ddlInstructor", null, "-", new { @class = "form-control" })
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                @Html.Label("ddlSuplente", "Suplente", new { @class = "col-sm-4 control-label" })
+                                                @Html.Label("ddlSuplente", "Fiscal Instructor Suplente", new { @class = "col-sm-4 control-label" })
                                                 <div class="col-sm-8">
                                                     @Html.DropDownList("ddlSuplente", null, "-", new { @class = "form-control" })
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                @Html.Label("ddlTecnico", "Técnico", new { @class = "col-sm-4 control-label" })
+                                                @Html.Label("ddlTecnico", "Profesional de las Ciencias", new { @class = "col-sm-4 control-label" })
                                                 <div class="col-sm-8">
                                                     @Html.DropDownList("ddlTecnico", null, "-", new { @class = "form-control" })
                                                 </div>
@@ -822,7 +822,7 @@
                     e.preventDefault();
                 }
             } else {
-                mostrarVentanaInformacion("Debe seleccionar un instructor o un técnico obligatoriamente.");
+                mostrarVentanaInformacion("Debe seleccionar el fiscal instructor o el profesional de las ciencias obligatoriamente.");
                 e.preventDefault();
             }
         });

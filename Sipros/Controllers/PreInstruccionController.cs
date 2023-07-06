@@ -270,7 +270,7 @@ namespace Sipros.Controllers
                 else
                 {
                     // Crear Propuesta de Creación Pre-Instrucción
-                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, (int)hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
+                    string propuestaCreacionDetalle = await GenerarXmlCreacionPropuestaDetalle(hdnIntructor, hdnSuplente, hdnTecnico, arrUnidadesFiscalizables, chbDenuncia, chbProcesoFiscalizacion, chbMedidaProvisional, chbRequerimientoIngreso, chbReporteSeguimiento);
                     var respPropuesta = IngresarPropuesta(string.Empty, (int)EnumPropuestaOrigen.PreInstruccion, (int)EnumPropuestaTipo.CreacionPreIntruccion);
                     if (respPropuesta == null)
                     {
@@ -337,12 +337,12 @@ namespace Sipros.Controllers
 
             Models.Xml.PropuestaDetalle propuestaDetalle = new Models.Xml.PropuestaDetalle()
             {
-                TitularId = (int)instructorId > 0 ? instructorId : null,
-                Titular = (int)instructorId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
-                SuplenteId = (int)suplenteId > 0 ? suplenteId : null,
-                Suplente = (int)suplenteId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
-                TecnicoId = (int)tecnicoId > 0 ? tecnicoId : null,
-                Tecnico = (int)tecnicoId > 0 ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
+                TitularId = instructorId != null ? instructorId : null,
+                Titular = instructorId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(instructorId)).NombreCompleto.Trim() : null,
+                SuplenteId = suplenteId != null ? suplenteId : null,
+                Suplente = suplenteId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(suplenteId)).NombreCompleto.Trim() : null,
+                TecnicoId = tecnicoId != null ? tecnicoId : null,
+                Tecnico = tecnicoId != null ? SmaHelper.ObtenerInformacionUsuario(Convert.ToInt32(tecnicoId)).NombreCompleto.Trim() : null,
                 UnidadesFiscalizables = arrUnidadesFiscalizables,
                 Antecedentes = arrAntecedentes
             };
@@ -6639,9 +6639,9 @@ namespace Sipros.Controllers
             sb.Append("<p>Desde SIPROS se ha creado una <b>" + propuestaTipo.GlosaPropuestaTipo + "</b>. El contenido de la propuesta es la siguiente:</p>");
             sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
             sb.Append("<li>Encargados<ul>");
-            sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
-            sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
-            sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
+            sb.Append(String.Format("<li>Fiscal Instructor: <b>{0}</b></li>", propuestaXml.Titular ?? "Sin Información"));
+            sb.Append(String.Format("<li>Fiscal Instructor Suplente: <b>{0}</b></li>", propuestaXml.Suplente ?? "Sin Información"));
+            sb.Append(String.Format("<li>Profesional de las Ciencias: <b>{0}</b></li>", propuestaXml.Tecnico ?? "Sin Información"));
             sb.Append("</ul></li>");
 
             if (unidadesFiscalizables.Any())
