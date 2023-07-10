@@ -67,7 +67,7 @@ namespace Logica
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacionPdC(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                     RegistrarProcesoSancionAntecedente(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al proceso sancionatorio.
                     ActualizarProcesoSancionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al programa de cumplimiento.
-                    EnviarCorreoRecepcionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
+                    EnviarCorreoRecepcionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
                 }
                 else // Caso contrario.
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacion(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
@@ -100,7 +100,7 @@ namespace Logica
                 respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacionPdC(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                 RegistrarProcesoSancionAntecedente(procesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al proceso sancionatorio.
                 ActualizarProcesoSancionProgramaCumplimiento(procesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al programa de cumplimiento.
-                EnviarCorreoRecepcionProgramaCumplimiento(procesoSancionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
+                EnviarCorreoRecepcionProgramaCumplimiento(procesoSancionId, procesoFiscalizacionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
                 respuestaDerivacion.Mensaje = "Acción realizada satisfactoriamente."; // Se asocia el mensaje de la respuesta.
             }
             catch (Exception ex)
@@ -325,16 +325,21 @@ namespace Logica
         /// Método que se encarga de enviar un correo electrónico informando que se ha recibido un proceso de fiscalización asociado a un programa de cumplimiento determinado.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
-        public static void EnviarCorreoRecepcionProgramaCumplimiento(int procesoSancionId)
+        /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalizacion </param>
+        public static void EnviarCorreoRecepcionProgramaCumplimiento(int procesoSancionId, int procesoFiscalizacionId)
         {
             const string subject = "Aviso de recepción de Programa de Cumplimiento - SIPROS";
             var sb = new StringBuilder();
             IProcesoSancion procesoSancionRepository = new RProcesoSancion(); // Se crea una instancia al repositorio de la tabla ProcesoSancion.
             var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+            var expediente = string.Empty;
+            var informe = procesoSancion.Antecedentes.FirstOrDefault(a => a.AntecedenteId == procesoFiscalizacionId);
+            expediente = informe?.Expediente ?? expediente;
+
             var listadoUsuario = SmaSeguridad.ObtenerUsuario(SmaHelper.ObtenerListaEncargado(procesoSancion.EncargadoSancion.TitularId, procesoSancion.EncargadoSancion.SuplenteId, procesoSancion.EncargadoSancion.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append("<p>Desde SIPROS se comunica que ha se ha recibido un proceso de fiscalización de origen programa de cumplimiento, el cual ha sido incorporado al procedimiento sancionatorio:</p>");
+            sb.Append("<p>Desde SIPROS se comunica que ha se ha recibido un proceso de fiscalización de origen programa de cumplimiento <strong>"+ expediente +"</strong>, el cual ha sido incorporado al procedimiento sancionatorio:</p>");
             sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
             sb.Append("<ul>");
             if (procesoSancion.Personas.Any()) // Existen personas asociadas.
