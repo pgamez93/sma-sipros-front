@@ -113,7 +113,7 @@ namespace Sipros.Controllers
             {
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
                 ViewBag.PropuestasPendientes = propuestaRepository.ObtenerPropuestasPendientes();
-                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, null);
+                ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, false);
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -411,6 +411,35 @@ namespace Sipros.Controllers
                 GenerarNotificacionPropuestaAntecedenteRespuesta(preInstruccionPropuesta.PreInstruccionPropuestaId, preInstruccionPropuestaAntecedente.Asociar, rdoResolucion); // Se genera notificación de la respuesta de la propuesta.
                 EnviarEmailPropuestaAntecedenteRespuesta(preInstruccionPropuesta, listadoAntecedente, true); // Se envía un correo electrónico comunicando la respuesta de la propuesta.
                 return RedirectToAction("Ficha", "PreInstruccion", new { id = relPropuestaPreInstruccionRepository.ObtenerPreInstruccionId(preInstruccionPropuesta.PreInstruccionPropuestaId) }); // Redirecciona a la ficha de la pre-instrucción.
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// Función que obtiene las propuestas pendientes del usuario actual.
+        /// </summary>
+        /// <returns></returns>
+        [AnonimoSma]
+        public ActionResult MisPropuestasPendientes()
+        {
+            try
+            {
+                List<Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>> lstModel = new List<Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>>();
+                var propuestas = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, false, SmaSeguridad.UserId);
+                foreach (var item in propuestas)
+                {
+                    var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(item.PropuestaId);
+                    PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
+                    var unidadesFiscalizables = new List<DataTransferObject.Model.Base>();
+                    foreach (var uf in detallePropuestaXml.UnidadesFiscalizables)
+                        unidadesFiscalizables.Add(uf);
+                    lstModel.Add(new Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>(item, unidadesFiscalizables));
+                }
+                return View(lstModel);
             }
             catch (Exception ex)
             {
