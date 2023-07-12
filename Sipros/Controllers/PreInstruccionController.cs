@@ -586,6 +586,12 @@ namespace Sipros.Controllers
                     RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
                     resp = true;
                     break;
+                case (byte)EnumPreInstruccionTipoDocumento.MinutaAnálisisCaso:
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (byte)EnumPreInstruccionTipoFecha.MinutaAnalisisCaso, fechaDocumento, SmaSeguridad.UserId);
+                    _preInstruccionService.ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.Minuta, fechaDocumento, SmaSeguridad.UserId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
                 default:
                     break;
             }

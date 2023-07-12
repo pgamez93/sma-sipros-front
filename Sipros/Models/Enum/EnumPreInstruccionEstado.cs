@@ -14,6 +14,8 @@ namespace Sipros.Models.Enum
         PublicadoEnSnifa = 10,
         AntecedentesDerivadosDesdeFiscalía = 12,
         CorrecciónPreProcedimental = 13,
-        CorreccionPreProcedimientalTerminado = 14
+        CorreccionPreProcedimientalTerminado = 14,
+        Minuta = 15,
+        Pasivo = 16
     }
 }
