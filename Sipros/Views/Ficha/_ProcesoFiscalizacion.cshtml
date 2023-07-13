@@ -757,7 +757,7 @@
     function getRequerimientosIngreso() {
         $.ajax({
             type: 'GET',
-            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngreso"))?procesoFiscalizacionId=@Model.ProcesoFiscalizacionId',
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngreso"))0?procesoFiscalizacionId=@Model.ProcesoFiscalizacionId',
             success: function (data) {
                 if (data.data != null) {
                     $('#divTablaRequerimiento').hide();
