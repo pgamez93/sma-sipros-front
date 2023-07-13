@@ -42,7 +42,6 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.RegionHtml)
                                 </div>
-
                                 <label class="col-sm-2 control-label" for="Etapa"> Estado </label>
                                 <div class="col-sm-4" style="font-weight:bold">@Model.NombreEtapa - @Model.NombreEstado </div>
                             </div>
@@ -53,6 +52,15 @@
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrigenHtml)
                                 </div>
+                                <label class="col-sm-2 control-label" for="Etapa"> Estado DSC</label>
+                                <div id="estadoDsc" class="col-sm-4" style="font-weight:bold"></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div>
+                                <label class="col-sm-2 control-label" for="Mes"> Mes </label>
+                                <div class="col-sm-4"> @Model.NombreMesCalendario - @Model.AnoCalendario </div>
                                 <label class="col-sm-2 control-label" for="Conformidad"> Conformidad del IFA </label>
                                 <div class="col-sm-4" style="color:@(Model.ConformidadId == 1 ? "green" : "red"); font-weight:bold;">
                                     @Html.Raw(Model.NombreConformidad)
@@ -62,19 +70,20 @@
 
                         <div class="row">
                             <div>
-                                <label class="col-sm-2 control-label" for="Mes"> Mes </label>
-                                <div class="col-sm-4"> @Model.NombreMesCalendario - @Model.AnoCalendario </div>
+                                <label class="col-sm-2 control-label" for="Funcionarios"> Funcionarios </label>
+                                <div class="col-sm-4">
+                                    @Html.Raw(Model.PersonaHtml)
+                                </div>
                                 <label class="col-sm-2 control-label" for="Mes"> Tiempo de Ejecución </label>
                                 <div class="col-sm-4"> </div>
+
                             </div>
                         </div>
 
                         <div class="row">
                             <div>
-                                <label class="col-sm-2 control-label" for="Funcionarios"> Funcionarios </label>
-                                <div class="col-sm-4">
-                                    @Html.Raw(Model.PersonaHtml)
-                                </div>
+                                <label class="col-sm-2 control-label" for="Mes">  </label>
+                                <div class="col-sm-4"></div>
                                 <label class="col-sm-2 control-label" for="Organismos"> Organismos </label>
                                 <div class="col-sm-4">
                                     @Html.Raw(Model.OrganismoPublicoHtml)
@@ -84,13 +93,15 @@
 
                         <div class="row">
                             <div>
-                                <label class="col-sm-2 control-label" for="Mes">  </label>
-                                <div class="col-sm-4"></div>
+                                <label class="col-sm-2 control-label" for="Porcentaje"></label>
+                                <div class="col-sm-4"> </div>
                                 <label class="col-sm-2 control-label" for="Porcentaje"> Porcentaje de Avance </label>
                                 <div class="col-sm-4"> </div>
                             </div>
                         </div>
                     </div>
+
+
 
                     <div class="col-md-4">
                         <div class="row">
@@ -742,13 +753,14 @@
     $(document).ready(function () {
         searchMarker();
         getHallazgos();
+        getEstadoDsc();
         getRequerimientosIngreso();
     });
 
     function getRequerimientosIngreso() {
         $.ajax({
             type: 'GET',
-            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngreso"))0?procesoFiscalizacionId=@Model.ProcesoFiscalizacionId',
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetRequerimientoIngreso"))?procesoFiscalizacionId=@Model.ProcesoFiscalizacionId',
             success: function (data) {
                 if (data.data != null) {
                     $('#divTablaRequerimiento').hide();
@@ -870,6 +882,28 @@
             },
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
+            }
+        });
+    }
+
+    function getEstadoDsc() {
+        $.ajax({
+            type: "get",
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetEstadoDsc"))'.replace("{id}", @Model.ProcesoFiscalizacionId),
+            headers: {
+                'X-Api-key': '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("ApiKeySiprosBackend")'
+            },
+            contentType: "application/json",
+            async: true,
+            global: true,
+            dataType: "json",
+            success: function (response) {
+                $('#estadoDsc').html(response.data);
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status != 404) {
+                    mostrarVentanaError(xhr.responseJSON != null ? xhr.responseJSON.message : status);
+                }
             }
         });
     }
