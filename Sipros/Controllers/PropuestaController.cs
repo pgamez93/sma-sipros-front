@@ -423,7 +423,6 @@ namespace Sipros.Controllers
         /// Función que obtiene las propuestas pendientes del usuario actual.
         /// </summary>
         /// <returns></returns>
-        [AnonimoSma]
         public ActionResult MisPropuestasPendientes()
         {
             try
