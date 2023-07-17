@@ -55,6 +55,7 @@ namespace Sipros.Controllers
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IPreInstruccionEstado preInstruccionEstadoRepository = new RPreInstruccionEstado();
         private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
+        private IProcesoSancionVersion procesoSancionVersionRepository = new RProcesoSancionVersion();
         private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
         private IPreInstruccionInstructor preInstruccionInstructorRepository = new RPreInstruccionInstructor();
@@ -1070,6 +1071,7 @@ namespace Sipros.Controllers
                 var preInstruccion = preInstruccionRepository.ResumenCompleto(preInstruccionId); // Se obtiene un resumen de la pre-instrucción.
                 var procesoSancion = IngresarProcesoSancion(preInstruccionId, formCollection); // Se ingresa un nuevo registro en la tabla ProcesoSancion.
                 IngresarProcesoSancionVersion(procesoSancion.ProcesoSancionId); // Se ingresa un nuevo registro en la tabla ProcesoSancionVersion.
+                var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId);
                 IngresarProcesoSancionPreInstruccion(procesoSancion.ProcesoSancionId, preInstruccionId); // Se ingresa un nuevo registro en la tabla RelProcesoSancionPreInstruccion.
                 IngresarAntecedenteSancionatorio(procesoSancion.ProcesoSancionId, preInstruccion.Antecedentes); // Se ingresa un nuevo registro en la tabla ProcesoSancionAntecedente.
                 IngresarEncargadoSancionatorio(procesoSancion.ProcesoSancionId, formCollection); // Se ingresa un nuevo registro en la tabla ProcesoSancionInstructor.
@@ -1080,6 +1082,7 @@ namespace Sipros.Controllers
                 IngresarDocumentoSancionatorio(procesoSancion.ProcesoSancionId, procesoSancion.Expediente, formCollection, hdnDocumento); // Se ingresan los documentos a la base de datos y repositorio de almacenamiento.
                 IngresarFechaSancionatorio(procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim())); // Se ingresan las fechas asociadas a la formulación de cargos.
                 IngresarBitacoraFormulacionCargos(preInstruccionId, procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()), procesoSancion.Expediente); // Se ingresan bitácoras de formulación de cargos en la pre-instrucción y procedimiento sancionatorio generado.
+                CalcularPlazoDictamen(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()));
                 GenerarNotificacionFormulacionCargos(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se generan notificaciones a los usuarios con perfil de jefatura.
                 ActualizarEstadoPreInstruccionEnSancionatorio(preInstruccionId, procesoSancion.FechaRegistro); // Se actualiza el estado de la pre-instrucción al formular cargos.
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
@@ -1092,6 +1095,13 @@ namespace Sipros.Controllers
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
             }
+        }
+
+        private void CalcularPlazoDictamen(int procesoSancionId, int procesoSancionVersionId, DateTime fechaFomulacionCargos)
+        {
+            var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaFomulacionCargos);
+            IngresarProcesoSancionFecha(procesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersionId, fechaLimiteDictamen);
+            IngresarBitacoraProcesoSancion(procesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true);
         }
 
         /// <summary>
@@ -6758,6 +6768,37 @@ namespace Sipros.Controllers
                 }
             }
             return otrosAntecedentes;
+        }
+
+        /// <summary>
+        /// Método que se encarga de ingresar una bitácora a un proceso sancionatorio determinado.
+        /// </summary>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
+        /// <param name="fecha">Fecha de la bitácora.</param>
+        /// <param name="titulo">Titulo de la bitácora.</param>
+        /// <param name="detalle">Detalle de la bitácora.</param>
+        /// <param name="hito">Detalle de la bitácora.</param>
+        private void IngresarBitacoraProcesoSancion(int procesoSancionId, DateTime fecha, string titulo, string detalle, bool hito)
+        {
+            try
+            {
+                IProcesoSancionBitacora procesoSancionBitacoraRepository = new RProcesoSancionBitacora();
+                var procesoSancionBitacora = new ProcesoSancionBitacoraDto
+                {
+                    ProcesoSancionId = procesoSancionId,
+                    FechaRegistro = fecha,
+                    Titulo = !string.IsNullOrEmpty(titulo) ? titulo.Trim() : null,
+                    Detalle = detalle,
+                    Hito = hito,
+                    EstadoRegistroId = true,
+                    UsuarioId = SmaSeguridad.UserId
+                };
+                procesoSancionBitacoraRepository.Add(procesoSancionBitacora);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
         #endregion
     }
