@@ -12,6 +12,7 @@ namespace Sipros.Models.Enum
         PublicaciónEnSnifa = 7,
         InicioCorreccionPreprocedimental = 9,
         CertificadoCausalidadAfectacion = 10,
-        NotificacionCPP = 11
+        NotificacionCPP = 11,
+        MinutaAnalisisCaso = 12
     }
 }
