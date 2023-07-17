@@ -84,6 +84,8 @@
     public List<byte> ObtenerEstadosDisponibles()
     {
         return new List<byte>(new byte[] {
+            (byte)EnumPreInstruccionEstado.Minuta,
+            (byte)EnumPreInstruccionEstado.Pasivo,
             (byte)EnumPreInstruccionEstado.EnCurso,
             (byte)EnumPreInstruccionEstado.RevisiónInforme,
             (byte)EnumPreInstruccionEstado.InformeRevisado,
