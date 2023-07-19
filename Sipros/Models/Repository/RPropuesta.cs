@@ -50,10 +50,10 @@ namespace Sipros.Models.Repository
             return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, antecedenteId, incluirResolucion);
         }
 
-        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion)
+        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioResponsableId = null)
         {
             var propuestaDal = new PropuestaDal();
-            return propuestaDal.ObtenerPropuestasByPropuestaTipoId(propuestaTipoId, estadoResolucion);
+            return propuestaDal.ObtenerPropuestasByPropuestaTipoId(propuestaTipoId, resolucionesRespondidas, usuarioResponsableId);
         }
 
         public PropuestaTipoDto ObtenerPropuestasTipoById(int propuestaTipoId)
