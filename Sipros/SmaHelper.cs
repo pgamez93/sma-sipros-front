@@ -1117,7 +1117,7 @@ namespace Sipros
                     resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 15);
                     break;
                 case (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen:
-                    resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 169);
+                    resultado = Diccionario.SumarDiaHabil(fechaNotificacionFdC, 180);
                     break;
                 default:
                     resultado = new DateTime();
