@@ -166,7 +166,7 @@
                                 <h4><i class="fa fa-handshake-o"></i> <b>Estado PDC:</b> @(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null ? "Validado" : "En Validación")</h4>
                                 if(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null)
                                 {
-                                    <h4><i class="fa fa-file-pdf-o"></i> <b>PDC Aprobado:  </b><a href="@linkDescargaPdc" target="_blank"><i class="fa fa-download"></i> Descargar PDC </h4>
+                                    <h4><i class="fa fa-file-pdf-o"></i> <b>PDC Aprobado: </b><a href="@linkDescargaPdc" target="_blank"><i class="fa fa-download"></i> Descargar PDC</a></h4>
                                 }
                             }
                             <h4><i class="fa fa-calendar"></i> <b>Fecha Inicio:</b> @Model.ProcesoSancion.FechaInicio.ToShortDateString()</h4>
@@ -216,8 +216,8 @@
                                         <ul>
                                             @if (Model.UnidadesFiscalizables.Any())
                                             {
-                                foreach (var item in Model.UnidadesFiscalizables)
-                                {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> <a href="@Url.Action("UnidadFiscalizable", "Ficha", new { id = item.UnidadFiscalizableId })">@item.Nombre</a><br />@item.Ubicacion
                                                     </li>
@@ -234,19 +234,19 @@
                                             <ul>
                                                 @foreach (Persona item in Model.Personas)
                                                 {
-                                @Html.Hidden("hdnTitularId")
-                                <li>
+                                                    @Html.Hidden("hdnTitularId")
+                                                    <li>
 
-                                    <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
+                                                        <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
 
-                                    <ul style="margin-bottom: -45px;">
+                                                        <ul style="margin-bottom: -45px;">
 
-                                        <li>
+                                                            <li>
 
-                                            <h4 style="margin-top: 5px;">
-                                                Representante Legal
-                                                @if (esJefatura || EsEncargadoSancionatorio())
-                            {
+                                                                <h4 style="margin-top: 5px;">
+                                                                    Representante Legal
+                                                                    @if (esJefatura || EsEncargadoSancionatorio())
+                                                                    {
                                                                         <a href="#modalBuscarPersona" style="height: 30px; position: absolute; min-width: 20px; max-height: 20px; margin-left: 8px" data-toggle="modal" rel="tooltip" data-placement="top" title="Agregar Representante Legal" class="btn btn-default btn-xs" onclick="setTitular(@item.PersonaId);">
                                                                             <span><i class="fa fa-plus" style="color: white; font-size: medium; margin-left: 3px; margin-top: 1px;"></i></span>
                                                                         </a>
@@ -255,15 +255,15 @@
                                                                 <ul id="ulRepresentanteLegal_@item.PersonaId">
                                                                     @if (item.RepresentantesLegales.RepresentanteLegal.Any())
                                                                     {
-                                foreach (RepresentanteLegal rep in item.RepresentantesLegales.RepresentanteLegal)
-                                {
+                                                                        foreach (RepresentanteLegal rep in item.RepresentantesLegales.RepresentanteLegal)
+                                                                        {
                                                                             <li id="@rep.PersonaId" style="@(rep != item.RepresentantesLegales.RepresentanteLegal.Last() ? "margin-bottom: -5px;" : "")">
                                                                                 <i class="fa fa-caret-right"></i> @rep.Nombre<br />@rep.Rut
                                                                             </li>
                                                                         }
                                                                     }
                                                                     else
-                            {
+                                                                    {
                                                                         <li id="liRepresentanteLegal">Sin Información</li>
                                                                     }
                                                                 </ul>
@@ -287,7 +287,7 @@
                                         </div>
                                     }
                                     else
-                            {
+                                    {
                                         <div style="text-align: center;">
                                             <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
@@ -305,7 +305,7 @@
                                         </div>
                                     }
                                     else
-                            {
+                                    {
                                         <div style="text-align: center;">
                                             <img src="@Url.Content("~/Images/mapa_no_disponible.png")" style="width: 100%" />
                                         </div>
@@ -319,8 +319,8 @@
                                         <ul>
                                             @if (Model.UnidadesFiscalizables.Any())
                                             {
-                                foreach (var item in Model.UnidadesFiscalizables)
-                                {
+                                                foreach (var item in Model.UnidadesFiscalizables)
+                                                {
                                                     <li>
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Ubicacion
                                                     </li>
@@ -367,7 +367,7 @@
                                         <a data-toggle="modal" data-target="#modalPublicar" class="cursor-pointer">Re-Publicar en SNIFA</a>
                                     }
                                     else
-                            {
+                                    {
                                         <i class="fa fa-upload"></i>
                                         <a data-toggle="modal" data-target="#modalPublicar" class="cursor-pointer">Publicar en SNIFA</a>
                                     }
@@ -388,49 +388,49 @@
                                     </div>
                                 }
                                 if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso && esJefatura)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-handshake-o"></i> <a data-toggle="modal" data-target="#modalActivarCargaPdc" class="cursor-pointer">Activar Carga de PDC</a>
                                     </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId) && ((modeloSancionList.ModeloSancion == null || !modeloSancionList.ModeloSancion.Any()) && ((Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) || !SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))) || ViewBag.ModeloSancionDisponibleParaEdicion)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calculator"></i> @Html.ActionLink("Determinar Sanción", "DeterminarSancion", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId) && (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenPendiente || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.DictamenProceso || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TérminoInvestigación || Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.TerminoProbatorioConcluido) && existeInfraccionRuido)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarDictamen" class="cursor-pointer">Generar Dictamen</a>
                                     </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId))
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-text-o"></i> @Html.ActionLink("Reformular Cargos", "ReformularCargos", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId) && Model.ProcesoSancion.ProcesoPublico)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-calendar-times-o"></i> <a data-toggle="modal" data-target="#modalSuspender" class="cursor-pointer">Suspender</a>
                                     </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId))
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-archive"></i> <a data-toggle="modal" data-target="#modalArchivar" class="cursor-pointer">Archivar</a>
                                     </div>
                                 }
                                 if (Model.Documentos.Count > 1 && mostrarArchivoConsolidado)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-download"></i> @Html.ActionLink("Archivo Consolidado", "GenerarArchivoConsolidado", new { id = Model.ProcesoSancion.ProcesoSancionId }, new { @target = "_blank" })
                                     </div>
                                 }
                                 if (Model.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcAnálisis && existeInfraccionRuido)
-                            {
+                                {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalGenerarApruebaPDC" class="cursor-pointer">Generar Res. Aprueba PdC</a>
                                     </div>
