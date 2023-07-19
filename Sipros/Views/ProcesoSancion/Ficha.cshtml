@@ -21,6 +21,7 @@
     bool tieneDocumentoSolicitudAsistencia = Model.Documentos.Any(d => d.TipoDocumentoId == (int)EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento);
     var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
     List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
+    var linkDescargaPdc = ViewBag.LinkDescargaPdc;
 }
 
 @functions {
@@ -163,6 +164,10 @@
                             @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
                             {
                                 <h4><i class="fa fa-handshake-o"></i> <b>Estado PDC:</b> @(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null ? "Validado" : "En Validación")</h4>
+                                if(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null)
+                                {
+                                    <h4><i class="fa fa-file-pdf-o"></i> <b>PDC Aprobado: </b><a href="@linkDescargaPdc" target="_blank"><i class="fa fa-download"></i> Descargar PDC</a></h4>
+                                }
                             }
                             <h4><i class="fa fa-calendar"></i> <b>Fecha Inicio:</b> @Model.ProcesoSancion.FechaInicio.ToShortDateString()</h4>
                             @if (ViewBag.FechaNotificacionFdC != null)
@@ -231,9 +236,13 @@
                                                 {
                                                     @Html.Hidden("hdnTitularId")
                                                     <li>
+
                                                         <i class="fa fa-caret-right"></i> @item.Nombre<br />@item.Rut <br />
+
                                                         <ul style="margin-bottom: -45px;">
+
                                                             <li>
+
                                                                 <h4 style="margin-top: 5px;">
                                                                     Representante Legal
                                                                     @if (esJefatura || EsEncargadoSancionatorio())
