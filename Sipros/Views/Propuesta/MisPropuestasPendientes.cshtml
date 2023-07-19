@@ -1,12 +1,10 @@
 ﻿@using AutenticacionSma;
-@using Sipros.Models.Enum;
 @using DataTransferObject.Model;
 @model List<Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>>
 
 @{
     ViewBag.Title = "Mis Propuestas de Creación de Pre-Instrucción Pendientes";
     int contadorPropuesta = 1;
-    //var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
 <div class="container contenido">
@@ -41,11 +39,8 @@
                                                     <th class="text-center">#</th>
                                                     <th class="text-center">Propuesta</th>
                                                     <th class="text-center">Fecha</th>
-                                                    @*<th class="text-center">Tipo</th>*@
                                                     <th class="text-center">Unidades Fiscalizables</th>
                                                     <th class="text-center">Responsable</th>
-                                                    @*<th>Resolutor</th>
-                                                    <th>Resolución</th>*@
                                                     <th>&nbsp;</th>
                                                 </tr>
                                             </thead>
@@ -55,10 +50,9 @@
                                                     <tr>
                                                         <td class="text-center" data-label="#">@contadorPropuesta</td>
                                                         <td class="text-center" data-label="Propuesta">
-                                                            <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = p.Item1.PropuestaId })" target="_blank"><i class="fa fa-book"></i> @p.Item1.PropuestaId</a>
+                                                            <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = p.Item1.PropuestaId })" target="_blank"><i class="fa fa-ticket"></i> @p.Item1.PropuestaId</a>
                                                         </td>
                                                         <td class="text-center" data-label="Fecha" nowrap="nowrap">@p.Item1.FechaRegistro.ToShortDateString()</td>
-                                                        @*<td class="text-center" data-label="Propuesta">@p.Item1.PropuestaTipo.GlosaPropuestaTipo</td>*@
                                                         <td class="text-center" data-label="Unidades Fiscalizables" style="font-size:small">
                                                             <ul class="fa-ul">
                                                                 @foreach (Base uf in p.Item2)
@@ -92,5 +86,3 @@
         </div>
     </div>
 </div>
-
-<script type="text/javascript"></script>
