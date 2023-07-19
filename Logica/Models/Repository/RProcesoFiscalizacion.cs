@@ -1,6 +1,8 @@
-﻿using System;
+﻿using System.Threading.Tasks;
 using DataAccessLayer;
+using DataTransferObject.Dto.ExternalDto;
 using DataTransferObject.Model;
+using LibreriaBaseSma.Base;
 using Logica.Models.IRepository;
 
 namespace Logica.Models.Repository
@@ -18,6 +20,12 @@ namespace Logica.Models.Repository
         public Antecedente GetById(int id)
         {
             return antecedenteDal.GetProcesoFiscalizacionById(id);
+        }
+
+        public async Task<ProcesoFiscalizacionDto> GetProcesoFiscalizacionAsync(int id)
+        {
+            var endpoint = Functions.ObtenerValorAppSettings("GetProcesoFiscalizacionFiltradoAsync") + "?id=" + id;
+            return await SmaHelper.ConsumeGetRestService<ProcesoFiscalizacionDto>(endpoint);
         }
         #endregion
     }

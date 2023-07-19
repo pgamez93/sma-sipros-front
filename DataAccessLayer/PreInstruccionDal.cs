@@ -395,6 +395,57 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        /// <summary>
+        /// Función que obtiene pre-instrucciones mediante una unidad fiscalizable y exclusión de estados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="lstEstadosExcluidos">Colección de identificadores de estados a excluir</param>
+        /// <returns></returns>
+        public IList<DatoPreInstruccion> GetPreInstruccionesByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return (from p in ctx.PreInstruccion
+                            join rel in ctx.RelPreInstruccionUnidadFiscalizable on p.PreInstruccionId equals rel.PreInstruccionId
+                            join pe in ctx.PreInstruccionEstado on p.PreInstruccionEstadoId equals pe.PreInstruccionEstadoId
+                            join pi in ctx.PreInstruccionInstructor on p.PreInstruccionId equals pi.PreInstruccionId
+                            where p.EstadoRegistroId
+                            && rel.EstadoRegistroId
+                            && pi.EstadoRegistroId
+                            && rel.UnidadFiscalizableId == unidadFiscalizableId
+                            && !lstEstadosExcluidos.Contains(p.PreInstruccionEstadoId)
+                            select new DatoPreInstruccion
+                            {
+                                PreInstruccion = new DataTransferObject.Model.PreInstruccion()
+                                {
+                                    PreInstruccionId = p.PreInstruccionId,
+                                    FlujoRuido = p.FlujoRuido,
+                                    ProcesoPublico = p.ProcesoPublico,
+                                    FechaRegistro = p.FechaRegistro
+                                },
+                                Estado = new Estado()
+                                {
+                                    EstadoId = p.PreInstruccionEstadoId,
+                                    Nombre = pe.GlosaEstado
+                                },
+                                Encargado = new Encargado()
+                                {
+                                    TitularId = pi.InstructorId,
+                                    SuplenteId = pi.InstructorSuplenteId,
+                                    TecnicoId = pi.TecnicoId
+                                }
+                            }).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
 
         #region MapearObjeto

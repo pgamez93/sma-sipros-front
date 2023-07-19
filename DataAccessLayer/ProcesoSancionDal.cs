@@ -903,6 +903,51 @@ namespace DataAccessLayer
                 throw;
             }
         }
+
+        public IList<DatoProcesoSancion> GetProcesoSancionByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos)
+        {
+            try
+            {
+                using (var ctx = new SiprosEntities())
+                {
+                    return (from p in ctx.ProcesoSancion
+
+                            join pu in ctx.ProcesoSancionUnidadFiscalizable on p.ProcesoSancionId equals pu.ProcesoSancionId
+                            join pe in ctx.ProcesoSancionEstado on p.ProcesoSancionEstadoId equals pe.ProcesoSancionEstadoId
+                            join pi in ctx.ProcesoSancionInstructor on p.ProcesoSancionId equals pi.ProcesoSancionId
+                            where p.EstadoRegistroId
+                            && pe.EstadoRegistroId
+                            && pu.UnidadFiscalizableId == unidadFiscalizableId
+                            && !lstEstadosExcluidos.Contains(p.ProcesoSancionEstadoId)
+                            select new DatoProcesoSancion
+                            {
+                                ProcesoSancion = new DataTransferObject.Model.ProcesoSancion
+                                {
+                                    ProcesoSancionId = p.ProcesoSancionId,
+                                    ProcesoPublico = p.ProcesoPublico,
+                                    FechaRegistro = p.FechaRegistro,
+                                    Expediente = p.Expediente
+                                },
+                                Estado = new Estado()
+                                {
+                                    EstadoId = p.ProcesoSancionEstadoId,
+                                    Nombre = pe.GlosaEstado
+                                },
+                                EncargadoSancion = new Encargado()// ...Sancion o ...Fiscalía
+                                {
+                                    TitularId = pi.InstructorId,
+                                    SuplenteId = pi.InstructorSuplenteId,
+                                    TecnicoId = pi.TecnicoId
+                                }
+                            }).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
         #endregion
 
     }

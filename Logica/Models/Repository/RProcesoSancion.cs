@@ -87,6 +87,18 @@ namespace Logica.Models.Repository
                 throw;
             }
         }
+
+        public IList<DatoProcesoSancion> GetProcesoSancionByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos)
+        {
+            try
+            {
+                return procesoSancionDal.GetProcesoSancionByUnidadFiscalizable(unidadFiscalizableId, lstEstadosExcluidos);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         #endregion
     }
 }

@@ -11,6 +11,8 @@ using Logica.Models.Repository;
 using Logica.Models.IRepository;
 using System.Collections.Generic;
 using DataTransferObject.General;
+using DataTransferObject.Dto.ExternalDto;
+using System.Threading.Tasks;
 
 namespace Logica
 {
@@ -51,7 +53,7 @@ namespace Logica
         /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalización.</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
         /// <returns></returns>
-        public static RespuestaDerivacion RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
+        public static async Task<RespuestaDerivacion> RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
         {
             var respuestaDerivacion = new RespuestaDerivacion(); // Se crea una instancia del objeto RespuestaDerivacion.
             try
@@ -72,6 +74,9 @@ namespace Logica
                 else // Caso contrario.
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacion(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                 respuestaDerivacion.Mensaje = "Acción realizada satisfactoriamente."; // Se asocia el mensaje de la respuesta.
+
+                //TODO:
+                NotificarRegistroAntecedente(procesoFiscalizacionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización);// ??? Tipo a considerar en esta parte del flujo
             }
             catch (Exception ex)
             {
@@ -79,6 +84,55 @@ namespace Logica
                 respuestaDerivacion = new RespuestaDerivacion { Respuesta = false, Mensaje = "Ha ocurrido un error no manejable en el webservice. El detalle es el siguiente " + ex.Message + "." };
             }
             return respuestaDerivacion;
+        }
+
+        public static async void NotificarRegistroAntecedente(int antecedenteId, byte antecedenteTipoId)
+        {
+            try
+            {
+                if (antecedenteTipoId == (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización || antecedenteTipoId == (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización)
+                {
+                    IProcesoFiscalizacion procesoFiscalizacionRepository = new RProcesoFiscalizacion();
+                    ProcesoFiscalizacionDto procesoFiscalizacionDto = await procesoFiscalizacionRepository.GetProcesoFiscalizacionAsync(antecedenteId);
+                    if (procesoFiscalizacionDto != null)
+                    {
+                        IPreInstruccion preInstruccionRepository = new RPreInstruccion();
+                        IProcesoSancion procesoSancionRepository = new RProcesoSancion();
+                        var estadosPreInstruccionExcluir = new List<byte>()
+                        {
+                            (byte)EnumPreInstruccionEstado.PublicadoEnSnifa,
+                            (byte)EnumPreInstruccionEstado.DerivadoFiscalía,
+                            (byte)EnumPreInstruccionEstado.DerivadoFiscalizacion,
+                            (byte)EnumPreInstruccionEstado.PerteneceSancionatorio,
+                            (byte)EnumPreInstruccionEstado.CorreccionPreProcedimientalTerminado
+                        };
+                        var estadosProcesoExcluir = new List<byte>()
+                        {
+                            (byte)EnumProcesoSancionEstado.TerminadoPdc,
+                            (byte)EnumProcesoSancionEstado.TerminadoSanción,
+                            (byte)EnumProcesoSancionEstado.TerminadoArchivado,
+                            (byte)EnumProcesoSancionEstado.TerminadoAbsolución
+                        };
+                        var preInstrucciones = preInstruccionRepository.GetPreInstruccionesByUnidadFiscalizable(procesoFiscalizacionDto.UnidadFiscalizable.Id, estadosPreInstruccionExcluir);
+                        var procesosSancion = procesoSancionRepository.GetProcesoSancionByUnidadFiscalizable(procesoFiscalizacionDto.UnidadFiscalizable.Id, estadosProcesoExcluir);
+                        if (preInstrucciones.Any() || procesosSancion.Any())
+                        {
+                            List<int> lstUsuariosEncargados = new List<int>();
+                            if (preInstrucciones.Count > 0)
+                                foreach (var pre in preInstrucciones)
+                                    lstUsuariosEncargados.AddRange(new List<int>() { (int)pre.Encargado.TitularId, (int)pre.Encargado.SuplenteId, (int)pre.Encargado.TecnicoId });
+                            if (procesosSancion.Count > 0)
+                                foreach (var pro in procesosSancion)
+                                    lstUsuariosEncargados.AddRange(new List<int>() { (int)pro.EncargadoSancion.TitularId, (int)pro.EncargadoSancion.SuplenteId, (int)pro.EncargadoSancion.TecnicoId });
+                            SmaHelper.EnviarEmailRegistroAntecedente(procesoFiscalizacionDto.Expediente, antecedenteTipoId, procesoFiscalizacionDto.UnidadFiscalizable.Nombre, lstUsuariosEncargados.Distinct());
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         /// <summary>

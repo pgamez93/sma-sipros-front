@@ -50,5 +50,13 @@ namespace Logica.Models.IRepository
         /// <param name="personaId">Identificador de la persona.</param>
         /// <returns></returns>
         IList<DataTransferObject.Dto.SPS_ProcesoSancionPdCByPersonaId_ResultDto> ProcesoSancionPdCByPersonaId(int? personaId = null);
+
+        /// <summary>
+        /// Función que obtiene procesos sancionatorios mediante una unidad fiscalizable y exclusión de estados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="lstEstadosExcluidos">Colección de identificadores de estados a excluir</param>
+        /// <returns></returns>
+        IList<DatoProcesoSancion> GetProcesoSancionByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos);
     }
 }
