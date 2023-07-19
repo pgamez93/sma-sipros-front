@@ -177,6 +177,7 @@
     <Compile Include="Assembler\VWS_ListadoAntecedenteDenunciaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoPropuestaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoReservaExpedienteAssembler.cs" />
+    <Compile Include="Dto\BaseDto.cs" />
     <Compile Include="Dto\AdjuntoCorreoDTO.cs" />
     <Compile Include="Dto\AntecedenteDenunciaDto.cs" />
     <Compile Include="Dto\AntecedenteEstadoDto.cs" />
@@ -197,6 +198,7 @@
     <Compile Include="Dto\Eliminar_ProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\EstadoProcesoFiscalizacionSancionDto.cs" />
     <Compile Include="Dto\ExcepcionLogDto.cs" />
+    <Compile Include="Dto\ExternalDto\ProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\HistorialDescargaDocumentoDto.cs" />
     <Compile Include="Dto\HistorialPublicacionDocumentoDto.cs" />
     <Compile Include="Dto\InfraccionDto.cs" />
