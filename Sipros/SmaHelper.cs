@@ -28,6 +28,7 @@ using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
 using System.Xml.Serialization;
 using System.Xml;
+using System.Net;
 
 namespace Sipros
 {
@@ -1198,6 +1199,76 @@ namespace Sipros
                 throw e;
             }
         }
+
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo PATCH
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme</param>
+        /// <param name="requestBody">Parámetros del servicio</param>
+        /// <param name="headers">Cabecera específica (opcional)</param>
+        /// <returns></returns>
+        public static async Task<T> ConsumePatchRestService<T>(string uri, object requestBody, Dictionary<string, string> headers = null)
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.DefaultRequestHeaders.Clear();
+                    client.DefaultRequestHeaders.Accept.Clear();
+                    if (headers != null)
+                        foreach (var header in headers)
+                            client.DefaultRequestHeaders.Add(header.Key, header.Value);
+
+                    var jsonRequest = JsonConvert.SerializeObject(requestBody);
+                    var httpContent = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                    var patchRequest = new HttpRequestMessage(new HttpMethod("PATCH"), uri)
+                    {
+                        Content = httpContent
+                    };
+
+                    using (var response = await client.SendAsync(patchRequest))
+                    {
+                        if (response.IsSuccessStatusCode)
+                        {
+                            if (response.StatusCode == HttpStatusCode.NoContent)
+                                return default(T);
+                            else
+                            {
+                                var content = await response.Content.ReadAsStringAsync();
+                                dynamic data = JObject.Parse(content);
+
+                                if (data.data != null)
+                                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                                else
+                                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+                            }
+                        }
+                        else
+                            return default(T);
+
+                    }
+                }
+            }
+            catch (HttpRequestException e)
+            {
+                // Manejar la excepción de la solicitud HTTP
+                Console.WriteLine($"Error en la solicitud HTTP: {e.Message}");
+                throw;
+            }
+            catch (JsonException e)
+            {
+                // Manejar la excepción de deserialización JSON
+                Console.WriteLine($"Error al deserializar JSON: {e.Message}");
+                throw;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Error desconocido: {e.Message}");
+                throw;
+            }
+        }
+
 
         /// <summary>
         /// Método que se encarga de crear la carpeta del expediente de pre-instrucción en caso de no existir.
