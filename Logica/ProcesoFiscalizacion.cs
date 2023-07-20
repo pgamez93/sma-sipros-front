@@ -75,7 +75,6 @@ namespace Logica
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacion(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                 respuestaDerivacion.Mensaje = "Acción realizada satisfactoriamente."; // Se asocia el mensaje de la respuesta.
 
-                //TODO:
                 NotificarRegistroAntecedente(procesoFiscalizacionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización);// ??? Tipo a considerar en esta parte del flujo
             }
             catch (Exception ex)
@@ -119,11 +118,29 @@ namespace Logica
                         {
                             List<int> lstUsuariosEncargados = new List<int>();
                             if (preInstrucciones.Count > 0)
+                            {
                                 foreach (var pre in preInstrucciones)
-                                    lstUsuariosEncargados.AddRange(new List<int>() { (int)pre.Encargado.TitularId, (int)pre.Encargado.SuplenteId, (int)pre.Encargado.TecnicoId });
+                                {
+                                    if (pre.Encargado.TitularId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.TitularId);
+                                    if (pre.Encargado.SuplenteId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.SuplenteId);
+                                    if (pre.Encargado.TecnicoId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.TecnicoId);
+                                }
+                            }
                             if (procesosSancion.Count > 0)
-                                foreach (var pro in procesosSancion)
-                                    lstUsuariosEncargados.AddRange(new List<int>() { (int)pro.EncargadoSancion.TitularId, (int)pro.EncargadoSancion.SuplenteId, (int)pro.EncargadoSancion.TecnicoId });
+                            {
+                                foreach (var pre in procesosSancion)
+                                {
+                                    if (pre.EncargadoSancion.TitularId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.TitularId);
+                                    if (pre.EncargadoSancion.SuplenteId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.SuplenteId);
+                                    if (pre.EncargadoSancion.TecnicoId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.TecnicoId);
+                                }
+                            }
                             SmaHelper.EnviarEmailRegistroAntecedente(procesoFiscalizacionDto.Expediente, antecedenteTipoId, procesoFiscalizacionDto.UnidadFiscalizable.Nombre, lstUsuariosEncargados.Distinct());
                         }
                     }
