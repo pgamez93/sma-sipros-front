@@ -333,7 +333,7 @@ namespace Logica
             IProcesoSancion procesoSancionRepository = new RProcesoSancion(); // Se crea una instancia al repositorio de la tabla ProcesoSancion.
             var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
 
-            var informe = procesoSancion.Antecedentes.FirstOrDefault(a => a.AntecedenteId == procesoFiscalizacionId);
+            var informe = procesoSancion.Antecedentes.FirstOrDefault(a => a.AntecedenteId == procesoFiscalizacionId && a.Tipo == "DFZ");
             var expediente = informe?.Expediente ?? string.Empty;
 
             var listadoUsuario = SmaSeguridad.ObtenerUsuario(SmaHelper.ObtenerListaEncargado(procesoSancion.EncargadoSancion.TitularId, procesoSancion.EncargadoSancion.SuplenteId, procesoSancion.EncargadoSancion.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
