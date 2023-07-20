@@ -123,7 +123,7 @@ namespace Logica
             sb.Append("<table>");
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append($"<p>Para su conocimiento, se ha derivado a DSC { glosaTipoAntecedente } <b>{ expedienteAntecedente }</b> asociada a la unidad fiscalizable { nombreUnidadFiscalizable }. ");
+            sb.Append($"<p>Para su conocimiento, se ha derivado a DSC { glosaTipoAntecedente } <b>{ expedienteAntecedente }</b> asociada a la unidad fiscalizable <b>{ nombreUnidadFiscalizable.Trim() }</b>. ");
             sb.Append("Este correo se ha enviado a usted al tener una pre-instrucción y/o procedimiento sancionatorio en curso asociada a la misma unidad fiscalizable.</p>");
             sb.Append($"<p>Saludos cordiales.</p>");
             sb.Append("</table>");
