@@ -5,6 +5,6 @@ namespace DataTransferObject.Dto.ExternalDto
     {
         public int Id { get; set; }
         public string Expediente { get; set; }
-        public BaseDto  UnidadFiscalizable { get; set; }
+        public BaseDto UnidadFiscalizable { get; set; }
     }
 }

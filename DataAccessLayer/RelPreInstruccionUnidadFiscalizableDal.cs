@@ -80,21 +80,6 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<RelPreInstruccionUnidadFiscalizableDto> GetRelPreInstruccionUFbyAntecedenteId(int antecedenteId)
-        {
-            using (var ctx = new SiprosEntities())
-            {
-                return RelPreInstruccionUnidadFiscalizableAssembler.ToDTOs((from rel in ctx.RelPreInstruccionUnidadFiscalizable
-                                                                            join pi in ctx.PreInstruccion on rel.PreInstruccionId equals pi.PreInstruccionId
-                                                                            join pa in ctx.PreInstruccionAntecedente on pi.PreInstruccionId equals pa.PreInstruccionId
-                                                                            where rel.EstadoRegistroId
-                                                                                && pi.EstadoRegistroId
-                                                                                && pa.EstadoRegistroId
-                                                                                && pa.AntecedenteId == antecedenteId
-                                                                            select rel).ToList());
-            }
-        }
-
         /*/// <summary>
         /// Función que permite agregar un registro en la tabla RelPreInstruccionAgrupacion.
         /// </summary>
