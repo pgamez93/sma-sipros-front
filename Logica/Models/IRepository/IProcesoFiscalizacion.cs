@@ -1,4 +1,6 @@
-﻿using DataTransferObject.Model;
+﻿using DataTransferObject.Dto.ExternalDto;
+using DataTransferObject.Model;
+using System.Threading.Tasks;
 
 namespace Logica.Models.IRepository
 {
@@ -13,5 +15,12 @@ namespace Logica.Models.IRepository
         /// <param name="id">Identificador de la tabla ProcesoFiscalizacion.</param>
         /// <returns></returns>
         Antecedente GetById(int id);
+
+        /// <summary>
+        /// Función que obtiene un proceso de fiscalización mediante identificador.
+        /// </summary>
+        /// <param name="id">Identificador del proceso de fiscalización</param>
+        /// <returns></returns>
+        Task<ProcesoFiscalizacionDto> GetProcesoFiscalizacionAsync(int id);
     }
 }

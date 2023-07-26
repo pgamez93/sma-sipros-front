@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DataTransferObject.General;
 
 namespace Servicio
@@ -35,7 +36,7 @@ namespace Servicio
             return Logica.Denuncia.RegistrarAntecedenteDenuncia(denunciaPropuestaId);
         }
 
-        public RespuestaDerivacion RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
+        public Task<RespuestaDerivacion> RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
         {
             return Logica.ProcesoFiscalizacion.RegistrarAntecedenteProcesoFiscalizacion(procesoFiscalizacionId, usuarioId);
         }

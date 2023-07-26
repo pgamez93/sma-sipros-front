@@ -1,5 +1,6 @@
 ﻿using DataTransferObject.Dto;
 using DataTransferObject.Model;
+using System.Collections.Generic;
 
 namespace Logica.Models.IRepository
 {
@@ -28,5 +29,13 @@ namespace Logica.Models.IRepository
         /// <param name="id">Identificador de la tabla PreInstruccion.</param>
         /// <returns></returns>
         DatoPreInstruccion Resumen(int id);
+
+        /// <summary>
+        /// Función que obtiene pre-instrucciones mediante una unidad fiscalizable y exclusión de estados.
+        /// </summary>
+        /// <param name="unidadFiscalizableId">Identificador de la unidad fiscalizable</param>
+        /// <param name="lstEstadosExcluidos">Colección de identificadores de estados a excluir</param>
+        /// <returns></returns>
+        IList<DatoPreInstruccion> GetPreInstruccionesByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos);
     }
 }
