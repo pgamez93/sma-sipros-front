@@ -300,6 +300,7 @@
     <Compile Include="Models\Enum\EnumOrigenHecho.cs" />
     <Compile Include="Models\Enum\EnumPerfil.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionAntecedenteTipo.cs" />
+    <Compile Include="Models\Enum\EnumProgramaCumplimientoEstado.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionEstado.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionSubTipoPropuesta.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionTipoAccion.cs" />
