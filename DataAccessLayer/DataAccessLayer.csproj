@@ -141,6 +141,7 @@
     <Compile Include="ProcesoSancionPersonaActividadEconomicaDal.cs" />
     <Compile Include="ProcesoSancionPersonaDal.cs" />
     <Compile Include="ProcesoSancionProgramaCumplimientoDal.cs" />
+    <Compile Include="ProcesoSancionAmpliacionPlazoDal.cs" />
     <Compile Include="ProcesoSancionTipoDal.cs" />
     <Compile Include="ProcesoSancionTipoDocumentoDal.cs" />
     <Compile Include="PreInstruccionNotificacionTipoDal.cs" />

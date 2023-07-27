@@ -66,6 +66,7 @@ namespace Sipros.Controllers
         private IPreInstruccionTipoDocumento preInstruccionTipoDocumentoRepository = new RPreInstruccionTipoDocumento();
         private IPreInstruccionTipoPropuesta preInstruccionTipoPropuestaRepository = new RPreInstruccionTipoPropuesta();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
+        private IProcesoSancionAmpliacionPlazo procesoSancionAmpliacionPlazoRepository = new RProcesoSancionAmpliacionPlazo();
         private IPreInstruccionNotificacionTipo preInstruccionNotificacionTipoRepository = new RPreInstruccionNotificacionTipo();
         private IRelPropuestaPreInstruccionTipo relPropuestaPreInstruccionTipoRepository = new RRelPropuestaPreInstruccionTipo();
         private IPreInstruccionSubTipoPropuesta preInstruccionSubtipoPropuestaRepository = new RPreInstruccionSubTipoPropuesta();
@@ -1094,12 +1095,34 @@ namespace Sipros.Controllers
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
+                if (Convert.ToBoolean(formCollection["hdnAmpliaPlazoPdc"].Trim()))
+                    IngresarProcesoSancionAmpliacionPlazo(procesoSancion.ProcesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos);
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
             }
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return View("Error");
+            }
+        }
+
+        private void IngresarProcesoSancionAmpliacionPlazo(int procesoSancionId, int procesoSancionAmpliacionPlazoTipoId)
+        {
+            try
+            {
+                var procesoSancionAmpliacionPlazoDto = new ProcesoSancionAmpliacionPlazoDto
+                {
+                    ProcesoSancionAmpliacionPlazoTipoId = procesoSancionAmpliacionPlazoTipoId,
+                    ProcesoSancionId = procesoSancionId,
+                    EstadoRegistro = true,
+                    FechaRegistro = DateTime.Now,
+                    UsuarioId = SmaSeguridad.UserId
+                };
+                procesoSancionAmpliacionPlazoRepository.Add(procesoSancionAmpliacionPlazoDto);
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
 
