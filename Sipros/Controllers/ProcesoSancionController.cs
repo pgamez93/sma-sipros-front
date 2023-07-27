@@ -148,9 +148,13 @@ namespace Sipros.Controllers
                 ViewBag.ModeloSancionatorio = await _modeloSancionService.ModelosSancionatoriosTerminados(id);
                 ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
                 var pdc = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id);
-                if(pdc!= null && pdc.InstrumentoSmaId != null)
+                var pdcId = await GetProgramaCumplimiento(id);
+                var reporteFinal = pdcId != null ? await ObtenerReporteFinalProgramaCumplimiento(Convert.ToInt64(pdcId)): null;
+                if (pdc != null && pdc.InstrumentoSmaId != null)
+                {
                     ViewBag.LinkDescargaPdc = LibreriaBaseSma.Servicios.Instrumento.GetInstrumentoByInstrumentoSmaId((int)pdc.InstrumentoSmaId).LinkDocumentoExterno;
-
+                }
+                ViewBag.ReporteFinalPdc = reporteFinal != null && reporteFinal.id > 0;
                 ViewBag.ProgramaCumplimiento = pdc; // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
@@ -5774,14 +5778,27 @@ namespace Sipros.Controllers
             }
         }
 
-
-        public async Task<bool> CambiarEstadoProgramaCumplimiento(int procesoSancionId, byte estadoId)
+        public async Task<long?> GetProgramaCumplimiento(int procesoSancionId)
         {
             try
             {
                 var uri = Functions.ObtenerValorAppSettings("GetPdcByProcesoSancionId").Replace("{id}", procesoSancionId.ToString());
                 var pdc = await SmaHelper.ConsumeGetRestService<dynamic>(uri);
+                return pdc;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return 0;
+            }
+        }
 
+
+        public async Task<bool> CambiarEstadoProgramaCumplimiento(int procesoSancionId, byte estadoId)
+        {
+            try
+            {
+                var pdc = await GetProgramaCumplimiento(procesoSancionId);
                 if (pdc != null && pdc > 0)
                 {
                     var headers = new Dictionary<string, string>();
@@ -5801,6 +5818,20 @@ namespace Sipros.Controllers
             }
         }
 
+        public async Task<dynamic> ObtenerReporteFinalProgramaCumplimiento(long programaCumplimientoId)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("GetReporteFinalPdc").Replace("{id}", programaCumplimientoId.ToString());
+                var reporte = await SmaHelper.ConsumeGetRestService<dynamic>(uri);
+                return reporte;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
+            }
+        }
         #endregion
     }
 }
