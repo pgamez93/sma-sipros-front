@@ -20,7 +20,7 @@ namespace DataAccessObject
             this.ProcesoSancionAmpliacionPlazo = new HashSet<ProcesoSancionAmpliacionPlazo>();
         }
     
-        public int ProcesoSancionAmpliacionPlazoTipoId { get; set; }
+        public byte ProcesoSancionAmpliacionPlazoTipoId { get; set; }
         public string GlosaTipo { get; set; }
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistro { get; set; }

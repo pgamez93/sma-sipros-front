@@ -13,7 +13,7 @@ namespace DataTransferObject.Dto
         public int ProcesoSancionId { get; set; }
         
         [DataMember()]
-        public int ProcesoSancionAmpliacionPlazoTipoId { get; set; }
+        public byte ProcesoSancionAmpliacionPlazoTipoId { get; set; }
         
         [DataMember()]
         public DateTime FechaRegistro { get; set; }
@@ -26,7 +26,7 @@ namespace DataTransferObject.Dto
 
         public ProcesoSancionAmpliacionPlazoDto() {}
 
-        public ProcesoSancionAmpliacionPlazoDto(int procesoSancionAmpliacionPlazoId, int procesoSancionId, int procesoSancionAmpliacionPlazoTipoId, DateTime fechaRegistro, bool estadoRegistro, int usuarioId)
+        public ProcesoSancionAmpliacionPlazoDto(int procesoSancionAmpliacionPlazoId, int procesoSancionId, byte procesoSancionAmpliacionPlazoTipoId, DateTime fechaRegistro, bool estadoRegistro, int usuarioId)
         {
 			this.ProcesoSancionAmpliacionPlazoId = procesoSancionAmpliacionPlazoId;
 			this.ProcesoSancionId = procesoSancionId;

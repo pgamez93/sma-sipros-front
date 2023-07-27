@@ -1106,7 +1106,7 @@ namespace Sipros.Controllers
             }
         }
 
-        private void IngresarProcesoSancionAmpliacionPlazo(int procesoSancionId, int procesoSancionAmpliacionPlazoTipoId)
+        private void IngresarProcesoSancionAmpliacionPlazo(int procesoSancionId, byte procesoSancionAmpliacionPlazoTipoId)
         {
             try
             {
