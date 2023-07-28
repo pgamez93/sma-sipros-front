@@ -1095,7 +1095,7 @@ namespace Sipros.Controllers
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
-                if (Convert.ToBoolean(formCollection["hdnAmpliaPlazoPdc"].Trim()))
+                if (Convert.ToBoolean(formCollection["hdnAmpliacionPlazoPdc"].Trim()))
                     IngresarProcesoSancionAmpliacionPlazo(procesoSancion.ProcesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos);
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
             }
