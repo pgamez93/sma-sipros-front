@@ -2408,6 +2408,12 @@ namespace Sipros.Controllers
             }
         }
 
+        /// <summary>
+        /// Método que encapsula funciones que amplian plazo de descargos y presentación pdc.
+        /// </summary>
+        /// <param name="procesoSancionDto">Objeto ProcesoSancionDto</param>
+        /// <param name="fechaDocumento">Fecha del documento</param>
+        /// <param name="procesoSancionVersion">Objeto ProcesoSancionVersionDto</param>
         public void AmpliacionPlazoPdcDescargos(ProcesoSancionDto procesoSancionDto, DateTime fechaDocumento, ProcesoSancionVersionDto procesoSancionVersion)
         {
             try
