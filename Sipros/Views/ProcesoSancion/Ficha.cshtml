@@ -22,6 +22,7 @@
     var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
     List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
     var linkDescargaPdc = ViewBag.LinkDescargaPdc;
+    bool reporteFinal = ViewBag.ReporteFinalPdc != null ? ViewBag.ReporteFinalPdc : false;
 }
 
 @functions {
@@ -164,10 +165,22 @@
                             @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
                             {
                                 <h4><i class="fa fa-handshake-o"></i> <b>Estado PDC:</b> @(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null ? "Validado" : "En Validación")</h4>
-                                if(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null)
+                                if (ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null)
                                 {
-                                    <h4><i class="fa fa-file-pdf-o"></i> <b>PDC Aprobado: </b><a href="@linkDescargaPdc" target="_blank"><i class="fa fa-download"></i> Descargar PDC</a></h4>
+                                    <h4><i class="fa fa-file-pdf-o"></i> <b>PDC Aprobado: </b><a href="@linkDescargaPdc" target="_blank"><i class="fa fa-download"></i> Descargar</a></h4>
+                                    <h4>
+                                        <i class="fa fa-paper-plane-o"></i> <b>Con Reporte Final:</b>
+                                        @if (reporteFinal)
+                                        {
+                                            <b class="columna-dentro-plazo"><i class="fa fa-check-circle"></i></b>
+                                        }
+                                        else
+                                        {
+                                           <b class="columna-fuera-plazo"><i class="fa fa fa-times-circle"></i></b>
+                                        }
+                                    </h4>
                                 }
+
                             }
                             <h4><i class="fa fa-calendar"></i> <b>Fecha Inicio:</b> @Model.ProcesoSancion.FechaInicio.ToShortDateString()</h4>
                             @if (ViewBag.FechaNotificacionFdC != null)
