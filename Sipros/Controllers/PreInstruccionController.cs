@@ -573,6 +573,8 @@ namespace Sipros.Controllers
                 case (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp:
                     _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.InicioCorreccionPreprocedimental, fechaDocumento, SmaSeguridad.UserId);
                     RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    if (preInstruccionEstadoId != (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental)
+                        _preInstruccionService.ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.CorrecciónPreProcedimental, fechaDocumento, SmaSeguridad.UserId);
                     resp = true;
                     break;
                 case (byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion:
@@ -584,6 +586,12 @@ namespace Sipros.Controllers
                     var fechaNotificacion = SmaHelper.CalcularFechaLimiteNotificacion(notificacionTipoId, fechaDocumento);
                     var preInstruccionFecha = _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.NotificacionCPP, fechaNotificacion, SmaSeguridad.UserId);
                     RegistrarPreInstruccionNotificacion(notificacionTipoId, preInstruccionFecha.PreInstruccionFechaId, preInstruccionEstadoId);
+                    RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
+                    resp = true;
+                    break;
+                case (byte)EnumPreInstruccionTipoDocumento.DeclaraConformidad:
+                    _preInstruccionService.RegistrarPreInstruccionFecha(preInstruccionId, (int)EnumPreInstruccionTipoFecha.DeclaraConformidadCorreccionPreProcedimental, fechaDocumento, SmaSeguridad.UserId);
+                    _preInstruccionService.ActualizarPreInstruccion(preInstruccionId, (byte)EnumPreInstruccionEstado.CorreccionPreProcedimientalTerminado, fechaDocumento, SmaSeguridad.UserId);
                     RegistrarPreInstruccionBitacora(preInstruccionId, tipoDocumentoId);
                     resp = true;
                     break;
@@ -2426,8 +2434,7 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private IEnumerable<byte> ObtenerListadoDocumentoPreInstruccion(byte preInstruccionEstadoId, int preInstruccionId)
         {
-            var resumen = preInstruccionRepository.ResumenCompleto(preInstruccionId);
-            var flujoRuido = resumen.PreInstruccion.FlujoRuido;
+            var preInstruccion = preInstruccionRepository.GetById(preInstruccionId);
 
             var listadoDocumento = new List<byte>(new byte[]
                 {
@@ -2440,15 +2447,14 @@ namespace Sipros.Controllers
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoDfz,
                     (byte) EnumPreInstruccionTipoDocumento.MemorandoOficinaRegional,
                     (byte) EnumPreInstruccionTipoDocumento.CartaAdvertencia
-
                 });
 
-            if (flujoRuido)
+            if (preInstruccion.FlujoRuido)
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.CertificadoCausalidadAfectacion);
 
-            var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId); // Se obtiene un listado de los documentos.
+            var listadoDocumentoPreInstruccion = preInstruccionDocumentoRepository.FetchAll(preInstruccionId);
 
-            if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia)) // Existe un documento de carta de advertencia.
+            if (listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.CartaAdvertencia))
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.RespuestaCartaAdvertencia);
 
             if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.RequerimientoInformación)
@@ -2467,13 +2473,19 @@ namespace Sipros.Controllers
                     {
                             (byte) EnumPreInstruccionTipoDocumento.DeclaraConformidad,
                             (byte) EnumPreInstruccionTipoDocumento.FormularioSolicitudAsistencia,
-                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento,
-                            (byte) EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp
+                            (byte) EnumPreInstruccionTipoDocumento.PresentaRespuestaRequerimiento
                     }));
+
+                if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp))
+                    listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp);
 
                 if (!listadoDocumentoPreInstruccion.Any(d => d.PreInstruccionTipoDocumentoId == (byte)EnumPreInstruccionTipoDocumento.NotificacionCPP))
                     listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
             }
+
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.EnCurso)
+                listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp);
+
             return listadoDocumento;
         }
 
@@ -2483,20 +2495,13 @@ namespace Sipros.Controllers
         /// <returns></returns>
         private IEnumerable<byte> ObtenerDocumentoCorreccionTemprana()
         {
-            try
-            {
-                return new List<byte>(new byte[]
+            return new List<byte>(new byte[]
                 {
                     (byte) EnumPreInstruccionTipoDocumento.CitaciónTitular,
                     (byte) EnumPreInstruccionTipoDocumento.NotificaciónCitación,
                     (byte) EnumPreInstruccionTipoDocumento.ActaReuniónAsistenciaSujetosRegulados,
                     (byte) EnumPreInstruccionTipoDocumento.EntregaVoluntariaAntecedentes
                 });
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         /// <summary>
