@@ -13,6 +13,7 @@ namespace Sipros.Models.Enum
         InicioCorreccionPreprocedimental = 9,
         CertificadoCausalidadAfectacion = 10,
         NotificacionCPP = 11,
-        MinutaAnalisisCaso = 12
+        MinutaAnalisisCaso = 12,
+        DeclaraConformidadCorreccionPreProcedimental = 13
     }
 }
