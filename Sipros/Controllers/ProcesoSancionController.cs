@@ -147,15 +147,15 @@ namespace Sipros.Controllers
                 ViewBag.HistorialPropuestas = preInstruccionPropuestaRepository.FetchAllByPreInstruccionId(preInstruccionId); // Se obtiene un listado del historial de propuestas de la pre-instrucción.
                 ViewBag.ModeloSancionatorio = await _modeloSancionService.ModelosSancionatoriosTerminados(id);
                 ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
-                var pdc = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id);
-                var pdcId = await GetProgramaCumplimiento(id);
-                var reporteFinal = pdcId != null ? await ObtenerReporteFinalProgramaCumplimiento(Convert.ToInt64(pdcId)): null;
-                if (pdc != null && pdc.InstrumentoSmaId != null)
+                var procesoSancionProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id);
+                if (procesoSancionProgramaCumplimiento != null && procesoSancionProgramaCumplimiento.InstrumentoSmaId != null)
                 {
-                    ViewBag.LinkDescargaPdc = LibreriaBaseSma.Servicios.Instrumento.GetInstrumentoByInstrumentoSmaId((int)pdc.InstrumentoSmaId).LinkDocumentoExterno;
+                    var pdcId = await GetProgramaCumplimiento(id);
+                    var reporteFinal = pdcId != null ? await ObtenerReporteFinalProgramaCumplimiento(Convert.ToInt64(pdcId)): null;
+                    ViewBag.ReporteFinalPdc = reporteFinal != null && reporteFinal.id > 0;
+                    ViewBag.LinkDescargaPdc = LibreriaBaseSma.Servicios.Instrumento.GetInstrumentoByInstrumentoSmaId((int)procesoSancionProgramaCumplimiento.InstrumentoSmaId).LinkDocumentoExterno;
                 }
-                ViewBag.ReporteFinalPdc = reporteFinal != null && reporteFinal.id > 0;
-                ViewBag.ProgramaCumplimiento = pdc; // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
+                ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimiento;
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 ViewBag.ModeloSancionDisponibleParaEdicion = modeloSancionRepository.AvailableForEditing(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);

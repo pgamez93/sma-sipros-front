@@ -22,7 +22,7 @@
     var existeInfraccionRuido = Model.Hechos.Any(h => h.InstrumentosSma.Instrumento.Any(i => i.InstrumentoSmaId == (int)Sipros.Models.Constante.InstrumentoSmaId.NormaEmisionRuidos));
     List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
     var linkDescargaPdc = ViewBag.LinkDescargaPdc;
-    bool reporteFinal = ViewBag.ReporteFinalPdc;
+    bool reporteFinal = ViewBag.ReporteFinalPdc != null ? ViewBag.ReporteFinalPdc : false;
 }
 
 @functions {
