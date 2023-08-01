@@ -35,6 +35,7 @@ using EnumPreInstruccionAntecedenteTipo = Sipros.Models.Enum.EnumPreInstruccionA
 using Newtonsoft.Json;
 using DataTransferObject.Model;
 using Sipros.Models.ApiRest.Sif;
+using Sipros.Models.Constante;
 
 namespace Sipros.Controllers
 {
@@ -1096,7 +1097,7 @@ namespace Sipros.Controllers
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
                 SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancion.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio.
                 var hdnInstrumentoSmaId = (int[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(int[]));
-                if (Convert.ToBoolean(formCollection["hdnAmpliacionPlazoPdc"].Trim()) && hdnInstrumentoSmaId.Distinct().All(i => i == 15072))
+                if (Convert.ToBoolean(formCollection["hdnAmpliacionPlazoPdc"].Trim()) && hdnInstrumentoSmaId.Distinct().All(i => i == InstrumentoSmaId.NormaEmisionRuidos))
                     IngresarProcesoSancionAmpliacionPlazo(procesoSancion.ProcesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos);
                 return RedirectToAction("Ficha", "ProcesoSancion", new { id = procesoSancion.ProcesoSancionId }); // Redirecciona a la ficha del procedimiento sancionatorio.
             }
