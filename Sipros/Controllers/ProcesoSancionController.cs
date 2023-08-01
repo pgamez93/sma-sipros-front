@@ -49,6 +49,7 @@ namespace Sipros.Controllers
         private IProcesoSancionAntecedente procesoSancionAntecedenteRepository = new RProcesoSancionAntecedente();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
         private IProcesoSancionTipoNotificacion procesoSancionTipoNotificacion = new RProcesoSancionTipoNotificacion();
+        private IProcesoSancionAmpliacionPlazo procesoSancionAmpliacionPlazoRepository = new RProcesoSancionAmpliacionPlazo();
         #endregion
 
         public ProcesoSancionController(ICommonService commonService, IModeloSancionService modeloSancionService, IProcesoSancionService procesoSancionService)
@@ -2205,6 +2206,8 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
                         RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC);
+                        if (procesoSancionAmpliacionPlazoRepository.Exists(procesoSancionDto.ProcesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos))
+                            AmpliacionPlazoPdcDescargos(procesoSancionDto, fechaDocumento, procesoSancionVersion);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -2228,20 +2231,7 @@ namespace Sipros.Controllers
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC:
-                        fechalimite = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
-                        procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
-                        fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechalimite, 7); // Se genera la nueva fecha límite de descargos.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la nueva fecha límite.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo de Descargos", "Se amplía el plazo para que el titular presente sus descargos asociados al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Nueva Fecha Límite Descargos", "Se actualiza la fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        var fechaLimiteActualPresentacionPdC = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
-                        procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoPresentaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
-                        fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaLimiteActualPresentacionPdC, 5); // Se genera la nueva fecha límite de presentación del programa de cumplimiento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo Presentación de PdC", "Se amplía el plazo para que el titular presente el programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        AmpliacionPlazoPdcDescargos(procesoSancionDto, fechaDocumento, procesoSancionVersion);
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
                         DateTime fechaLimiteAprobacionRechazoPdc; // Se declara fecha a utilizar.
@@ -2417,6 +2407,37 @@ namespace Sipros.Controllers
                     procesoSancionDto.UsuarioId = SmaSeguridad.UserId; // Se asocia el usuario que realizó la acción.
                     procesoSancionRepository.Update(procesoSancionDto); // Se actualiza un registro de la tabla ProcesoSancion.
                 }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que encapsula funciones que amplian plazo de descargos y presentación pdc.
+        /// </summary>
+        /// <param name="procesoSancionDto">Objeto ProcesoSancionDto</param>
+        /// <param name="fechaDocumento">Fecha del documento</param>
+        /// <param name="procesoSancionVersion">Objeto ProcesoSancionVersionDto</param>
+        public void AmpliacionPlazoPdcDescargos(ProcesoSancionDto procesoSancionDto, DateTime fechaDocumento, ProcesoSancionVersionDto procesoSancionVersion)
+        {
+            try
+            {
+                var fechalimite = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
+                procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
+                var fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechalimite, 7); // Se genera la nueva fecha límite de descargos.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la nueva fecha límite.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo de Descargos", "Se amplía el plazo para que el titular presente sus descargos asociados al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Nueva Fecha Límite Descargos", "Se actualiza la fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
+                var fechaLimiteActualPresentacionPdC = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
+                procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoPresentaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
+                var fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaLimiteActualPresentacionPdC, 5); // Se genera la nueva fecha límite de presentación del programa de cumplimiento.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo Presentación de PdC", "Se amplía el plazo para que el titular presente el programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
             }
             catch (Exception)
             {

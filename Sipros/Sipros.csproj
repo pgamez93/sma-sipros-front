@@ -309,6 +309,7 @@
     <Compile Include="Models\Enum\EnumPreInstruccionTipoPropuesta.cs" />
     <Compile Include="Models\Enum\EnumProcesoFiscalizacionEstado.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionCuestionario.cs" />
+    <Compile Include="Models\Enum\EnumProcesoSancionAmpliacionPlazoTipo.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionEstado.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipo.cs" />
     <Compile Include="Models\Enum\EnumProcesoSancionTipoAntecedente.cs" />
@@ -324,6 +325,7 @@
     <Compile Include="Models\Enum\EnumTipoInstrumento.cs" />
     <Compile Include="Models\Enum\EnumTipoReceptorAfectado.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionTipo.cs" />
+    <Compile Include="Models\IRepository\IProcesoSancionAmpliacionPlazo.cs" />
     <Compile Include="Models\IRepository\IEliminar.cs" />
     <Compile Include="Models\IRepository\IMotivoDevolucion.cs" />
     <Compile Include="Models\IRepository\IPreInstruccionDevolucionMotivo.cs" />
@@ -416,6 +418,7 @@
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
     <Compile Include="Models\PagedResult.cs" />
+    <Compile Include="Models\Repository\RProcesoSancionAmpliacionPlazo.cs" />
     <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RMotivoDevolucion.cs" />
     <Compile Include="Models\Repository\RPreInstruccionDevolucionMotivo.cs" />

@@ -216,6 +216,10 @@
         <AssociationConnector Association="SiprosModel.FK_ProcesoSancionNotificacion_ProcesoSancionTipoNotificacion" />
         <EntityTypeShape EntityType="SiprosModel.PropuestaDetalle" Width="1.5" PointX="29.625" PointY="4.125" />
         <AssociationConnector Association="SiprosModel.FK_DETALLE_REFERENCE_PROPUESTA" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionAmpliacionPlazo" Width="1.5" PointX="54.375" PointY="46" />
+        <EntityTypeShape EntityType="SiprosModel.ProcesoSancionAmpliacionPlazoTipo" Width="1.5" PointX="52.125" PointY="48.25" />
+        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion" />
+        <AssociationConnector Association="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" />
         </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -233,6 +233,12 @@
     <Compile Include="ProcesoSancion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="ProcesoSancionAmpliacionPlazo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ProcesoSancionAmpliacionPlazoTipo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="ProcesoSancionAntecedente.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
