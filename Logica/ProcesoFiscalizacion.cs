@@ -11,6 +11,8 @@ using Logica.Models.Repository;
 using Logica.Models.IRepository;
 using System.Collections.Generic;
 using DataTransferObject.General;
+using DataTransferObject.Dto.ExternalDto;
+using System.Threading.Tasks;
 
 namespace Logica
 {
@@ -51,7 +53,7 @@ namespace Logica
         /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalización.</param>
         /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
         /// <returns></returns>
-        public static RespuestaDerivacion RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
+        public static async Task<RespuestaDerivacion> RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId)
         {
             var respuestaDerivacion = new RespuestaDerivacion(); // Se crea una instancia del objeto RespuestaDerivacion.
             try
@@ -67,11 +69,13 @@ namespace Logica
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacionPdC(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                     RegistrarProcesoSancionAntecedente(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al proceso sancionatorio.
                     ActualizarProcesoSancionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al programa de cumplimiento.
-                    EnviarCorreoRecepcionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
+                    EnviarCorreoRecepcionProgramaCumplimiento(procesoFiscalizacion.ProcesoSancionId, procesoFiscalizacionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
                 }
                 else // Caso contrario.
                     respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacion(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                 respuestaDerivacion.Mensaje = "Acción realizada satisfactoriamente."; // Se asocia el mensaje de la respuesta.
+
+                NotificarRegistroAntecedente(procesoFiscalizacionId, (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización);// ??? Tipo a considerar en esta parte del flujo
             }
             catch (Exception ex)
             {
@@ -79,6 +83,73 @@ namespace Logica
                 respuestaDerivacion = new RespuestaDerivacion { Respuesta = false, Mensaje = "Ha ocurrido un error no manejable en el webservice. El detalle es el siguiente " + ex.Message + "." };
             }
             return respuestaDerivacion;
+        }
+
+        public static async void NotificarRegistroAntecedente(int antecedenteId, byte antecedenteTipoId)
+        {
+            try
+            {
+                if (antecedenteTipoId == (byte)EnumPreInstruccionAntecedenteTipo.ProcesoFiscalización || antecedenteTipoId == (byte)EnumProcesoSancionTipoAntecedente.ProcesoFiscalización)
+                {
+                    IProcesoFiscalizacion procesoFiscalizacionRepository = new RProcesoFiscalizacion();
+                    ProcesoFiscalizacionDto procesoFiscalizacionDto = await procesoFiscalizacionRepository.GetProcesoFiscalizacionAsync(antecedenteId);
+                    if (procesoFiscalizacionDto != null)
+                    {
+                        IPreInstruccion preInstruccionRepository = new RPreInstruccion();
+                        IProcesoSancion procesoSancionRepository = new RProcesoSancion();
+                        var estadosPreInstruccionExcluir = new List<byte>()
+                        {
+                            (byte)EnumPreInstruccionEstado.PublicadoEnSnifa,
+                            (byte)EnumPreInstruccionEstado.DerivadoFiscalía,
+                            (byte)EnumPreInstruccionEstado.DerivadoFiscalizacion,
+                            (byte)EnumPreInstruccionEstado.PerteneceSancionatorio,
+                            (byte)EnumPreInstruccionEstado.CorreccionPreProcedimientalTerminado
+                        };
+                        var estadosProcesoExcluir = new List<byte>()
+                        {
+                            (byte)EnumProcesoSancionEstado.TerminadoPdc,
+                            (byte)EnumProcesoSancionEstado.TerminadoSanción,
+                            (byte)EnumProcesoSancionEstado.TerminadoArchivado,
+                            (byte)EnumProcesoSancionEstado.TerminadoAbsolución
+                        };
+                        var preInstrucciones = preInstruccionRepository.GetPreInstruccionesByUnidadFiscalizable(procesoFiscalizacionDto.UnidadFiscalizable.Id, estadosPreInstruccionExcluir);
+                        var procesosSancion = procesoSancionRepository.GetProcesoSancionByUnidadFiscalizable(procesoFiscalizacionDto.UnidadFiscalizable.Id, estadosProcesoExcluir);
+                        if (preInstrucciones.Any() || procesosSancion.Any())
+                        {
+                            List<int> lstUsuariosEncargados = new List<int>();
+                            if (preInstrucciones.Count > 0)
+                            {
+                                foreach (var pre in preInstrucciones)
+                                {
+                                    if (pre.Encargado.TitularId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.TitularId);
+                                    if (pre.Encargado.SuplenteId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.SuplenteId);
+                                    if (pre.Encargado.TecnicoId != null)
+                                        lstUsuariosEncargados.Add((int)pre.Encargado.TecnicoId);
+                                }
+                            }
+                            if (procesosSancion.Count > 0)
+                            {
+                                foreach (var pre in procesosSancion)
+                                {
+                                    if (pre.EncargadoSancion.TitularId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.TitularId);
+                                    if (pre.EncargadoSancion.SuplenteId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.SuplenteId);
+                                    if (pre.EncargadoSancion.TecnicoId != null)
+                                        lstUsuariosEncargados.Add((int)pre.EncargadoSancion.TecnicoId);
+                                }
+                            }
+                            SmaHelper.EnviarEmailRegistroAntecedente(procesoFiscalizacionDto.Expediente, antecedenteTipoId, procesoFiscalizacionDto.UnidadFiscalizable.Nombre, lstUsuariosEncargados.Distinct());
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         /// <summary>
@@ -100,7 +171,7 @@ namespace Logica
                 respuestaDerivacion.RespuestaDerivacionId = RegistrarAntecedenteProcesoFiscalizacionPdC(procesoFiscalizacionId, fechaRegistro, usuarioId); // Se ingresa la recepción del proceso de fiscalización en Sipros.
                 RegistrarProcesoSancionAntecedente(procesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al proceso sancionatorio.
                 ActualizarProcesoSancionProgramaCumplimiento(procesoSancionId, procesoFiscalizacionId, fechaRegistro, usuarioId); // Se asocia el proceso de fiscalización al programa de cumplimiento.
-                EnviarCorreoRecepcionProgramaCumplimiento(procesoSancionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
+                EnviarCorreoRecepcionProgramaCumplimiento(procesoSancionId, procesoFiscalizacionId); // Se envía un correo electrónico a los encargados del proceso sancionatorio y a jefatura.
                 respuestaDerivacion.Mensaje = "Acción realizada satisfactoriamente."; // Se asocia el mensaje de la respuesta.
             }
             catch (Exception ex)
@@ -325,16 +396,21 @@ namespace Logica
         /// Método que se encarga de enviar un correo electrónico informando que se ha recibido un proceso de fiscalización asociado a un programa de cumplimiento determinado.
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio.</param>
-        public static void EnviarCorreoRecepcionProgramaCumplimiento(int procesoSancionId)
+        /// <param name="procesoFiscalizacionId">Identificador del proceso de fiscalizacion </param>
+        public static void EnviarCorreoRecepcionProgramaCumplimiento(int procesoSancionId, int procesoFiscalizacionId)
         {
             const string subject = "Aviso de recepción de Programa de Cumplimiento - SIPROS";
             var sb = new StringBuilder();
             IProcesoSancion procesoSancionRepository = new RProcesoSancion(); // Se crea una instancia al repositorio de la tabla ProcesoSancion.
             var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId); // Se obtiene un resumen de un proceso sancionatorio.
+
+            var informe = procesoSancion.Antecedentes.FirstOrDefault(a => a.AntecedenteId == procesoFiscalizacionId && a.Tipo == "DFZ");
+            var expediente = informe?.Expediente ?? string.Empty;
+
             var listadoUsuario = SmaSeguridad.ObtenerUsuario(SmaHelper.ObtenerListaEncargado(procesoSancion.EncargadoSancion.TitularId, procesoSancion.EncargadoSancion.SuplenteId, procesoSancion.EncargadoSancion.TecnicoId)); // Se obtiene una listado de encargados con su respectiva información.
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append("<p>Desde SIPROS se comunica que ha se ha recibido un proceso de fiscalización de origen programa de cumplimiento, el cual ha sido incorporado al procedimiento sancionatorio:</p>");
+            sb.Append("<p>Desde SIPROS se comunica que ha se ha recibido un proceso de fiscalización de origen programa de cumplimiento <strong>"+ expediente +"</strong>, el cual ha sido incorporado al procedimiento sancionatorio:</p>");
             sb.Append(String.Format("<p>Expediente: {0}</p>", procesoSancion.ProcesoSancion.Expediente));
             sb.Append("<ul>");
             if (procesoSancion.Personas.Any()) // Existen personas asociadas.

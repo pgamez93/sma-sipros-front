@@ -1,0 +1,88 @@
+﻿@using AutenticacionSma;
+@using DataTransferObject.Model;
+@model List<Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>>
+
+@{
+    ViewBag.Title = "Mis Propuestas de Creación de Pre-Instrucción Pendientes";
+    int contadorPropuesta = 1;
+}
+
+<div class="container contenido">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="titulo-pagina">
+                        <div class="row">
+                            <h4><i class="fa fa-ticket"></i> @ViewBag.Title</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="tab-content responsive">
+                                <div id="preinstruccion" class="tab-pane fade in active">
+                                    @if (Model.Any())
+                                    {
+                                        contadorPropuesta = 1;
+                                        <div class="top-buffer"></div>
+                                        <table id="tblPropuestasPendientes" data-dataTable="true" data-export="true" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center">#</th>
+                                                    <th class="text-center">Propuesta</th>
+                                                    <th class="text-center">Fecha</th>
+                                                    <th class="text-center">Unidades Fiscalizables</th>
+                                                    <th class="text-center">Responsable</th>
+                                                    <th>&nbsp;</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var p in Model)
+                                                {
+                                                    <tr>
+                                                        <td class="text-center" data-label="#">@contadorPropuesta</td>
+                                                        <td class="text-center" data-label="Propuesta">
+                                                            <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = p.Item1.PropuestaId })" target="_blank"><i class="fa fa-ticket"></i> @p.Item1.PropuestaId</a>
+                                                        </td>
+                                                        <td class="text-center" data-label="Fecha" nowrap="nowrap">@p.Item1.FechaRegistro.ToShortDateString()</td>
+                                                        <td class="text-center" data-label="Unidades Fiscalizables" style="font-size:small">
+                                                            <ul class="fa-ul">
+                                                                @foreach (Base uf in p.Item2)
+                                                                {
+                                                                    <li>- @uf.Nombre</li>
+                                                                }
+                                                            </ul>
+                                                        </td>
+                                                        <td class="text-center" data-label="Responsable">@SmaSeguridad.ObtenerUsuario(new List<int>() { p.Item1.ResponsableUsuarioId }).FirstOrDefault().NombreCompleto</td>
+                                                        <td class="text-center" data-label="Ver Detalle" nowrap>
+                                                            <a href="@Url.Action("DetallePropuestaCreacion", "Propuesta", new {id = p.Item1.PropuestaId})"><i class="fa fa-plus-square"></i> Ver Detalle</a>
+                                                        </td>
+                                                    </tr>
+                                                    contadorPropuesta++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No existen propuestas por el momento.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
