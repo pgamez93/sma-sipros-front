@@ -899,7 +899,7 @@
             },
             error: function (xhr, status, error) {
                 if (xhr.status != 404) {
-                    mostrarVentanaError(xhr.responseJSON != null ? xhr.responseJSON.message : status);
+                    mostrarVentanaError("Ha ocurrido un error al obtener el estado DSC del proceso de fiscalización. Si el problema persiste contactar al administrador del sistema").setTimeout(100);
                 }
             }
         });
