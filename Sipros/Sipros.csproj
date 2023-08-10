@@ -1136,6 +1136,11 @@
     <Content Include="Scripts\font-awesome\scss\_screen-reader.scss" />
     <Content Include="Scripts\font-awesome\scss\_stacked.scss" />
     <Content Include="Scripts\font-awesome\scss\_variables.scss" />
+    <Content Include="Scripts\gantt\css\style.css" />
+    <Content Include="Scripts\gantt\img\grid.png" />
+    <Content Include="Scripts\gantt\img\icon_sprite.png" />
+    <Content Include="Scripts\gantt\img\slider_handle.png" />
+    <Content Include="Scripts\gantt\js\jquery.fn.gantt.js" />
     <Content Include="Scripts\jquery-sortable\jquery-sortable-min.js" />
     <Content Include="Scripts\jquery-ui\package.json" />
     <Content Include="Scripts\bootstrap-select-1.12.4\css\bootstrap-select.css.map" />
