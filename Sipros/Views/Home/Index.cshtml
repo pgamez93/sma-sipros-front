@@ -41,7 +41,7 @@
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
-                                    <div id="pre-instrucciones" class="tab-pane fade in">
+                                    <div id="pre-instrucciones" class="tab-pane fade in active">
                                         <div class="top-buffer"></div>
                                         @if (listadoPreInstruccion.Any())
                                         {
@@ -804,7 +804,6 @@
     </div>
     <script type="text/javascript">
         $(document).ready(function () {
-            cargarGantt();
             var fechaActual = new Date();
             var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
             $('[data-toggle="tooltip"]').tooltip();
