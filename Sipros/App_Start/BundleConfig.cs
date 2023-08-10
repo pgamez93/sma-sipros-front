@@ -38,7 +38,8 @@ namespace Sipros
                 "~/Scripts/datatable/Select-1.2.2/css/select.bootstrap.min.css",
                 //Fin Bootstrap Datatable
                 // Azure Maps css
-                "~/Scripts/azure-map/atlas.min.css"
+                "~/Scripts/azure-map/atlas.min.css",
+                "~/Scripts/gantt/css/style.css"
                 ));
 
             bundles.Add(new StyleBundle("~/Content/color").Include(
@@ -111,7 +112,8 @@ namespace Sipros
                 "~/Scripts/datatable/Sorting/datetime-moment.js",
                 //Fin Bootstrap Datatable
                 "~/Scripts/azure-map/atlas.min.js",
-                "~/Scripts/azure-map/azure-maps-animations.min.js"
+                "~/Scripts/azure-map/azure-maps-animations.min.js",
+                "~/Scripts/gantt/js/jquery.fn.gantt.js"
                 ));
 
             bundles.Add(new ScriptBundle("~/bundles/local").Include(
