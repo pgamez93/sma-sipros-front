@@ -28,7 +28,7 @@
                                 <h4><i class="fa fa-cogs"></i> Panel de Control</h4>
                                 <div class="top-buffer"></div>
                                 <ul class="nav nav-tabs responsive">
-                                    <li class="active"><a data-toggle="tab" href="#planificaciones"><i class="fa fa-file-text"></i> Mis Planificaciones (0)</a></li>
+                                    <li class="active"><a data-toggle="tab" href="#planificaciones"><i class="fa fa-file-text"></i> Mis Planificaciones (6)</a></li>
                                     <li><a data-toggle="tab" href="#pre-instrucciones"><i class="fa fa-file-text-o"></i> Mis Pre-Instrucciones (@listadoPreInstruccion.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
@@ -833,7 +833,7 @@
                     values: [{
                         from: new Date(2023, 07, 09).getTime().toString(),
                         to: new Date(2023, 10, 02).getTime().toString(),
-                        label: "PDC",
+                        label: "Aprueba o Rechaza PdC",
                         desc: "<b>PDC Ejecución<b/><br/> Inicio: 09-09-2023<br/>Término: 02-11-2023",
                         customClass: "ganttBlue"
                     },
@@ -850,7 +850,7 @@
                     values: [{
                         from: new Date(2023, 09, 09).getTime().toString(),
                         to: new Date(2023, 11, 15).getTime().toString(),
-                        label: "PDC",
+                        label: "Resuelve Ejecución PdC",
                         customClass: "ganttBlue"
                     },
                     {
@@ -866,12 +866,12 @@
                     values: [{
                         from: new Date(2023, 08, 22).getTime().toString(),
                         to: new Date(2023, 12, 25).getTime().toString(),
-                        label: "PDC",
+                        label: "Resuelve Ejecución PdC",
                         customClass: "ganttBlue"
                     },
                     {
                         from: new Date(2023, 12, 25).getTime().toString(),
-                        to: new Date(2024, 03, 09).getTime().toString(),
+                        to: new Date(2024, 05, 09).getTime().toString(),
                         label: "Dictamen",
                         customClass: "ganttBenzol"
                     }]
@@ -882,7 +882,41 @@
                     values: [{
                         from: new Date(2023, 08, 09).getTime().toString(),
                         to: new Date(2023, 10, 02).getTime().toString(),
-                        label: "PDC",
+                        label: "Aprueba o Rechaza PdC",
+                        desc: "<p><b>PDC Ejecución</b><br/> Inicio: 09-09-2023<br/>Término: 02-11-2023</p>",
+                        customClass: "ganttBlue"
+                    },
+                    {
+                        from: new Date(2023, 11, 02).getTime().toString(),
+                        to: new Date(2024, 02, 09).getTime().toString(),
+                        label: "Dictamen",
+                        customClass: "ganttOrange"
+                    }]
+                },
+                {
+                    name: "E-111-2023",
+                    desc: "",
+                    values: [{
+                        from: new Date(2023, 08, 09).getTime().toString(),
+                        to: new Date(2023, 10, 02).getTime().toString(),
+                        label: "Aprueba o Rechaza PdC",
+                        desc: "<p><b>PDC Ejecución</b><br/> Inicio: 09-09-2023<br/>Término: 02-11-2023</p>",
+                        customClass: "ganttBlue"
+                    },
+                    {
+                        from: new Date(2023, 11, 02).getTime().toString(),
+                        to: new Date(2024, 02, 09).getTime().toString(),
+                        label: "Dictamen",
+                        customClass: "ganttOrange"
+                    }]
+                },
+                {
+                    name: "E-111-2023",
+                    desc: "",
+                    values: [{
+                        from: new Date(2023, 08, 09).getTime().toString(),
+                        to: new Date(2023, 10, 02).getTime().toString(),
+                        label: "Aprueba o Rechaza PdC",
                         desc: "<p><b>PDC Ejecución</b><br/> Inicio: 09-09-2023<br/>Término: 02-11-2023</p>",
                         customClass: "ganttBlue"
                     },
@@ -894,7 +928,7 @@
                     }]
                 }
                 ],
-                //itemsPerPage: 20,
+                itemsPerPage: 5,
                 scale: "weeks",
                 minScale: "days",
                 maxScale: "months",

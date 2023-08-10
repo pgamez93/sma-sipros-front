@@ -1,14 +1,14 @@
 .gantt {
     width: 100%;
     margin: 20px auto;
-    border: 14px solid #ddd !important;
+    border: 14px solid #337ab75c !important;
     position: relative;
--webkit-border-radius: 6px;
-   -moz-border-radius: 6px;
-        border-radius: 6px;
--webkit-box-sizing: border-box;
-   -moz-box-sizing: border-box;
-        box-sizing: border-box;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    border-radius: 6px;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 .gantt:after {
@@ -75,6 +75,7 @@
     height: 24px;
     width: 50%;
     background-color: #f6f6f6;
+    padding-left:15px;
 }
 
 .fn-gantt .leftPanel .name {
@@ -177,7 +178,7 @@
 }
 
 .fn-gantt-hint {
-    border: 3px solid #0363ad;
+    border: 2px solid #0363ad;
     background-color: #f6f6f6;
     padding: 10px;
     position: absolute;
@@ -237,9 +238,13 @@
     color: #714715 !important;
 }
 
+.fn-gantt .ganttBlue:hover {
+    background: rgb(64,138,193);
+}
+
 .fn-gantt .ganttBlue {
-    background: rgb(88,125,172);
-    background: radial-gradient(circle, rgba(88,125,172,1) 0%, rgba(3,99,173,1) 57%);
+    background: rgb(64,138,193);
+    background: linear-gradient(0deg, rgba(64,138,193,1) 0%, rgba(3,99,173,1) 41%);
 }
 
 .fn-gantt .ganttBlue .fn-label {
