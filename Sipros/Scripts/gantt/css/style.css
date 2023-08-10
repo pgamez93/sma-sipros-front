@@ -311,7 +311,7 @@
 .fn-gantt .navigate .nav-slider-button {
     width: 17px;
     height: 60px;
-    background: url(../img/slider_handle.png) center center no-repeat;
+    background: url(../Scripts/gantt/img/slider_handle.png) center center no-repeat;
     left: 0;
     top: 0;
     margin: -26px 0 0 0;
@@ -342,7 +342,7 @@
     width: 20px;
     height: 20px;
     font-size: 0;
-    background: #595959 url(../img/icon_sprite.png) !important;
+    background: #595959 url(../Scripts/gantt/img/icon_sprite.png) !important;
     border: 1px solid #454546;
     cursor: pointer;
     vertical-align: top;
