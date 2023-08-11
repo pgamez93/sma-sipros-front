@@ -1044,3 +1044,10 @@ function funcionNotificacion(type, title, text) {
         },
     });
 }
+
+function formatearFechaUTCToStringDate(fecha) {
+    if (fecha != null && fecha != undefined) {
+        var splitDate = fecha.split('T')[0].split('-');
+        return splitDate[2] + '-' + splitDate[1] + '-' + splitDate[0]
+    }
+}
