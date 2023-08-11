@@ -4048,7 +4048,7 @@
                 if (resp.data) {
                     for (var i = 0; i < resp.data.length; i++) {
                         var objPlan = resp.data[i];
-                        var fechaFormat = formatearFechaUTCToStringDate(objPlan.fecha);
+                        var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaTermino);
                         if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen))
                             $("#txtProductoDictamen").val(fechaFormat);
                         else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc))
