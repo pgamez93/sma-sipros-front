@@ -28,7 +28,8 @@
                                 <h4><i class="fa fa-cogs"></i> Panel de Control</h4>
                                 <div class="top-buffer"></div>
                                 <ul class="nav nav-tabs responsive">
-                                    <li class="active"><a data-toggle="tab" href="#pre-instrucciones"><i class="fa fa-file-text-o"></i> Mis Pre-Instrucciones (@listadoPreInstruccion.Count)</a></li>
+                                    <li class="active"><a data-toggle="tab" href="#planificiaciones"><i class="fa fa-tasks"></i> Mis Planificaciones</a></li>
+                                    <li><a data-toggle="tab" href="#pre-instrucciones"><i class="fa fa-file-text-o"></i> Mis Pre-Instrucciones (@listadoPreInstruccion.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-terminados"><i class="fa fa-folder"></i> Mis Procedimientos Terminados (@listadoSancionatorioTerminado.Count)</a></li>
@@ -41,7 +42,18 @@
                                     <li><a data-toggle="tab" href="#notificaciones"><i class="fa fa-globe"></i> Notificaciones del Sistema (@listadoNotificacion.Count())</a></li>
                                 </ul>
                                 <div class="tab-content responsive">
-                                    <div id="pre-instrucciones" class="tab-pane fade in active">
+                                    <div id="planificaciones" class="tab-pane fade in active">
+                                        <div class="top-buffer"></div>
+                                        <div style="width:100%;margin:auto">
+                                            <div class="alert alert-info alert-dismissible" role="alert" id="infoPlanificaciones">
+                                                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los sancionatorios en los que se encuentra asociada(o) como instructor. 
+                                                    Si desea ver la ficha del proceso sancionatorio asociado haga clic en el expediente.</span>
+                                            </div>
+                                            <div id="divGanttPlanificiaciones" class="gantt" style="display:none"></div>
+                                        </div>
+                                    </div>
+                                    <div id="pre-instrucciones" class="tab-pane fade in">
                                         <div class="top-buffer"></div>
                                         @if (listadoPreInstruccion.Any())
                                         {
@@ -804,6 +816,8 @@
     </div>
     <script type="text/javascript">
         $(document).ready(function () {
+            var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
+            getPlanificacionesByUsuario(usuarioId);
             var fechaActual = new Date();
             var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
             $('[data-toggle="tooltip"]').tooltip();
@@ -909,5 +923,62 @@
             });
             getFechasCalendario();
         });
+
+        function getPlanificacionesByUsuario(usuarioId) {
+            var url = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetPlanificacionesByUsuario")';
+            $.ajax({
+                url: url,
+                headers: {
+                    'X-Api-key': '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("ApiKeySiprosBackend")',
+                    'X-UsuarioId': usuarioId
+                },
+                type: 'GET',
+                success: function (result) {
+                    if (result.data) {
+                        $("#divGanttPlanificiaciones").show();
+                        generarSourceGanttPlanificaciones(result.data);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    if (xhr.status == 404) {
+                        $("#divGanttPlanificiaciones").hide();
+                        $("#pInfoPlanificaciones").text('Por el momento no registra planificaciones de los procesos sancionatorios en los que se encuentra asociado.');
+                    } else
+                        mostrarVentanaError('Ha ocurrido un error al obtener las planificaciones');
+                }
+            });
+        }
+
+        function generarSourceGanttPlanificaciones(data) {
+            var urlLinkLabel = "ProcesoSancion/Ficha/";
+            var lstResult = [];
+            function getLabelItem(name, url = null) {
+                if (url != null)
+                    return `<a href="${url?.toString()}" target='_blank'>${name}</a>`.toString();
+                else
+                    return name.toString();
+            }
+
+            for (var ix = 0; ix < data.length; ix++) {
+                let objSource = {
+                    name: getLabelItem(data[ix].expediente, urlLinkLabel + data[ix].id),
+                    desc: "",
+                    values: []
+                };
+                let pls = data[ix].planificaciones;
+                for (var i = 0; i < pls.length; i++) {
+                    var value = {
+                        from: getMilisecondDate(pls[i].fechaInicio),
+                        to: getMilisecondDate(pls[i].fechaLimite),
+                        label: pls[i].tipo.nombre,
+                        desc: "<p><b>" + pls[i].tipo.nombre + "</b><br/> Inicio: " + formatearFechaUTCToStringDate(pls[i].fechaInicio) + "<br/>Límite: " + formatearFechaUTCToStringDate(pls[i].fechaLimite) + "</p>",
+                        customClass: (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc) ? "ganttBenzol" : (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc) ? "ganttGreen" : "ganttOrange"))
+                    };
+                    objSource.values.push(value);
+                }
+                lstResult.push(objSource);
+            }
+            loadGantt(lstResult);
+        }
     </script>
 }
