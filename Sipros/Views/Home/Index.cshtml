@@ -47,8 +47,8 @@
                                         <div style="width:100%;margin:auto">
                                             <div class="alert alert-info alert-dismissible" role="alert" id="infoPlanificaciones">
                                                 <button type="button" class="close" data-dismiss="alert">&times;</button>
-                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los sancionatorios en los que se encuentra asociada(o) como instructor. 
-                                                    Si desea ver la ficha del proceso sancionatorio asociado haga clic en el expediente.</span>
+                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los procedimientos sancionatorios en los que se encuentra asociada(o) como fiscal instructor. 
+                                                    Si desea ver la ficha del procedimiento sancionatorio asociado haga clic en el expediente.</span>
                                             </div>
                                             <div id="divGanttPlanificiaciones" class="gantt" style="display:none"></div>
                                         </div>
@@ -942,7 +942,7 @@
                 error: function (xhr, status, error) {
                     if (xhr.status == 404) {
                         $("#divGanttPlanificiaciones").hide();
-                        $("#pInfoPlanificaciones").text('Por el momento no registra planificaciones de los procesos sancionatorios en los que se encuentra asociado.');
+                        $("#pInfoPlanificaciones").text('Por el momento no cuenta con planificaciones de los procedimientos sancionatorios en curso en los que se encuentra asociada(o).');
                     } else
                         mostrarVentanaError('Ha ocurrido un error al obtener las planificaciones');
                 }
