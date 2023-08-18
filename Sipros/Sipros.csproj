@@ -297,6 +297,7 @@
     <Compile Include="Models\Enum\EnumModeloSancionEstado.cs" />
     <Compile Include="Models\Enum\EnumNotificacionTipo.cs" />
     <Compile Include="Models\Enum\EnumOrganigramaElemento.cs" />
+    <Compile Include="Models\Enum\EnumPlanificacionProductoTipo.cs" />
     <Compile Include="Models\Enum\EnumOrigenHecho.cs" />
     <Compile Include="Models\Enum\EnumPerfil.cs" />
     <Compile Include="Models\Enum\EnumPreInstruccionAntecedenteTipo.cs" />
@@ -1137,6 +1138,17 @@
     <Content Include="Scripts\font-awesome\scss\_stacked.scss" />
     <Content Include="Scripts\font-awesome\scss\_variables.scss" />
     <Content Include="Scripts\gantt\css\style.css" />
+    <Content Include="Scripts\gantt\img\arr-down.png" />
+    <Content Include="Scripts\gantt\img\arr-left-d.png" />
+    <Content Include="Scripts\gantt\img\arr-left-end.png" />
+    <Content Include="Scripts\gantt\img\arr-left.png" />
+    <Content Include="Scripts\gantt\img\arr-right-d.png" />
+    <Content Include="Scripts\gantt\img\arr-right-end.png" />
+    <Content Include="Scripts\gantt\img\arr-right.png" />
+    <Content Include="Scripts\gantt\img\arr-up.png" />
+    <Content Include="Scripts\gantt\img\btn-today.png" />
+    <Content Include="Scripts\gantt\img\btn-zoom-in.png" />
+    <Content Include="Scripts\gantt\img\btn-zoom-out.png" />
     <Content Include="Scripts\gantt\img\grid.png" />
     <Content Include="Scripts\gantt\img\icon_sprite.png" />
     <Content Include="Scripts\gantt\img\slider_handle.png" />

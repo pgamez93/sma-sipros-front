@@ -42,6 +42,7 @@
     height: 30px;
     line-height: 24px;
     margin: 0;
+    cursor: none;
 }
 
 
@@ -69,6 +70,7 @@
 .fn-gantt .leftPanel .row {
     border-bottom: 1px solid #DDD;
     min-height: 30px;
+    padding-top: 4px;
 }
 .fn-gantt .leftPanel .name, .fn-gantt .leftPanel .desc {
     float: left;
@@ -84,6 +86,7 @@
 
 .fn-gantt .leftPanel .fn-wide, .fn-gantt .leftPanel .fn-wide .fn-label {
     width: 100%;
+    font-size: initial;
 }
 
 .fn-gantt .leftPanel .spacer {
@@ -161,6 +164,7 @@
     height: 24px;
     font-weight: bold;
     text-align: center;
+    border-style: groove;
 }
 
 .fn-gantt .rightPanel .month, .fn-gantt .rightPanel .year {
@@ -171,10 +175,14 @@
     height: 24px;
     background-color: #f6f6f6;
     font-weight: bold;
-    font-size: 12px;
+    font-size: 14px;
     color: #484a4d;
     text-shadow: 0 1px 0 rgba(255,255,255,0.75);
     text-align: center;
+}
+
+.fn-gantt .rightPanel .month .fn-label, .fn-gantt .rightPanel .year .fn-label {
+    margin-top: 4px;
 }
 
 .fn-gantt-hint {
@@ -196,12 +204,13 @@
     position: absolute;
     z-index: 10;
     text-align: center;
--webkit-box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
-   -moz-box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
-        box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
--webkit-border-radius: 3px;
-   -moz-border-radius: 3px;
-        border-radius: 3px;
+    -webkit-box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
+    -moz-box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
+    box-shadow: 0 0 1px rgba(0,0,0,0.25) inset;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    cursor: none;
 }
 
 .fn-gantt .bar .fn-label {
@@ -259,8 +268,10 @@
     width: 100%;
 }
 .fn-gantt .navigate {
+    text-align: center;
     border-top: 1px solid #DDD;
-    padding: 10px 0 10px 225px;
+    padding: 23px 0 10px 0px;
+    min-height: 70px;
 }
 
 .fn-gantt .navigate .nav-slider {
@@ -320,8 +331,9 @@
 
 .fn-gantt .navigate .page-number {
     display: inline-block;
-    font-size: 10px;
+    font-size: 15px;
     height: 20px;
+    margin-top: 5px;
 }
 
 .fn-gantt .navigate .page-number span {
@@ -342,7 +354,7 @@
     width: 20px;
     height: 20px;
     font-size: 0;
-    background: #595959 url(../Scripts/gantt/img/icon_sprite.png) !important;
+    /*background: #595959 url(../Scripts/gantt/img/icon_sprite.png) !important;*/
     border: 1px solid #454546;
     cursor: pointer;
     vertical-align: top;
@@ -363,13 +375,22 @@
 }
 
 .fn-gantt .navigate .nav-page-back {
-    background-position: 1px 0 !important;
-    margin: 0;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-down.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-page-next {
-    background-position: 1px -16px !important;
-    margin-right: 15px;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-up.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
+    margin-right:20px;
 }
 
 .fn-gantt .navigate .nav-slider .nav-page-next {
@@ -377,40 +398,85 @@
 }
 
 .fn-gantt .navigate .nav-begin {
-    background-position: 1px -112px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-left-end.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-prev-week {
-    background-position: 1px -128px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-left-d.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-prev-day {
-    background-position: 1px -48px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-left.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-next-day {
-    background-position: 1px -64px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-right.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-next-week {
-    background-position: 1px -160px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-right-d.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-end {
-    background-position: 1px -144px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/arr-right-end.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-zoomOut {
-    background-position: 1px -96px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/btn-zoom-out.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-zoomIn {
-    background-position: 1px -80px !important;
-    margin-left: 15px;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/btn-zoom-in.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
+    margin-left: 20px;
 }
 
 .fn-gantt .navigate .nav-now {
-    background-position: 1px -32px !important;
+    width: 30px;
+    height: 30px;
+    background-image: url(../Scripts/gantt/img/btn-today.png);
+    background-size: contain;
+    background-color: grey;
+    border: none;
 }
 
 .fn-gantt .navigate .nav-slider .nav-now {
