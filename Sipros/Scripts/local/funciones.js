@@ -1044,3 +1044,61 @@ function funcionNotificacion(type, title, text) {
         },
     });
 }
+
+function formatearFechaUTCToStringDate(fecha) {
+    if (fecha != null && fecha != undefined) {
+        var splitDate = fecha.split('T')[0].split('-');
+        return splitDate[2] + '-' + splitDate[1] + '-' + splitDate[0]
+    }
+}
+
+/**
+ * Función que convierte una fecha formato UTC a Date
+ * @param {string} fecha
+ */
+function getMilisecondDate(fecha) {
+    var splitDate = fecha.split('T')[0].split('-');
+    var date = new Date(splitDate[0], splitDate[1] - 1, splitDate[2]).getTime().toString();
+    return date;
+}
+
+/**
+ * Función que genera una instancia de Gantt (panel estilo carta Gantt)
+ * @param {Array} dataSource
+ */
+function loadGantt(dataSource) {
+    //dataSorce = [
+    //    {
+    //        name: "",//texto del item,
+    //        desc: "",//descripción del item,
+    //        values: [ // barras por item
+    //            {
+    //                from: '',//getMilisecondDate() fecha inicio en milisegundos
+    //                to: '', //getMilisecondDate() fecha fin en milisegundos,
+    //                label: '',// label string de la barra
+    //                desc: '',//"<p><b>" + titulo + "</b><br/> Inicio: " + fechaInicio + "<br/>Fin: " + fecheFin + "</p>",
+    //                customClass: ''// "ganttBlue", "ganttGreen", "ganttOrange"
+    //            }
+    //        ]
+    //    }
+    //]
+
+    $(".gantt").gantt({
+        source: dataSource,
+        itemsPerPage: 8,
+        scale: "weeks",
+        minScale: "days",
+        maxScale: "months",
+        waitText: "Cargando planificaciones...",
+        navigate: "buttons",
+        onItemClick: function (data) {
+            //alert("Item clicked - show some details");
+        },
+        onAddClick: function (dt, rowId) {
+            //alert("Empty space clicked - add an item!");
+        },
+        onRender: function () {
+            //console.log("chart rendered");
+        }
+    });
+}
