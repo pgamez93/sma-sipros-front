@@ -123,6 +123,11 @@
             (byte)EnumProcesoSancionTipoDocumento.PDCInadmisibilidadPorExtemporaneidad
         }).Contains(procesoSancionTipoDocumentoId);
     }
+
+    public bool EsEncargadoTitular()
+    {
+        return Model.EncargadoSancion.TitularId != null && Model.EncargadoSancion.TitularId == AutenticacionSma.SmaSeguridad.UserId;
+    }
 }
 
 <div class="container contenido">
@@ -473,6 +478,10 @@
                                 <li><a data-toggle="tab" href="#preinstruccion"><i class="fa fa-file-text"></i> Pre-Instrucción</a></li>
                                 <li><a data-toggle="tab" href="#calendario"><i class="fa fa-calendar"></i> Calendario</a></li>
                                 <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-files-o"></i> Otros Antecedentes (@otrosAntecedentes.Count(a => !a.Tipo.Equals("SSA")))</a></li>
+                                @if (esJefatura || EsEncargadoTitular())
+                                {
+                                    <li><a data-toggle="tab" href="#planificaciones"><i class="fa fa-tasks"></i> Ficha de Planificación</a></li>
+                                }
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="documento" class="tab-pane fade in active">
@@ -2390,6 +2399,43 @@
                                         </div>
                                     }
                                 </div>
+                                @if (esJefatura || EsEncargadoTitular())
+                                {
+                                    <div id="planificaciones" class="tab-pane fade in">
+                                        <div class="top-buffer"></div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="row form-horizontal">
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
+                                                                El procedimiento sancionatorio no posee registros de planificaciones por el momento.
+                                                            </div>
+                                                            <div class="form-group">
+                                                                @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
+                                                                <div class="col-sm-2">
+                                                                    @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
+                                                                <div class="col-sm-2">
+                                                                    @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
+                                                                <div class="col-sm-2">
+                                                                    @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
                             </div>
                         </div>
                     </div>
@@ -3098,6 +3144,7 @@
     var urlFichaDenuncia = '@Url.Action("Denuncia", "Ficha")';
     $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip();
+        cargarPlanificacionesSancionatorio();
         @if (Model.UnidadesFiscalizables.Any())
         {
             foreach (var item in Model.UnidadesFiscalizables)
@@ -3992,5 +4039,38 @@
             arrResult.push($(this).find('td:eq(0)').attr('id'));
         });
         return arrResult;
+    }
+
+    function cargarPlanificacionesSancionatorio() {
+        $.ajax({
+            type: 'GET',
+            url: '@(LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GetPlanificacionesByProcesoSancionId"))'.replace('{id}', @Model.ProcesoSancion.ProcesoSancionId),
+            headers: {
+                'X-Api-key': '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("ApiKeySiprosBackend")'
+            },
+            success: function (resp) {
+                if (resp.data) {
+                    for (var i = 0; i < resp.data.length; i++) {
+                        var objPlan = resp.data[i];
+                        var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaLimite);
+                        if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen))
+                            $("#txtProductoDictamen").val(fechaFormat);
+                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc))
+                            $("#txtProductoResuelvePdc").val(fechaFormat);
+                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc))
+                            $("#txtProductoAccionPdc").val(fechaFormat);
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status == 404) {
+                    $("#infoEmptyPlanificaciones").show();
+                } else {
+                    setTimeout(function () {
+                        mostrarVentanaError("Ha ocurrido un problema al obtener las planificaciones del sancionatorio.");
+                    }, 250);
+                }
+            }
+        });
     }
 </script>
