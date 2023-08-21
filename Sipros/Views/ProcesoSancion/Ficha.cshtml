@@ -167,6 +167,10 @@
                     <div class="panel-body sin-padding">
                         <div id="divResumenSancion">
                             <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
+                            @if ((esJefatura || EsEncargadoTitular()) && SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))
+                            {
+                                <h4><i class="fa fa-tasks"></i> <b id="bPlanificadoTitle">No planificado</b> <b id="bPlanificadoValue" class="columna-fuera-plazo"><i class='fa fa-times-circle'></i></b></h4>
+                            }
                             @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
                             {
                                 <h4><i class="fa fa-handshake-o"></i> <b>Estado PDC:</b> @(ViewBag.ProgramaCumplimiento.InstrumentoSmaId != null ? "Validado" : "En Validación")</h4>
@@ -181,11 +185,10 @@
                                         }
                                         else
                                         {
-                                           <b class="columna-fuera-plazo"><i class="fa fa fa-times-circle"></i></b>
+                                            <b class="columna-fuera-plazo"><i class="fa fa fa-times-circle"></i></b>
                                         }
                                     </h4>
                                 }
-
                             }
                             <h4><i class="fa fa-calendar"></i> <b>Fecha Inicio:</b> @Model.ProcesoSancion.FechaInicio.ToShortDateString()</h4>
                             @if (ViewBag.FechaNotificacionFdC != null)
@@ -2409,7 +2412,7 @@
                                                     <div class="panel panel-default">
                                                         <div class="panel-body">
                                                             <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
-                                                                El procedimiento sancionatorio no posee registros de planificaciones por el momento.
+                                                                El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                             </div>
                                                             <div class="form-group">
                                                                 @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
@@ -4060,6 +4063,10 @@
                         else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc))
                             $("#txtProductoAccionPdc").val(fechaFormat);
                     }
+                    $("#bPlanificadoValue").removeClass("columna-fuera-plazo");
+                    $("#bPlanificadoValue").addClass("columna-dentro-plazo");
+                    $("#bPlanificadoTitle").html("Planificado");
+                    $("#bPlanificadoValue").html("<i class='fa fa-check-circle'></i>");
                 }
             },
             error: function (xhr, status, error) {
