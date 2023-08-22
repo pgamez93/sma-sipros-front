@@ -1,4 +1,4 @@
-// jQuery Gantt Chart
+﻿// jQuery Gantt Chart
 // ==================
 
 // Basic usage:
@@ -793,7 +793,7 @@
                                     }))
                                 .append($('<div class="page-number"/>')
                                     .append($('<span/>')
-                                        .html(element.pageNum + 1 + ' de ' + element.pageCount)))
+                                        .html('pág ' + (element.pageNum + 1) + ' de ' + element.pageCount)))
                                 .append($('<button type="button" class="nav-link nav-page-next"/>')
                                     .html('&gt;')
                                     .click(function () {
@@ -898,7 +898,7 @@
                             }))
                         .append($('<div class="page-number"/>')
                             .append($('<span/>')
-                                .html(element.pageNum + 1 + ' de ' + element.pageCount)))
+                                .html('pág ' + (element.pageNum + 1) + ' de ' + element.pageCount)))
                         .append($('<button type="button" class="nav-link nav-page-next"/>')
                             .html('&gt;')
                             .click(function () {
@@ -919,7 +919,7 @@
                             .click(function () {
                                 core.navigateTo(element, tools.getCellSize());
                             }))
-                        .append($('<button type="button" class="nav-link nav-now"/>')
+                        .append($('<button type="button" class="nav-link nav-now" title="Hoy"/>')
                             .html('&#9679;')
                             .click(function () {
                                 core.navigateTo(element, 'now');
