@@ -169,7 +169,7 @@
                             <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                             @if ((esJefatura || EsEncargadoTitular()) && SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))
                             {
-                                <h4><i class="fa fa-tasks"></i> <b id="bPlanificadoTitle">No planificado</b> <b id="bPlanificadoValue" class="columna-fuera-plazo"><i class='fa fa-times-circle'></i></b></h4>
+                                <h4><i class="fa fa-tasks"></i> <b id="bPlanificadoTitle">No Planificado</b> <b id="bPlanificadoValue" class="columna-fuera-plazo"><i class='fa fa-times-circle'></i></b></h4>
                             }
                             @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
                             {
@@ -2415,21 +2415,47 @@
                                                                 El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                             </div>
                                                             <div class="form-group">
+                                                                <label class="col-sm-2 control-label">¿Existe PDC?</label>
+                                                                <div class="col-sm-3">
+                                                                    <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
                                                                 @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
                                                                 <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control" })
+                                                                    <div class="input-group date" id="dtpProductoAccionPdc">
+                                                                        @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                        <span id="sFechaProductoAccionPdc" class="input-group-addon">
+                                                                            <span class="glyphicon glyphicon-calendar"></span>
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
                                                                 @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
                                                                 <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control" })
+                                                                    <div class="input-group date" id="dtpProductoResuelvePdc">
+                                                                        @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                        <span id="sFechaProductoResuelvePdc" class="input-group-addon">
+                                                                            <span class="glyphicon glyphicon-calendar"></span>
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
                                                                 @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
                                                                 <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control" })
+                                                                    <div class="input-group date" id="dtpProductoDictamen">
+                                                                        @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                        <span id="sFechaProductoDictamen" class="input-group-addon">
+                                                                            <span class="glyphicon glyphicon-calendar"></span>
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <div class="col-sm-12 col-sm-offset-2" style="margin-top:10px">
+                                                                    <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary"><i class="fa fa-send-o"></i> Solicitar Creación de Planificación</button>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -3498,6 +3524,24 @@
             minDate: fechaFdc,
             locale: 'es'
         });
+        $('#dtpProductoAccionPdc').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpProductoResuelvePdc').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpProductoDictamen').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
         function setearFechas(fechas) {
             var dataSource = [];
             for (var i = 0, len = fechas.length; i < len; i++) {
@@ -3936,6 +3980,10 @@
                 }
             });
         });
+        $('#btnPropuestaPlanificacion').click(function () {
+            if (validarPostPlanificacion())
+                modalGeneric('Confirmación', '¿Está seguro(a) que desea enviar la solicitud de propuesta?', '', "enviarPropuestaPlanificacion()");
+        });
     });
     @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
@@ -4079,5 +4127,34 @@
                 }
             }
         });
+    }
+
+    function validarPostPlanificacion() {
+        let resp = [];
+        var existePdc = $("#chkExistePdcPlanificaciones").is(':checked') ? true : false;
+        if ($("#txtProductoDictamen").val() == "" || $("#txtProductoDictamen").val() == null) {
+            resp.push(false);
+            mensajeErrorTooltip('txtProductoDictamen', 'Debe ingresar una fecha', true);
+        } else {
+            resp.push(true);
+            mensajeErrorTooltip('txtProductoDictamen', '', false);
+        }
+        if (existePdc) {
+            if ($("#txtProductoAccionPdc").val() == "" || $("#txtProductoAccionPdc").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtProductoAccionPdc', 'Debe ingresar una fecha', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtProductoAccionPdc', '', false);
+            }
+            if ($("#txtProductoResuelvePdc").val() == "" || $("#txtProductoResuelvePdc").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtProductoResuelvePdc', 'Debe ingresar una fecha', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
+            }  
+        }
+        return resp.length > 0 ? resp.every(v => v === true) : true;
     }
 </script>
