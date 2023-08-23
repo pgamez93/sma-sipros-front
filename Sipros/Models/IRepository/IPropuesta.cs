@@ -96,5 +96,14 @@ namespace Sipros.Models.IRepository
         /// <param name="usuarioId"></param>
         /// <returns></returns>
         Task<bool> EnviarPropuesta(Propuesta propuesta, EncabezadoMemorandum encabezado, IList<ParrafoMemorandum> parrafos, int numeroMemorandum, int usuarioId);
+
+        /// <summary>
+        /// Función que retorna un listado de propuestas bajo ciertos filtros
+        /// </summary>
+        /// <param name="propuestaOrigenId">Identificador del origen de la propuesta</param>
+        /// <param name="propuestaTipoId">Identificador del tipos de propuesta</param>
+        /// <param name="antecedenteId">Identificador del antecedente que origina la propuesta</param>
+        /// <returns></returns>
+        IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId);
     }
 }

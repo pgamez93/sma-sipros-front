@@ -246,6 +246,12 @@ namespace Sipros.Models.Repository
             var usuario = Functions.ObtenerInformacionUsuario(usuarioId ?? 0) ?? new SmaUsuario();
             return Functions.ObtenerIniciales(usuario.NombreCompleto, ".");
         }
+
+        public IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId)
+        {
+            var propuestaDal = new PropuestaDal();
+            return propuestaDal.GetPropuestasByFilters(propuestaOrigenId, propuestaTipoId, antecedenteId);
+        }
         #endregion
     }
 }
