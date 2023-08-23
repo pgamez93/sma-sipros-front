@@ -47,7 +47,7 @@
                                         <div style="width:100%;margin:auto">
                                             <div class="alert alert-info alert-dismissible" role="alert" id="infoPlanificaciones">
                                                 <button type="button" class="close" data-dismiss="alert">&times;</button>
-                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los procedimientos sancionatorios en los que se encuentra asociada(o) como fiscal instructor. 
+                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los procedimientos sancionatorios en los que se encuentra asociada(o) como fiscal instructor.
                                                     Si desea ver la ficha del procedimiento sancionatorio asociado haga clic en el expediente.</span>
                                             </div>
                                             <div id="divGanttPlanificiaciones" class="gantt" style="display:none"></div>
@@ -950,7 +950,7 @@
         }
 
         function generarSourceGanttPlanificaciones(data) {
-            var urlLinkLabel = "ProcesoSancion/Ficha/";
+            var urlLinkLabel = "@Url.Action("Ficha", "ProcesoSancion")";
             var lstResult = [];
             function getLabelItem(name, url = null) {
                 if (url != null)
@@ -961,7 +961,7 @@
 
             for (var ix = 0; ix < data.length; ix++) {
                 let objSource = {
-                    name: getLabelItem(data[ix].expediente, urlLinkLabel + data[ix].id),
+                    name: getLabelItem(data[ix].expediente, urlLinkLabel + "/" + data[ix].id),
                     desc: "",
                     values: []
                 };
@@ -971,7 +971,7 @@
                         from: getMilisecondDate(pls[i].fechaInicio),
                         to: getMilisecondDate(pls[i].fechaLimite),
                         label: pls[i].tipo.nombre,
-                        desc: "<p><b>" + pls[i].tipo.nombre + "</b><br/> Inicio: " + formatearFechaUTCToStringDate(pls[i].fechaInicio) + "<br/>Límite: " + formatearFechaUTCToStringDate(pls[i].fechaLimite) + "</p>",
+                        desc: "<p><b>" + pls[i].tipo.nombre + "</b><br/>Límite: " + formatearFechaUTCToStringDate(pls[i].fechaLimite) + "</p>",
                         customClass: (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc) ? "ganttBenzol" : (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc) ? "ganttGreen" : "ganttOrange"))
                     };
                     objSource.values.push(value);
