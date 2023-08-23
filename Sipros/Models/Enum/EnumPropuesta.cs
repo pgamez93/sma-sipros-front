@@ -1,5 +1,4 @@
-﻿
-namespace Sipros.Models.Enum
+﻿namespace Sipros.Models.Enum
 {
     public enum EnumAntecedenteTipo
     {
@@ -14,12 +13,14 @@ namespace Sipros.Models.Enum
     public enum EnumPropuestaOrigen
     {
         PreInstruccion = 1,
+        ProcesoSancion = 2
     }
 
     public enum EnumPropuestaTipo
     {
         PropuestaDerivacion = 1,
-        CreacionPreIntruccion = 2
+        CreacionPreIntruccion = 2,
+        PropuestaPlanificacion = 3
     }
 
     public enum EnumMemorandumOrigen
