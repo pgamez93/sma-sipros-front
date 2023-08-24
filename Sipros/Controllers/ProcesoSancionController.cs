@@ -37,7 +37,9 @@ namespace Sipros.Controllers
 
         private IRuidos ruidos = new RRuidos();
         private ISpdc servicioSpdc = new RSpdc();
+        private IPropuesta propuestaRepository = new RPropuesta();
         private INotificacion notificacionRepository = new RNotificacion();
+        private IPropuestaDetalle rPropuestaDetalle = new RPropuestaDetalle();
         private IModeloSancion modeloSancionRepository = new RModeloSancion();
         private IProcesoSancion procesoSancionRepository = new RProcesoSancion();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
@@ -1143,6 +1145,140 @@ namespace Sipros.Controllers
                 var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
+        }
+
+        [HttpPost][AnonimoSma]
+        public JsonResult PropuestaPlanificacion(int antecedenteId, int antecedenteTipoId, Dictionary<int, string> productos, string detalle)
+        {
+            try
+            {
+                var response = true;
+                string errorMessage = "";
+                string propuestaPlanificacionDetalle = GenerarXmlPlanificacion(antecedenteId, antecedenteTipoId, productos);
+                var respPropuesta = IngresarPropuesta(string.Empty, (int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.Planificacion);
+                if (respPropuesta == null)
+                {
+                    errorMessage = "Ocurrió un problema al ingresar la propuesta de planificación";
+                    response = false;
+                }
+                var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, propuestaPlanificacionDetalle);
+                if (respPropuestaDetalle == null)
+                {
+                    errorMessage = "Ocurrió un problema al ingresar el detalle de la propuesta de planificación";
+                    response = false;
+                }
+                EnviarEmailPropuestaPlanificacion(respPropuesta.PropuestaId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.Planificacion>(propuestaPlanificacionDetalle, "Planificacion"), (int)EnumPropuestaTipo.CreacionPreIntruccion);
+                var result = new { Success = response ? "True" : "False", Message = errorMessage };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Función que ingresa un nuevo registro en la tabla Propuesta.
+        /// </summary>
+        /// <param name="propuestaDetalle"></param>
+        /// <param name="propuestaOrigen"></param>
+        /// <param name="propuestaTipo"></param>
+        /// <returns></returns>
+        private PropuestaDto IngresarPropuesta(string propuestaDetalle, int propuestaOrigen, int propuestaTipo)
+        {
+            var propuesta = new PropuestaDto
+            {
+                PropuestaTipoId = propuestaTipo,
+                PropuestaOrigenId = propuestaOrigen,
+                FechaRegistro = DateTime.Now,
+                PropuestaDetalle = propuestaDetalle,
+                ResponsableUsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuesta = propuestaRepository.Add(propuesta);
+            return propuesta;
+        }
+
+        /// <summary>
+        /// Función que ingresa un registro a la tabla PropuestaDetalle
+        /// </summary>
+        /// <param name="propuestaId">Indentificador de la Propuesta</param>
+        /// <param name="propuestaDetalle">Detalle de la propuesta</param>
+        /// <returns></returns>
+        private PropuestaDetalleDto IngresarPropuestaDetalle(int propuestaId, string propuestaDetalle)
+        {
+            var propuestaDetalleDto = new PropuestaDetalleDto
+            {
+                PropuestaId = propuestaId,
+                FechaRegistro = DateTime.Now,
+                DetalleXml = propuestaDetalle,
+                UsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuestaDetalleDto = rPropuestaDetalle.Add(propuestaDetalleDto);
+            return propuestaDetalleDto;
+        }
+
+        public string GenerarXmlPlanificacion(int antecedenteId, int antecedenteTipoId, Dictionary<int, string> productos)
+        {
+            var listProductos = new List<Models.Xml.PlanificacionProducto>();
+            foreach (var item in productos)
+            {
+                Models.Xml.PlanificacionProducto producto = new Models.Xml.PlanificacionProducto() { ProductoTipoId = item.Key, FechaLimite = item.Value };
+                listProductos.Add(producto);
+            }
+
+            Models.Xml.Planificacion propuestaDetalle = new Models.Xml.Planificacion()
+            {
+                AntecedenteId = antecedenteId,
+                AntecedenteTipoId = antecedenteTipoId,
+                Productos = listProductos
+            };
+            return SmaHelper.SerializeXmlToString<Models.Xml.Planificacion>(propuestaDetalle);
+        }
+
+        /// <summary>
+        /// Método que se encarga de enviar un correo electrónico informando que se ha generado una nueva propuesta de planificiación.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="planificacionXml">Objeto PropuestaDetalle</param>
+        private void EnviarEmailPropuestaPlanificacion(int propuestaId, Models.Xml.Planificacion planificacionXml, int tipoPropuesta)
+        {
+            var propuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(tipoPropuesta);
+            string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
+            string expedienteAntecedente = string.Empty;// Obtener expediente des
+            if (planificacionXml.AntecedenteTipoId == (int)EnumAntecedenteTipo.ProcesoFiscalizacion)// ?? por AntecedenteTipo (Diccionario) u OrigenTipo
+            {
+                var procesoSancion = procesoSancionRepository.GetById(planificacionXml.AntecedenteId);
+                expedienteAntecedente = procesoSancion.Expediente;
+            }
+            var sb = new StringBuilder();
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append("<p>Desde SIPROS se ha creado una <b>" + propuestaTipo.GlosaPropuestaTipo + "</b>. El contenido de la propuesta es la siguiente:</p>");
+            sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
+            if (expedienteAntecedente != string.Empty) ;
+                sb.Append(String.Format("<b>Expediente: {0}</b>", expedienteAntecedente));
+            sb.Append("<li>Productos<ul>");
+            foreach (var item in planificacionXml.Productos)
+            {
+                string productoNombre = "";//obtener producto nombre (item.ProductoTipoId)
+                sb.Append(String.Format("<li>{0}: <b>{1}</b></li>", productoNombre, item.FechaLimite));
+            }
+            sb.Append("</ul></li>");
+            
+            sb.Append("<p>El detalle de la propuesta generada es el siguiente:</p>");
+            sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
+            sb.Append("</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura();
+            var cc = Functions.ObtenerInformacionUsuario().Email;
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
 
         [AnonimoSma, HttpPost]
