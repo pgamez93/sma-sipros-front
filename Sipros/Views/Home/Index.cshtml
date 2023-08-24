@@ -28,7 +28,7 @@
                                 <h4><i class="fa fa-cogs"></i> Panel de Control</h4>
                                 <div class="top-buffer"></div>
                                 <ul class="nav nav-tabs responsive">
-                                    <li class="active"><a data-toggle="tab" href="#planificiaciones"><i class="fa fa-tasks"></i> Mis Planificaciones</a></li>
+                                    <li class="active"><a data-toggle="tab" href="#planificaciones"><i class="fa fa-tasks"></i> Mis Planificaciones</a></li>
                                     <li><a data-toggle="tab" href="#pre-instrucciones"><i class="fa fa-file-text-o"></i> Mis Pre-Instrucciones (@listadoPreInstruccion.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-dsc"><i class="fa fa-gavel"></i> Mis Procedimientos DSC (@listadoSancionatorio.Count)</a></li>
                                     <li><a data-toggle="tab" href="#procedimientos-pdc"><i class="fa fa-handshake-o"></i> Mis Procedimientos PdC en Ejecución (@listadoSancionatorioPdcAprobado.Count)</a></li>
@@ -47,9 +47,45 @@
                                         <div style="width:100%;margin:auto">
                                             <div class="alert alert-info alert-dismissible" role="alert" id="infoPlanificaciones">
                                                 <button type="button" class="close" data-dismiss="alert">&times;</button>
-                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">El panel a continuación muestra las planificaciones para los procedimientos sancionatorios en los que se encuentra asociada(o) como fiscal instructor.
-                                                    Si desea ver la ficha del procedimiento sancionatorio asociado haga clic en el expediente.</span>
+                                                <i class="fa fa-info-circle"></i> <span id="pInfoPlanificaciones">
+                                                    El panel a continuación muestra las planificaciones para los procedimientos sancionatorios en los que se encuentra asociada(o) como fiscal instructor.
+                                                    Si desea ver la ficha del procedimiento sancionatorio asociado haga clic en el expediente.
+                                                </span>
                                             </div>
+                                            @if (esJefatura)
+                                            {
+                                                <div id="tituloPanelSlide" class="cursor-pointer">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <h4><i class="fa fa-calendar"></i> Revisar las planificaciones por fiscal instructor <i id="iTituloSlide" class="fa fa-caret-down"></i></h4>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="divPanelCambiarFiscal" style="display:none">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="alert alert-warning" role="alert" style="margin-bottom:10px;">
+                                                                <i class="fa fa-info-circle"></i> Si estás interesado en revisar las planificaciones de un/a fiscal instructor/a, te proporcionamos el siguiente selector para que puedas acceder a dicha información
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row" style="margin-top:20px">
+                                                        <div class="col-sm-6 form-group pull-right">
+                                                            @Html.Label("ddlFiscalInstructor", "Fiscal Instructor", new { @class = "col-md-4 control-label" })
+                                                            <div class="col-md-8">
+                                                                @Html.DropDownList("ddlFiscalInstructor", null, "-", new { @class = "form-control" })
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="infoSinPlanificaciones" class="row" style="display:none;">
+                                                        <div class="col-md-12">
+                                                            <div class="alert alert-info" role="alert" style="margin-bottom:10px;">
+                                                                <i class="fa fa-info-circle"></i> Por el momento <b id="bFiscal"></b> no cuenta con planificaciones vigentes en sus procedimientos sancionatorios en curso
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
                                             <div id="divGanttPlanificiaciones" class="gantt" style="display:none"></div>
                                         </div>
                                     </div>
@@ -815,9 +851,9 @@
         </div>
     </div>
     <script type="text/javascript">
+        var userId = '@AutenticacionSma.SmaSeguridad.UserId';
         $(document).ready(function () {
-            var usuarioId = '@AutenticacionSma.SmaSeguridad.UserId';
-            getPlanificacionesByUsuario(usuarioId);
+            getPlanificacionesByUsuario(userId);
             var fechaActual = new Date();
             var urlMarcarNotificacion = '@Url.Action("MarcarLecturaNotificacion", "Home")';
             $('[data-toggle="tooltip"]').tooltip();
@@ -942,7 +978,10 @@
                 error: function (xhr, status, error) {
                     if (xhr.status == 404) {
                         $("#divGanttPlanificiaciones").hide();
-                        $("#pInfoPlanificaciones").text('Por el momento no cuenta con planificaciones de los procedimientos sancionatorios en curso en los que se encuentra asociada(o).');
+                        if ($("#pInfoPlanificaciones").length && userId == usuarioId)
+                            $("#pInfoPlanificaciones").text('Por el momento no cuenta con planificaciones de los procedimientos sancionatorios en curso en los que se encuentra asociada(o).');
+                        if (userId != usuarioId)
+                            $('#infoSinPlanificaciones').show();
                     } else
                         mostrarVentanaError('Ha ocurrido un error al obtener las planificaciones');
                 }
@@ -980,5 +1019,25 @@
             }
             loadGantt(lstResult);
         }
+
+        $("#tituloPanelSlide").click(function () {
+            $("#divPanelCambiarFiscal").slideToggle('fast', function () {
+                if ($(this).is(':visible')) {
+                    $("#iTituloSlide").removeClass();
+                    $("#iTituloSlide").addClass('fa fa-caret-up');
+                } else {
+                    $("#iTituloSlide").removeClass();
+                    $("#iTituloSlide").addClass('fa fa-caret-down');
+                }
+            });
+        });
+
+        $('#ddlFiscalInstructor').change(function () {
+            $('#infoSinPlanificaciones').hide();
+            if ($(this).val() != "") {
+                $('#bFiscal').text($('#ddlFiscalInstructor option:selected').text());
+                getPlanificacionesByUsuario($(this).val());
+            }
+        });
     </script>
 }
