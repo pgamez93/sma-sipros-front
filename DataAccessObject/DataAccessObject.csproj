@@ -143,6 +143,12 @@
     <Compile Include="Parametro.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="PlanificacionProducto.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PlanificacionProductoTipo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PreInstruccion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>

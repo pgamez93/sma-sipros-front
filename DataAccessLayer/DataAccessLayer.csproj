@@ -85,6 +85,7 @@
     <Compile Include="GenericRepository.cs" />
     <Compile Include="HistorialDescargaDocumentoDal.cs" />
     <Compile Include="ICrud.cs" />
+    <Compile Include="PlanificacionProductoDal.cs" />
     <Compile Include="InfraccionDal.cs" />
     <Compile Include="MedidaProvisionalDal.cs" />
     <Compile Include="MedidaProvisionalDocumentoDal.cs" />
