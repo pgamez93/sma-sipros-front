@@ -14,12 +14,14 @@ namespace Sipros.Models.Enum
     public enum EnumPropuestaOrigen
     {
         PreInstruccion = 1,
+        ProcedimientoSancionatorio = 2
     }
 
     public enum EnumPropuestaTipo
     {
         PropuestaDerivacion = 1,
-        CreacionPreIntruccion = 2
+        CreacionPreIntruccion = 2,
+        Planificacion = 3
     }
 
     public enum EnumMemorandumOrigen

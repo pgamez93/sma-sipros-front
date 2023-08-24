@@ -508,6 +508,8 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RRuidos.cs" />
+    <Compile Include="Models\Xml\PlanificacionProducto.cs" />
+    <Compile Include="Models\Xml\Planificacion.cs" />
     <Compile Include="Models\Xml\PropuestaDetalle.cs" />
     <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\IRequerimientoIngresoService.cs" />
