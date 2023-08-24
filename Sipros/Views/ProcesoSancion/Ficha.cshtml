@@ -2458,7 +2458,7 @@
                                                                 <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
                                                                     @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-2 control-label" })
                                                                     <div class="col-sm-4">
-                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Ingresar motivo propuesta" })
+                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
                                                                     </div>
                                                                 </div>
                                                                 <div class="row">
@@ -4168,7 +4168,7 @@
                 mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
             }
         }
-        if ($("#hdnExistePlanificacion").val()) {
+        if (!$("#hdnExistePlanificacion").val()) {
             if ($("#txtDetallePropuestaPlanificacion").val().trim() == "") {
                 resp.push(false);
                 mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar el motivo de la propuesta', true);
@@ -4186,8 +4186,8 @@
     function enviarPropuestaPlanificacion() {
         let antecedenteId = parseInt('@Model.ProcesoSancion.ProcesoSancionId');
         var urlPropuestaPlanificaion = '@Url.Action("PropuestaPlanificacion", "ProcesoSancion")';
-        var detalle = "Creación de primera planificación del procedimiento sancionatorio";
-        if ($("#hdnExistePlanificacion").val())
+        var detalle = "Propuesta Inicial de Planificación";
+        if (!$("#hdnExistePlanificacion").val())
             detalle = $("#txtDetallePropuestaPlanificacion").val();
         let productos = [];
         if ($("#txtProductoAccionPdc").val() != "")
@@ -4200,7 +4200,7 @@
         $.ajax({
             type: 'POST',
             url: urlPropuestaPlanificaion,
-            data: JSON.stringify({ 'antecedenteId': antecedenteId, 'antecedenteTipoId': @((int)EnumAntecedenteTipo.ProcesoFiscalizacion), 'productos': productos, 'detalle': detalle }),
+            data: JSON.stringify({ 'antecedenteId': antecedenteId, 'antecedenteTipoId': @((int)EnumAntecedenteTipo.ProcesoSancion), 'productos': productos, 'detallePropuesta': detalle }),
             global: true,
             dataType: "json",
             contentType: 'application/json',

@@ -10,12 +10,7 @@ namespace Sipros.Models.Xml
     [XmlRoot("Planificacion")]
     public class Planificacion
     {
-        #region Propiedades
-        [XmlElement("AntecedenteId")]
-        public int AntecedenteId { get; set; }
-        [XmlElement("AntecedenteTipoId")]
-        public int AntecedenteTipoId { get; set; }
-        
+        #region Propiedades        
         [XmlArrayItem("Producto"), XmlArray("Productos")]
         public List<PlanificacionProducto> Productos { get; set; }
         #endregion
