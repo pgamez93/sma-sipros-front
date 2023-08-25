@@ -218,7 +218,10 @@ namespace Sipros.Controllers
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(procesoSancionResumen.Antecedentes);
                 ViewBag.ddlClasificacionInfraccionDictamenRuido = new SelectList(await SmaHelper.ObtenerClasificacionInfraccionDictamenRuido(), "Value", "Text", procesoSancionResumen.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId);
 
-                return View(procesoSancionResumen); // Se obtiene un resumen completo del procedimiento sancionatorio.
+                IPropuesta propuestaRepository = new RPropuesta();
+                ViewBag.HistorialPropuestasPlanificacion = propuestaRepository.GetPropuestasByFilters((int)EnumPropuestaOrigen.ProcesoSancion, (int)EnumPropuestaTipo.PropuestaPlanificacion, id);
+
+                return View(procesoSancionResumen);
             }
             catch (Exception ex)
             {
