@@ -5981,8 +5981,6 @@ namespace Sipros.Controllers
 
             Models.Xml.Planificacion propuestaDetalle = new Models.Xml.Planificacion()
             {
-                //AntecedenteId = antecedenteId,
-                //AntecedenteTipoId = antecedenteTipoId,
                 Productos = listProductos
             };
             return SmaHelper.SerializeXmlToString<Models.Xml.Planificacion>(propuestaDetalle);
@@ -6004,9 +6002,9 @@ namespace Sipros.Controllers
             var sb = new StringBuilder();
             sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
             sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
-            sb.Append(String.Format("<p>Desde SIPROS se ha creado una <b>{0}</b> en el procedimiento sancionatorio <b>{1}</b>.<br> El contenido de la propuesta es la siguiente:</p>", propuestaTipo.GlosaPropuestaTipo, procesoSancion.Expediente));
+            sb.Append(String.Format("<p>Desde SIPROS se ha creado una <b>{0}</b> en el procedimiento sancionatorio <b>{1}</b>. El contenido de la propuesta es la siguiente:</p>", propuestaTipo.GlosaPropuestaTipo, procesoSancion.Expediente));
             sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
-            sb.Append("<p>Productos asociados:</p><ul>");
+            sb.Append("<p>Fechas Planificadas:</p><ul>");
             foreach (var item in planificacionXml.Productos)
             {
                 string productoNombre = lstProductoTipo.FirstOrDefault(p => p.PlanificacionProductoTipoId == item.ProductoTipoId).GlosaPlanificacionProductoTipo;

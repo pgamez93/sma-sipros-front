@@ -22,7 +22,7 @@ namespace Sipros.Models.Enum
     {
         PropuestaDerivacion = 1,
         CreacionPreIntruccion = 2,
-        Planificacion = 3
+        PropuestaPlanificacion = 3
     }
 
     public enum EnumMemorandumOrigen
