@@ -47,6 +47,7 @@ namespace Sipros.Controllers
                     ViewBag.ListadoDilacionNoTerminado = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(1, (int?)null);
                     ViewBag.ListadoDilacionPdcEjecucion = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(2, (int?)null);
                     ViewBag.ListadoControlPlazos = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 4);
+                    ViewBag.ddlFiscalInstructor = new SelectList(SmaHelper.ObtenerInstructores(), "UsuarioId", "NombreCompleto");
                 }
                 return View();
             }
