@@ -23,6 +23,7 @@
     List<SPS_BuscarAntecedenteByUnidadFiscalizableId_ResultDto> otrosAntecedentes = ViewBag.OtrosAntecedentes;
     var linkDescargaPdc = ViewBag.LinkDescargaPdc;
     bool reporteFinal = ViewBag.ReporteFinalPdc != null ? ViewBag.ReporteFinalPdc : false;
+    IList<Propuesta> historialPropuestasPlanificacion = ViewBag.HistorialPropuestasPlanificacion;
 }
 
 @functions {
@@ -2437,6 +2438,66 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        @if (historialPropuestasPlanificacion.Any())
+                                        {
+	                                        contador = 1;
+                                            <div class="top-buffer"></div>
+	                                        <fieldset class="panel-accion-ficha">
+		                                        <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
+		                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
+			                                        <thead>
+				                                        <tr>
+					                                        <th>#</th>
+					                                        <th>Fecha</th>
+					                                        <th>Responsable</th>
+					                                        <th>Detalle</th>
+					                                        <th>Resolución</th>
+					                                        <th>Detalle</th>
+				                                        </tr>
+			                                        </thead>
+			                                        <tbody>
+				                                        @foreach (var item in historialPropuestasPlanificacion)
+				                                        {
+					                                        <tr>
+						                                        <td data-label="#">@contador</td>
+						                                        <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
+						                                        <td data-label="Responsable">
+							                                        @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableUsuarioId })).FirstOrDefault().NombreUsuario
+						                                        </td>
+						                                        <td data-label="Detalle">
+							                                        @if (item.PropuestaDetalle.Length > 40)
+							                                        {
+								                                        @item.PropuestaDetalle.Substring(0, 40) <span title="@item.PropuestaDetalle">...</span>
+							                                        }
+							                                        else
+							                                        {
+								                                        @item.PropuestaDetalle
+							                                        }
+						                                        </td>
+						                                        <td data-label="Resolución">
+							                                        @if (item.Resolucion == true)
+							                                        {
+								                                        @:Aprobado
+							                                        }
+							                                        @if (item.Resolucion == false)
+							                                        {
+								                                        @:Rechazado
+							                                        }
+							                                        @if (item.Resolucion == null)
+							                                        {
+								                                        @:Pendiente
+							                                        }
+						                                        </td>
+						                                        <td>
+							                                        <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+						                                        </td>
+					                                        </tr>
+					                                        contador++;
+				                                        }
+			                                        </tbody>
+		                                        </table>
+	                                        </fieldset>
+                                        }
                                     </div>
                                 }
                             </div>
