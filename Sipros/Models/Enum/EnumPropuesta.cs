@@ -8,18 +8,21 @@ namespace Sipros.Models.Enum
         MedidaProvisional = 3,
         ReporteSeguimiento = 4,
         ActividadAdministrativa = 5,
-        PreInstruccion = 6
+        PreInstruccion = 6,
+        ProcesoSancion = 7
     }
 
     public enum EnumPropuestaOrigen
     {
         PreInstruccion = 1,
+        ProcedimientoSancionatorio = 2
     }
 
     public enum EnumPropuestaTipo
     {
         PropuestaDerivacion = 1,
-        CreacionPreIntruccion = 2
+        CreacionPreIntruccion = 2,
+        PropuestaPlanificacion = 3
     }
 
     public enum EnumMemorandumOrigen

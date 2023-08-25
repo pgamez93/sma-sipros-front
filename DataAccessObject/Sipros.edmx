@@ -236,6 +236,27 @@
           <Property Name="Valor" Type="varchar" MaxLength="500" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
         </EntityType>
+        <EntityType Name="PlanificacionProducto">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoId" />
+          </Key>
+          <Property Name="PlanificacionProductoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="AntecedenteTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="AntecedenteId" Type="int" Nullable="false" />
+          <Property Name="PlanificacionProductoTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="FechaLimite" Type="date" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PlanificacionProductoTipo">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoTipoId" />
+          </Key>
+          <Property Name="PlanificacionProductoTipoId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaPlanificacionProductoTipo" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="PreInstruccion">
           <Key>
             <PropertyRef Name="PreInstruccionId" />
@@ -1497,6 +1518,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_PLANIFICACIONPRODUCTO_TIPO">
+          <End Role="PlanificacionProductoTipo" Type="Self.PlanificacionProductoTipo" Multiplicity="1" />
+          <End Role="PlanificacionProducto" Type="Self.PlanificacionProducto" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PlanificacionProductoTipo">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Principal>
+            <Dependent Role="PlanificacionProducto">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_PREINSDEV_REFERENCE">
           <End Role="PreInstruccionDevolucion" Type="Self.PreInstruccionDevolucion" Multiplicity="1" />
           <End Role="PreInstruccionDevolucionMotivo" Type="Self.PreInstruccionDevolucionMotivo" Multiplicity="*" />
@@ -2747,6 +2780,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="OficioTipo" EntityType="Self.OficioTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrigenHecho" EntityType="Self.OrigenHecho" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Parametro" EntityType="Self.Parametro" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PlanificacionProducto" EntityType="Self.PlanificacionProducto" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PlanificacionProductoTipo" EntityType="Self.PlanificacionProductoTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccion" EntityType="Self.PreInstruccion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionAccion" EntityType="Self.PreInstruccionAccion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionAgrupacion" EntityType="Self.PreInstruccionAgrupacion" Schema="dbo" store:Type="Tables" />
@@ -2967,6 +3002,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_NOTIFICA_REFERENCE_NOTIFICA_1" Association="Self.FK_NOTIFICA_REFERENCE_NOTIFICA_1">
             <End Role="NotificacionTipo" EntitySet="NotificacionTipo" />
             <End Role="Notificacion" EntitySet="Notificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PLANIFICACIONPRODUCTO_TIPO" Association="Self.FK_PLANIFICACIONPRODUCTO_TIPO">
+            <End Role="PlanificacionProductoTipo" EntitySet="PlanificacionProductoTipo" />
+            <End Role="PlanificacionProducto" EntitySet="PlanificacionProducto" />
           </AssociationSet>
           <AssociationSet Name="FK_PREINSDEV_REFERENCE" Association="Self.FK_PREINSDEV_REFERENCE">
             <End Role="PreInstruccionDevolucion" EntitySet="PreInstruccionDevolucion" />
@@ -4861,6 +4900,12 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" Association="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo">
             <End Role="ProcesoSancionAmpliacionPlazoTipo" EntitySet="ProcesoSancionAmpliacionPlazoTipo" />
             <End Role="ProcesoSancionAmpliacionPlazo" EntitySet="ProcesoSancionAmpliacionPlazo" />
+          </AssociationSet>
+          <EntitySet Name="PlanificacionProducto" EntityType="SiprosModel.PlanificacionProducto" />
+          <EntitySet Name="PlanificacionProductoTipo" EntityType="SiprosModel.PlanificacionProductoTipo" />
+          <AssociationSet Name="FK_PLANIFICACIONPRODUCTO_TIPO" Association="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO">
+            <End Role="PlanificacionProductoTipo" EntitySet="PlanificacionProductoTipo" />
+            <End Role="PlanificacionProducto" EntitySet="PlanificacionProducto" />
           </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
@@ -7003,6 +7048,41 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="PlanificacionProducto">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoId" />
+          </Key>
+          <Property Name="PlanificacionProductoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="AntecedenteTipoId" Type="Byte" Nullable="false" />
+          <Property Name="AntecedenteId" Type="Int32" Nullable="false" />
+          <Property Name="PlanificacionProductoTipoId" Type="Byte" Nullable="false" />
+          <Property Name="FechaLimite" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="PlanificacionProductoTipo" Relationship="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO" FromRole="PlanificacionProducto" ToRole="PlanificacionProductoTipo" />
+        </EntityType>
+        <EntityType Name="PlanificacionProductoTipo">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoTipoId" />
+          </Key>
+          <Property Name="PlanificacionProductoTipoId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaPlanificacionProductoTipo" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="PlanificacionProducto" Relationship="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO" FromRole="PlanificacionProductoTipo" ToRole="PlanificacionProducto" />
+        </EntityType>
+        <Association Name="FK_PLANIFICACIONPRODUCTO_TIPO">
+          <End Type="SiprosModel.PlanificacionProductoTipo" Role="PlanificacionProductoTipo" Multiplicity="1" />
+          <End Type="SiprosModel.PlanificacionProducto" Role="PlanificacionProducto" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PlanificacionProductoTipo">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Principal>
+            <Dependent Role="PlanificacionProducto">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -8677,6 +8757,29 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
                 <ScalarProperty Name="GlosaTipo" ColumnName="GlosaTipo" />
                 <ScalarProperty Name="ProcesoSancionAmpliacionPlazoTipoId" ColumnName="ProcesoSancionAmpliacionPlazoTipoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PlanificacionProducto">
+            <EntityTypeMapping TypeName="SiprosModel.PlanificacionProducto">
+              <MappingFragment StoreEntitySet="PlanificacionProducto">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="FechaLimite" ColumnName="FechaLimite" />
+                <ScalarProperty Name="PlanificacionProductoTipoId" ColumnName="PlanificacionProductoTipoId" />
+                <ScalarProperty Name="AntecedenteId" ColumnName="AntecedenteId" />
+                <ScalarProperty Name="AntecedenteTipoId" ColumnName="AntecedenteTipoId" />
+                <ScalarProperty Name="PlanificacionProductoId" ColumnName="PlanificacionProductoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PlanificacionProductoTipo">
+            <EntityTypeMapping TypeName="SiprosModel.PlanificacionProductoTipo">
+              <MappingFragment StoreEntitySet="PlanificacionProductoTipo">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="GlosaPlanificacionProductoTipo" ColumnName="GlosaPlanificacionProductoTipo" />
+                <ScalarProperty Name="PlanificacionProductoTipoId" ColumnName="PlanificacionProductoTipoId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

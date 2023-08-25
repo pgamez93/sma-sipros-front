@@ -143,6 +143,7 @@
     <Compile Include="Assembler\PropuestaDerivacionAssembler.cs" />
     <Compile Include="Assembler\PropuestaMotivoAssembler.cs" />
     <Compile Include="Assembler\PropuestaOrigenAssembler.cs" />
+    <Compile Include="Assembler\PlanificacionProductoTipoAssembler.cs" />
     <Compile Include="Assembler\PropuestaTipoAssembler.cs" />
     <Compile Include="Assembler\RecursoImpugnacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionAgrupacionAssembler.cs" />
@@ -293,6 +294,7 @@
     <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
     <Compile Include="Dto\PropuestaAntecedenteDto.cs" />
     <Compile Include="Dto\PropuestaDerivacionDto.cs" />
+    <Compile Include="Dto\PlanificacionProductoTipoDto.cs" />
     <Compile Include="Dto\PropuestaDetalleDto.cs" />
     <Compile Include="Dto\PropuestaDto.cs" />
     <Compile Include="Dto\PropuestaMotivoDto.cs" />

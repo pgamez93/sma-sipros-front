@@ -2415,6 +2415,7 @@
                                                                 <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
                                                                     El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                                 </div>
+                                                                @Html.Hidden("hdnExistePlanificacion", false)
                                                                 <div class="form-group">
                                                                     @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-2 control-label" })
                                                                     <div class="col-sm-6">
@@ -2452,6 +2453,12 @@
                                                                                 <span class="glyphicon glyphicon-calendar"></span>
                                                                             </span>
                                                                         </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
+                                                                    @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-4">
+                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
                                                                     </div>
                                                                 </div>
                                                                 <div class="row">
@@ -4119,6 +4126,8 @@
                     $("#bPlanificadoTitle").html("Planificado");
                     $("#bPlanificadoValue").html("<i class='fa fa-check-circle'></i>");
                     $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
+                    $("#divMotivoPropuestaPlanificacion").show();
+                    $("#hdnExistePlanificacion").val(true);
                 }
             },
             error: function (xhr, status, error) {
@@ -4157,8 +4166,57 @@
             } else {
                 resp.push(true);
                 mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
-            }  
+            }
+        }
+        if (!$("#hdnExistePlanificacion").val()) {
+            if ($("#txtDetallePropuestaPlanificacion").val().trim() == "") {
+                resp.push(false);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar el motivo de la propuesta', true);
+            } else if ($("#txtDetallePropuestaPlanificacion").val().length < 5) {
+                resp.push(false);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar al menos 5 caracteres', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', '', false);
+            }
         }
         return resp.length > 0 ? resp.every(v => v === true) : true;
+    }
+
+    function enviarPropuestaPlanificacion() {
+        let antecedenteId = parseInt('@Model.ProcesoSancion.ProcesoSancionId');
+        var urlPropuestaPlanificaion = '@Url.Action("PropuestaPlanificacion", "ProcesoSancion")';
+        var detalle = "Propuesta Inicial de Planificación";
+        if (!$("#hdnExistePlanificacion").val())
+            detalle = $("#txtDetallePropuestaPlanificacion").val();
+        let productos = [];
+        if ($("#txtProductoAccionPdc").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc), value: $("#txtProductoAccionPdc").val().replaceAll("/", "-") });
+        if ($("#txtProductoResuelvePdc").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc), value: $("#txtProductoResuelvePdc").val().replaceAll("/", "-") });
+        if ($("#txtProductoDictamen").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.Dictamen), value: $("#txtProductoDictamen").val().replaceAll("/", "-") });
+
+        $.ajax({
+            type: 'POST',
+            url: urlPropuestaPlanificaion,
+            data: JSON.stringify({ 'antecedenteId': antecedenteId, 'antecedenteTipoId': @((int)EnumAntecedenteTipo.ProcesoSancion), 'productos': productos, 'detallePropuesta': detalle }),
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (data.Success == "True") {
+                    setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta de planificación"); }, 500);
+                } else {
+                    mostrarVentanaError(data.Message);
+                }
+            },
+            beforeSend: function () {
+                $('.js-loading-bar').modal('show');
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            }
+        });
     }
 </script>
