@@ -223,7 +223,7 @@ namespace Sipros.Controllers
                 ViewBag.ddlClasificacionInfraccionDictamenRuido = new SelectList(await SmaHelper.ObtenerClasificacionInfraccionDictamenRuido(), "Value", "Text", procesoSancionResumen.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId);
 
                 IPropuesta propuestaRepository = new RPropuesta();
-                ViewBag.HistorialPropuestasPlanificacion = propuestaRepository.GetPropuestasByFilters((int)EnumPropuestaOrigen.ProcesoSancion, (int)EnumPropuestaTipo.PropuestaPlanificacion, id);
+                ViewBag.HistorialPropuestasPlanificacion = propuestaRepository.GetPropuestasByFilters((int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.PropuestaPlanificacion, id);
 
                 return View(procesoSancionResumen);
             }
@@ -1168,7 +1168,7 @@ namespace Sipros.Controllers
                 var response = true;
                 string errorMessage = "";
                 string propuestaPlanificacionDetalle = GenerarXmlPlanificacion(antecedenteId, antecedenteTipoId, productos);
-                var respPropuesta = IngresarPropuesta(detallePropuesta, (int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.Planificacion);
+                var respPropuesta = IngresarPropuesta(detallePropuesta, (int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.PropuestaPlanificacion);
                 if (respPropuesta == null)
                 {
                     errorMessage = "Ocurrió un problema al ingresar la propuesta de planificación";
@@ -1181,7 +1181,7 @@ namespace Sipros.Controllers
                     errorMessage = "Ocurrió un problema al ingresar el detalle de la propuesta de planificación";
                     response = false;
                 }
-                EnviarEmailPropuestaPlanificacion(respPropuesta.PropuestaId, antecedenteId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.Planificacion>(propuestaPlanificacionDetalle, "Planificacion"), (int)EnumPropuestaTipo.Planificacion);
+                EnviarEmailPropuestaPlanificacion(respPropuesta.PropuestaId, antecedenteId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.Planificacion>(propuestaPlanificacionDetalle, "Planificacion"), (int)EnumPropuestaTipo.PropuestaPlanificacion);
                 var result = new { Success = response ? "True" : "False", Message = errorMessage };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
