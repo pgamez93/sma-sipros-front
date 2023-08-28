@@ -2414,7 +2414,7 @@
                                                         <div class="panel-body">
                                                             <div class="row">
                                                                 <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
-                                                                    El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
+                                                                    <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                                 </div>
                                                                 @Html.Hidden("hdnExistePlanificacion", false)
                                                                 <div class="form-group">
@@ -2473,66 +2473,70 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        @if (historialPropuestasPlanificacion.Any())
-                                        {
-	                                        contador = 1;
-                                            <div class="top-buffer"></div>
-	                                        <fieldset class="panel-accion-ficha">
-		                                        <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
-		                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
-			                                        <thead>
-				                                        <tr>
-					                                        <th>#</th>
-					                                        <th>Fecha</th>
-					                                        <th>Responsable</th>
-					                                        <th>Detalle</th>
-					                                        <th>Resolución</th>
-					                                        <th>Detalle</th>
-				                                        </tr>
-			                                        </thead>
-			                                        <tbody>
-				                                        @foreach (var item in historialPropuestasPlanificacion)
-				                                        {
-					                                        <tr>
-						                                        <td data-label="#">@contador</td>
-						                                        <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
-						                                        <td data-label="Responsable">
-							                                        @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableUsuarioId })).FirstOrDefault().NombreUsuario
-						                                        </td>
-						                                        <td data-label="Detalle">
-							                                        @if (item.PropuestaDetalle.Length > 40)
-							                                        {
-								                                        @item.PropuestaDetalle.Substring(0, 40) <span title="@item.PropuestaDetalle">...</span>
-							                                        }
-							                                        else
-							                                        {
-								                                        @item.PropuestaDetalle
-							                                        }
-						                                        </td>
-						                                        <td data-label="Resolución">
-							                                        @if (item.Resolucion == true)
-							                                        {
-								                                        @:Aprobado
-							                                        }
-							                                        @if (item.Resolucion == false)
-							                                        {
-								                                        @:Rechazado
-							                                        }
-							                                        @if (item.Resolucion == null)
-							                                        {
-								                                        @:Pendiente
-							                                        }
-						                                        </td>
-						                                        <td>
-							                                        <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-						                                        </td>
-					                                        </tr>
-					                                        contador++;
-				                                        }
-			                                        </tbody>
-		                                        </table>
-	                                        </fieldset>
-                                        }
+                                        <div class="top-buffer"></div>
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblHistorialPropuestas">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">#</th>
+                                                        <th class="text-center">Fecha</th>
+                                                        <th class="text-center">Responsable</th>
+                                                        <th class="text-center">Detalle</th>
+                                                        <th class="text-center">Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (historialPropuestasPlanificacion.Any())
+                                                    {
+                                                        contador = 1;
+                                                        foreach (var item in historialPropuestasPlanificacion)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#" class="text-center">@contador</td>
+                                                                <td data-label="Fecha" class="text-center">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Responsable" class="text-center">
+                                                                    @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableUsuarioId })).FirstOrDefault().NombreUsuario
+                                                                </td>
+                                                                <td data-label="Detalle" class="text-center">
+                                                                    @if (item.PropuestaDetalle.Length > 40)
+                                                                    {
+                                                                        @item.PropuestaDetalle.Substring(0, 40) <span title="@item.PropuestaDetalle">...</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @item.PropuestaDetalle
+                                                                    }
+                                                                </td>
+                                                                <td data-label="Resolución" class="text-center">
+                                                                    @if (item.Resolucion == true)
+                                                                    {
+                                                                        @:Aprobado
+                                                                    }
+                                                                    @if (item.Resolucion == false)
+                                                                    {
+                                                                        @:Rechazado
+                                                                    }
+                                                                    @if (item.Resolucion == null)
+                                                                    {
+                                                                        @:Pendiente
+                                                                    }
+                                                                </td>
+                                                                <td  class="text-center">
+                                                                    <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr><td colspan="6" class="text-center">El procedimiento sancionatorio no cuenta con historial de propuestas de planificación.</td></tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
                                     </div>
                                 }
                             </div>
@@ -4267,6 +4271,7 @@
             contentType: 'application/json',
             success: function (data) {
                 if (data.Success == "True") {
+                    agregarFilaHistorialPropuestas(data.Message, detalle);
                     setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta de planificación"); }, 500);
                 } else {
                     mostrarVentanaError(data.Message);
@@ -4277,7 +4282,23 @@
             },
             error: function (xhr, status, error) {
                 mostrarError(xhr, status, error);
+            },
+            complete: function () {
+                $('.js-loading-bar').modal('hide');
             }
         });
+    }
+
+    function agregarFilaHistorialPropuestas(propuestaId, detallePropuesta) {
+        var existenPropuestas = '@(historialPropuestasPlanificacion.Any())' == 'True' ? true : false;
+        var nombreUsuario = "@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { AutenticacionSma.SmaSeguridad.UserId })).FirstOrDefault().NombreUsuario)";
+        var counter = 1;
+        if (existenPropuestas)
+            counter = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim()) + 1;
+        else
+            $('#tblHistorialPropuestas tbody').empty();
+        var newRow = "<tr><td class='text-center'>" + counter + "</td><td class='text-center'>" + dateTimeToStringDate(new Date()) + "</td><td class='text-center'>"
+            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("Detalle", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
+        $("#tblHistorialPropuestas tbody").append(newRow);
     }
 </script>

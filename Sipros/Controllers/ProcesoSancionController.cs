@@ -1166,23 +1166,24 @@ namespace Sipros.Controllers
             try
             {
                 var response = true;
-                string errorMessage = "";
+                var respMessage = "";
                 string propuestaPlanificacionDetalle = GenerarXmlPlanificacion(antecedenteId, antecedenteTipoId, productos);
                 var respPropuesta = IngresarPropuesta(detallePropuesta, (int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.PropuestaPlanificacion);
                 if (respPropuesta == null)
                 {
-                    errorMessage = "Ocurrió un problema al ingresar la propuesta de planificación";
+                    respMessage = "Ocurrió un problema al ingresar la propuesta de planificación";
                     response = false;
                 }
                 IngresarPropuestaAntecedente(respPropuesta.PropuestaId, antecedenteTipoId, antecedenteId, true);
                 var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, propuestaPlanificacionDetalle);
                 if (respPropuestaDetalle == null)
                 {
-                    errorMessage = "Ocurrió un problema al ingresar el detalle de la propuesta de planificación";
+                    respMessage = "Ocurrió un problema al ingresar el detalle de la propuesta de planificación";
                     response = false;
                 }
                 EnviarEmailPropuestaPlanificacion(respPropuesta.PropuestaId, antecedenteId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.Planificacion>(propuestaPlanificacionDetalle, "Planificacion"), (int)EnumPropuestaTipo.PropuestaPlanificacion);
-                var result = new { Success = response ? "True" : "False", Message = errorMessage };
+                respMessage = respPropuesta.PropuestaId.ToString();
+                var result = new { Success = response ? "True" : "False", Message = respMessage };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
