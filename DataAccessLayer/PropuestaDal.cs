@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using DataTransferObject.Assembler;
 using Propuesta = DataTransferObject.Model.Propuesta;
 
-
 namespace DataAccessLayer
 {
     public class PropuestaDal
