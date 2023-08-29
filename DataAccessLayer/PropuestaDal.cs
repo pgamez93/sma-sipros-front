@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using DataTransferObject.Assembler;
 using Propuesta = DataTransferObject.Model.Propuesta;
 
+
 namespace DataAccessLayer
 {
     public class PropuestaDal
@@ -80,6 +81,7 @@ namespace DataAccessLayer
                                   join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
                                   join pa in ctx.PropuestaAntecedente on p.PropuestaId equals pa.PropuestaId
                                   where p.EstadoRegistroId && pa.EstadoRegistroId
+                                        && p.PropuestaTipo.PropuestaTipoId == 1 // derivacion
                                         && p.PropuestaId == (propuestaId == 0 ? p.PropuestaId : propuestaId)
                                         && pa.AntecedenteTipoId == (antecedenteTipoId == 0 ? pa.AntecedenteTipoId : antecedenteTipoId)
                                         && pa.AntecedenteId == (antecedenteId == 0 ? pa.AntecedenteId : antecedenteId)
@@ -237,19 +239,19 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioResponsableId = null)
+        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioResponsableId = null)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    List<Propuesta> propuestas = new List<Propuesta>();
-                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId
-                                                            && (!resolucionesRespondidas ? p.Resolucion == null : p.Resolucion == true || p.Resolucion == false)
-                                                            && (usuarioResponsableId != null ? p.ResponsableUsuarioId == usuarioResponsableId : true) && p.EstadoRegistroId == true).ToList();
-                    foreach (var item in propuestasCreacion)
-                    {
-                        var propuesta = new Propuesta
+                    var propuestas = ctx.Propuesta
+                        .Where(p => p.PropuestaTipoId == propuestaTipoId
+                                 && (!resolucionesRespondidas ? p.Resolucion == null : (p.Resolucion == true || p.Resolucion == false))
+                                 && (usuarioResponsableId == null || p.ResponsableUsuarioId == usuarioResponsableId)
+                                 && p.EstadoRegistroId)
+                        .ToList()
+                        .Select(item => new Propuesta
                         {
                             PropuestaId = item.PropuestaId,
                             PropuestaTipoId = item.PropuestaTipoId,
@@ -272,13 +274,26 @@ namespace DataAccessLayer
                                 PropuestaTipoId = item.PropuestaTipo.PropuestaTipoId,
                                 GlosaPropuestaTipo = item.PropuestaTipo.GlosaPropuestaTipo,
                                 EstadoRegistroId = item.PropuestaTipo.EstadoRegistroId
-                            }
-                        };
-                        propuestas.Add(propuesta);
-                    }
-                    return propuestas.ToList();
-                }
+                            },
+                            PropuestaAntecedente = ctx.PropuestaAntecedente
+                                .Where(p => p.PropuestaId == item.PropuestaId && p.EstadoRegistroId)
+                                .Select(p => new DataTransferObject.Model.PropuestaAntecedente()
+                                {
+                                    PropuestaAntecedenteId = p.PropuestaAntecedenteId,
+                                    PropuestaId = p.PropuestaId,
+                                    AntecedenteTipoId = p.AntecedenteTipoId,
+                                    AntecedenteId = p.AntecedenteId,
+                                    Origen = p.Origen,
+                                    FechaRegistro = p.FechaRegistro,
+                                    EstadoRegistroId = p.EstadoRegistroId,
+                                    UsuarioId = p.UsuarioId
+                                })
+                                .ToList()
+                        })
+                        .ToList();
 
+                    return propuestas;
+                }
             }
             catch (Exception ex)
             {
