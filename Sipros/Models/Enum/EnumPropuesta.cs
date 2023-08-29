@@ -7,7 +7,8 @@
         MedidaProvisional = 3,
         ReporteSeguimiento = 4,
         ActividadAdministrativa = 5,
-        PreInstruccion = 6
+        PreInstruccion = 6,
+        ProcesoSancion = 7
     }
 
     public enum EnumPropuestaOrigen
