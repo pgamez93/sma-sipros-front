@@ -35,6 +35,7 @@ namespace Sipros.Controllers
         private IPropuesta propuestaRepository = new RPropuesta();
         private IAntecedente antecedenteRepository = new RAntecedente();
         private INotificacion notificacionRepository = new RNotificacion();
+        private IProcesoSancion procesoSancionRepository = new RProcesoSancion();
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
         private IPropuestaDetalle propuestaDetalleRepository = new RPropuestaDetalle();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
@@ -51,12 +52,13 @@ namespace Sipros.Controllers
         private IPreInstruccionPropuestaAntecedente preInstruccionPropuestaAntecedenteRepository = new RPreInstruccionPropuestaAntecedente();
         #endregion
         private readonly ICommonService _commonService;
+        private readonly IProcesoSancion _procesoSancionRepository;
         private readonly IPreInstruccionService _preInstruccionService;
 
         public PropuestaController(IPreInstruccionService preInstruccionService, ICommonService commonService)
         {
-            _preInstruccionService = preInstruccionService;
             _commonService = commonService;
+            _preInstruccionService = preInstruccionService;
         }
 
         #region ActionResult
@@ -114,6 +116,18 @@ namespace Sipros.Controllers
                 ViewBag.AgrupacionPendiente = preInstruccionPropuestaRepository.ObtenerPropuestasPendientes((byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción); // Se obtiene un listado de propuestas de agrupación de pre-instrucción pendientes.
                 ViewBag.PropuestasPendientes = propuestaRepository.ObtenerPropuestasPendientes();
                 ViewBag.PropuestasCreacionPreInstruccion = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.CreacionPreIntruccion, false);
+                var planificacionesPendientes = propuestaRepository.ObtenerPropuestasByPropuestaTipoId((int)EnumPropuestaTipo.PropuestaPlanificacion, false);
+                ViewBag.PlanificacionesPendientes = planificacionesPendientes;
+                var antecedentesIds = planificacionesPendientes
+                                     .SelectMany(p => p.PropuestaAntecedente)
+                                     .Where(pa => pa.AntecedenteTipoId == (byte)EnumAntecedenteTipo.ProcesoSancion)
+                                     .Select(pa => pa.AntecedenteId)
+                                     .Distinct();
+
+                ViewBag.Antecedentes = antecedentesIds
+                                .Select(id => procesoSancionRepository.GetById(id))
+                                .ToList();
+
                 return View(preInstruccionPropuestaRepository.ObtenerPropuestasPendientes());
             }
             catch (Exception ex)
@@ -432,11 +446,14 @@ namespace Sipros.Controllers
                 foreach (var item in propuestas)
                 {
                     var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(item.PropuestaId);
-                    PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
-                    var unidadesFiscalizables = new List<DataTransferObject.Model.Base>();
-                    foreach (var uf in detallePropuestaXml.UnidadesFiscalizables)
-                        unidadesFiscalizables.Add(uf);
-                    lstModel.Add(new Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>(item, unidadesFiscalizables));
+                    if(propuestaDetalle != null)
+                    {
+                        PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
+                        var unidadesFiscalizables = new List<DataTransferObject.Model.Base>();
+                        foreach (var uf in detallePropuestaXml.UnidadesFiscalizables)
+                            unidadesFiscalizables.Add(uf);
+                        lstModel.Add(new Tuple<DataTransferObject.Model.Propuesta, List<DataTransferObject.Model.Base>>(item, unidadesFiscalizables));
+                    }
                 }
                 return View(lstModel);
             }
