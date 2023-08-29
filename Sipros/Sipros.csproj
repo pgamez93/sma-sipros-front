@@ -327,6 +327,7 @@
     <Compile Include="Models\Enum\EnumTipoInstrumento.cs" />
     <Compile Include="Models\Enum\EnumTipoReceptorAfectado.cs" />
     <Compile Include="Models\Enum\EnumRequerimientoInformacionTipo.cs" />
+    <Compile Include="Models\IRepository\IPlanificacionProducto.cs" />
     <Compile Include="Models\IRepository\IProcesoSancionAmpliacionPlazo.cs" />
     <Compile Include="Models\IRepository\IEliminar.cs" />
     <Compile Include="Models\IRepository\IMotivoDevolucion.cs" />
@@ -420,6 +421,7 @@
     <Compile Include="Models\IRepository\ISpdc.cs" />
     <Compile Include="Models\IRepository\IUniversal.cs" />
     <Compile Include="Models\PagedResult.cs" />
+    <Compile Include="Models\Repository\RPlanificacionProducto.cs" />
     <Compile Include="Models\Repository\RProcesoSancionAmpliacionPlazo.cs" />
     <Compile Include="Models\Repository\REliminar.cs" />
     <Compile Include="Models\Repository\RMotivoDevolucion.cs" />
@@ -509,6 +511,8 @@
     <Compile Include="Models\Repository\RRelPropuestaPreInstruccionTipo.cs" />
     <Compile Include="Models\Repository\RRequerimientoInformacionDestinatario.cs" />
     <Compile Include="Models\Repository\RRuidos.cs" />
+    <Compile Include="Models\Xml\PlanificacionProducto.cs" />
+    <Compile Include="Models\Xml\Planificacion.cs" />
     <Compile Include="Models\Xml\PropuestaDetalle.cs" />
     <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\IRequerimientoIngresoService.cs" />

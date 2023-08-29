@@ -170,7 +170,7 @@
                             <h4 class="top-buffer"><i class="fa fa-signal"></i> <b>Estado:</b> <span class="ficha-estado">@Model.Estado.Nombre</span></h4>
                             @if ((esJefatura || EsEncargadoTitular()) && SmaHelper.ObtenerListadoEstadoDsc().Contains(Model.Estado.EstadoId))
                             {
-                                <h4><i class="fa fa-tasks"></i> <b id="bPlanificadoTitle">No planificado</b> <b id="bPlanificadoValue" class="columna-fuera-plazo"><i class='fa fa-times-circle'></i></b></h4>
+                                <h4><i class="fa fa-tasks"></i> <b id="bPlanificadoTitle">No Planificado</b> <b id="bPlanificadoValue" class="columna-fuera-plazo"><i class='fa fa-times-circle'></i></b></h4>
                             }
                             @if (Model.ProcesoSancion.Estado.EstadoId == (byte)EnumProcesoSancionEstado.PdcEjecución)
                             {
@@ -2412,25 +2412,60 @@
                                                 <div class="row form-horizontal">
                                                     <div class="panel panel-default">
                                                         <div class="panel-body">
-                                                            <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
-                                                                El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
-                                                            </div>
-                                                            <div class="form-group">
-                                                                @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
-                                                                <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control" })
+                                                            <div class="row">
+                                                                <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
+                                                                    <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                                 </div>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
-                                                                <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control" })
+                                                                @Html.Hidden("hdnExistePlanificacion", false)
+                                                                <div class="form-group">
+                                                                    @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-6">
+                                                                        <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO" />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
-                                                                <div class="col-sm-2">
-                                                                    @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control" })
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group date" id="dtpProductoAccionPdc">
+                                                                            @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                            <span id="sFechaProductoAccionPdc" class="input-group-addon">
+                                                                                <span class="glyphicon glyphicon-calendar"></span>
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group date" id="dtpProductoResuelvePdc">
+                                                                            @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                            <span id="sFechaProductoResuelvePdc" class="input-group-addon">
+                                                                                <span class="glyphicon glyphicon-calendar"></span>
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-2">
+                                                                        <div class="input-group date" id="dtpProductoDictamen">
+                                                                            @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                            <span id="sFechaProductoDictamen" class="input-group-addon">
+                                                                                <span class="glyphicon glyphicon-calendar"></span>
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
+                                                                    @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-2 control-label" })
+                                                                    <div class="col-sm-4">
+                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-sm-12 col-sm-offset-2" style="margin-top:10px">
+                                                                        <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary">Solicitar Creación de Planificación</button>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -2438,66 +2473,70 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        @if (historialPropuestasPlanificacion.Any())
-                                        {
-	                                        contador = 1;
-                                            <div class="top-buffer"></div>
-	                                        <fieldset class="panel-accion-ficha">
-		                                        <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
-		                                        <table class="table table-bordered table-striped table-hover vertical-align-inherit">
-			                                        <thead>
-				                                        <tr>
-					                                        <th>#</th>
-					                                        <th>Fecha</th>
-					                                        <th>Responsable</th>
-					                                        <th>Detalle</th>
-					                                        <th>Resolución</th>
-					                                        <th>Detalle</th>
-				                                        </tr>
-			                                        </thead>
-			                                        <tbody>
-				                                        @foreach (var item in historialPropuestasPlanificacion)
-				                                        {
-					                                        <tr>
-						                                        <td data-label="#">@contador</td>
-						                                        <td data-label="Fecha">@item.FechaRegistro.ToShortDateString()</td>
-						                                        <td data-label="Responsable">
-							                                        @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableUsuarioId })).FirstOrDefault().NombreUsuario
-						                                        </td>
-						                                        <td data-label="Detalle">
-							                                        @if (item.PropuestaDetalle.Length > 40)
-							                                        {
-								                                        @item.PropuestaDetalle.Substring(0, 40) <span title="@item.PropuestaDetalle">...</span>
-							                                        }
-							                                        else
-							                                        {
-								                                        @item.PropuestaDetalle
-							                                        }
-						                                        </td>
-						                                        <td data-label="Resolución">
-							                                        @if (item.Resolucion == true)
-							                                        {
-								                                        @:Aprobado
-							                                        }
-							                                        @if (item.Resolucion == false)
-							                                        {
-								                                        @:Rechazado
-							                                        }
-							                                        @if (item.Resolucion == null)
-							                                        {
-								                                        @:Pendiente
-							                                        }
-						                                        </td>
-						                                        <td>
-							                                        <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
-						                                        </td>
-					                                        </tr>
-					                                        contador++;
-				                                        }
-			                                        </tbody>
-		                                        </table>
-	                                        </fieldset>
-                                        }
+                                        <div class="top-buffer"></div>
+                                        <fieldset class="panel-accion-ficha">
+                                            <legend class="panel-accion-ficha"><i class="fa fa-calendar-check-o"></i> Historial de Propuestas</legend>
+                                            <table class="table table-bordered table-striped table-hover vertical-align-inherit" id="tblHistorialPropuestas">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">#</th>
+                                                        <th class="text-center">Fecha</th>
+                                                        <th class="text-center">Responsable</th>
+                                                        <th class="text-center">Detalle</th>
+                                                        <th class="text-center">Resolución</th>
+                                                        <th>&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (historialPropuestasPlanificacion.Any())
+                                                    {
+                                                        contador = 1;
+                                                        foreach (var item in historialPropuestasPlanificacion)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="#" class="text-center">@contador</td>
+                                                                <td data-label="Fecha" class="text-center">@item.FechaRegistro.ToShortDateString()</td>
+                                                                <td data-label="Responsable" class="text-center">
+                                                                    @AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { item.ResponsableUsuarioId })).FirstOrDefault().NombreUsuario
+                                                                </td>
+                                                                <td data-label="Detalle" class="text-center">
+                                                                    @if (item.PropuestaDetalle.Length > 40)
+                                                                    {
+                                                                        @item.PropuestaDetalle.Substring(0, 40) <span title="@item.PropuestaDetalle">...</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @item.PropuestaDetalle
+                                                                    }
+                                                                </td>
+                                                                <td data-label="Resolución" class="text-center">
+                                                                    @if (item.Resolucion == true)
+                                                                    {
+                                                                        @:Aprobado
+                                                                    }
+                                                                    @if (item.Resolucion == false)
+                                                                    {
+                                                                        @:Rechazado
+                                                                    }
+                                                                    @if (item.Resolucion == null)
+                                                                    {
+                                                                        @:Pendiente
+                                                                    }
+                                                                </td>
+                                                                <td  class="text-center">
+                                                                    <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                </td>
+                                                            </tr>
+                                                            contador++;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr><td colspan="6" class="text-center">El procedimiento sancionatorio no cuenta con historial de propuestas de planificación.</td></tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </fieldset>
                                     </div>
                                 }
                             </div>
@@ -3494,9 +3533,10 @@
             }
         });
 
-        $('.tab-content .btn.btn-default').click(function () {
+        $(".tab-content button.btn.btn-default, a[role='button'].btn.btn-default").click(function () {
             $('.js-loading-bar').modal('show');
         });
+
         $("#accion-sancionatorio a:not([class='cursor-pointer'],[target='_blank'])").click(function () {
             $('.js-loading-bar').modal('show');
         });
@@ -3554,6 +3594,24 @@
             locale: 'es'
         });
         $('#dtpFechaAprueboPDC').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpProductoAccionPdc').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpProductoResuelvePdc').datetimepicker({
+            format: 'DD/MM/YYYY',
+            ignoreReadonly: true,
+            minDate: fechaFdc,
+            locale: 'es'
+        });
+        $('#dtpProductoDictamen').datetimepicker({
             format: 'DD/MM/YYYY',
             ignoreReadonly: true,
             minDate: fechaFdc,
@@ -3997,6 +4055,10 @@
                 }
             });
         });
+        $('#btnPropuestaPlanificacion').click(function () {
+            if (validarPostPlanificacion())
+                modalGeneric('Confirmación', '¿Está seguro(a) que desea enviar la solicitud de propuesta?', '', "enviarPropuestaPlanificacion()");
+        });
     });
     @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
@@ -4116,7 +4178,7 @@
                 if (resp.data) {
                     for (var i = 0; i < resp.data.length; i++) {
                         var objPlan = resp.data[i];
-                        var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaLimite);
+                        var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaLimite).replaceAll("-", "/");
                         if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen))
                             $("#txtProductoDictamen").val(fechaFormat);
                         else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc))
@@ -4128,6 +4190,9 @@
                     $("#bPlanificadoValue").addClass("columna-dentro-plazo");
                     $("#bPlanificadoTitle").html("Planificado");
                     $("#bPlanificadoValue").html("<i class='fa fa-check-circle'></i>");
+                    $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
+                    $("#divMotivoPropuestaPlanificacion").show();
+                    $("#hdnExistePlanificacion").val(true);
                 }
             },
             error: function (xhr, status, error) {
@@ -4140,5 +4205,100 @@
                 }
             }
         });
+    }
+
+    function validarPostPlanificacion() {
+        let resp = [];
+        var existePdc = $("#chkExistePdcPlanificaciones").is(':checked') ? true : false;
+        if ($("#txtProductoDictamen").val() == "" || $("#txtProductoDictamen").val() == null) {
+            resp.push(false);
+            mensajeErrorTooltip('txtProductoDictamen', 'Debe ingresar una fecha', true);
+        } else {
+            resp.push(true);
+            mensajeErrorTooltip('txtProductoDictamen', '', false);
+        }
+        if (existePdc) {
+            if ($("#txtProductoAccionPdc").val() == "" || $("#txtProductoAccionPdc").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtProductoAccionPdc', 'Debe ingresar una fecha', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtProductoAccionPdc', '', false);
+            }
+            if ($("#txtProductoResuelvePdc").val() == "" || $("#txtProductoResuelvePdc").val() == null) {
+                resp.push(false);
+                mensajeErrorTooltip('txtProductoResuelvePdc', 'Debe ingresar una fecha', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
+            }
+        }
+        if (!$("#hdnExistePlanificacion").val()) {
+            if ($("#txtDetallePropuestaPlanificacion").val().trim() == "") {
+                resp.push(false);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar el motivo de la propuesta', true);
+            } else if ($("#txtDetallePropuestaPlanificacion").val().length < 5) {
+                resp.push(false);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar al menos 5 caracteres', true);
+            } else {
+                resp.push(true);
+                mensajeErrorTooltip('txtDetallePropuestaPlanificacion', '', false);
+            }
+        }
+        return resp.length > 0 ? resp.every(v => v === true) : true;
+    }
+
+    function enviarPropuestaPlanificacion() {
+        let antecedenteId = parseInt('@Model.ProcesoSancion.ProcesoSancionId');
+        var urlPropuestaPlanificaion = '@Url.Action("PropuestaPlanificacion", "ProcesoSancion")';
+        var detalle = "Propuesta Inicial de Planificación";
+        if (!$("#hdnExistePlanificacion").val())
+            detalle = $("#txtDetallePropuestaPlanificacion").val();
+        let productos = [];
+        if ($("#txtProductoAccionPdc").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc), value: $("#txtProductoAccionPdc").val().replaceAll("/", "-") });
+        if ($("#txtProductoResuelvePdc").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc), value: $("#txtProductoResuelvePdc").val().replaceAll("/", "-") });
+        if ($("#txtProductoDictamen").val() != "")
+            productos.push({ key: @((int)EnumPlanificacionProductoTipo.Dictamen), value: $("#txtProductoDictamen").val().replaceAll("/", "-") });
+
+        $.ajax({
+            type: 'POST',
+            url: urlPropuestaPlanificaion,
+            data: JSON.stringify({ 'antecedenteId': antecedenteId, 'antecedenteTipoId': @((int)EnumAntecedenteTipo.ProcesoSancion), 'productos': productos, 'detallePropuesta': detalle }),
+            global: true,
+            dataType: "json",
+            contentType: 'application/json',
+            success: function (data) {
+                if (data.Success == "True") {
+                    agregarFilaHistorialPropuestas(data.Message, detalle);
+                    setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta de planificación"); }, 500);
+                } else {
+                    mostrarVentanaError(data.Message);
+                }
+            },
+            beforeSend: function () {
+                $('.js-loading-bar').modal('show');
+            },
+            error: function (xhr, status, error) {
+                mostrarError(xhr, status, error);
+            },
+            complete: function () {
+                $('.js-loading-bar').modal('hide');
+            }
+        });
+    }
+
+    function agregarFilaHistorialPropuestas(propuestaId, detallePropuesta) {
+        var existenPropuestas = '@(historialPropuestasPlanificacion.Any())' == 'True' ? true : false;
+        var nombreUsuario = "@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { AutenticacionSma.SmaSeguridad.UserId })).FirstOrDefault().NombreUsuario)";
+        var counter = 1;
+        if (existenPropuestas)
+            counter = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim()) + 1;
+        else
+            $('#tblHistorialPropuestas tbody').empty();
+        var newRow = "<tr><td class='text-center'>" + counter + "</td><td class='text-center'>" + dateTimeToStringDate(new Date()) + "</td><td class='text-center'>"
+            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("Detalle", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
+        $("#tblHistorialPropuestas tbody").append(newRow);
     }
 </script>
