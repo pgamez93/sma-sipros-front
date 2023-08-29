@@ -14,7 +14,7 @@
     public enum EnumPropuestaOrigen
     {
         PreInstruccion = 1,
-        ProcesoSancion = 2
+        ProcedimientoSancionatorio = 2
     }
 
     public enum EnumPropuestaTipo

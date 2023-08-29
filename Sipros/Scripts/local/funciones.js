@@ -1052,6 +1052,17 @@ function formatearFechaUTCToStringDate(fecha) {
     }
 }
 
+function dateTimeToStringDate(fecha) {
+    const yyyy = fecha.getFullYear();
+    let mm = fecha.getMonth() + 1; // Months start at 0!
+    let dd = fecha.getDate();
+
+    if (dd < 10) dd = '0' + dd;
+    if (mm < 10) mm = '0' + mm;
+
+    return dd + '-' + mm + '-' + yyyy;
+}
+
 /**
  * Función que convierte una fecha formato UTC a Date
  * @param {string} fecha
