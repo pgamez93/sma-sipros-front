@@ -39,7 +39,9 @@ namespace Sipros.Controllers
         private IPreInstruccion preInstruccionRepository = new RPreInstruccion();
         private IPropuestaDetalle propuestaDetalleRepository = new RPropuestaDetalle();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
+        private IPropuestaAntecedente propuestaAntecedenteRepository = new RPropuestaAntecedente();
         private IPreInstruccionAccion preInstruccionAccionRepository = new RPreInstruccionAccion();
+        private IPlanificacionProducto planificacionProductoRepository = new RPlanificaiconProducto();
         private IPreInstruccionPropuesta preInstruccionPropuestaRepository = new RPreInstruccionPropuesta();
         private IPreInstruccionDocumento preInstruccionDocumentoRepository = new RPreInstruccionDocumento();
         private IPreInstruccionDevolucion preInstruccionDevolucionRepository = new RPreInstruccionDevolucion();
@@ -232,7 +234,7 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 propuestaCreacion.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuestaCreacion.PropuestaTipoId);
-                ViewBag.PropuestaDato = propuestaCreacion;
+                //ViewBag.PropuestaDato = propuestaCreacion;
                 var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
                 PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
                 ViewBag.PropuestaDetalle = detallePropuestaXml;
@@ -251,6 +253,52 @@ namespace Sipros.Controllers
                 }
                 ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(unidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), detallePropuestaXml.Antecedentes.ToList());
                 return View(propuestaCreacion);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// ActionResult que obtiene una Propuesta y su detalle xml desde PropuestaDetalle.
+        /// </summary>
+        /// <param name="id">Identificador de la propuesta.</param>
+        /// <returns></returns
+        public ActionResult DetallePropuesta(int id)
+        {
+            try
+            {
+                var tituloVista = "Detalle Propuesta ";
+                var propuesta = propuestaRepository.GetById(id);
+                if (propuesta == null)
+                {
+                    TempData["Error"] = "No existen registros de la propuesta en el sistema.";
+                    return View("Error");
+                }
+                propuesta.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuesta.PropuestaTipoId);
+                var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
+                if (propuestaDetalle == null)
+                {
+                    TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
+                    return View("Error");
+                }
+                
+                if (propuesta.PropuestaTipo.PropuestaTipoId == (byte)EnumPropuestaTipo.PropuestaPlanificacion)
+                {
+                    var propuestaAntecedente = propuestaAntecedenteRepository.GetByPropuestaId(id);
+                    if (propuestaAntecedente.AntecedenteTipoId == (byte)EnumAntecedenteTipo.ProcesoSancion)
+                    {
+                        ViewBag.ExpedienteAntecedente = procesoSancionRepository.GetById(propuestaAntecedente.AntecedenteId).Expediente;
+                    }
+                    ViewBag.ListProductoTipo = planificacionProductoRepository.FetchAllPlanificacionProductoTipo();
+                    Planificacion detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<Planificacion>(propuestaDetalle.DetalleXml, "Planificacion");
+                    ViewBag.PropuestaDetalle = detallePropuestaXml;
+                    tituloVista += "Planificación";
+                }
+                ViewBag.Title = tituloVista;
+                return View(propuesta);
             }
             catch (Exception ex)
             {
