@@ -335,6 +335,22 @@ namespace DataAccessLayer
                         ).ToList();
             }
         }
+
+        public int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId)
+        {
+            using (var ctx = new SiprosEntities())
+            {
+                var result = (from p in ctx.Propuesta
+                              join pa in ctx.PropuestaAntecedente on p.PropuestaId equals pa.PropuestaId
+                              where p.EstadoRegistroId && pa.EstadoRegistroId
+                                    && p.PropuestaTipoId == 3 // planificacion
+                                    && p.PropuestaId ==  propuestaId
+                                    && pa.AntecedenteTipoId ==  antecedenteTipoId
+                                    && pa.Origen
+                              select pa.AntecedenteId).FirstOrDefault();
+                return result;
+            }
+        }
         #endregion
     }
 }
