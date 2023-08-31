@@ -234,7 +234,6 @@ namespace Sipros.Controllers
                     return View("Error");
                 }
                 propuestaCreacion.PropuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(propuestaCreacion.PropuestaTipoId);
-                //ViewBag.PropuestaDato = propuestaCreacion;
                 var propuestaDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(id);
                 PropuestaDetalle detallePropuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
                 ViewBag.PropuestaDetalle = detallePropuestaXml;
