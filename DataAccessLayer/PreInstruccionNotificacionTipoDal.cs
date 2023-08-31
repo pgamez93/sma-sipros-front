@@ -1,5 +1,4 @@
 ﻿using System;
-using System;
 using System.Linq;
 using DataAccessObject;
 using System.Diagnostics;
