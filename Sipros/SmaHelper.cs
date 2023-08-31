@@ -1269,6 +1269,79 @@ namespace Sipros
             }
         }
 
+        /// <summary>
+        /// Función que se encarga de consumir un servicio rest genérico de tipo PATCH
+        /// </summary>
+        /// <typeparam name="T">Objeto a deserializar.</typeparam>
+        /// <param name="uri">Identificador de recursos uniforme</param>
+        /// <param name="headers">Cabecera específica (opcional)</param>
+        /// <returns></returns>
+        public static async Task<T> ConsumeDeleteRestService<T>(string uri, Dictionary<string, string> headers = null)
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.DefaultRequestHeaders.Clear();
+                    client.DefaultRequestHeaders.Accept.Clear();
+                    if (headers != null)
+                    {
+                        foreach (var header in headers)
+                        {
+                            client.DefaultRequestHeaders.Add(header.Key, header.Value);
+                        }
+                    }
+
+                    var deleteRequest = new HttpRequestMessage(HttpMethod.Delete, uri);
+
+                    using (var response = await client.SendAsync(deleteRequest))
+                    {
+                        if (response.IsSuccessStatusCode)
+                        {
+                            if (response.StatusCode == HttpStatusCode.NoContent)
+                            {
+                                return default(T);
+                            }
+                            else
+                            {
+                                var content = await response.Content.ReadAsStringAsync();
+                                dynamic data = JObject.Parse(content);
+
+                                if (data.data != null)
+                                {
+                                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
+                                }
+                                else
+                                {
+                                    return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return default(T);
+                        }
+                    }
+                }
+            }
+            catch (HttpRequestException e)
+            {
+                Console.WriteLine($"Error en la solicitud HTTP: {e.Message}");
+                throw;
+            }
+            catch (JsonException e)
+            {
+                Console.WriteLine($"Error al deserializar JSON: {e.Message}");
+                throw;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Error desconocido: {e.Message}");
+                throw;
+            }
+        }
+
+
 
         /// <summary>
         /// Método que se encarga de crear la carpeta del expediente de pre-instrucción en caso de no existir.

@@ -105,5 +105,14 @@ namespace Sipros.Models.IRepository
         /// <param name="antecedenteId">Identificador del antecedente que origina la propuesta</param>
         /// <returns></returns>
         IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId);
+
+        /// <summary>
+        /// Obtiene el proceso sancion asociado a la propuesta
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="antecedenteTipoId">Tipo de antecedente</param>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <returns></returns>
+        int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId);
     }
 }
