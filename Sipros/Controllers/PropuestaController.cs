@@ -791,10 +791,10 @@ namespace Sipros.Controllers
                         var propuesta = propuestaRepository.GetById(propuestaId);
                         if (propuesta != null)
                         {
+                            var procesoSancionId = propuestaRepository.GetProcesoSancionByPropuestaPlanificacion(propuesta.PropuestaId, (byte)EnumAntecedenteTipo.ProcesoSancion);
                             var response = await EjecutarAccionPropuestaAsync(propuesta);
                             if (response.Respuesta)
                             {
-                                var procesoSancionId = propuestaRepository.GetProcesoSancionByPropuestaPlanificacion(propuesta.PropuestaId, (byte)EnumAntecedenteTipo.ProcesoSancion);
                                 if (usuariosPropuestas.ContainsKey(propuesta.ResponsableUsuarioId))
                                     usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, procesoSancionId);
                                 else
@@ -817,10 +817,11 @@ namespace Sipros.Controllers
                         var propuesta = propuestaRepository.GetById(propuestaId);
                         if (propuesta != null)
                         {
+                            var procesoSancionId = propuestaRepository.GetProcesoSancionByPropuestaPlanificacion(propuesta.PropuestaId, (byte)EnumAntecedenteTipo.ProcesoSancion);
                             if (usuariosPropuestas.ContainsKey(propuesta.ResponsableUsuarioId))
-                                usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, 0);
+                                usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, procesoSancionId);
                             else
-                                usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, 0 } });
+                                usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, procesoSancionId } });
                             ActualizarResolucionPropuesta(propuestaId, false, esRespuestaMasiva? "Rechazado Masivamente" : observacion);
                         }
                         else
