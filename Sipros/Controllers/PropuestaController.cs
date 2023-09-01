@@ -21,7 +21,7 @@ using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using AutenticacionSma.Models.ViewModel;
 using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
-
+using System.Net;
 
 namespace Sipros.Controllers
 {
@@ -265,7 +265,7 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="id">Identificador de la propuesta.</param>
         /// <returns></returns
-        public ActionResult DetallePropuesta(int id)
+        public ActionResult DetallePropuesta(int id = 0)
         {
             try
             {
@@ -283,7 +283,7 @@ namespace Sipros.Controllers
                     TempData["Error"] = "No existen registros del detalle de propuesta en el sistema.";
                     return View("Error");
                 }
-                
+
                 if (propuesta.PropuestaTipo.PropuestaTipoId == (byte)EnumPropuestaTipo.PropuestaPlanificacion)
                 {
                     var propuestaAntecedente = propuestaAntecedenteRepository.GetByPropuestaId(id);
@@ -779,7 +779,7 @@ namespace Sipros.Controllers
         /// <param name="propuestaRechazada">Lista que contiene las propuestas que se rechazaran.</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<JsonResult> PropuestaPlanificacionRespuestaAsync(IList<int> propuestaAprobada, IList<int> propuestaRechazada, bool esRespuestaMasiva, string resolucionPropuesta)
+        public async Task<JsonResult> PropuestaPlanificacionRespuestaAsync(IList<int> propuestaAprobada, IList<int> propuestaRechazada, bool esRespuestaMasiva, string observacion)
         {
             Dictionary<int, Dictionary<int, int>> usuariosPropuestas = new Dictionary<int, Dictionary<int, int>>();
             try
@@ -799,7 +799,7 @@ namespace Sipros.Controllers
                                     usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, procesoSancionId);
                                 else
                                     usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, procesoSancionId } });
-                                ActualizarResolucionPropuesta(propuesta.PropuestaId, true, esRespuestaMasiva? "Aprobado Masivamente" : resolucionPropuesta);
+                                ActualizarResolucionPropuesta(propuesta.PropuestaId, true, esRespuestaMasiva? "Aprobado Masivamente" : observacion);
                             }
                             else
                                 throw new Exception(response.Mensaje);
@@ -821,7 +821,7 @@ namespace Sipros.Controllers
                                 usuariosPropuestas.FirstOrDefault(i => i.Key == propuesta.ResponsableUsuarioId).Value.Add(propuesta.PropuestaId, 0);
                             else
                                 usuariosPropuestas.Add(propuesta.ResponsableUsuarioId, new Dictionary<int, int> { { propuesta.PropuestaId, 0 } });
-                            ActualizarResolucionPropuesta(propuestaId, false, esRespuestaMasiva? "Rechazado Masivamente" : resolucionPropuesta);
+                            ActualizarResolucionPropuesta(propuestaId, false, esRespuestaMasiva? "Rechazado Masivamente" : observacion);
                         }
                         else
                             throw new Exception("La Propuesta de planificación #"+ propuestaId + " no existe en el sistema.");
@@ -959,17 +959,17 @@ namespace Sipros.Controllers
                         break;
                     case (int)EnumPropuestaTipo.PropuestaPlanificacion:
                         var procesoSancionId = propuestaRepository.GetProcesoSancionByPropuestaPlanificacion(propuestaDto.PropuestaId, (byte)EnumAntecedenteTipo.ProcesoSancion);
-                        var propuestaPlanificacionDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(propuestaDto.PropuestaId);
+                        var planificacionDetalle = propuestaDetalleRepository.GetPropuestaDetalleByPropuestaId(propuestaDto.PropuestaId);
 
-                        if (propuestaPlanificacionDetalle == null)
+                        if (planificacionDetalle == null)
                         {
                             result.Mensaje = "No existe registro del detalle de la propuesta en el sistema";
                             return result;
                         }
 
-                        var planificacionesXml = SmaHelper.DeserializeXmlStringToObject<List<PlanificacionProducto>>(propuestaPlanificacionDetalle.DetalleXml, "PropuestaDetalle");
-                        var planificaciones = await IngresarPlanificacionesProcesoSancion(planificacionesXml, procesoSancionId);
-                        if (planificaciones)
+                        Planificacion planificacion = SmaHelper.DeserializeXmlStringToObject<Planificacion>(planificacionDetalle.DetalleXml, "Planificacion");
+                        var respuesta = await IngresarPlanificacionesProcesoSancion(planificacion, procesoSancionId);
+                        if (respuesta)
                             return new DataTransferObject.General.Proceso() { Respuesta = true };
                         break;
                     default:
@@ -983,7 +983,7 @@ namespace Sipros.Controllers
             }
         }
 
-        public async Task<bool> IngresarPlanificacionesProcesoSancion(List<PlanificacionProducto> planificacionesXml, int procesoSancionId)
+        public async Task<bool> IngresarPlanificacionesProcesoSancion(Planificacion planificacion, int procesoSancionId)
         {
             try
             {
@@ -992,9 +992,9 @@ namespace Sipros.Controllers
                 if (!resp)
                     return false;
 
-                foreach (var item in planificacionesXml)
+                foreach (var item in planificacion.Productos)
                 {
-                    var model = new { Fecha = item.FechaLimite, Tipo = item.ProductoTipoId };
+                    var model = new { tipoId = Convert.ToByte(item.ProductoTipoId), fecha = Convert.ToDateTime(item.FechaLimite) };
                     planificacionesIngresadas.Add(await PostPlanificacionProcesoSancion(procesoSancionId, model));
                 }
 
@@ -1014,9 +1014,10 @@ namespace Sipros.Controllers
             {
                 var headers = new Dictionary<string, string>();
                 headers.Add("X-UsuarioId", SmaSeguridad.UserId.ToString());
+                headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeySiprosBackend"));
                 var uri = Functions.ObtenerValorAppSettings("PostPlanificacionProcesoSancion").Replace("{id}", procesoSancionId.ToString());
                 var resp = await SmaHelper.ConsumePostRestService<dynamic>(uri, planificacionDto, null, headers);
-                return resp;
+                return resp != null;
             }
             catch (Exception ex)
             {
@@ -1031,9 +1032,10 @@ namespace Sipros.Controllers
             {
                 var headers = new Dictionary<string, string>();
                 headers.Add("X-UsuarioId", SmaSeguridad.UserId.ToString());
+                headers.Add("X-API-Key", Functions.ObtenerValorAppSettings("ApiKeySiprosBackend"));
                 var uri = Functions.ObtenerValorAppSettings("DeletePlanificacionProcesoSancion").Replace("{id}", procesoSancionId.ToString());
-                var resp = await SmaHelper.ConsumeDeleteRestService<dynamic>(uri, headers);
-                return resp;
+                await SmaHelper.ConsumeDeleteRestService<dynamic>(uri, headers);
+                return true;
             }
             catch (Exception ex)
             {
