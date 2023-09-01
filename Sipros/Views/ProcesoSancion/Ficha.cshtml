@@ -2416,7 +2416,6 @@
                                                                 <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
                                                                     <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                                                 </div>
-                                                                @Html.Hidden("hdnExistePlanificacion", false)
                                                                 <div class="form-group">
                                                                     @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-2 control-label" })
                                                                     <div class="col-sm-6">
@@ -4186,13 +4185,12 @@
                         else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc))
                             $("#txtProductoAccionPdc").val(fechaFormat);
                     }
+                    if ($("#txtProductoAccionPdc").val().trim() != "")
+                        $("#chkExistePdcPlanificaciones").bootstrapToggle('on');
                     $("#bPlanificadoValue").removeClass("columna-fuera-plazo");
                     $("#bPlanificadoValue").addClass("columna-dentro-plazo");
                     $("#bPlanificadoTitle").html("Planificado");
                     $("#bPlanificadoValue").html("<i class='fa fa-check-circle'></i>");
-                    $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
-                    $("#divMotivoPropuestaPlanificacion").show();
-                    $("#hdnExistePlanificacion").val(true);
                 }
             },
             error: function (xhr, status, error) {
@@ -4202,6 +4200,12 @@
                     setTimeout(function () {
                         mostrarVentanaError("Ha ocurrido un problema al obtener las planificaciones del sancionatorio.");
                     }, 250);
+                }
+            },
+            complete: function () {
+                if (existePropuestaPlanificacion()) {
+                    $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
+                    $("#divMotivoPropuestaPlanificacion").show();
                 }
             }
         });
@@ -4233,7 +4237,7 @@
                 mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
             }
         }
-        if (!$("#hdnExistePlanificacion").val()) {
+        if (existePropuestaPlanificacion()) {
             if ($("#txtDetallePropuestaPlanificacion").val().trim() == "") {
                 resp.push(false);
                 mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar el motivo de la propuesta', true);
@@ -4252,7 +4256,7 @@
         let antecedenteId = parseInt('@Model.ProcesoSancion.ProcesoSancionId');
         var urlPropuestaPlanificaion = '@Url.Action("PropuestaPlanificacion", "ProcesoSancion")';
         var detalle = "Propuesta Inicial de Planificación";
-        if (!$("#hdnExistePlanificacion").val())
+        if (existePropuestaPlanificacion())
             detalle = $("#txtDetallePropuestaPlanificacion").val();
         let productos = [];
         if ($("#txtProductoAccionPdc").val() != "")
@@ -4273,8 +4277,9 @@
                 if (data.Success == "True") {
                     agregarFilaHistorialPropuestas(data.Message, detalle);
                     setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta de planificación"); }, 500);
+                    $("#txtDetallePropuestaPlanificacion").val('');
                 } else {
-                    mostrarVentanaError(data.Message);
+                    setTimeout(function () { mostrarVentanaError(data.Message); }, 250);
                 }
             },
             beforeSend: function () {
@@ -4289,11 +4294,15 @@
         });
     }
 
+    function existePropuestaPlanificacion() {
+        var firstRowId = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim());
+        return firstRowId != NaN && firstRowId > 0;
+    }
+
     function agregarFilaHistorialPropuestas(propuestaId, detallePropuesta) {
-        var existenPropuestas = '@(historialPropuestasPlanificacion.Any())' == 'True' ? true : false;
         var nombreUsuario = "@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { AutenticacionSma.SmaSeguridad.UserId })).FirstOrDefault().NombreUsuario)";
         var counter = 1;
-        if (existenPropuestas)
+        if (existePropuestaPlanificacion())
             counter = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim()) + 1;
         else
             $('#tblHistorialPropuestas tbody').empty();
