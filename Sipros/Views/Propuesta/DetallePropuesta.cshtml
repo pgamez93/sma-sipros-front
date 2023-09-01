@@ -6,7 +6,6 @@
 @{
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     dynamic propuestaDetalle = new System.Dynamic.ExpandoObject();
-    //dynamic lstProductoTipo = new System.Dynamic.ExpandoObject();
     var lstProductoTipo = (List<PlanificacionProductoTipoDto>)ViewBag.ListProductoTipo;
     if (Model.PropuestaTipo.PropuestaTipoId == (byte)EnumPropuestaTipo.PropuestaPlanificacion)
     {
@@ -116,6 +115,14 @@
                                                 </div>
                                                 <div class="col-sm-9 lbl-value">
                                                     <label class="control-label">@(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="col-sm-3">
+                                                    <label class="control-label">Detalle Resolución</label>
+                                                </div>
+                                                <div class="col-sm-9 lbl-value">
+                                                    <label class="control-label">@(string.IsNullOrEmpty(Model.DetalleResolucion) ? "" : Model.DetalleResolucion)</label>
                                                 </div>
                                             </div>
                                         }
