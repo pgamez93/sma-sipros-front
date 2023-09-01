@@ -1246,7 +1246,6 @@ namespace Sipros
                         }
                         else
                             return default(T);
-
                     }
                 }
             }
@@ -1284,43 +1283,32 @@ namespace Sipros
                 {
                     client.DefaultRequestHeaders.Clear();
                     client.DefaultRequestHeaders.Accept.Clear();
-                    if (headers != null)
-                    {
-                        foreach (var header in headers)
-                        {
-                            client.DefaultRequestHeaders.Add(header.Key, header.Value);
-                        }
-                    }
 
-                    var deleteRequest = new HttpRequestMessage(HttpMethod.Delete, uri);
+                    if (headers != null)
+                        foreach (var header in headers)
+                            client.DefaultRequestHeaders.Add(header.Key, header.Value);
+
+                    var deleteRequest = new HttpRequestMessage(new HttpMethod("DELETE"), uri);
 
                     using (var response = await client.SendAsync(deleteRequest))
                     {
                         if (response.IsSuccessStatusCode)
                         {
                             if (response.StatusCode == HttpStatusCode.NoContent)
-                            {
                                 return default(T);
-                            }
                             else
                             {
                                 var content = await response.Content.ReadAsStringAsync();
                                 dynamic data = JObject.Parse(content);
 
                                 if (data.data != null)
-                                {
                                     return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data.data));
-                                }
                                 else
-                                {
                                     return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(data));
-                                }
                             }
                         }
                         else
-                        {
                             return default(T);
-                        }
                     }
                 }
             }
