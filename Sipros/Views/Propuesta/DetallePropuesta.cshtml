@@ -242,7 +242,6 @@
         function validarResolucion() {
             if (!$("input[name$='rdoResolucion']").is(':checked')) {
                 mostrarVentanaInformacion('Seleccione si aprueba o rechaza la propuesta de planificación e ingrese el detalle de la resolución.');
-                e.preventDefault();
                 return false;
             } else
                 return true;
@@ -251,16 +250,13 @@
         function validarDetalle() {
             if ($('#txtDetalleResolucion').val().length == 0) {
                 mostrarVentanaInformacion('Detalle Resolución: Campo Obligatorio.');
-                e.preventDefault();
                 return false;
             }
             else if ($('#txtDetalleResolucion').val().length < 4) {
                 mostrarVentanaInformacion('Detalle Resolución: Mínimo 4 caracteres.');
-                e.preventDefault();
                 return false;
             } else if ($('#txtDetalleResolucion').val().length > 2000) {
                 mostrarVentanaInformacion('Detalle Resolución: Máximo 2000 caracteres.');
-                e.preventDefault();
                 return false;
             }  else {
                 return true;
