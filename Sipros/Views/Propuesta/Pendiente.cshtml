@@ -720,11 +720,11 @@
                     if (data.Success == "True") {
                         location.reload();
                     } else {
-                        mostrarVentanaError(data.Mensaje);
+                        setTimeout(function () { mostrarVentanaError(data.Mensaje); }, 250);
                     }
                 },
                 error: function (e) {
-                    mostrarVentanaError("Ha ocurrido un error al realizar la respuesta masiva.");
+                    setTimeout(function () { mostrarVentanaError("Ha ocurrido un error al realizar la respuesta masiva."); }, 250);
                 }
             });
         }
