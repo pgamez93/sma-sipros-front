@@ -2511,15 +2511,15 @@
                                                                 <td data-label="Resolución" class="text-center">
                                                                     @if (item.Resolucion == true)
                                                                     {
-                                                                        @:Aprobado
+                                                                        <span class="columna-dentro-plazo">Aprobado</span>
                                                                     }
                                                                     @if (item.Resolucion == false)
                                                                     {
-                                                                        @:Rechazado
+                                                                        <span class="columna-fuera-plazo">Rechazado</span>
                                                                     }
                                                                     @if (item.Resolucion == null)
                                                                     {
-                                                                        @:Pendiente
+                                                                        <span class="columna-warning">Pendiente</span>
                                                                     }
                                                                 </td>
                                                                 <td  class="text-center">
@@ -4307,7 +4307,7 @@
         else
             $('#tblHistorialPropuestas tbody').empty();
         var newRow = "<tr><td class='text-center'>" + counter + "</td><td class='text-center'>" + dateTimeToStringDate(new Date()) + "</td><td class='text-center'>"
-            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("DetallePropuesta", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
+            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'><span class='columna-warning'>Pendiente</span></td><td class='text-center'><a href='@Url.Action("DetallePropuesta", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
         $("#tblHistorialPropuestas tbody").append(newRow);
     }
 </script>
