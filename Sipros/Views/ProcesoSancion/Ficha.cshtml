@@ -4298,7 +4298,7 @@
         else
             $('#tblHistorialPropuestas tbody').empty();
         var newRow = "<tr><td class='text-center'>" + counter + "</td><td class='text-center'>" + dateTimeToStringDate(new Date()) + "</td><td class='text-center'>"
-            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("Detalle", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
+            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("DetallePropuesta", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
         $("#tblHistorialPropuestas tbody").append(newRow);
     }
 </script>
