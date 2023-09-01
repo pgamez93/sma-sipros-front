@@ -160,4 +160,84 @@
     </div>
 </div>
 <script type="text/javascript">
+    var propuestaId = parseInt(@(Model.PropuestaId));
+    $(document).ready(function () {
+        $('#btnResponderPropuesta').click(function (e) {
+            alert('responder');
+            debugger;
+            if ($('input[name=rdoResolucion]:checked').val() == undefined && $("#txtDetalleResolucion").val().length == 0) {
+                mostrarVentanaInformacion("Seleccione si aprueba o rechaza propuesta e ingrese el detalle de la resolución.")
+                e.preventDefault();
+            } else {
+                var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
+                $.when(
+                    $.ajax({
+                        url: "@Url.Action("PropuestaPlanificacionRespuestaAsync", "Propuesta")",
+                        contentType: 'application/json',
+                        type: 'POST',
+                        data: JSON.stringify({ 'propuestaId': propuestaId, 'resolucion': resolucion, false, 'detalle': $("#txtDetalleResolucion").val() }),
+                        beforeSend: function (x) {
+                            $('.js-loading-bar').modal('show');
+                        },
+                        success: function (data) {
+                            if (data.Success == "True") {
+                                location.reload();
+                            } else {
+                                mostrarVentanaError(data.Mensaje);
+                            }
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al responder la propuesta.");
+                        }
+                    })
+                ).then(function (data, textStatus, jqXHR) {
+                    console.log(jqXHR);
+                });
+            }
+        });
+    });
+</script>
+
+
+<script type="text/javascript">
+    var propuestaId = parseInt(@(Model.PropuestaId));
+    $(document).ready(function () {
+        $('#btnResponderPropuesta').click(function (e) {
+            var aprobar = [], rechazar = [];
+            if ($('input[name=rdoResolucion]:checked').val() == undefined && $("#txtDetalleResolucion").val().length == 0) {
+                mostrarVentanaInformacion("Seleccione si aprueba o rechaza la propuesta e ingrese el detalle de la resolución.");
+                e.preventDefault();
+            } else {
+                var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
+                if (resolucion) {
+                    aprobar.push(propuestaId);
+                } else {
+                    rechazar.push(propuestaId);
+                }
+                $.when(
+                    $.ajax({
+                        url: "@Url.Action("PropuestaPlanificacionRespuestaAsync", "Propuesta")",
+                        contentType: 'application/json',
+                        type: 'POST',
+                        data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar, 'esRespuestaMasiva': false, 'observacion': $("#txtDetalleResolucion").val()}),
+                        beforeSend: function (x) {
+                            $('.js-loading-bar').modal('show');
+                        },
+                        success: function (data) {
+                            if (data.Success === 'True') {
+                                location.reload();
+                            } else {
+                                mostrarVentanaError(data.Mensaje);
+                            }
+                        },
+                        error: function (e) {
+                            mostrarVentanaError("Ha ocurrido un error al responder la propuesta.");
+                        }
+                    })
+                ).then(function (data, textStatus, jqXHR) {
+                    console.log(jqXHR);
+                });
+            }
+        });
+    });
 </script>

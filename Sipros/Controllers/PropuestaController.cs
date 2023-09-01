@@ -998,7 +998,7 @@ namespace Sipros.Controllers
                     planificacionesIngresadas.Add(await PostPlanificacionProcesoSancion(procesoSancionId, model));
                 }
 
-                return !planificacionesIngresadas.All(p => p);
+                return planificacionesIngresadas.All(p => p);
             }
             catch (Exception ex)
             {
