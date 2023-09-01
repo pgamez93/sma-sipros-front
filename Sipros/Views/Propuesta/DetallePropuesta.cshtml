@@ -51,7 +51,7 @@
                                         </div>
                                         <div class="form-group">
                                             <div class="col-sm-3">
-                                                <label class="control-label lbl-value">Responsable</label>
+                                                <label class="control-label">Responsable</label>
                                             </div>
                                             <div class="col-sm-9">
                                                 <label class="control-label lbl-value">@AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableUsuarioId })).FirstOrDefault().NombreCompleto</label>
@@ -113,16 +113,16 @@
                                                 <div class="col-sm-3">
                                                     <label class="control-label">Resolución</label>
                                                 </div>
-                                                <div class="col-sm-9 lbl-value">
-                                                    <label class="control-label">@(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))</label>
+                                                <div class="col-sm-9">
+                                                    <label class="control-label lbl-value">@(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))</label>
                                                 </div>
                                             </div>
                                             <div class="form-group">
                                                 <div class="col-sm-3">
                                                     <label class="control-label">Detalle Resolución</label>
                                                 </div>
-                                                <div class="col-sm-9 lbl-value">
-                                                    <label class="control-label">@(string.IsNullOrEmpty(Model.DetalleResolucion) ? "" : Model.DetalleResolucion)</label>
+                                                <div class="col-sm-9">
+                                                    <label class="control-label lbl-value">@(string.IsNullOrEmpty(Model.PropuestaDetalle) ? "" : Model.PropuestaDetalle)</label>
                                                 </div>
                                             </div>
                                         }
