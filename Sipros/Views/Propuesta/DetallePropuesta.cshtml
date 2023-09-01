@@ -6,7 +6,6 @@
 @{
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
     dynamic propuestaDetalle = new System.Dynamic.ExpandoObject();
-    //dynamic lstProductoTipo = new System.Dynamic.ExpandoObject();
     var lstProductoTipo = (List<PlanificacionProductoTipoDto>)ViewBag.ListProductoTipo;
     if (Model.PropuestaTipo.PropuestaTipoId == (byte)EnumPropuestaTipo.PropuestaPlanificacion)
     {
@@ -52,7 +51,7 @@
                                         </div>
                                         <div class="form-group">
                                             <div class="col-sm-3">
-                                                <label class="control-label lbl-value">Responsable</label>
+                                                <label class="control-label">Responsable</label>
                                             </div>
                                             <div class="col-sm-9">
                                                 <label class="control-label lbl-value">@AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Model.ResponsableUsuarioId })).FirstOrDefault().NombreCompleto</label>
@@ -63,7 +62,15 @@
                                                 <label class="control-label">Fecha</label>
                                             </div>
                                             <div class="col-sm-9">
-                                                <label class="control-label lbl-value">@Model.FechaRegistro.ToShortDateString()</label>
+                                                <label class="control-label lbl-value">@Model.FechaRegistro.ToShortDateString() @Model.FechaRegistro.ToShortTimeString() hrs.</label>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="col-sm-3">
+                                                <label class="control-label">Detalle Propuesta</label>
+                                            </div>
+                                            <div class="col-sm-9">
+                                                <label class="control-label lbl-value">@Model.PropuestaDetalle</label>
                                             </div>
                                         </div>
                                         @if (Model.Resolucion == null && esJefatura)
@@ -114,10 +121,37 @@
                                                 <div class="col-sm-3">
                                                     <label class="control-label">Resolución</label>
                                                 </div>
-                                                <div class="col-sm-9 lbl-value">
-                                                    <label class="control-label">@(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))</label>
+                                                <div class="col-sm-9">
+                                                    <label class="control-label lbl-value">@(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))</label>
                                                 </div>
                                             </div>
+                                            if (Model.Resolucion != null)
+                                            {
+                                                <div class="form-group">
+                                                    <div class="col-sm-3">
+                                                        <label class="control-label">Responsable Resolución</label>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <label class="control-label lbl-value">@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Convert.ToInt32(Model.ResolucionUsuarioId) })).FirstOrDefault()?.NombreCompleto ?? string.Empty)</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-sm-3">
+                                                        <label class="control-label">Fecha Resolución</label>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <label class="control-label lbl-value">@Model.FechaResolucion.Value.ToShortDateString() @Model.FechaResolucion.Value.ToShortTimeString() hrs.</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-sm-3">
+                                                        <label class="control-label">Detalle Resolución</label>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <label class="control-label lbl-value">@Model.DetalleResolucion</label>
+                                                    </div>
+                                                </div>
+                                            }
                                         }
                                     </div>
                                 </div>
@@ -160,4 +194,75 @@
     </div>
 </div>
 <script type="text/javascript">
+    var propuestaId = parseInt(@(Model.PropuestaId));
+    $(document).ready(function () {
+        $('#btnResponderPropuesta').click(function (e) {
+            var aprobar = [], rechazar = [];
+            if (!validarResolucion() || !validarDetalle()) {
+                e.preventDefault();
+            }
+            else {
+                var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
+                if (resolucion) {
+                    aprobar.push(propuestaId);
+                } else {
+                    rechazar.push(propuestaId);
+                }
+                $.when(
+                    $.ajax({
+                        url: "@Url.Action("PropuestaPlanificacionRespuestaAsync", "Propuesta")",
+                        contentType: 'application/json',
+                        type: 'POST',
+                        data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar, 'esRespuestaMasiva': false, 'observacion': $("#txtDetalleResolucion").val()}),
+                        beforeSend: function (x) {
+                            $('.js-loading-bar').modal('show');
+                        },
+                        success: function (data) {
+                            if (data.Success === 'True') {
+                                location.reload();
+                            } else {
+                                setTimeout(function () {
+                                    mostrarVentanaError(data.Mensaje);
+                                }, 250);
+
+                            }
+                        },
+                        error: function (e) {
+                            setTimeout(function () {
+                                mostrarVentanaError("Ha ocurrido un error al responder la propuesta.");
+                            }, 250);
+                        }
+                    })
+                ).then(function (data, textStatus, jqXHR) {
+                    console.log(jqXHR);
+                });
+            }
+        });
+
+        function validarResolucion() {
+            if (!$("input[name$='rdoResolucion']").is(':checked')) {
+                mostrarVentanaInformacion('Seleccione si aprueba o rechaza la propuesta de planificación e ingrese el detalle de la resolución.');
+                return false;
+            } else
+                return true;
+        }
+
+        function validarDetalle() {
+            if ($('#txtDetalleResolucion').val().length == 0) {
+                mostrarVentanaInformacion('Detalle Resolución: Campo Obligatorio.');
+                return false;
+            }
+            else if ($('#txtDetalleResolucion').val().length < 4) {
+                mostrarVentanaInformacion('Detalle Resolución: Mínimo 4 caracteres.');
+                return false;
+            } else if ($('#txtDetalleResolucion').val().length > 2000) {
+                mostrarVentanaInformacion('Detalle Resolución: Máximo 2000 caracteres.');
+                return false;
+            }  else {
+                return true;
+            }
+        }
+    });
+
+
 </script>

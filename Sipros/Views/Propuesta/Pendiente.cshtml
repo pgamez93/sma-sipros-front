@@ -452,7 +452,7 @@
                                             <button type="button" id="btnResponderPlanificaciones" style="margin-bottom: 5px;" class="btn btn-default top-buffer pull-right">Responder Masivamente</button>
                                         }
 
-                                        <table id="tblPlanificaciones" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                        <table id="tblPropuestasPlanificaciones" class="table table-bordered table-striped table-hover vertical-align-inherit">
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
@@ -501,7 +501,7 @@
                                                         <td data-label="Aprobar">
                                                             <div class="radio">
                                                                 <label>
-                                                                    <input type="radio" name="rdo_" value="" />
+                                                                    <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
                                                                     <span class="cr">
                                                                         <i class="cr-icon fa fa-check"></i>
                                                                     </span>
@@ -511,7 +511,7 @@
                                                         <td data-label="Rechazar">
                                                             <div class="radio">
                                                                 <label>
-                                                                    <input type="radio" name="rdo_" value="" />
+                                                                    <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
                                                                     <span class="cr">
                                                                         <i class="cr-icon fa fa-check"></i>
                                                                     </span>
@@ -693,10 +693,45 @@
         }
     });
 
+    $('#btnResponderPlanificaciones').click(function () {
+        var aprobar = [], rechazar = [];
+        $("#tblPropuestasPlanificaciones tbody tr").each(function (i, row) {
+            var radioAprobar = $(row).find('td').eq(6).find("input[type='radio']");
+            var radioRechazar = $(row).find('td').eq(7).find("input[type='radio']");
+            if (radioAprobar.is(':checked')) {
+                aprobar.push(radioAprobar.val());
+            }
+            if (radioRechazar.is(':checked')) {
+                rechazar.push(radioRechazar.val());
+            }
+        });
+        if (aprobar.length === 0 && rechazar.length === 0) {
+            mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
+        } else {
+            $.ajax({
+                url: '@Url.Action("PropuestaPlanificacionRespuestaAsync", "Propuesta")',
+                contentType: 'application/json',
+                type: 'POST',
+                data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar, 'esRespuestaMasiva': true, 'resolucionPropuesta': null }),
+                beforeSend: function (x) {
+                    $('.js-loading-bar').modal('show');
+                },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        location.reload();
+                    } else {
+                        setTimeout(function () { mostrarVentanaError(data.Mensaje); }, 250);
+                    }
+                },
+                error: function (e) {
+                    setTimeout(function () { mostrarVentanaError("Ha ocurrido un error al realizar la respuesta masiva."); }, 250);
+                }
+            });
+        }
+    });
+
     $(document).ready(function () {
-
         $('#btnResponderPropuestas').click(function () {
-
             var aprobar = [], rechazar = [];
             $("#tblPendientes tbody tr").each(function (i, row) {
 
