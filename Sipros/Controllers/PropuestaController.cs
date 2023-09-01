@@ -1878,7 +1878,7 @@ namespace Sipros.Controllers
                         int propuestaId = tupleValue.Key;
                         int procesoSancionId = tupleValue.Value;
                         var procesoSancion = procesoSancionRepository.Resumen(procesoSancionId);
-                        sb.Append(String.Format("<li>Proceso Sanción Id: {0} <ul>", procesoSancion.ProcesoSancion.ProcesoSancionId));
+                        sb.Append(String.Format("<li>Expediente: {0} <ul>", procesoSancion.ProcesoSancion.Expediente));
                         sb.Append("</ul></li>");
                     }
                     sb.Append("</ol>");
