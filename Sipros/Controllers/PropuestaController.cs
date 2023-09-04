@@ -21,7 +21,6 @@ using Sipros.Models.IRepository;
 using System.Collections.Generic;
 using AutenticacionSma.Models.ViewModel;
 using Organigrama = LibreriaBaseSma.Servicios.Organigrama;
-using System.Net;
 
 namespace Sipros.Controllers
 {
