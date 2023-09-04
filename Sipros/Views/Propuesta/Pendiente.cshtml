@@ -672,7 +672,7 @@
             mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
         } else {
             $.ajax({
-                url: '@Url.Action("PropuestaCreacionRespuestaMasiva", "Propuesta")',
+                url: '@Url.Action("PropuestaCreacionRespuestaMasivaAsync", "Propuesta")',
                 contentType: 'application/json',
                 type: 'POST',
                 data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar }),
