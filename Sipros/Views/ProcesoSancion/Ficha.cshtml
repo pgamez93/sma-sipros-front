@@ -2407,69 +2407,103 @@
                                 {
                                     <div id="planificaciones" class="tab-pane fade in">
                                         <div class="top-buffer"></div>
+                                        <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
+                                            <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
+                                        </div>
                                         <div class="row">
-                                            <div class="col-md-12">
-                                                <div class="row form-horizontal">
-                                                    <div class="panel panel-default">
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
-                                                                    <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-6">
-                                                                        <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO" />
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoAccionPdc">
-                                                                            @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoAccionPdc" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoResuelvePdc">
-                                                                            @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoResuelvePdc" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoDictamen">
-                                                                            @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoDictamen" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
-                                                                    @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-4">
-                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
-                                                                    </div>
-                                                                </div>
+                                            <div class="col-md-5">
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Planificación Actual</legend>
+                                                    <div class="form-horizontal">
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-body">
                                                                 <div class="row">
-                                                                    <div class="col-sm-12 col-sm-offset-2" style="margin-top:10px">
-                                                                        <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary">Solicitar Creación de Planificación</button>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Aprueba o Rechaza PdC</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoAccionPdc" class="control-label">Sin Información</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Resuelve Ejecución PdC</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoResuelvePdc" class="control-label">Sin Información</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Dictamen</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoDictamen" class="control-label">Sin Información</label>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </fieldset>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> <span id="fldPlanificacion">Creación de Planificación</span></legend>
+                                                    <div class="form-horizontal">
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-body">
+                                                                <div class="row">
+                                                                    <div class="form-group">
+                                                                        @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-6">
+                                                                            <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO" />
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoAccionPdc">
+                                                                                @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoAccionPdc" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoResuelvePdc">
+                                                                                @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoResuelvePdc" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoDictamen">
+                                                                                @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoDictamen" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
+                                                                        @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-6">
+                                                                            @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-sm-12 col-sm-offset-4" style="margin-top:10px">
+                                                                            <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary">Solicitar Creación de Planificación</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
                                             </div>
                                         </div>
                                         <div class="top-buffer"></div>
@@ -2522,7 +2556,7 @@
                                                                         <span class="columna-warning">Pendiente</span>
                                                                     }
                                                                 </td>
-                                                                <td  class="text-center">
+                                                                <td class="text-center">
                                                                     <a href="@Url.Action("DetallePropuesta", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
@@ -4178,12 +4212,17 @@
                     for (var i = 0; i < resp.data.length; i++) {
                         var objPlan = resp.data[i];
                         var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaLimite).replaceAll("-", "/");
-                        if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen))
+                        if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen)) {
+                            $("#lblProductoDictamen").text(fechaFormat);
                             $("#txtProductoDictamen").val(fechaFormat);
-                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc))
+                        } else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc)) {
+                            $("#lblProductoResuelvePdc").text(fechaFormat);
                             $("#txtProductoResuelvePdc").val(fechaFormat);
-                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc))
+                        }
+                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc)) {
+                            $("#lblProductoAccionPdc").text(fechaFormat);
                             $("#txtProductoAccionPdc").val(fechaFormat);
+                        }
                     }
                     if ($("#txtProductoAccionPdc").val().trim() != "")
                         $("#chkExistePdcPlanificaciones").bootstrapToggle('on');
@@ -4204,6 +4243,7 @@
             },
             complete: function () {
                 if (existePropuestaPlanificacion()) {
+                    $('#fldPlanificacion').text('Modificación de Planificación');
                     $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
                     $("#divMotivoPropuestaPlanificacion").show();
                 }
