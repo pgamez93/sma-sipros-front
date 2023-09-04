@@ -61,7 +61,11 @@ namespace Sipros.Models.Repository
             var propuestaDal = new PropuestaDal();
             return propuestaDal.ObtenerPropuestaTipoById(propuestaTipoId);
         }
-
+        public int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId)
+        {
+            var propuestaDal = new PropuestaDal();
+            return propuestaDal.GetProcesoSancionByPropuestaPlanificacion(propuestaId, antecedenteTipoId);
+        }
         public Propuesta Resumen(int id)
         {
             var propuestaDal = new PropuestaDal();

@@ -2407,70 +2407,103 @@
                                 {
                                     <div id="planificaciones" class="tab-pane fade in">
                                         <div class="top-buffer"></div>
+                                        <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
+                                            <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
+                                        </div>
                                         <div class="row">
-                                            <div class="col-md-12">
-                                                <div class="row form-horizontal">
-                                                    <div class="panel panel-default">
-                                                        <div class="panel-body">
-                                                            <div class="row">
-                                                                <div id="infoEmptyPlanificaciones" class="alert alert-info" role="alert" style="display:none">
-                                                                    <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
-                                                                </div>
-                                                                @Html.Hidden("hdnExistePlanificacion", false)
-                                                                <div class="form-group">
-                                                                    @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-6">
-                                                                        <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO" />
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoAccionPdc">
-                                                                            @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoAccionPdc" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoResuelvePdc">
-                                                                            @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoResuelvePdc" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-2">
-                                                                        <div class="input-group date" id="dtpProductoDictamen">
-                                                                            @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
-                                                                            <span id="sFechaProductoDictamen" class="input-group-addon">
-                                                                                <span class="glyphicon glyphicon-calendar"></span>
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
-                                                                    @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-2 control-label" })
-                                                                    <div class="col-sm-4">
-                                                                        @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
-                                                                    </div>
-                                                                </div>
+                                            <div class="col-md-5">
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Planificación Actual</legend>
+                                                    <div class="form-horizontal">
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-body">
                                                                 <div class="row">
-                                                                    <div class="col-sm-12 col-sm-offset-2" style="margin-top:10px">
-                                                                        <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary">Solicitar Creación de Planificación</button>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Aprueba o Rechaza PdC</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoAccionPdc" class="control-label">Sin Información</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Resuelve Ejecución PdC</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoResuelvePdc" class="control-label">Sin Información</label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        <label class="col-sm-6 control-label">Dictamen</label>
+                                                                        <div class="col-sm-5">
+                                                                            <label id="lblProductoDictamen" class="control-label">Sin Información</label>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </fieldset>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <fieldset class="panel-accion-ficha">
+                                                    <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> <span id="fldPlanificacion">Creación de Planificación</span></legend>
+                                                    <div class="form-horizontal">
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-body">
+                                                                <div class="row">
+                                                                    <div class="form-group">
+                                                                        @Html.Label("chkEjemplo", "¿Existe PDC?", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-6">
+                                                                            <input id="chkExistePdcPlanificaciones" name="chkExistePdcPlanificaciones" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO" />
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoAccionPdc", "Aprueba o Rechaza PdC", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoAccionPdc">
+                                                                                @Html.TextBox("txtProductoAccionPdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoAccionPdc" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoResuelvePdc", "Resuelve Ejecución PdC", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoResuelvePdc">
+                                                                                @Html.TextBox("txtProductoResuelvePdc", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoResuelvePdc" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group">
+                                                                        @Html.Label("txtProductoDictamen", "Dictamen", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-4">
+                                                                            <div class="input-group date" id="dtpProductoDictamen">
+                                                                                @Html.TextBox("txtProductoDictamen", null, new { @class = "form-control", @readonly = "readonly" })
+                                                                                <span id="sFechaProductoDictamen" class="input-group-addon">
+                                                                                    <span class="glyphicon glyphicon-calendar"></span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="form-group" id="divMotivoPropuestaPlanificacion" style="display: none;">
+                                                                        @Html.Label("txtDetallePropuestaPlanificacion", "Motivo", new { @class = "col-sm-4 control-label" })
+                                                                        <div class="col-sm-6">
+                                                                            @Html.TextArea("txtDetallePropuestaPlanificacion", null, new { rows = "4", @class = "form-control", @placeholder = "Especifique el motivo de la modificación" })
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-sm-12 col-sm-offset-4" style="margin-top:10px">
+                                                                            <button id="btnPropuestaPlanificacion" type="button" class="btn btn-primary">Solicitar Creación de Planificación</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
                                             </div>
                                         </div>
                                         <div class="top-buffer"></div>
@@ -2512,19 +2545,19 @@
                                                                 <td data-label="Resolución" class="text-center">
                                                                     @if (item.Resolucion == true)
                                                                     {
-                                                                        @:Aprobado
+                                                                        <span class="columna-dentro-plazo">Aprobado</span>
                                                                     }
                                                                     @if (item.Resolucion == false)
                                                                     {
-                                                                        @:Rechazado
+                                                                        <span class="columna-fuera-plazo">Rechazado</span>
                                                                     }
                                                                     @if (item.Resolucion == null)
                                                                     {
-                                                                        @:Pendiente
+                                                                        <span class="columna-warning">Pendiente</span>
                                                                     }
                                                                 </td>
-                                                                <td  class="text-center">
-                                                                    <a href="@Url.Action("Detalle", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
+                                                                <td class="text-center">
+                                                                    <a href="@Url.Action("DetallePropuesta", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-plus-square"></i> Ver detalle</a>
                                                                 </td>
                                                             </tr>
                                                             contador++;
@@ -4179,20 +4212,24 @@
                     for (var i = 0; i < resp.data.length; i++) {
                         var objPlan = resp.data[i];
                         var fechaFormat = formatearFechaUTCToStringDate(objPlan.fechaLimite).replaceAll("-", "/");
-                        if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen))
+                        if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.Dictamen)) {
+                            $("#lblProductoDictamen").text(fechaFormat);
                             $("#txtProductoDictamen").val(fechaFormat);
-                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc))
+                        } else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc)) {
+                            $("#lblProductoResuelvePdc").text(fechaFormat);
                             $("#txtProductoResuelvePdc").val(fechaFormat);
-                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc))
+                        }
+                        else if (objPlan.tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc)) {
+                            $("#lblProductoAccionPdc").text(fechaFormat);
                             $("#txtProductoAccionPdc").val(fechaFormat);
+                        }
                     }
+                    if ($("#txtProductoAccionPdc").val().trim() != "")
+                        $("#chkExistePdcPlanificaciones").bootstrapToggle('on');
                     $("#bPlanificadoValue").removeClass("columna-fuera-plazo");
                     $("#bPlanificadoValue").addClass("columna-dentro-plazo");
                     $("#bPlanificadoTitle").html("Planificado");
                     $("#bPlanificadoValue").html("<i class='fa fa-check-circle'></i>");
-                    $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
-                    $("#divMotivoPropuestaPlanificacion").show();
-                    $("#hdnExistePlanificacion").val(true);
                 }
             },
             error: function (xhr, status, error) {
@@ -4202,6 +4239,13 @@
                     setTimeout(function () {
                         mostrarVentanaError("Ha ocurrido un problema al obtener las planificaciones del sancionatorio.");
                     }, 250);
+                }
+            },
+            complete: function () {
+                if (existePropuestaPlanificacion()) {
+                    $('#fldPlanificacion').text('Modificación de Planificación');
+                    $("#btnPropuestaPlanificacion").text("Solicitar Modificación de Planificación");
+                    $("#divMotivoPropuestaPlanificacion").show();
                 }
             }
         });
@@ -4233,7 +4277,7 @@
                 mensajeErrorTooltip('txtProductoResuelvePdc', '', false);
             }
         }
-        if (!$("#hdnExistePlanificacion").val()) {
+        if (existePropuestaPlanificacion()) {
             if ($("#txtDetallePropuestaPlanificacion").val().trim() == "") {
                 resp.push(false);
                 mensajeErrorTooltip('txtDetallePropuestaPlanificacion', 'Debe ingresar el motivo de la propuesta', true);
@@ -4252,7 +4296,7 @@
         let antecedenteId = parseInt('@Model.ProcesoSancion.ProcesoSancionId');
         var urlPropuestaPlanificaion = '@Url.Action("PropuestaPlanificacion", "ProcesoSancion")';
         var detalle = "Propuesta Inicial de Planificación";
-        if (!$("#hdnExistePlanificacion").val())
+        if (existePropuestaPlanificacion())
             detalle = $("#txtDetallePropuestaPlanificacion").val();
         let productos = [];
         if ($("#txtProductoAccionPdc").val() != "")
@@ -4273,8 +4317,9 @@
                 if (data.Success == "True") {
                     agregarFilaHistorialPropuestas(data.Message, detalle);
                     setTimeout(function () { funcionNotificacion("success", "Operación exitosa", "Se ha creado correctamente la propuesta de planificación"); }, 500);
+                    $("#txtDetallePropuestaPlanificacion").val('');
                 } else {
-                    mostrarVentanaError(data.Message);
+                    setTimeout(function () { mostrarVentanaError(data.Message); }, 250);
                 }
             },
             beforeSend: function () {
@@ -4289,16 +4334,20 @@
         });
     }
 
+    function existePropuestaPlanificacion() {
+        var firstRowId = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim());
+        return firstRowId != NaN && firstRowId > 0;
+    }
+
     function agregarFilaHistorialPropuestas(propuestaId, detallePropuesta) {
-        var existenPropuestas = '@(historialPropuestasPlanificacion.Any())' == 'True' ? true : false;
         var nombreUsuario = "@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { AutenticacionSma.SmaSeguridad.UserId })).FirstOrDefault().NombreUsuario)";
         var counter = 1;
-        if (existenPropuestas)
+        if (existePropuestaPlanificacion())
             counter = parseInt($("#tblHistorialPropuestas").find("tr").last().find('td:eq(0)').text().trim()) + 1;
         else
             $('#tblHistorialPropuestas tbody').empty();
         var newRow = "<tr><td class='text-center'>" + counter + "</td><td class='text-center'>" + dateTimeToStringDate(new Date()) + "</td><td class='text-center'>"
-            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'>Pendiente</td><td class='text-center'><a href='@Url.Action("Detalle", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
+            + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'><span class='columna-warning'>Pendiente</span></td><td class='text-center'><a href='@Url.Action("DetallePropuesta", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
         $("#tblHistorialPropuestas tbody").append(newRow);
     }
 </script>
