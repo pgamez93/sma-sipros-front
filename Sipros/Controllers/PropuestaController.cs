@@ -2027,9 +2027,12 @@ namespace Sipros.Controllers
                         sb.Append(String.Format("<li>Instructor: <b>{0}</b></li>", propuestaXml.Titular));
                         sb.Append(String.Format("<li>Suplente: <b>{0}</b></li>", propuestaXml.Suplente));
                         sb.Append(String.Format("<li>Técnico: <b>{0}</b></li>", propuestaXml.Tecnico));
-                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TitularId));
-                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.SuplenteId));
-                        usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TecnicoId));
+                        if (propuestaXml.TitularId != null)
+                            usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TitularId));
+                        if (propuestaXml.SuplenteId != null)
+                            usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.SuplenteId));
+                        if (propuestaXml.TecnicoId != null)
+                            usuariosDestinatarios.Add(Convert.ToInt32(propuestaXml.TecnicoId));
                         sb.Append("</ul></li>");
                         sb.Append("<ul>");
                         if (unidadesFiscalizables.Any())

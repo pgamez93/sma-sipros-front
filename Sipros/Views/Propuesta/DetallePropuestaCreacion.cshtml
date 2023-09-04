@@ -610,7 +610,7 @@
                 var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
                 $.when(
                     $.ajax({
-                        url: "@Url.Action("PropuestaCreacionRespuesta", "Propuesta")",
+                        url: "@Url.Action("PropuestaCreacionRespuestaAsync", "Propuesta")",
                         contentType: 'application/json',
                         type: 'POST',
                         data: JSON.stringify({ 'propuestaId': propuestaId, 'resolucion': resolucion, 'detalle': $("#txtDetalleResolucion").val() }),
