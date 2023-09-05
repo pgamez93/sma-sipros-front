@@ -33,7 +33,7 @@
         var settings = {
             source: [],
             itemsPerPage: 7,
-            months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Juio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+            months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
             dow: ["D", "L", "M", "M", "J", "V", "S"],
             navigate: "buttons",
             scale: "days",
