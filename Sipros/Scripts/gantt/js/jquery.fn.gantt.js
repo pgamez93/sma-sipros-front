@@ -34,7 +34,7 @@
             source: [],
             itemsPerPage: 7,
             months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Juio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
-            dow: ["L", "M", "M", "J", "V", "S", "D"],
+            dow: ["D", "L", "M", "M", "J", "V", "S"],
             navigate: "buttons",
             scale: "days",
             useCookie: false,
@@ -969,7 +969,7 @@
                 if (desc) {
                     bar
                         .mouseover(function (e) {
-                            var hint = $('<div class="fn-gantt-hint" />').html(desc);
+                            var hint = $('<div class="fn-gantt-hint" style="z-index:10;"/>').html(desc);
                             $("body").append(hint);
                             hint.css("left", e.pageX);
                             hint.css("top", e.pageY);
@@ -979,8 +979,8 @@
                             $(".fn-gantt-hint").remove();
                         })
                         .mousemove(function (e) {
-                            $(".fn-gantt-hint").css("left", e.pageX);
-                            $(".fn-gantt-hint").css("top", e.pageY + 15);
+                            $(".fn-gantt-hint").css("left", e.pageX + 120);
+                            $(".fn-gantt-hint").css("top", e.pageY + 70);
                         });
                 }
                 bar.click(function (e) {

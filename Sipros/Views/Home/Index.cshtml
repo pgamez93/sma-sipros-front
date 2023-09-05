@@ -1010,7 +1010,7 @@
                         from: getMilisecondDate(pls[i].fechaInicio),
                         to: getMilisecondDate(pls[i].fechaLimite),
                         label: pls[i].tipo.nombre,
-                        desc: "<p><b>" + pls[i].tipo.nombre + "</b><br/>Límite: " + formatearFechaUTCToStringDate(pls[i].fechaLimite) + "</p>",
+                        desc: "<p><b>" + pls[i].tipo.nombre + "</b><br/>Fecha Límite: " + formatearFechaUTCToStringDate(pls[i].fechaLimite) + "</p>",
                         customClass: (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ApruebaRechazaPdc) ? "ganttBenzol" : (pls[i].tipo.id == @((int)EnumPlanificacionProductoTipo.ResuelveEjecucionPdc) ? "ganttGreen" : "ganttOrange"))
                     };
                     objSource.values.push(value);
