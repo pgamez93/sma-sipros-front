@@ -143,6 +143,12 @@
     <Compile Include="Parametro.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
+    <Compile Include="PlanificacionProducto.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PlanificacionProductoTipo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
     <Compile Include="PreInstruccion.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
@@ -231,6 +237,12 @@
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ProcesoSancion.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ProcesoSancionAmpliacionPlazo.cs">
+      <DependentUpon>Sipros.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ProcesoSancionAmpliacionPlazoTipo.cs">
       <DependentUpon>Sipros.tt</DependentUpon>
     </Compile>
     <Compile Include="ProcesoSancionAntecedente.cs">

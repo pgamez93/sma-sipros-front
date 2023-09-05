@@ -22,7 +22,7 @@ html {
 }
 .padding-left-right-25 {
     padding-left: 25px;
-    padding-right: 25px;   
+    padding-right: 25px;
 }
 .margin-top-10 {
     margin-top: 10px;
@@ -204,13 +204,13 @@ button.btn-ocultar-busqueda:hover, button.btn-ocultar-resumen:hover{
     border-bottom: initial;
     font-family: 'Open Sans', sans-serif;
 }
-.divider { 
-    height: 2px; 
-    width:100%; 
-    display:block; 
-    margin: 9px 0; 
-    overflow: hidden; 
-    background-color: #e5e5e5; 
+.divider {
+    height: 2px;
+    width:100%;
+    display:block;
+    margin: 9px 0;
+    overflow: hidden;
+    background-color: #e5e5e5;
 }
 .box-unidad-fiscalizable h4 {
   padding-left: 0;
@@ -258,4 +258,9 @@ textarea {
 .columna-fuera-plazo {
     font-weight: bold;
     color: #ff0000;
+}
+
+.columna-warning {
+    font-weight: bold;
+    color: #FF9700;
 }

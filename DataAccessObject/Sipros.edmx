@@ -236,6 +236,27 @@
           <Property Name="Valor" Type="varchar" MaxLength="500" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
         </EntityType>
+        <EntityType Name="PlanificacionProducto">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoId" />
+          </Key>
+          <Property Name="PlanificacionProductoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="AntecedenteTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="AntecedenteId" Type="int" Nullable="false" />
+          <Property Name="PlanificacionProductoTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="FechaLimite" Type="date" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PlanificacionProductoTipo">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoTipoId" />
+          </Key>
+          <Property Name="PlanificacionProductoTipoId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaPlanificacionProductoTipo" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="PreInstruccion">
           <Key>
             <PropertyRef Name="PreInstruccionId" />
@@ -586,6 +607,27 @@
           <Property Name="PagoTotalUta" Type="float" />
           <Property Name="ProcesoPublico" Type="bit" Nullable="false" />
           <Property Name="EstadoRegistroId" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ProcesoSancionAmpliacionPlazo">
+          <Key>
+            <PropertyRef Name="ProcesoSancionAmpliacionPlazoId" />
+          </Key>
+          <Property Name="ProcesoSancionAmpliacionPlazoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ProcesoSancionId" Type="int" Nullable="false" />
+          <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
+          <Property Name="UsuarioId" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ProcesoSancionAmpliacionPlazoTipo">
+          <Key>
+            <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+          </Key>
+          <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="tinyint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GlosaTipo" Type="varchar" MaxLength="200" Nullable="false" />
+          <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="ProcesoSancionAntecedente">
@@ -1476,6 +1518,18 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_PLANIFICACIONPRODUCTO_TIPO">
+          <End Role="PlanificacionProductoTipo" Type="Self.PlanificacionProductoTipo" Multiplicity="1" />
+          <End Role="PlanificacionProducto" Type="Self.PlanificacionProducto" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PlanificacionProductoTipo">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Principal>
+            <Dependent Role="PlanificacionProducto">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_PREINSDEV_REFERENCE">
           <End Role="PreInstruccionDevolucion" Type="Self.PreInstruccionDevolucion" Multiplicity="1" />
           <End Role="PreInstruccionDevolucionMotivo" Type="Self.PreInstruccionDevolucionMotivo" Multiplicity="*" />
@@ -2268,6 +2322,30 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion">
+          <End Role="ProcesoSancion" Type="Self.ProcesoSancion" Multiplicity="1" />
+          <End Role="ProcesoSancionAmpliacionPlazo" Type="Self.ProcesoSancionAmpliacionPlazo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancion">
+              <PropertyRef Name="ProcesoSancionId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionAmpliacionPlazo">
+              <PropertyRef Name="ProcesoSancionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo">
+          <End Role="ProcesoSancionAmpliacionPlazoTipo" Type="Self.ProcesoSancionAmpliacionPlazoTipo" Multiplicity="1" />
+          <End Role="ProcesoSancionAmpliacionPlazo" Type="Self.ProcesoSancionAmpliacionPlazo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionAmpliacionPlazoTipo">
+              <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionAmpliacionPlazo">
+              <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
           <End Role="ProcesoSancionEstado" Type="Self.ProcesoSancionEstado" Multiplicity="1" />
           <End Role="ProcesoSancionNotificacion" Type="Self.ProcesoSancionNotificacion" Multiplicity="*" />
@@ -2702,6 +2780,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="OficioTipo" EntityType="Self.OficioTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrigenHecho" EntityType="Self.OrigenHecho" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Parametro" EntityType="Self.Parametro" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PlanificacionProducto" EntityType="Self.PlanificacionProducto" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PlanificacionProductoTipo" EntityType="Self.PlanificacionProductoTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccion" EntityType="Self.PreInstruccion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionAccion" EntityType="Self.PreInstruccionAccion" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionAgrupacion" EntityType="Self.PreInstruccionAgrupacion" Schema="dbo" store:Type="Tables" />
@@ -2732,6 +2812,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySet Name="PreInstruccionTipoFecha" EntityType="Self.PreInstruccionTipoFecha" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PreInstruccionTipoPropuesta" EntityType="Self.PreInstruccionTipoPropuesta" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProcesoSancion" EntityType="Self.ProcesoSancion" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ProcesoSancionAmpliacionPlazo" EntityType="Self.ProcesoSancionAmpliacionPlazo" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ProcesoSancionAmpliacionPlazoTipo" EntityType="Self.ProcesoSancionAmpliacionPlazoTipo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProcesoSancionAntecedente" EntityType="Self.ProcesoSancionAntecedente" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProcesoSancionBitacora" EntityType="Self.ProcesoSancionBitacora" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProcesoSancionCuestionario" EntityType="Self.ProcesoSancionCuestionario" Schema="dbo" store:Type="Tables" />
@@ -2920,6 +3002,10 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_NOTIFICA_REFERENCE_NOTIFICA_1" Association="Self.FK_NOTIFICA_REFERENCE_NOTIFICA_1">
             <End Role="NotificacionTipo" EntitySet="NotificacionTipo" />
             <End Role="Notificacion" EntitySet="Notificacion" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PLANIFICACIONPRODUCTO_TIPO" Association="Self.FK_PLANIFICACIONPRODUCTO_TIPO">
+            <End Role="PlanificacionProductoTipo" EntitySet="PlanificacionProductoTipo" />
+            <End Role="PlanificacionProducto" EntitySet="PlanificacionProducto" />
           </AssociationSet>
           <AssociationSet Name="FK_PREINSDEV_REFERENCE" Association="Self.FK_PREINSDEV_REFERENCE">
             <End Role="PreInstruccionDevolucion" EntitySet="PreInstruccionDevolucion" />
@@ -3184,6 +3270,14 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <AssociationSet Name="FK_PROCESOS_REFERENCE_SANCION" Association="Self.FK_PROCESOS_REFERENCE_SANCION">
             <End Role="Sancion" EntitySet="Sancion" />
             <End Role="ProcesoSancionHecho" EntitySet="ProcesoSancionHecho" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion" Association="Self.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion">
+            <End Role="ProcesoSancion" EntitySet="ProcesoSancion" />
+            <End Role="ProcesoSancionAmpliacionPlazo" EntitySet="ProcesoSancionAmpliacionPlazo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" Association="Self.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo">
+            <End Role="ProcesoSancionAmpliacionPlazoTipo" EntitySet="ProcesoSancionAmpliacionPlazoTipo" />
+            <End Role="ProcesoSancionAmpliacionPlazo" EntitySet="ProcesoSancionAmpliacionPlazo" />
           </AssociationSet>
           <AssociationSet Name="FK_ProcesoSancionNotificacion_ProcesoSancionEstado" Association="Self.FK_ProcesoSancionNotificacion_ProcesoSancionEstado">
             <End Role="ProcesoSancionEstado" EntitySet="ProcesoSancionEstado" />
@@ -4797,6 +4891,22 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             <End Role="Propuesta" EntitySet="Propuesta" />
             <End Role="PropuestaDetalle" EntitySet="PropuestaDetalle" />
           </AssociationSet>
+          <EntitySet Name="ProcesoSancionAmpliacionPlazo" EntityType="SiprosModel.ProcesoSancionAmpliacionPlazo" />
+          <EntitySet Name="ProcesoSancionAmpliacionPlazoTipo" EntityType="SiprosModel.ProcesoSancionAmpliacionPlazoTipo" />
+          <AssociationSet Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion" Association="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion">
+            <End Role="ProcesoSancion" EntitySet="ProcesoSancion" />
+            <End Role="ProcesoSancionAmpliacionPlazo" EntitySet="ProcesoSancionAmpliacionPlazo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" Association="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo">
+            <End Role="ProcesoSancionAmpliacionPlazoTipo" EntitySet="ProcesoSancionAmpliacionPlazoTipo" />
+            <End Role="ProcesoSancionAmpliacionPlazo" EntitySet="ProcesoSancionAmpliacionPlazo" />
+          </AssociationSet>
+          <EntitySet Name="PlanificacionProducto" EntityType="SiprosModel.PlanificacionProducto" />
+          <EntitySet Name="PlanificacionProductoTipo" EntityType="SiprosModel.PlanificacionProductoTipo" />
+          <AssociationSet Name="FK_PLANIFICACIONPRODUCTO_TIPO" Association="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO">
+            <End Role="PlanificacionProductoTipo" EntitySet="PlanificacionProductoTipo" />
+            <End Role="PlanificacionProducto" EntitySet="PlanificacionProducto" />
+          </AssociationSet>
           </EntityContainer>
         <EntityType Name="PreInstruccionRequerimientoInformacion">
           <Key>
@@ -5703,6 +5813,7 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <NavigationProperty Name="ProcesoSancionInstructor" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_99" FromRole="ProcesoSancion" ToRole="ProcesoSancionInstructor" />
           <NavigationProperty Name="ProcesoSancionProgramaCumplimiento" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_85" FromRole="ProcesoSancion" ToRole="ProcesoSancionProgramaCumplimiento" />
           <NavigationProperty Name="ProcesoSancionDocumento" Relationship="SiprosModel.FK_PROCESOS_REFERENCE_PROCESOS_19" FromRole="ProcesoSancion" ToRole="ProcesoSancionDocumento" />
+          <NavigationProperty Name="ProcesoSancionAmpliacionPlazo" Relationship="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion" FromRole="ProcesoSancion" ToRole="ProcesoSancionAmpliacionPlazo" />
         </EntityType>
         <Association Name="FK_MODELOSA_REFERENCE_PROCESOS_12">
           <End Type="SiprosModel.ProcesoSancion" Role="ProcesoSancion" Multiplicity="1" />
@@ -6886,6 +6997,89 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
             </Principal>
             <Dependent Role="PropuestaDetalle">
               <PropertyRef Name="PropuestaId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ProcesoSancionAmpliacionPlazo">
+          <Key>
+            <PropertyRef Name="ProcesoSancionAmpliacionPlazoId" />
+          </Key>
+          <Property Name="ProcesoSancionAmpliacionPlazoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProcesoSancionId" Type="Int32" Nullable="false" />
+          <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="Byte" Nullable="false" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="ProcesoSancion" Relationship="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion" FromRole="ProcesoSancionAmpliacionPlazo" ToRole="ProcesoSancion" />
+          <NavigationProperty Name="ProcesoSancionAmpliacionPlazoTipo" Relationship="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" FromRole="ProcesoSancionAmpliacionPlazo" ToRole="ProcesoSancionAmpliacionPlazoTipo" />
+        </EntityType>
+        <EntityType Name="ProcesoSancionAmpliacionPlazoTipo">
+          <Key>
+            <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+          </Key>
+          <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaTipo" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="ProcesoSancionAmpliacionPlazo" Relationship="SiprosModel.FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo" FromRole="ProcesoSancionAmpliacionPlazoTipo" ToRole="ProcesoSancionAmpliacionPlazo" />
+        </EntityType>
+        <Association Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancion">
+          <End Type="SiprosModel.ProcesoSancion" Role="ProcesoSancion" Multiplicity="1" />
+          <End Type="SiprosModel.ProcesoSancionAmpliacionPlazo" Role="ProcesoSancionAmpliacionPlazo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancion">
+              <PropertyRef Name="ProcesoSancionId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionAmpliacionPlazo">
+              <PropertyRef Name="ProcesoSancionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProcesoSancionAmpliacionPlazo_ProcesoSancionAmpliacionPlazoTipo">
+          <End Type="SiprosModel.ProcesoSancionAmpliacionPlazoTipo" Role="ProcesoSancionAmpliacionPlazoTipo" Multiplicity="1" />
+          <End Type="SiprosModel.ProcesoSancionAmpliacionPlazo" Role="ProcesoSancionAmpliacionPlazo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcesoSancionAmpliacionPlazoTipo">
+              <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+            </Principal>
+            <Dependent Role="ProcesoSancionAmpliacionPlazo">
+              <PropertyRef Name="ProcesoSancionAmpliacionPlazoTipoId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PlanificacionProducto">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoId" />
+          </Key>
+          <Property Name="PlanificacionProductoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="AntecedenteTipoId" Type="Byte" Nullable="false" />
+          <Property Name="AntecedenteId" Type="Int32" Nullable="false" />
+          <Property Name="PlanificacionProductoTipoId" Type="Byte" Nullable="false" />
+          <Property Name="FechaLimite" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <Property Name="UsuarioId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="PlanificacionProductoTipo" Relationship="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO" FromRole="PlanificacionProducto" ToRole="PlanificacionProductoTipo" />
+        </EntityType>
+        <EntityType Name="PlanificacionProductoTipo">
+          <Key>
+            <PropertyRef Name="PlanificacionProductoTipoId" />
+          </Key>
+          <Property Name="PlanificacionProductoTipoId" Type="Byte" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GlosaPlanificacionProductoTipo" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="PlanificacionProducto" Relationship="SiprosModel.FK_PLANIFICACIONPRODUCTO_TIPO" FromRole="PlanificacionProductoTipo" ToRole="PlanificacionProducto" />
+        </EntityType>
+        <Association Name="FK_PLANIFICACIONPRODUCTO_TIPO">
+          <End Type="SiprosModel.PlanificacionProductoTipo" Role="PlanificacionProductoTipo" Multiplicity="1" />
+          <End Type="SiprosModel.PlanificacionProducto" Role="PlanificacionProducto" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PlanificacionProductoTipo">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
+            </Principal>
+            <Dependent Role="PlanificacionProducto">
+              <PropertyRef Name="PlanificacionProductoTipoId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -8540,6 +8734,52 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
                 <ScalarProperty Name="DetalleXml" ColumnName="DetalleXml" />
                 <ScalarProperty Name="PropuestaId" ColumnName="PropuestaId" />
                 <ScalarProperty Name="PropuestaDetalleId" ColumnName="PropuestaDetalleId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcesoSancionAmpliacionPlazo">
+            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionAmpliacionPlazo">
+              <MappingFragment StoreEntitySet="ProcesoSancionAmpliacionPlazo">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="ProcesoSancionAmpliacionPlazoTipoId" ColumnName="ProcesoSancionAmpliacionPlazoTipoId" />
+                <ScalarProperty Name="ProcesoSancionId" ColumnName="ProcesoSancionId" />
+                <ScalarProperty Name="ProcesoSancionAmpliacionPlazoId" ColumnName="ProcesoSancionAmpliacionPlazoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcesoSancionAmpliacionPlazoTipo">
+            <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionAmpliacionPlazoTipo">
+              <MappingFragment StoreEntitySet="ProcesoSancionAmpliacionPlazoTipo">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="GlosaTipo" ColumnName="GlosaTipo" />
+                <ScalarProperty Name="ProcesoSancionAmpliacionPlazoTipoId" ColumnName="ProcesoSancionAmpliacionPlazoTipoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PlanificacionProducto">
+            <EntityTypeMapping TypeName="SiprosModel.PlanificacionProducto">
+              <MappingFragment StoreEntitySet="PlanificacionProducto">
+                <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />
+                <ScalarProperty Name="FechaLimite" ColumnName="FechaLimite" />
+                <ScalarProperty Name="PlanificacionProductoTipoId" ColumnName="PlanificacionProductoTipoId" />
+                <ScalarProperty Name="AntecedenteId" ColumnName="AntecedenteId" />
+                <ScalarProperty Name="AntecedenteTipoId" ColumnName="AntecedenteTipoId" />
+                <ScalarProperty Name="PlanificacionProductoId" ColumnName="PlanificacionProductoId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PlanificacionProductoTipo">
+            <EntityTypeMapping TypeName="SiprosModel.PlanificacionProductoTipo">
+              <MappingFragment StoreEntitySet="PlanificacionProductoTipo">
+                <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
+                <ScalarProperty Name="GlosaPlanificacionProductoTipo" ColumnName="GlosaPlanificacionProductoTipo" />
+                <ScalarProperty Name="PlanificacionProductoTipoId" ColumnName="PlanificacionProductoTipoId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

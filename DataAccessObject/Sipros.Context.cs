@@ -133,6 +133,10 @@ namespace DataAccessObject
         public virtual DbSet<ProcesoSancionNotificacion> ProcesoSancionNotificacion { get; set; }
         public virtual DbSet<ProcesoSancionTipoNotificacion> ProcesoSancionTipoNotificacion { get; set; }
         public virtual DbSet<PropuestaDetalle> PropuestaDetalle { get; set; }
+        public virtual DbSet<ProcesoSancionAmpliacionPlazo> ProcesoSancionAmpliacionPlazo { get; set; }
+        public virtual DbSet<ProcesoSancionAmpliacionPlazoTipo> ProcesoSancionAmpliacionPlazoTipo { get; set; }
+        public virtual DbSet<PlanificacionProducto> PlanificacionProducto { get; set; }
+        public virtual DbSet<PlanificacionProductoTipo> PlanificacionProductoTipo { get; set; }
     
         public virtual ObjectResult<string> SPS_BuscarPreInstruccion(Nullable<int> preInstruccionId, Nullable<int> ufId, string nombre, string regiones, string comunas, string estados, string instrumentos, string expediente)
         {

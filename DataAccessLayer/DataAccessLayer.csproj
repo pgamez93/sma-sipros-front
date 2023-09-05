@@ -85,6 +85,7 @@
     <Compile Include="GenericRepository.cs" />
     <Compile Include="HistorialDescargaDocumentoDal.cs" />
     <Compile Include="ICrud.cs" />
+    <Compile Include="PlanificacionProductoDal.cs" />
     <Compile Include="InfraccionDal.cs" />
     <Compile Include="MedidaProvisionalDal.cs" />
     <Compile Include="MedidaProvisionalDocumentoDal.cs" />
@@ -141,6 +142,7 @@
     <Compile Include="ProcesoSancionPersonaActividadEconomicaDal.cs" />
     <Compile Include="ProcesoSancionPersonaDal.cs" />
     <Compile Include="ProcesoSancionProgramaCumplimientoDal.cs" />
+    <Compile Include="ProcesoSancionAmpliacionPlazoDal.cs" />
     <Compile Include="ProcesoSancionTipoDal.cs" />
     <Compile Include="ProcesoSancionTipoDocumentoDal.cs" />
     <Compile Include="PreInstruccionNotificacionTipoDal.cs" />

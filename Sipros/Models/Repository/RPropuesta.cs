@@ -50,10 +50,10 @@ namespace Sipros.Models.Repository
             return propuestaDal.ObtenerPropuestasPendientes(antecedenteTipoId, antecedenteId, incluirResolucion);
         }
 
-        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion)
+        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioResponsableId = null)
         {
             var propuestaDal = new PropuestaDal();
-            return propuestaDal.ObtenerPropuestasByPropuestaTipoId(propuestaTipoId, estadoResolucion);
+            return propuestaDal.ObtenerPropuestasByPropuestaTipoId(propuestaTipoId, resolucionesRespondidas, usuarioResponsableId);
         }
 
         public PropuestaTipoDto ObtenerPropuestasTipoById(int propuestaTipoId)
@@ -61,7 +61,11 @@ namespace Sipros.Models.Repository
             var propuestaDal = new PropuestaDal();
             return propuestaDal.ObtenerPropuestaTipoById(propuestaTipoId);
         }
-
+        public int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId)
+        {
+            var propuestaDal = new PropuestaDal();
+            return propuestaDal.GetProcesoSancionByPropuestaPlanificacion(propuestaId, antecedenteTipoId);
+        }
         public Propuesta Resumen(int id)
         {
             var propuestaDal = new PropuestaDal();
@@ -245,6 +249,12 @@ namespace Sipros.Models.Repository
         {
             var usuario = Functions.ObtenerInformacionUsuario(usuarioId ?? 0) ?? new SmaUsuario();
             return Functions.ObtenerIniciales(usuario.NombreCompleto, ".");
+        }
+
+        public IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId)
+        {
+            var propuestaDal = new PropuestaDal();
+            return propuestaDal.GetPropuestasByFilters(propuestaOrigenId, propuestaTipoId, antecedenteId);
         }
         #endregion
     }

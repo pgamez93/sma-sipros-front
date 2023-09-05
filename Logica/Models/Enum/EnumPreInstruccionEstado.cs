@@ -12,7 +12,12 @@ namespace Logica.Models.Enum
         AsistenciaCorrecciónTemprana = 7,
         PerteneceSancionatorio = 8,
         DerivadoFiscalía = 9,
-        PublicadoSnifa = 10,
-        DerivadoFiscalizacion = 11
+        PublicadoEnSnifa = 10,
+        DerivadoFiscalizacion = 11,
+        AntecedentesDerivadosDesdeFiscalía = 12,
+        CorrecciónPreProcedimental = 13,
+        CorreccionPreProcedimientalTerminado = 14,
+        Minuta = 15,
+        Pasivo = 16
     }
 }

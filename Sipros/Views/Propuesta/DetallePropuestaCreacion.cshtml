@@ -51,7 +51,7 @@
                                         <div class="form-group">
                                             <label class="col-sm-3 control-label">Fecha</label>
                                             <div class="col-sm-9">
-                                                @Model.FechaRegistro.ToShortDateString()
+                                                @Model.FechaRegistro.ToShortDateString() @Model.FechaRegistro.ToShortTimeString() hrs.
                                             </div>
                                         </div>
                                         @if (Model.Resolucion == null && esJefatura)
@@ -100,6 +100,27 @@
                                                     @(Model.Resolucion == null ? "Pendiente" : (Model.Resolucion == true ? "Aprobada" : "Rechazada"))
                                                 </div>
                                             </div>
+                                            if (Model.Resolucion != null)
+                                            {
+                                                <div class="form-group">
+                                                    <label class="col-sm-3 control-label">Responsable Resolución</label>
+                                                    <div class="col-sm-9">
+                                                        @(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new int[] { Convert.ToInt32(Model.ResolucionUsuarioId) })).FirstOrDefault()?.NombreCompleto ?? string.Empty)
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-3 control-label">Fecha Resolución</label>
+                                                    <div class="col-sm-9">
+                                                        @Model.FechaResolucion.Value.ToShortDateString() @Model.FechaResolucion.Value.ToShortTimeString() hrs.
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="col-sm-3 control-label">Detalle Resolución</label>
+                                                    <div class="col-sm-9">
+                                                        @Model.DetalleResolucion
+                                                    </div>
+                                                </div>
+                                            }
                                         }
                                     </div>
                                     <div class="col-sm-6">
@@ -589,7 +610,7 @@
                 var resolucion = $('input[name=rdoResolucion]:checked').val() == 1 ? true : false;
                 $.when(
                     $.ajax({
-                        url: "@Url.Action("PropuestaCreacionRespuesta", "Propuesta")",
+                        url: "@Url.Action("PropuestaCreacionRespuestaAsync", "Propuesta")",
                         contentType: 'application/json',
                         type: 'POST',
                         data: JSON.stringify({ 'propuestaId': propuestaId, 'resolucion': resolucion, 'detalle': $("#txtDetalleResolucion").val() }),

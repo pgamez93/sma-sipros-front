@@ -37,18 +37,23 @@ namespace Sipros.Controllers
 
         private IRuidos ruidos = new RRuidos();
         private ISpdc servicioSpdc = new RSpdc();
+        private IPropuesta propuestaRepository = new RPropuesta();
         private INotificacion notificacionRepository = new RNotificacion();
+        private IPropuestaDetalle rPropuestaDetalle = new RPropuestaDetalle();
         private IModeloSancion modeloSancionRepository = new RModeloSancion();
         private IProcesoSancion procesoSancionRepository = new RProcesoSancion();
         private INotificacionPersona notificacionPersonaRepository = new RNotificacionPersona();
         private IProcesoSancionHecho procesoSancionHechoRepository = new RProcesoSancionHecho();
         private IProcesoSancionFecha procesoSancionFechaRepository = new RProcesoSancionFecha();
+        private IPropuestaAntecedente propuestaAntecedenteRepository = new RPropuestaAntecedente();
         private IProcesoSancionEstado procesoSancionEstadoRepository = new RProcesoSancionEstado();
         private IProcesoSancionVersion procesoSancionVersionRepository = new RProcesoSancionVersion();
+        private IPlanificacionProducto planificacionProductoRepository = new RPlanificaiconProducto();
         private IProcesoSancionDocumento procesoSancionDocumentoRepository = new RProcesoSancionDocumento();
         private IProcesoSancionAntecedente procesoSancionAntecedenteRepository = new RProcesoSancionAntecedente();
         private IProcesoSancionTipoDocumento procesoSancionTipoDocumentoRepository = new RProcesoSancionTipoDocumento();
         private IProcesoSancionTipoNotificacion procesoSancionTipoNotificacion = new RProcesoSancionTipoNotificacion();
+        private IProcesoSancionAmpliacionPlazo procesoSancionAmpliacionPlazoRepository = new RProcesoSancionAmpliacionPlazo();
         #endregion
 
         public ProcesoSancionController(ICommonService commonService, IModeloSancionService modeloSancionService, IProcesoSancionService procesoSancionService)
@@ -147,7 +152,15 @@ namespace Sipros.Controllers
                 ViewBag.HistorialPropuestas = preInstruccionPropuestaRepository.FetchAllByPreInstruccionId(preInstruccionId); // Se obtiene un listado del historial de propuestas de la pre-instrucción.
                 ViewBag.ModeloSancionatorio = await _modeloSancionService.ModelosSancionatoriosTerminados(id);
                 ViewBag.ValorUta = Diccionario.ObtenerValorUta(DateTime.Now.Year, DateTime.Now.Month); // Se obtiene el valor en CLP de la UTA.
-                ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id); // Se obtiene un registro de la tabla ProcesoSancionProgramaCumplimiento.
+                var procesoSancionProgramaCumplimiento = procesoSancionProgramaCumplimientoRepository.GetByProcesoSancionId(id);
+                if (procesoSancionProgramaCumplimiento != null && procesoSancionProgramaCumplimiento.InstrumentoSmaId != null)
+                {
+                    var pdcId = await GetProgramaCumplimiento(id);
+                    var reporteFinal = pdcId != null ? await ObtenerReporteFinalProgramaCumplimiento(Convert.ToInt64(pdcId)): null;
+                    ViewBag.ReporteFinalPdc = reporteFinal != null && reporteFinal.id > 0;
+                    ViewBag.LinkDescargaPdc = LibreriaBaseSma.Servicios.Instrumento.GetInstrumentoByInstrumentoSmaId((int)procesoSancionProgramaCumplimiento.InstrumentoSmaId).LinkDocumentoExterno;
+                }
+                ViewBag.ProgramaCumplimiento = procesoSancionProgramaCumplimiento;
                 var procesoSancion = procesoSancionRepository.GetById(id); // Se obtiene un registro de la tabla ProcesoSancion.
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(procesoSancion.ProcesoSancionId); // Se obtiene un registro de la tabla ProcesoSancionVersion.
                 ViewBag.ModeloSancionDisponibleParaEdicion = modeloSancionRepository.AvailableForEditing(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId);
@@ -209,7 +222,10 @@ namespace Sipros.Controllers
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(procesoSancionResumen.Antecedentes);
                 ViewBag.ddlClasificacionInfraccionDictamenRuido = new SelectList(await SmaHelper.ObtenerClasificacionInfraccionDictamenRuido(), "Value", "Text", procesoSancionResumen.Hechos.FirstOrDefault().ClasificacionInfraccion.ClasificacionInfraccionId);
 
-                return View(procesoSancionResumen); // Se obtiene un resumen completo del procedimiento sancionatorio.
+                IPropuesta propuestaRepository = new RPropuesta();
+                ViewBag.HistorialPropuestasPlanificacion = propuestaRepository.GetPropuestasByFilters((int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.PropuestaPlanificacion, id);
+
+                return View(procesoSancionResumen);
             }
             catch (Exception ex)
             {
@@ -945,15 +961,12 @@ namespace Sipros.Controllers
                 var procesoSancionVersion = procesoSancionVersionRepository.GetByProcesoSancionId(hdnProcesoSancion);
                 var fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, txtEditarFechaNotificacionFdC);
                 var fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, txtEditarFechaNotificacionFdC);
-                var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, txtEditarFechaNotificacionFdC);
                 var procesoSancionFecha = ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, txtEditarFechaNotificacionFdC);
                 ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, fechaLimitePresentacionPdC);
                 ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, fechaLimiteDescargos);
-                ActualizarProcesoSancionFecha(hdnProcesoSancion, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaLimiteDictamen);
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Notificación Formulación de Cargos", txtEditarFechaNotificacionFdC, DetalleTipoNotifBitacoraSancion(sltProcesoSancionTipoNotificacion));
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Presentación PdC", fechaLimitePresentacionPdC);
                 ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Descargos", fechaLimiteDescargos);
-                ActualizarFechaProcesoSancionBitacora(hdnProcesoSancion, "Fecha Límite Dictamen", fechaLimiteDictamen);
                 RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, (byte)EnumProcesoSancionEstado.FormulaciónDeCargos, sltProcesoSancionTipoNotificacion);
                 return RedirectToAction("Ficha", new { id = hdnProcesoSancion });
             }
@@ -1129,6 +1142,48 @@ namespace Sipros.Controllers
             {
                 IProcesoSancionBitacora procesoSancionBitacoraRepository  = new RProcesoSancionBitacora(); // Se crea una instancia al repositorio de la tabla ProcesoSancionBitacora.
                 var result = new { Success = "True", sancionFechas = procesoSancionBitacoraRepository.FetchAllByHito(id) };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                var result = new { Success = "False", Mensaje = "Ha ocurrido un error. Favor de intentarlo nuevamente." };
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Función que ingresa una propuesta de planificación de un procedimiento sanciontarorio
+        /// </summary>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <param name="antecedenteTipoId">Identificador del tipo de antecedente</param>
+        /// <param name="productos">Colección diccionario de los productos de planificación a ingresar</param>
+        /// <param name="detallePropuesta">Detalle o motivo de la propuesta</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult PropuestaPlanificacion(int antecedenteId, int antecedenteTipoId, Dictionary<int, string> productos, string detallePropuesta)
+        {
+            try
+            {
+                var response = true;
+                var respMessage = "";
+                string propuestaPlanificacionDetalle = GenerarXmlPlanificacion(antecedenteId, antecedenteTipoId, productos);
+                var respPropuesta = IngresarPropuesta(detallePropuesta, (int)EnumPropuestaOrigen.ProcedimientoSancionatorio, (int)EnumPropuestaTipo.PropuestaPlanificacion);
+                if (respPropuesta == null)
+                {
+                    respMessage = "Ocurrió un problema al ingresar la propuesta de planificación";
+                    response = false;
+                }
+                IngresarPropuestaAntecedente(respPropuesta.PropuestaId, antecedenteTipoId, antecedenteId, true);
+                var respPropuestaDetalle = IngresarPropuestaDetalle(respPropuesta.PropuestaId, propuestaPlanificacionDetalle);
+                if (respPropuestaDetalle == null)
+                {
+                    respMessage = "Ocurrió un problema al ingresar el detalle de la propuesta de planificación";
+                    response = false;
+                }
+                EnviarEmailPropuestaPlanificacion(respPropuesta.PropuestaId, antecedenteId, SmaHelper.DeserializeXmlStringToObject<Models.Xml.Planificacion>(propuestaPlanificacionDetalle, "Planificacion"), (int)EnumPropuestaTipo.PropuestaPlanificacion);
+                respMessage = respPropuesta.PropuestaId.ToString();
+                var result = new { Success = response ? "True" : "False", Message = respMessage };
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -2193,16 +2248,15 @@ namespace Sipros.Controllers
                         var fechaNotificacionFdC = CalcularFechaNotificacion(tipoNotificacionFdC, fechaDocumento);
                         fechaLimitePresentacionPdC = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, fechaNotificacionFdC);
                         fechaLimiteDescargos = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, fechaNotificacionFdC);
-                        var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaNotificacionFdC);
                         var procesoSancionFecha = IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificaciónFormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId, fechaNotificacionFdC);
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC);
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos);
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDictamen);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaNotificacionFdC, "Notificación Formulación de Cargos", DetalleTipoNotifBitacoraSancion(tipoNotificacionFdC), true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Fecha Límite Presentación PdC", "Fecha límite que tiene el titular para presentar el programa de cumplimiento.", true);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Fecha Límite Descargos", "Fecha límite que tiene el titular para presentar sus descargos.", true);
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDictamen, "Fecha Límite Dictamen", "Fecha límite que tiene DSC para derivar el dictamen a Fiscalía.", true);
                         RegistrarProcesoSancionNotificacion(procesoSancionFecha.ProcesoSancionFechaId, procesoSancionDto.ProcesoSancionEstadoId, tipoNotificacionFdC);
+                        if (procesoSancionAmpliacionPlazoRepository.Exists(procesoSancionDto.ProcesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos))
+                            AmpliacionPlazoPdcDescargos(procesoSancionDto, fechaDocumento, procesoSancionVersion);
                         actualizarSancionatorio = false;
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargos:
@@ -2226,20 +2280,7 @@ namespace Sipros.Controllers
                         actualizarSancionatorio = false; // No actualiza el proceso sancionatorio.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.AmpliaciónPlazosDescargosPresentaciónPdC:
-                        fechalimite = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
-                        procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
-                        fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechalimite, 7); // Se genera la nueva fecha límite de descargos.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la nueva fecha límite.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo de Descargos", "Se amplía el plazo para que el titular presente sus descargos asociados al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Nueva Fecha Límite Descargos", "Se actualiza la fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        var fechaLimiteActualPresentacionPdC = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
-                        procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoPresentaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
-                        fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaLimiteActualPresentacionPdC, 5); // Se genera la nueva fecha límite de presentación del programa de cumplimiento.
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo Presentación de PdC", "Se amplía el plazo para que el titular presente el programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
-                        IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        AmpliacionPlazoPdcDescargos(procesoSancionDto, fechaDocumento, procesoSancionVersion);
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.PresentaciónPdC:
                         DateTime fechaLimiteAprobacionRechazoPdc; // Se declara fecha a utilizar.
@@ -2338,6 +2379,7 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Reinicia Procedimiento Sancionatorio", "Se reinicia el procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
                         SmaHelper.ActualizarEstadoProcesoFiscalizacion(procesoSancionDto.ProcesoSancionId, (int)EnumEstadoProcesoFiscalizacion.SancionatorioEnCurso); // Se actualiza el estado de los procesos de fiscalización asociados al proceso sancionatorio
                         RecalcularFechaLimiteBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", RecalcularFechaLimiteDictamen(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.ProgramaCumplimiento, (byte)EnumProcesoSancionTipoFecha.ReinicioProcesoSancionatorio));// recalcula fechas limite dictamen (presentacion pdc y reinicia pdc)
+                        await CambiarEstadoProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, (byte)EnumProgramaCumplimientoEstado.Finalizado);
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.EjecuciónSatisfactoriaPdC:
                         procesoSancionDto.ProcesoSancionEstadoId = (byte)EnumProcesoSancionEstado.PdcEjecutado; // Se cambia el estado del proceso sancionatorio.
@@ -2345,6 +2387,7 @@ namespace Sipros.Controllers
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.EjecuciónSatisfactoriaPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de ejecución satisfactoria del programa de cumplimiento.
                         IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.TerminoEjecuciónProgramaCumplimiento, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaTerminoEjecucionPdC"].Trim())); // Se ingresa la fecha de termino del programa de cumplimiento.
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ejecución Satisfactoria de PdC", "Se informa a Fiscalía la ejecución satisfactoria del programa de cumplimiento, con objeto de dictar la Resolución Final correspondiente.", true); // Se genera una bitácora en el proceso sancionatorio.
+                        await CambiarEstadoProgramaCumplimiento(procesoSancionDto.ProcesoSancionId, (byte)EnumProgramaCumplimientoEstado.Finalizado);
                         EnviarCorreoElectronicoEjecucionSatisfactoriaPdC(procesoSancionDto.ProcesoSancionId); // Se envía un correo electrónico a fiscalía informando la ejecución satisfactoria del programa de cumplimiento.
                         break;
                     case (byte)EnumProcesoSancionTipoDocumento.Descargos:
@@ -2413,6 +2456,37 @@ namespace Sipros.Controllers
                     procesoSancionDto.UsuarioId = SmaSeguridad.UserId; // Se asocia el usuario que realizó la acción.
                     procesoSancionRepository.Update(procesoSancionDto); // Se actualiza un registro de la tabla ProcesoSancion.
                 }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Método que encapsula funciones que amplian plazo de descargos y presentación pdc.
+        /// </summary>
+        /// <param name="procesoSancionDto">Objeto ProcesoSancionDto</param>
+        /// <param name="fechaDocumento">Fecha del documento</param>
+        /// <param name="procesoSancionVersion">Objeto ProcesoSancionVersionDto</param>
+        public void AmpliacionPlazoPdcDescargos(ProcesoSancionDto procesoSancionDto, DateTime fechaDocumento, ProcesoSancionVersionDto procesoSancionVersion)
+        {
+            try
+            {
+                var fechalimite = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
+                procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
+                var fechaLimiteDescargos = Diccionario.SumarDiaHabil(fechalimite, 7); // Se genera la nueva fecha límite de descargos.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDescargos, procesoSancionVersion.ProcesoSancionVersionId, fechaLimiteDescargos); // Se ingresa la nueva fecha límite.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo de Descargos", "Se amplía el plazo para que el titular presente sus descargos asociados al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimiteDescargos, "Nueva Fecha Límite Descargos", "Se actualiza la fecha límite que tiene el titular para presentar sus descargos.", true); // Se genera una bitácora en el proceso sancionatorio.
+                var fechaLimiteActualPresentacionPdC = Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId)); // Se obtiene la fecha límite.
+                procesoSancionFechaRepository.Delete(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, SmaSeguridad.UserId); // Se desactiva el registro actual de fecha límite.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.AmpliaciónPlazoPresentaciónPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento); // Se ingresa la fecha de solicitud de ampliación de plazo.
+                var fechaLimitePresentacionPdC = Diccionario.SumarDiaHabil(fechaLimiteActualPresentacionPdC, 5); // Se genera la nueva fecha límite de presentación del programa de cumplimiento.
+                IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FechaLímitePresentacionPdC, procesoSancionVersion.ProcesoSancionVersionId, fechaLimitePresentacionPdC); // Se ingresa la fecha límite de presentación de pdc.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Ampliación de Plazo Presentación de PdC", "Se amplía el plazo para que el titular presente el programa de cumplimiento asociado al procedimiento sancionatorio.", true); // Se genera una bitácora en el proceso sancionatorio.
+                IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaLimitePresentacionPdC, "Nueva Fecha Límite Presentación PdC", "Se actualiza la fecha límite que tiene el titular para presentar el programa de cumplimiento.", true); // Se genera una bitácora en el proceso sancionatorio.
             }
             catch (Exception)
             {
@@ -4997,6 +5071,9 @@ namespace Sipros.Controllers
                         if (Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim()) != Convert.ToDateTime(procesoSancionFechaRepository.ObtenerFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, procesoSancionVersion.ProcesoSancionVersionId))) // La fecha de formulación de cargos es distinta a la registrada en el sistema.
                         {
                             var fechaFormulacionCargos = Convert.ToDateTime(formCollection["txtFechaDocumento"].Trim());
+                            var fechaLimiteDictamen = SmaHelper.CalcularFechaLimiteProcesoSancion((byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaFormulacionCargos);
+                            ActualizarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FechaLímiteDictamen, fechaLimiteDictamen);
+                            ActualizarFechaProcesoSancionBitacora(procesoSancionDto.ProcesoSancionId, "Fecha Límite Dictamen", fechaLimiteDictamen);
                             ActualizarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoFecha.FormulaciónCargos, fechaFormulacionCargos);
                             ActualizarFechaProcesoSancionBitacora(procesoSancionDto.ProcesoSancionId, "Formulación de Cargos", fechaFormulacionCargos);
                             procesoSancionDto.FechaInicio = fechaFormulacionCargos;
@@ -5769,6 +5846,184 @@ namespace Sipros.Controllers
                 posInstrumentoSmaId = RegistrarProcesoSancionHechoInstrumento(procesoSancionHecho.ProcesoSancionHechoId, hdnInstrumentoSmaId, hdnCantidadInstrumento[i], posInstrumentoSmaId);
                 RegistrarProcesoSancionHechoCuerpoReceptor(procesoSancionHecho.ProcesoSancionHechoId, ddlClasificacion[i], hdnNumero[i], formCollection);
             }
+        }
+
+        public async Task<long?> GetProgramaCumplimiento(int procesoSancionId)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("GetPdcByProcesoSancionId").Replace("{id}", procesoSancionId.ToString());
+                var pdc = await SmaHelper.ConsumeGetRestService<dynamic>(uri);
+                return pdc;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return 0;
+            }
+        }
+
+
+        public async Task<bool> CambiarEstadoProgramaCumplimiento(int procesoSancionId, byte estadoId)
+        {
+            try
+            {
+                var pdc = await GetProgramaCumplimiento(procesoSancionId);
+                if (pdc != null && pdc > 0)
+                {
+                    var headers = new Dictionary<string, string>();
+                    headers.Add("X-UsuarioId", SmaSeguridad.UserId.ToString());
+                    var uriCambiarEstadoPdc = Functions.ObtenerValorAppSettings("PutEstadoPdc").Replace("{id}", pdc.ToString());
+                    var requestBody = new { estadoId };
+
+                    await SmaHelper.ConsumePatchRestService<dynamic>(uriCambiarEstadoPdc, requestBody, headers: headers);
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
+            }
+        }
+
+        public async Task<dynamic> ObtenerReporteFinalProgramaCumplimiento(long programaCumplimientoId)
+        {
+            try
+            {
+                var uri = Functions.ObtenerValorAppSettings("GetReporteFinalPdc").Replace("{id}", programaCumplimientoId.ToString());
+                var reporte = await SmaHelper.ConsumeGetRestService<dynamic>(uri);
+                return reporte;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Función que ingresa un nuevo registro en la tabla Propuesta.
+        /// </summary>
+        /// <param name="propuestaDetalle"></param>
+        /// <param name="propuestaOrigen"></param>
+        /// <param name="propuestaTipo"></param>
+        /// <returns></returns>
+        private PropuestaDto IngresarPropuesta(string propuestaDetalle, int propuestaOrigen, int propuestaTipo)
+        {
+            var propuesta = new PropuestaDto
+            {
+                PropuestaTipoId = propuestaTipo,
+                PropuestaOrigenId = propuestaOrigen,
+                FechaRegistro = DateTime.Now,
+                PropuestaDetalle = propuestaDetalle,
+                ResponsableUsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuesta = propuestaRepository.Add(propuesta);
+            return propuesta;
+        }
+
+        /// <summary>
+        /// Método que ingresa un nuevo registro en la tabla PropuestaAntecedente.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta.</param>
+        /// <param name="antecedenteTipoId">Identificador del tipo de antecedente</param>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <param name="origen">Origen de la propuesta</param>
+        private void IngresarPropuestaAntecedente(int propuestaId, int antecedenteTipoId, int antecedenteId, bool origen = false)
+        {
+            var propuestaAntecedente = new PropuestaAntecedenteDto()
+            {
+                PropuestaId = propuestaId,
+                AntecedenteTipoId = antecedenteTipoId,
+                AntecedenteId = antecedenteId,
+                Origen = origen,
+                FechaRegistro = DateTime.Now,
+                EstadoRegistroId = true,
+                UsuarioId = SmaSeguridad.UserId
+            };
+            propuestaAntecedenteRepository.Add(propuestaAntecedente);
+        }
+
+        /// <summary>
+        /// Función que ingresa un registro a la tabla PropuestaDetalle
+        /// </summary>
+        /// <param name="propuestaId">Indentificador de la Propuesta</param>
+        /// <param name="propuestaDetalle">Detalle de la propuesta</param>
+        /// <returns></returns>
+        private PropuestaDetalleDto IngresarPropuestaDetalle(int propuestaId, string propuestaDetalle)
+        {
+            var propuestaDetalleDto = new PropuestaDetalleDto
+            {
+                PropuestaId = propuestaId,
+                FechaRegistro = DateTime.Now,
+                DetalleXml = propuestaDetalle,
+                UsuarioId = SmaSeguridad.UserId,
+                EstadoRegistroId = true
+            };
+            propuestaDetalleDto = rPropuestaDetalle.Add(propuestaDetalleDto);
+            return propuestaDetalleDto;
+        }
+
+        /// <summary>
+        /// Función que genera el detalle xml de una planificación.
+        /// </summary>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <param name="antecedenteTipoId">Identificador del tipo de antecedente</param>
+        /// <param name="productos">Colección diccionario de los productos de planificación</param>
+        /// <returns></returns>
+        public string GenerarXmlPlanificacion(int antecedenteId, int antecedenteTipoId, Dictionary<int, string> productos)
+        {
+            var listProductos = new List<Models.Xml.PlanificacionProducto>();
+            foreach (var item in productos)
+            {
+                Models.Xml.PlanificacionProducto producto = new Models.Xml.PlanificacionProducto() { ProductoTipoId = item.Key, FechaLimite = item.Value };
+                listProductos.Add(producto);
+            }
+
+            Models.Xml.Planificacion propuestaDetalle = new Models.Xml.Planificacion()
+            {
+                Productos = listProductos
+            };
+            return SmaHelper.SerializeXmlToString<Models.Xml.Planificacion>(propuestaDetalle);
+        }
+
+        /// <summary>
+        /// Función que se encarga de enviar un correo electrónico informando que se ha generado una nueva propuesta de planificiación.
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
+        /// <param name="planificacionXml">Detalle xml de la planificación</param>
+        /// <param name="tipoPropuesta">Tipo de propuesta</param>
+        private void EnviarEmailPropuestaPlanificacion(int propuestaId, int procesoSancionId, Models.Xml.Planificacion planificacionXml, int tipoPropuesta)
+        {
+            var propuestaTipo = propuestaRepository.ObtenerPropuestasTipoById(tipoPropuesta);
+            string subject = propuestaTipo.GlosaPropuestaTipo + " - SIPROS";
+            var procesoSancion = procesoSancionRepository.GetById(procesoSancionId);
+            var lstProductoTipo = planificacionProductoRepository.FetchAllPlanificacionProductoTipo();
+            var sb = new StringBuilder();
+            sb.Append("<tr><td style='color: #153643; font-family: Arial, sans-serif; font-size: 24px;'><strong>Estimado(a),</strong></td></tr>");
+            sb.Append("<tr><td style='padding: 20px 0 15px 0; color: #153643; font-family: Arial, sans-serif; font-size: 12px; line-height: 18px;'>");
+            sb.Append(String.Format("<p>Desde SIPROS se ha creado una <b>{0}</b> en el procedimiento sancionatorio <b>{1}</b>. El contenido de la propuesta es la siguiente:</p>", propuestaTipo.GlosaPropuestaTipo, procesoSancion.Expediente));
+            sb.Append(String.Format("<b>Propuesta Id: {0}</b>", propuestaId));
+            sb.Append("<p>Fechas Planificadas:</p><ul>");
+            foreach (var item in planificacionXml.Productos)
+            {
+                string productoNombre = lstProductoTipo.FirstOrDefault(p => p.PlanificacionProductoTipoId == item.ProductoTipoId).GlosaPlanificacionProductoTipo;
+                sb.Append(String.Format("<li>{0}: <b>{1}</b></li>", productoNombre, item.FechaLimite));
+            }
+            sb.Append("</ul><br>");
+            sb.Append("<p>Usuario: <b>" + Functions.ObtenerInformacionUsuario().NombreCompleto + "</b>, Fecha Propuesta: <b>" + DateTime.Now.ToShortDateString() + "</b>.</p>");
+            sb.Append("</p>");
+            sb.Append("<p>Saludos Cordiales, SMA.</p></td></tr>");
+            sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
+            sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
+            sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
+            var to = SmaHelper.ObtenerCorreoJefatura();
+            var cc = Functions.ObtenerInformacionUsuario().Email;
+            Functions.EnviarCorreoElectronico(subject, sb.ToString(), to, cc);
         }
         #endregion
     }

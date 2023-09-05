@@ -11,9 +11,12 @@
     IList<SPS_ListadoPropuestaPreInstruccion_ResultDto> listadoAgrupacionPendiente = ViewBag.AgrupacionPendiente;
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 
+    List<ProcesoSancionDto> antecedentes = ViewBag.Antecedentes;
     List<DataTransferObject.Model.Propuesta> propuestasPendientes = ViewBag.PropuestasPendientes;
+    List<DataTransferObject.Model.Propuesta> planificacionesPendientes = ViewBag.PlanificacionesPendientes;
     List<DataTransferObject.Model.Propuesta> propuestasCreacionPreInstruccion = ViewBag.PropuestasCreacionPreInstruccion;
     int contadorPropuesta = 1;
+    int contadorPlanificacion = 1;
     int contadorPropuestaCreacion = 1;
 }
 
@@ -46,6 +49,7 @@
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
                                 <li><a data-toggle="tab" href="#pendientes"><i class="fa fa-share-square-o"></i> Propuestas de Derivación (@propuestasPendientes.Count())</a></li>
+                                <li><a data-toggle="tab" href="#planificacionesPendientes"><i class="fa-solid fa-calendar-days"></i> Propuestas de Planificación (@planificacionesPendientes.Count())</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="preinstruccion" class="tab-pane fade in active">
@@ -100,7 +104,7 @@
                                                             <td data-label="Rechazar">
                                                                 <div class="radio">
                                                                     <label>
-                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId"/>
+                                                                        <input type="radio" name="rdo_@item.PreInstruccionPropuestaId" value="@item.PreInstruccionPropuestaId" />
                                                                         <span class="cr">
                                                                             <i class="cr-icon fa fa-check"></i>
                                                                         </span>
@@ -440,6 +444,94 @@
                                         </div>
                                     }
                                 </div>
+                                <div id="planificacionesPendientes" class="tab-pane fade in">
+                                    @if (planificacionesPendientes.Any())
+                                    {
+                                        if (esJefatura)
+                                        {
+                                            <button type="button" id="btnResponderPlanificaciones" style="margin-bottom: 5px;" class="btn btn-default top-buffer pull-right">Responder Masivamente</button>
+                                        }
+
+                                        <table id="tblPropuestasPlanificaciones" class="table table-bordered table-striped table-hover vertical-align-inherit">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Expediente</th>
+                                                    <th>Fecha Solicitud</th>
+                                                    <th>Responsable</th>
+                                                    <th>Motivo</th>
+                                                    @if (esJefatura)
+                                                    {
+                                                        <th>Acción</th>
+                                                        <th><i class="fa fa-check"></i> Aprobar</th>
+                                                        <th><i class="fa fa-times"></i> Rechazar</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in planificacionesPendientes)
+                                                {
+                                                <tr>
+                                                    <td data-label="#">@contadorPlanificacion</td>
+                                                    <td data-label="Expediente">
+                                                        @{
+                                                            var antecedenteId = item.PropuestaAntecedente
+                                                                .Where(p => p.AntecedenteTipoId == (byte)EnumAntecedenteTipo.ProcesoSancion && p.Origen)
+                                                                .Select(p => p.AntecedenteId)
+                                                                .FirstOrDefault();
+
+                                                            var antecedente = antecedentes.FirstOrDefault(p => p.ProcesoSancionId == antecedenteId);
+                                                        }
+
+                                                        @if (antecedente != null)
+                                                        {
+                                                            <a href="@Url.Action("Ficha", "ProcesoSancion", new { id = antecedente.ProcesoSancionId })" target="_blank">
+                                                                <i class="fa fa-gavel"></i> @antecedente.Expediente
+                                                            </a>
+                                                        }
+                                                    </td>
+                                                    <td data-label="FechaSolicitud" nowrap="nowrap">@item.FechaRegistro.ToShortDateString()</td>
+                                                    <td data-label="Responsable">@(AutenticacionSma.SmaSeguridad.ObtenerUsuario(new List<int>(new[] { item.ResponsableUsuarioId })).FirstOrDefault()?.NombreCompleto ?? string.Empty)</td>
+                                                    <td data-label="Motivo">@(item.PropuestaDetalle?? string.Empty)</td>
+                                                    @if (esJefatura)
+                                                    {
+                                                        <td data-label="Acción">
+                                                            <a href="@Url.Action("DetallePropuesta", "Propuesta", new {id = item.PropuestaId})" target="_blank"><i class="fa fa-reply"></i> Responder</a>
+                                                        </td>
+                                                        <td data-label="Aprobar">
+                                                            <div class="radio">
+                                                                <label>
+                                                                    <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Rechazar">
+                                                            <div class="radio">
+                                                                <label>
+                                                                    <input type="radio" name="rdo_@item.PropuestaId" value="@item.PropuestaId" />
+                                                                    <span class="cr">
+                                                                        <i class="cr-icon fa fa-check"></i>
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        </td>
+                                                    }
+                                                </tr>
+                                                    contadorPlanificacion++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info top-buffer" role="alert">
+                                            No existen propuestas de planificación pendientes por el momento.
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -580,7 +672,7 @@
             mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
         } else {
             $.ajax({
-                url: '@Url.Action("PropuestaCreacionRespuestaMasiva", "Propuesta")',
+                url: '@Url.Action("PropuestaCreacionRespuestaMasivaAsync", "Propuesta")',
                 contentType: 'application/json',
                 type: 'POST',
                 data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar }),
@@ -601,10 +693,45 @@
         }
     });
 
+    $('#btnResponderPlanificaciones').click(function () {
+        var aprobar = [], rechazar = [];
+        $("#tblPropuestasPlanificaciones tbody tr").each(function (i, row) {
+            var radioAprobar = $(row).find('td').eq(6).find("input[type='radio']");
+            var radioRechazar = $(row).find('td').eq(7).find("input[type='radio']");
+            if (radioAprobar.is(':checked')) {
+                aprobar.push(radioAprobar.val());
+            }
+            if (radioRechazar.is(':checked')) {
+                rechazar.push(radioRechazar.val());
+            }
+        });
+        if (aprobar.length === 0 && rechazar.length === 0) {
+            mostrarVentanaError("Seleccione una o más propuestas para responderlas masivamente.");
+        } else {
+            $.ajax({
+                url: '@Url.Action("PropuestaPlanificacionRespuestaAsync", "Propuesta")',
+                contentType: 'application/json',
+                type: 'POST',
+                data: JSON.stringify({ 'propuestaAprobada': aprobar, 'propuestaRechazada': rechazar, 'esRespuestaMasiva': true, 'resolucionPropuesta': null }),
+                beforeSend: function (x) {
+                    $('.js-loading-bar').modal('show');
+                },
+                success: function (data) {
+                    if (data.Success == "True") {
+                        location.reload();
+                    } else {
+                        setTimeout(function () { mostrarVentanaError(data.Mensaje); }, 250);
+                    }
+                },
+                error: function (e) {
+                    setTimeout(function () { mostrarVentanaError("Ha ocurrido un error al realizar la respuesta masiva."); }, 250);
+                }
+            });
+        }
+    });
+
     $(document).ready(function () {
-
         $('#btnResponderPropuestas').click(function () {
-
             var aprobar = [], rechazar = [];
             $("#tblPendientes tbody tr").each(function (i, row) {
 

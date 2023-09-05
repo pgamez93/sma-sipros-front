@@ -125,6 +125,7 @@
     <Compile Include="Assembler\ProcesoSancionPersonaAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionProgramaCumplimientoAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionRecursoAssembler.cs" />
+    <Compile Include="Assembler\ProcesoSancionAmpliacionPlazoAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionTipoAntecedenteAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionTipoAssembler.cs" />
     <Compile Include="Assembler\ProcesoSancionTipoDocumentoAssembler.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Assembler\PropuestaDerivacionAssembler.cs" />
     <Compile Include="Assembler\PropuestaMotivoAssembler.cs" />
     <Compile Include="Assembler\PropuestaOrigenAssembler.cs" />
+    <Compile Include="Assembler\PlanificacionProductoTipoAssembler.cs" />
     <Compile Include="Assembler\PropuestaTipoAssembler.cs" />
     <Compile Include="Assembler\RecursoImpugnacionAssembler.cs" />
     <Compile Include="Assembler\RelPreInstruccionAgrupacionAssembler.cs" />
@@ -177,6 +179,7 @@
     <Compile Include="Assembler\VWS_ListadoAntecedenteDenunciaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoPropuestaAssembler.cs" />
     <Compile Include="Assembler\VWS_ListadoReservaExpedienteAssembler.cs" />
+    <Compile Include="Dto\BaseDto.cs" />
     <Compile Include="Dto\AdjuntoCorreoDTO.cs" />
     <Compile Include="Dto\AntecedenteDenunciaDto.cs" />
     <Compile Include="Dto\AntecedenteEstadoDto.cs" />
@@ -197,6 +200,7 @@
     <Compile Include="Dto\Eliminar_ProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\EstadoProcesoFiscalizacionSancionDto.cs" />
     <Compile Include="Dto\ExcepcionLogDto.cs" />
+    <Compile Include="Dto\ExternalDto\ProcesoFiscalizacionDto.cs" />
     <Compile Include="Dto\HistorialDescargaDocumentoDto.cs" />
     <Compile Include="Dto\HistorialPublicacionDocumentoDto.cs" />
     <Compile Include="Dto\InfraccionDto.cs" />
@@ -254,6 +258,7 @@
     <Compile Include="Dto\PreInstruccionTipoDocumentoDto.cs" />
     <Compile Include="Dto\PreInstruccionTipoFechaDto.cs" />
     <Compile Include="Dto\PreInstruccionTipoPropuestaDto.cs" />
+    <Compile Include="Dto\ProcesoSancionAmpliacionPlazoTipoDto.cs" />
     <Compile Include="Dto\ProcesoSancionAntecedenteDto.cs" />
     <Compile Include="Dto\ProcesoSancionBitacoraDto.cs" />
     <Compile Include="Dto\ProcesoSancionCuestionarioDto.cs" />
@@ -289,10 +294,12 @@
     <Compile Include="Dto\ProgramaCumplimientoUnidadFiscalizableDto.cs" />
     <Compile Include="Dto\PropuestaAntecedenteDto.cs" />
     <Compile Include="Dto\PropuestaDerivacionDto.cs" />
+    <Compile Include="Dto\PlanificacionProductoTipoDto.cs" />
     <Compile Include="Dto\PropuestaDetalleDto.cs" />
     <Compile Include="Dto\PropuestaDto.cs" />
     <Compile Include="Dto\PropuestaMotivoDto.cs" />
     <Compile Include="Dto\PropuestaOrigenDto.cs" />
+    <Compile Include="Dto\ProcesoSancionAmpliacionPlazoDto.cs" />
     <Compile Include="Dto\PropuestaTipoDto.cs" />
     <Compile Include="Dto\RecursoImpugnacionDto.cs" />
     <Compile Include="Dto\RelPreInstruccionAgrupacionDto.cs" />

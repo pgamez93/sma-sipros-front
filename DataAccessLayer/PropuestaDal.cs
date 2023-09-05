@@ -80,6 +80,7 @@ namespace DataAccessLayer
                                   join pt in ctx.PropuestaTipo on p.PropuestaTipoId equals pt.PropuestaTipoId
                                   join pa in ctx.PropuestaAntecedente on p.PropuestaId equals pa.PropuestaId
                                   where p.EstadoRegistroId && pa.EstadoRegistroId
+                                        && p.PropuestaTipo.PropuestaTipoId == 1 // derivacion
                                         && p.PropuestaId == (propuestaId == 0 ? p.PropuestaId : propuestaId)
                                         && pa.AntecedenteTipoId == (antecedenteTipoId == 0 ? pa.AntecedenteTipoId : antecedenteTipoId)
                                         && pa.AntecedenteId == (antecedenteId == 0 ? pa.AntecedenteId : antecedenteId)
@@ -237,17 +238,19 @@ namespace DataAccessLayer
             }
         }
 
-        public IList<DataTransferObject.Model.Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion)
+        public IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioResponsableId = null)
         {
             try
             {
                 using (var ctx = new SiprosEntities())
                 {
-                    List<Propuesta> propuestas = new List<Propuesta>();
-                    var propuestasCreacion = ctx.Propuesta.Where(p => p.PropuestaTipoId == propuestaTipoId && (estadoResolucion == null ? p.Resolucion == estadoResolucion : p.Resolucion == true || p.Resolucion == false) && p.EstadoRegistroId == true).ToList();
-                    foreach (var item in propuestasCreacion)
-                    {
-                        var propuesta = new Propuesta
+                    var propuestas = ctx.Propuesta
+                        .Where(p => p.PropuestaTipoId == propuestaTipoId
+                                 && (!resolucionesRespondidas ? p.Resolucion == null : (p.Resolucion == true || p.Resolucion == false))
+                                 && (usuarioResponsableId == null || p.ResponsableUsuarioId == usuarioResponsableId)
+                                 && p.EstadoRegistroId)
+                        .ToList()
+                        .Select(item => new Propuesta
                         {
                             PropuestaId = item.PropuestaId,
                             PropuestaTipoId = item.PropuestaTipoId,
@@ -270,18 +273,82 @@ namespace DataAccessLayer
                                 PropuestaTipoId = item.PropuestaTipo.PropuestaTipoId,
                                 GlosaPropuestaTipo = item.PropuestaTipo.GlosaPropuestaTipo,
                                 EstadoRegistroId = item.PropuestaTipo.EstadoRegistroId
-                            }
-                        };
-                        propuestas.Add(propuesta);
-                    }
-                    return propuestas.ToList();
-                }
+                            },
+                            PropuestaAntecedente = ctx.PropuestaAntecedente
+                                .Where(p => p.PropuestaId == item.PropuestaId && p.EstadoRegistroId)
+                                .Select(p => new DataTransferObject.Model.PropuestaAntecedente()
+                                {
+                                    PropuestaAntecedenteId = p.PropuestaAntecedenteId,
+                                    PropuestaId = p.PropuestaId,
+                                    AntecedenteTipoId = p.AntecedenteTipoId,
+                                    AntecedenteId = p.AntecedenteId,
+                                    Origen = p.Origen,
+                                    FechaRegistro = p.FechaRegistro,
+                                    EstadoRegistroId = p.EstadoRegistroId,
+                                    UsuarioId = p.UsuarioId
+                                })
+                                .ToList()
+                        })
+                        .ToList();
 
+                    return propuestas;
+                }
             }
             catch (Exception ex)
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 throw;
+            }
+        }
+
+        public IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId)
+        {
+            using (var ctx = new SiprosEntities())
+            {
+                return (from a in ctx.Propuesta.Include(p => p.PropuestaOrigen).Include(p => p.PropuestaTipo)
+                        join b in ctx.PropuestaAntecedente on a.PropuestaId equals b.PropuestaId
+                        where a.PropuestaOrigenId == propuestaOrigenId && a.PropuestaTipoId == propuestaTipoId
+                        && a.EstadoRegistroId && b.AntecedenteId == antecedenteId && b.Origen
+                        select new Propuesta
+                        {
+                            PropuestaId = a.PropuestaId,
+                            PropuestaTipoId = a.PropuestaTipoId,
+                            PropuestaOrigenId = a.PropuestaOrigenId,
+                            FechaRegistro = a.FechaRegistro,
+                            PropuestaDetalle = a.PropuestaDetalle,
+                            ResponsableUsuarioId = a.ResponsableUsuarioId,
+                            FechaResolucion = a.FechaResolucion,
+                            DetalleResolucion = a.DetalleResolucion,
+                            ResolucionUsuarioId = a.ResolucionUsuarioId,
+                            Resolucion = a.Resolucion,
+                            PropuestaOrigen = new DataTransferObject.Model.PropuestaOrigen()
+                            {
+                                PropuestaOrigenId = a.PropuestaOrigen.PropuestaOrigenId,
+                                GlosaPropuestaOrigen = a.PropuestaOrigen.GlosaPropuestaOrigen
+                            },
+                            PropuestaTipo = new DataTransferObject.Model.PropuestaTipo()
+                            {
+                                PropuestaTipoId = a.PropuestaTipo.PropuestaTipoId,
+                                GlosaPropuestaTipo = a.PropuestaTipo.GlosaPropuestaTipo
+                            }
+                        }
+                        ).ToList();
+            }
+        }
+
+        public int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId)
+        {
+            using (var ctx = new SiprosEntities())
+            {
+                var result = (from p in ctx.Propuesta
+                              join pa in ctx.PropuestaAntecedente on p.PropuestaId equals pa.PropuestaId
+                              where p.EstadoRegistroId && pa.EstadoRegistroId
+                                    && p.PropuestaTipoId == 3 // planificacion
+                                    && p.PropuestaId ==  propuestaId
+                                    && pa.AntecedenteTipoId ==  antecedenteTipoId
+                                    && pa.Origen
+                              select pa.AntecedenteId).FirstOrDefault();
+                return result;
             }
         }
         #endregion

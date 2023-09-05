@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using DataAccessLayer;
 using DataTransferObject.Dto;
 using DataTransferObject.Model;
@@ -45,6 +46,18 @@ namespace Logica.Models.Repository
             try
             {
                 return preInstruccionDal.Resumen(id);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public IList<DatoPreInstruccion> GetPreInstruccionesByUnidadFiscalizable(int unidadFiscalizableId, List<byte> lstEstadosExcluidos)
+        {
+            try
+            {
+                return preInstruccionDal.GetPreInstruccionesByUnidadFiscalizable(unidadFiscalizableId, lstEstadosExcluidos);
             }
             catch (Exception)
             {

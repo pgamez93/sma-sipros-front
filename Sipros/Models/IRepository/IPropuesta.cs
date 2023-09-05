@@ -48,9 +48,9 @@ namespace Sipros.Models.IRepository
         /// Función que obtiene una collección de propuestas por tipo de propuesta
         /// </summary>
         /// <param name="propuestaTipoId">Identificador del tipo de propuesta</param>
-        /// /// <param name="estadoResolucion">Estado de la resolución de la propuesta</param>
+        /// <param name="resolucionesRespondidas">Si las propuestas están pendientes (false) o respondidas (true)</param>
         /// <returns></returns>
-        IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool? estadoResolucion);
+        IList<Propuesta> ObtenerPropuestasByPropuestaTipoId(int propuestaTipoId, bool resolucionesRespondidas, int? usuarioId = null);
 
         /// <summary>
         /// Función que obntiene un objeto PropuestaTipo
@@ -96,5 +96,23 @@ namespace Sipros.Models.IRepository
         /// <param name="usuarioId"></param>
         /// <returns></returns>
         Task<bool> EnviarPropuesta(Propuesta propuesta, EncabezadoMemorandum encabezado, IList<ParrafoMemorandum> parrafos, int numeroMemorandum, int usuarioId);
+
+        /// <summary>
+        /// Función que retorna un listado de propuestas bajo ciertos filtros
+        /// </summary>
+        /// <param name="propuestaOrigenId">Identificador del origen de la propuesta</param>
+        /// <param name="propuestaTipoId">Identificador del tipos de propuesta</param>
+        /// <param name="antecedenteId">Identificador del antecedente que origina la propuesta</param>
+        /// <returns></returns>
+        IList<Propuesta> GetPropuestasByFilters(int propuestaOrigenId, int propuestaTipoId, int antecedenteId);
+
+        /// <summary>
+        /// Obtiene el proceso sancion asociado a la propuesta
+        /// </summary>
+        /// <param name="propuestaId">Identificador de la propuesta</param>
+        /// <param name="antecedenteTipoId">Tipo de antecedente</param>
+        /// <param name="antecedenteId">Identificador del antecedente</param>
+        /// <returns></returns>
+        int GetProcesoSancionByPropuestaPlanificacion(int propuestaId, int antecedenteTipoId);
     }
 }

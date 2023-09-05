@@ -794,6 +794,14 @@
                                                     </tbody>
                                                 </table>
                                             </fieldset>
+                                            <div class="col-sm-6 form-group pull-right" style="display:none" id="divChkAmpliaPlazoPdc">
+                                                @Html.Label("", "Ampliar automáticamente el plazo para presentar PdC", new { @class = "col-sm-9 control-label" })
+                                                <div class="col-sm-3">
+                                                    <input id="chkAmpliaPlazoPdc" name="chkAmpliaPlazoPdc" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
+                                                </div>
+                                            </div>
+                                            @Html.Hidden("hdnAmpliacionPlazoPdc", "false")
+                                            <div class="divider"></div>
                                             <button id="btnEnviar" class="btn btn-default pull-right" type="button"><i class="fa fa-file-text-o"></i> Formular Cargos</button>
                                             <div class="top-buffer">&nbsp;</div>
                                         </div>
@@ -1032,6 +1040,24 @@
         }
     });
 
+    $("#chkAmpliaPlazoPdc").change(function () {
+        if (this.checked)
+            $("#hdnAmpliacionPlazoPdc").val('true');
+        else
+            $("#hdnAmpliacionPlazoPdc").val('false');
+    });
+
+    function checkControlAmpliaPlazoPdc() {
+        var resp = true;
+        $('#accordion .panel.panel-default').each(function (i, row) {
+            $(row).find('table tbody tr').each(function (i, fila) {
+                if ($(fila).attr("id").trim() != "15072") // DS.N°38/2011
+                    resp = false;
+            });
+        });
+        return resp;
+    }
+
     $(document).ready(function () {
         var procesoSancionTipoId = @procesoSancionTipoId;
         var reservaExpediente = @((ViewBag.ReservaRol != null) ? "true" : "false");
@@ -1039,6 +1065,14 @@
         var $template = $(".template");
         var urlMateriaReceptor = '@Url.Action("GetMateriaAmbientalReceptorByTipoReceptorId", "Home")';
         var urlUltimoExpediente = '@Url.Action("ObtenerProximoExpedienteDisponible", "PreInstruccion")';
+        $("#chkAmpliaPlazoPdc").bootstrapToggle('off');
+        $("#hdnApmpliaPlazoPdc").val(false);
+        $('#myTab a[href="#resumen"]').click(function () {
+            if (checkControlAmpliaPlazoPdc())
+                $("#divChkAmpliaPlazoPdc").show();
+            else
+                $("#divChkAmpliaPlazoPdc").hide();
+        });
         function activateTab(selector) {
             $(selector).on('click.twbstab', function () { $(this).tab('show'); })
                 .closest('.disabled').removeClass('disabled');
@@ -1582,8 +1616,13 @@
             return resp;
         }
         $('#btnTabDocumento').click(function () {
-            if (validarExistenciaDocumentoFdC())
+            if (validarExistenciaDocumentoFdC()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
+                if (checkControlAmpliaPlazoPdc()) 
+                    $("#divChkAmpliaPlazoPdc").show();
+                else
+                    $("#divChkAmpliaPlazoPdc").hide();
+            }
             else
                 mostrarVentanaInformacion("Debe ingresar obligatoriamente el documento de Formulación de Cargos.");
         });

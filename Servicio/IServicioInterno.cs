@@ -1,6 +1,7 @@
 ﻿using System.ServiceModel;
 using DataTransferObject.General;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Servicio
 {
@@ -60,7 +61,7 @@ namespace Servicio
         /// <param name="usuarioId">Identificador del usuario que realiza la acción.</param>
         /// <returns></returns>
         [OperationContract]
-        RespuestaDerivacion RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId);
+        Task<RespuestaDerivacion> RegistrarAntecedenteProcesoFiscalizacion(int procesoFiscalizacionId, int usuarioId);
 
         /// <summary>
         /// Función que permite asociar un programa de cumplimiento a un proceso sancionatorio determinado.
