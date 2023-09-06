@@ -484,7 +484,7 @@
                                 <li><a data-toggle="tab" href="#otrosAntecedentes"><i class="fa fa-files-o"></i> Otros Antecedentes (@otrosAntecedentes.Count(a => !a.Tipo.Equals("SSA")))</a></li>
                                 @if (esJefatura || EsEncargadoTitular())
                                 {
-                                    <li><a data-toggle="tab" href="#planificaciones"><i class="fa fa-tasks"></i> Ficha de Planificación</a></li>
+                                    <li><a data-toggle="tab" href="#planificaciones" id="btnPestanaPlanificacion"><i class="fa fa-tasks"></i> Ficha de Planificación</a></li>
                                 }
                             </ul>
                             <div class="tab-content responsive">
@@ -2411,8 +2411,8 @@
                                             <i class="fa fa-info-circle"></i> <b>Información:</b> El procedimiento sancionatorio no cuenta con registros de planificaciones por el momento.
                                         </div>
                                         <div class="row">
-                                            <div class="col-md-5">
-                                                <fieldset class="panel-accion-ficha">
+                                            <div class="col-md-5 col-pl-actual">
+                                                <fieldset class="panel-accion-ficha fslPlanificacion">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> Planificación Actual</legend>
                                                     <div class="form-horizontal">
                                                         <div class="panel panel-default">
@@ -2442,7 +2442,7 @@
                                                     </div>
                                                 </fieldset>
                                             </div>
-                                            <div class="col-md-7">
+                                            <div class="col-md-7 col-pl-form">
                                                 <fieldset class="panel-accion-ficha">
                                                     <legend class="panel-accion-ficha"><i class="fa fa-file-text-o"></i> <span id="fldPlanificacion">Creación de Planificación</span></legend>
                                                     <div class="form-horizontal">
@@ -4350,4 +4350,11 @@
             + nombreUsuario.replace(/\n/g, '\\n') + "</td><td class='text-center'>" + detallePropuesta + "</td><td class='text-center'><span class='columna-warning'>Pendiente</span></td><td class='text-center'><a href='@Url.Action("DetallePropuesta", "Propuesta")/" + propuestaId + "' target='_blank'><i class='fa fa-plus-square'></i> Ver detalle</a></td></tr>";
         $("#tblHistorialPropuestas tbody").append(newRow);
     }
+
+    $("#btnPestanaPlanificacion").click(function (e) {
+        setTimeout(function () {
+            $(".col-pl-actual").css("height", $(".col-pl-form").height());
+            $(".fslPlanificacion").attr("style", "height:-webkit-fill-available;");
+        }, 200);
+    });
 </script>

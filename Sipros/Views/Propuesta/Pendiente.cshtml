@@ -49,7 +49,7 @@
                                 <li><a data-toggle="tab" href="#antecedente"><i class="fa fa-braille"></i> Agregar / Eliminar Antecedentes (@Model.Count(l => listadoPropuestaAntecedente.Contains(l.TipoPropuestaId)))</a></li>
                                 <li><a data-toggle="tab" href="#agrupacion-preinstruccion"><i class="fa fa-files-o"></i> Agrupación de Pre-Instrucciones (@Model.Count(l => l.TipoPropuestaId == (byte)EnumPreInstruccionTipoPropuesta.AgruparPreInstrucción))</a></li>
                                 <li><a data-toggle="tab" href="#pendientes"><i class="fa fa-share-square-o"></i> Propuestas de Derivación (@propuestasPendientes.Count())</a></li>
-                                <li><a data-toggle="tab" href="#planificacionesPendientes"><i class="fa-solid fa-calendar-days"></i> Propuestas de Planificación (@planificacionesPendientes.Count())</a></li>
+                                <li><a data-toggle="tab" href="#planificacionesPendientes"><i class="fa fa-tasks"></i> Propuestas de Planificación (@planificacionesPendientes.Count())</a></li>
                             </ul>
                             <div class="tab-content responsive">
                                 <div id="preinstruccion" class="tab-pane fade in active">
