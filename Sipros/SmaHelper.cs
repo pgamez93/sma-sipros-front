@@ -1208,7 +1208,7 @@ namespace Sipros
         /// <param name="requestBody">Parámetros del servicio</param>
         /// <param name="headers">Cabecera específica (opcional)</param>
         /// <returns></returns>
-        public static async Task<T> ConsumePatchRestService<T>(string uri, object requestBody, Dictionary<string, string> headers = null)
+        public static async Task<T> ConsumePatchRestService<T>(string uri, object requestBody, string accessToken = "", Dictionary<string, string> headers = null)
         {
             try
             {
@@ -1216,6 +1216,8 @@ namespace Sipros
                 {
                     client.DefaultRequestHeaders.Clear();
                     client.DefaultRequestHeaders.Accept.Clear();
+                    if (!string.IsNullOrEmpty(accessToken))
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken.Replace("Bearer ", string.Empty));
                     if (headers != null)
                         foreach (var header in headers)
                             client.DefaultRequestHeaders.Add(header.Key, header.Value);
