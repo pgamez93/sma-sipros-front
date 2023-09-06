@@ -1,4 +1,6 @@
 ﻿using System;
+using AutenticacionSma;
+using System.Diagnostics;
 using LibreriaBaseSma.Base;
 using System.Threading.Tasks;
 using DataTransferObject.Model;
@@ -34,6 +36,66 @@ namespace Sipros.Models.Repository
                 throw;
             }
         }
+
+        public async Task<long?> GetProgramaCumplimiento(int procesoSancionId)
+        {
+            try
+            {
+                var token = await GetToken();
+                var uri = Functions.ObtenerValorAppSettings("GetPdcByProcesoSancionId").Replace("{id}", procesoSancionId.ToString());
+                var pdc = await SmaHelper.ConsumeGetRestService<dynamic>(uri, token.token);
+                return pdc;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return 0;
+            }
+        }
+
+
+        public async Task<bool> CambiarEstadoProgramaCumplimiento(int procesoSancionId, byte estadoId)
+        {
+            try
+            {
+                var pdc = await GetProgramaCumplimiento(procesoSancionId);
+                if (pdc != null && pdc > 0)
+                {
+                    var token = await GetToken();
+                    var headers = new Dictionary<string, string>();
+                    headers.Add("X-UsuarioId", SmaSeguridad.UserId.ToString());
+                    var uriCambiarEstadoPdc = Functions.ObtenerValorAppSettings("PutEstadoPdc").Replace("{id}", pdc.ToString());
+                    var requestBody = new { estadoId };
+
+                    await SmaHelper.ConsumePatchRestService<dynamic>(uriCambiarEstadoPdc, requestBody, token.token, headers: headers);
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
+            }
+        }
+
+        public async Task<dynamic> ObtenerReporteFinalProgramaCumplimiento(long programaCumplimientoId)
+        {
+            try
+            {
+                var token = await GetToken();
+                var uri = Functions.ObtenerValorAppSettings("GetReporteFinalPdc").Replace("{id}", programaCumplimientoId.ToString());
+                var reporte = await SmaHelper.ConsumeGetRestService<dynamic>(uri, token.token);
+                return reporte;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return false;
+            }
+        }
+
+
 
         private List<AccionMeta> ConsumirServicioSpdc(string url, string token)
         {
