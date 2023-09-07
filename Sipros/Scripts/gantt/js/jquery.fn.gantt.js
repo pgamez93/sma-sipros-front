@@ -1154,7 +1154,7 @@
                                     var from = $(element).find("#dh-" + dFrom);
                                     var cFrom = from.attr("offset");
 
-                                    var dl = Math.floor(((dTo / 1000) - (dFrom / 1000)) / 86400) + 1;
+                                    var dl = Math.round(((dTo / 1000) - (dFrom / 1000)) / 86400) + 1;
                                     _bar = core.createProgressBar(
                                         dl,
                                         day.customClass ? day.customClass : "",
