@@ -210,7 +210,7 @@
     -webkit-border-radius: 3px;
     -moz-border-radius: 3px;
     border-radius: 3px;
-    cursor: none;
+    cursor: default;
 }
 
 .fn-gantt .bar .fn-label {
@@ -236,6 +236,9 @@
 .fn-gantt .ganttGreen {
     background-color: #D8EDA3;
 }
+.fn-gantt .ganttGreen:hover {
+    background-color: #d2ea95;
+}
 .fn-gantt .ganttGreen .fn-label {
     color: #778461 !important;
 }
@@ -243,25 +246,17 @@
 .fn-gantt .ganttOrange {
     background-color: #FCD29A;
 }
+.fn-gantt .ganttOrange:hover {
+    background-color: #fbc783;
+}
 .fn-gantt .ganttOrange .fn-label {
     color: #714715 !important;
 }
 
-.fn-gantt .ganttBlue:hover {
-    background: rgb(64,138,193);
+.fn-gantt .ganttBenzol:hover {
+    background-color: #b6d5fc;
 }
-
-.fn-gantt .ganttBlue {
-    background: rgb(64,138,193);
-    background: linear-gradient(0deg, rgba(64,138,193,1) 0%, rgba(3,99,173,1) 41%);
-}
-
-.fn-gantt .ganttBlue .fn-label {
-    color: #f6f6f6 !important;
-}
-
 /* === BOTTOM NAVIGATION === */
-
 .fn-gantt .bottom {
     clear: both;
     background-color: #f6f6f6;
