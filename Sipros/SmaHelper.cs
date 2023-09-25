@@ -1440,7 +1440,7 @@ namespace Sipros
         {
             var informesRuido = await ObtieneInformesRuido(antecedentes);
             if (informesRuido != null && informesRuido.Any(i => (i.SuperacionNorma ?? false) || (i.SuperacionNormaHomologado ?? false)))
-                return informesRuido.Max(i => (int)i.MaximaSuperacion).ToString();
+                return informesRuido.Where(i => i.MaximaSuperacion != null).Max(i => (int)i.MaximaSuperacion).ToString();
             return string.Empty;
         }
 
