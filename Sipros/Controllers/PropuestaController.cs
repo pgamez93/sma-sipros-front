@@ -947,11 +947,11 @@ namespace Sipros.Controllers
                         else
                         {
                             var propuestaXml = SmaHelper.DeserializeXmlStringToObject<PropuestaDetalle>(propuestaDetalle.DetalleXml, "PropuestaDetalle");
-                            var denuncias = propuestaXml.Antecedentes.Where(a => a.Tipo == "DEN").Select(x => x.AntecedenteId).ToArray<int>();
-                            var procesosFiscalizacion = propuestaXml.Antecedentes.Where(a => a.Tipo == "DFZ").Select(x => x.AntecedenteId).ToArray<int>();
-                            var medidasProvisionales = propuestaXml.Antecedentes.Where(a => a.Tipo == "MP").Select(x => x.AntecedenteId).ToArray<int>();
-                            var requerimientosIngreso = propuestaXml.Antecedentes.Where(a => a.Tipo == "REQ").Select(x => x.AntecedenteId).ToArray<int>();
-                            var reporteSeguimientp = propuestaXml.Antecedentes.Where(a => a.Tipo == "SSA").Select(x => x.AntecedenteId).ToArray<int>();
+                            var denuncias = propuestaXml.Antecedentes.Any(a => a.Tipo == "DEN") ? propuestaXml.Antecedentes.Where(a => a.Tipo == "DEN").Select(x => x.AntecedenteId).ToArray() : null;
+                            var procesosFiscalizacion = propuestaXml.Antecedentes.Any(a => a.Tipo == "DFZ") ? propuestaXml.Antecedentes.Where(a => a.Tipo == "DFZ").Select(x => x.AntecedenteId).ToArray() : null;
+                            var medidasProvisionales = propuestaXml.Antecedentes.Any(a => a.Tipo == "MP") ? propuestaXml.Antecedentes.Where(a => a.Tipo == "MP").Select(x => x.AntecedenteId).ToArray() : null;
+                            var requerimientosIngreso = propuestaXml.Antecedentes.Any(a => a.Tipo == "REQ") ? propuestaXml.Antecedentes.Where(a => a.Tipo == "REQ").Select(x => x.AntecedenteId).ToArray() : null;
+                            var reporteSeguimientp = propuestaXml.Antecedentes.Any(a => a.Tipo == "SSA") ? propuestaXml.Antecedentes.Where(a => a.Tipo == "SSA").Select(x => x.AntecedenteId).ToArray() : null;
                             var respCrearPreInstruccion = preInstruccionRepository.CrearPreInstruccion(propuestaXml.TitularId, propuestaXml.SuplenteId, propuestaXml.TecnicoId, denuncias, procesosFiscalizacion, medidasProvisionales, requerimientosIngreso, reporteSeguimientp, SmaSeguridad.UserId);
                             if (respCrearPreInstruccion.Respuesta)
                                 return new DataTransferObject.General.Proceso() { Respuesta = true, Mensaje = respCrearPreInstruccion.Mensaje.Split(';')[1] };
