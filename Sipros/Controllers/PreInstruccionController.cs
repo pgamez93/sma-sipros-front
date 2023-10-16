@@ -2477,7 +2477,9 @@ namespace Sipros.Controllers
                     listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.NotificacionCPP);
             }
 
-            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.EnCurso)
+            if (preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.EnCurso
+                || preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.Minuta
+                || preInstruccionEstadoId == (byte)EnumPreInstruccionEstado.Pasivo)
                 listadoDocumento.Add((byte)EnumPreInstruccionTipoDocumento.ResolucionIniciaCpp);
 
             return listadoDocumento;
