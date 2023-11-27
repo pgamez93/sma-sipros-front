@@ -18,5 +18,8 @@ namespace Sipros.Models.Constante
     public class InstrumentoSmaId
     {
         public const int NormaEmisionRuidos = 15072;
+        public const int NormaEmisionRilesEsteroCaren = 15073;
+        public const int NormaEmisionRilesAguasSuperficiales = 15075;
+        public const int NormaEmisionRilesAguasSubterraneas = 15091;
     }
 }
