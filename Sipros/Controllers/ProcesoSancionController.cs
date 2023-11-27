@@ -1463,6 +1463,7 @@ namespace Sipros.Controllers
                     case (byte)EnumProcesoSancionEstado.FormulaciónDeCargos:
                         listadoTipoDocumento.AddRange(new List<Byte>() // Se añaden documentos por defecto.
                         {
+                            (byte) EnumProcesoSancionTipoDocumento.SolicitudAsistenciaAlCumplimiento,
                             (byte) EnumProcesoSancionTipoDocumento.RegistroAsistenciaCumplimiento,
                             (byte) EnumProcesoSancionTipoDocumento.Otros
                         });
