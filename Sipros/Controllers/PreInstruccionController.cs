@@ -6840,7 +6840,12 @@ namespace Sipros.Controllers
         /// <param name="ampliacionPlazoPdc">Indica si se realiza la ampliación de plazo </param>
         private void AmpliacionPlazoPdcAutomatica(int procesoSancionId, int[] hdnInstrumentoSmaId, bool ampliacionPlazoPdc)
         {
-            if (hdnInstrumentoSmaId.Distinct().All(i => i == InstrumentoSmaId.NormaEmisionRuidos) && ampliacionPlazoPdc)
+            if ((hdnInstrumentoSmaId.Distinct().All(i => i == InstrumentoSmaId.NormaEmisionRuidos) ||
+                hdnInstrumentoSmaId.Distinct().All(i => new List<int> {
+                    InstrumentoSmaId.NormaEmisionRilesEsteroCaren,
+                    InstrumentoSmaId.NormaEmisionRilesAguasSuperficiales,
+                    InstrumentoSmaId.NormaEmisionRilesAguasSubterraneas }.Contains(i)))
+                && ampliacionPlazoPdc)
                 IngresarProcesoSancionAmpliacionPlazo(procesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos);
         }
         #endregion
