@@ -1048,14 +1048,15 @@
     });
 
     function checkControlAmpliaPlazoPdc() {
-        var resp = true;
+        var instrumentoRuido = "15072";
+        var instrumentosRiles = ["15073", "15075", "15091"];
+        var instrumentosInfringidos = [];
         $('#accordion .panel.panel-default').each(function (i, row) {
             $(row).find('table tbody tr').each(function (i, fila) {
-                if ($(fila).attr("id").trim() != "15072") // DS.N°38/2011
-                    resp = false;
+                instrumentosInfringidos.push($(fila).attr("id").trim());
             });
         });
-        return resp;
+        return instrumentosInfringidos.every((e => e === instrumentoRuido)) || instrumentosInfringidos.every((e => instrumentosRiles.includes(e)));
     }
 
     $(document).ready(function () {
@@ -1618,7 +1619,7 @@
         $('#btnTabDocumento').click(function () {
             if (validarExistenciaDocumentoFdC()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
-                if (checkControlAmpliaPlazoPdc()) 
+                if (checkControlAmpliaPlazoPdc())
                     $("#divChkAmpliaPlazoPdc").show();
                 else
                     $("#divChkAmpliaPlazoPdc").hide();
