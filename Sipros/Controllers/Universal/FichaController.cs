@@ -42,9 +42,10 @@ namespace Sipros.Controllers.Universal
             ViewBag.Id = id;
             return View();
         }
-
-        public ActionResult IncidenteAmbiental(int id = 0)
+        public async System.Threading.Tasks.Task<ActionResult> IncidenteAmbiental(int id = 0)
         {
+            // var existeIncidente = await ExisteIncidenteAmbiental(id);  //TODO Descomentar cuando nos pasenel TOKEN de la api SSA
+            // if (id > 0 && existeIncidente) //TODO Descomentar cuando nos pasenel TOKEN de la api SSA
             if (id > 0)
             {
                 TempData["title"] = "Incidente Ambiental";
@@ -54,6 +55,41 @@ namespace Sipros.Controllers.Universal
 
             TempData["Error"] = "No existe la información requerida";
             return View("Error");
+        }
+        public static async Task<bool> ExisteIncidenteAmbiental(int id)
+        {
+            // Resultado buscado
+            bool resultado = false;
+
+            try
+            {
+                HttpClient Client = new HttpClient();
+                var token = ConfigurationManager.AppSettings["TokenSSA"];
+                // Llamada al rest.
+                Client.DefaultRequestHeaders.Accept.Clear();
+                Client.DefaultRequestHeaders.Add("X-SSA-API-KEY", token);
+                string url = ConfigurationManager.AppSettings["ExisteIncidenteAmbiental"] + id;
+                var strTask = Client.GetAsync(url);
+                var msg = await strTask;
+
+                // Se obtiene el resultado
+                if (msg.IsSuccessStatusCode)
+                {
+                    var data = JsonConvert.DeserializeObject<Response>((await msg.Content.ReadAsStringAsync())).Data;
+                    if (data != null)
+                    {
+                        resultado = true;
+                    }
+                }
+
+                // Se retornan los datos.
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                return resultado;
+            }
         }
 
         public ActionResult MedidaProvisional(int id = 0)

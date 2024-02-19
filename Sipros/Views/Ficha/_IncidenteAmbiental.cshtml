@@ -6,7 +6,7 @@
 <div class="row">
     <div class="panel panel-default">
         <div class="titulo-pagina">
-            <h4>Incidente Ambiental #@ViewBag.IncidenteId</h4>
+            <h4>Incidente Ambiental #@Model.incidenteAmbientalDto.id</h4>
         </div>
     </div>
 </div>
@@ -89,8 +89,10 @@
 
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="descripcion"> Descripción Aviso </label>
-                            <div class="col-md-9" style="text-align: justify">@((@Model.incidenteAmbientalDto.noticeDescription != null && @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice != null) ?
-                            @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice: "Sin Registro" ) </div>
+                            <div class="col-md-9" style="text-align: justify">
+                                @((@Model.incidenteAmbientalDto.noticeDescription != null && @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice != null) ?
+                            @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice: "Sin Registro" )
+                            </div>
                         </div>
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="superficie"> Superficie </label>
@@ -111,7 +113,7 @@
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="medidas"> Se han Implementado Medidas </label>
                             <div class="col-md-9">
-                               @( Model.incidenteAmbientalDto.noticeDescription != null ? (Model.incidenteAmbientalDto.noticeDescription.hasImplementMeasures == 1 ? "SI" : "NO") : "Sin Registro")
+                                @( Model.incidenteAmbientalDto.noticeDescription != null ? (Model.incidenteAmbientalDto.noticeDescription.hasImplementMeasures == 1 ? "SI" : "NO") : "Sin Registro")
                             </div>
                         </div>
                         @if (Model.incidenteAmbientalDto.noticeDescription != null && Model.incidenteAmbientalDto.noticeDescription.hasImplementMeasures == 1)
