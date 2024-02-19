@@ -1,12 +1,12 @@
 ﻿@using LibreriaBaseSma.Base
-@model LibreriaBaseSma.BusquedaService.IncidenteAmbiental
+@model DataTransferObject.General.EnviromentIncident
 @{
     string urlDescargaIncidente = Functions.ObtenerValorAppSettings("UrlDocumentoIncidente");
 }
 <div class="row">
     <div class="panel panel-default">
         <div class="titulo-pagina">
-            <h4>Incidente Ambiental #@Model.IncidenteId</h4>
+            <h4>Incidente Ambiental #@ViewBag.IncidenteId</h4>
         </div>
     </div>
 </div>
@@ -20,21 +20,21 @@
                     <div class="form-horizontal">
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="tipo"> Tipo Reporte </label>
-                            <div class="col-md-9">@((@Model.NombreTipoReporteIncidente != null) ? @Model.NombreTipoReporteIncidente.ToString() : "Sin Registro" )</div>
+                            <div class="col-md-9">Incidente RCA</div>
                         </div>
                         <div class="form-group">
                             <label class="col-md-3 control-label">Fecha </label>
-                            <div class="col-md-9">@Model.FechaHoraIncidente.ToShortDateString() @Model.FechaHoraIncidente.ToShortTimeString()</div>
+                            <div class="col-md-9">@(Model.incidenteAmbientalDto.datetime != null ? "" : Model.incidenteAmbientalDto.datetime.ToString())</div>
                         </div>
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="tipo">Tipo Aviso</label>
                             <div class="col-md-9">
-                                @if (Model.TipoIncidente != null)
+                                @if (Model.incidenteAmbientalDto.noticeDescription != null && Model.incidenteAmbientalDto.noticeDescription.transferTypesNotice != null)
                                 {
                                     <ul class="fa-ul">
-                                        @foreach (var item in Model.TipoIncidente)
+                                        @foreach (var item in Model.incidenteAmbientalDto.noticeDescription.transferTypesNotice)
                                         {
-                                            <li><i class="fa-li fa fa-list-alt"></i> @item.NombreTipoIncidente</li>
+                                            <li><i class="fa-li fa fa-list-alt"></i> @item.label</li>
                                         }
                                     </ul>
                                 }
@@ -45,55 +45,56 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            @if (Model.ComponenteAmbiental != null)
+                            @if (Model.incidenteAmbientalDto.noticeDescription != null && Model.incidenteAmbientalDto.noticeDescription.transferComponentAmbiental != null)
                             {
                                 <label class="col-md-3 control-label" for="componente">Componente Ambiental</label>
                                 <div class="col-md-9">
                                     <ul class="fa-ul">
-                                        @foreach (var item in Model.ComponenteAmbiental)
+                                        @foreach (var item in Model.incidenteAmbientalDto.noticeDescription.transferComponentAmbiental)
                                         {
-                                            <li><i class="fa-li fa fa-list-alt"></i> @item.NombreComponenteAmbiental</li>
+                                            <li><i class="fa-li fa fa-list-alt"></i> @item.label</li>
                                         }
                                     </ul>
                                 </div>
                             }
-                            @if (Model.MatrizAmbiental != null)
-                            {
-                                <label class="col-md-3 control-label" for="matriz">Matriz Ambiental </label>
-                                <div class="col-md-9">
+                            @*@if (Model.MatrizAmbiental != null)
+                                {
+                                    <label class="col-md-3 control-label" for="matriz">Matriz Ambiental </label>
+                                    <div class="col-md-9">
 
-                                    <ul class="fa-ul">
-                                        @foreach (var item in Model.MatrizAmbiental)
-                                        {
-                                            <li><i class="fa-li fa fa-list-alt"></i> @item.NombreMatrizAmbiental</li>
-                                        }
-                                    </ul>
-                                </div>
-                            }
+                                        <ul class="fa-ul">
+                                            @foreach (var item in Model.MatrizAmbiental)
+                                            {
+                                                <li><i class="fa-li fa fa-list-alt"></i> @item.NombreMatrizAmbiental</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }*@
                         </div>
-                        @if (Model.FechaInicioVenteo != null)
-                        {
-                            <div class="form-group">
-                                <label class="col-md-3 control-label">Fecha Inicio Venteo </label>
-                                <div class="col-md-9">@Model.FechaInicioVenteo</div>
-                            </div>
-                        }
+                        @*@if (Model.FechaInicioVenteo != null)
+                            {
+                                <div class="form-group">
+                                    <label class="col-md-3 control-label">Fecha Inicio Venteo </label>
+                                    <div class="col-md-9">@Model.FechaInicioVenteo</div>
+                                </div>
+                            }
 
-                        @if (Model.FechaFinVenteo != null)
-                        {
-                            <div class="form-group">
-                                <label class="col-md-3 control-label">Fecha Fin Venteo </label>
-                                <div class="col-md-9">@Model.FechaFinVenteo</div>
-                            </div>
-                        }
+                            @if (Model.FechaFinVenteo != null)
+                            {
+                                <div class="form-group">
+                                    <label class="col-md-3 control-label">Fecha Fin Venteo </label>
+                                    <div class="col-md-9">@Model.FechaFinVenteo</div>
+                                </div>
+                            }*@
 
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="descripcion"> Descripción Aviso </label>
-                            <div class="col-md-9" style="text-align: justify">@Model.DescripcionIncidente </div>
+                            <div class="col-md-9" style="text-align: justify">@((@Model.incidenteAmbientalDto.noticeDescription != null && @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice != null) ?
+                            @Model.incidenteAmbientalDto.noticeDescription.textareaDescriptionNotice: "Sin Registro" ) </div>
                         </div>
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="superficie"> Superficie </label>
-                            <div class="col-md-9">@((@Model.Superficie != null) ? @Model.Superficie.ToString() : "Sin Registro" )</div>
+                            <div class="col-md-9">@((@Model.incidenteAmbientalDto.noticeDescription != null && @Model.incidenteAmbientalDto.noticeDescription.textSizing != null) ? @Model.incidenteAmbientalDto.noticeDescription.textSizing.ToString() : "Sin Registro" )</div>
                         </div>
                     </div>
                 </div>
@@ -105,19 +106,19 @@
 
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="plan"> Plan Contingencia </label>
-                            <div class="col-md-9">@Model.NombrePlanContingencia</div>
+                            <div class="col-md-9">@(Model.incidenteAmbientalDto.contingencyPlanRca != null ? Model.incidenteAmbientalDto.contingencyPlanRca.hascontingencyPlan == 1 ? "SI" : "NO" : "")</div>
                         </div>
                         <div class="form-group">
                             <label class="col-md-3 control-label" for="medidas"> Se han Implementado Medidas </label>
                             <div class="col-md-9">
-                                @((Model.EjecucionMedidas) ? "SI" : "NO")
+                               @( Model.incidenteAmbientalDto.noticeDescription != null ? (Model.incidenteAmbientalDto.noticeDescription.hasImplementMeasures == 1 ? "SI" : "NO") : "Sin Registro")
                             </div>
                         </div>
-                        @if (Model.EjecucionMedidas)
+                        @if (Model.incidenteAmbientalDto.noticeDescription != null && Model.incidenteAmbientalDto.noticeDescription.hasImplementMeasures == 1)
                         {
                             <div class="form-group">
                                 <label class="col-md-3 control-label" for="medidas"> Medidas Implementadas </label>
-                                <div class="col-md-9" style="text-align: justify">@Model.DescripcionMedidas</div>
+                                <div class="col-md-9" style="text-align: justify">@Model.incidenteAmbientalDto.noticeDescription.textareaImplementMeasures</div>
                             </div>
                         }
                     </div>
@@ -127,86 +128,83 @@
     </div>
 </div>
 
-
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4>Dirección o lugar dónde ocurrió el Aviso/Contingencia/Incidente</h4>
-            <div class="col-md-6">
-                <div class="form-horizontal">
-                    <div class="form-group">
-                        <label class="col-md-3 control-label">Direccion</label>
-                        <div class="col-md-9">@Model.Direccion</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-md-3 control-label">Comuna</label>
-                        <div class="col-md-3">@Model.ComunaNombre</div>
-                        <label class="col-md-3 control-label">Región</label>
-                        <div class="col-md-3">@Model.RegionNombre</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-md-3 control-label" for="latitud"> Latitud </label>
-                        <div class="col-md-3">@Model.Latitud</div>
-                        <label class="col-md-3 control-label" for="longitud"> Longitud </label>
-                        <div class="col-md-3">@Model.Longitud</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-md-3 control-label" for="superficie"> Coordenada Este </label>
-                        <div class="col-md-3">@Model.CoordenadaEste</div>
-                        <label class="col-md-3 control-label" for="superficie"> Coordenada Norte </label>
-                        <div class="col-md-3">@Model.CoordenadaNorte</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-md-3 control-label" for="huso"> Huso </label>
-                        <div class="col-md-9">@Model.Huso</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="col-md-3 control-label" for="Lugar">Lugar Afectado</label>
-                        <div class="col-md-9">@Model.LugarAfectado</div>
+@if (Model.incidenteAmbientalDto.address != null)
+{
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4>Dirección o lugar dónde ocurrió el Aviso/Contingencia/Incidente</h4>
+                <div class="col-md-6">
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            <label class="col-md-3 control-label">Direccion</label>
+                            <div class="col-md-9">@(Model.incidenteAmbientalDto != null ? (Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textAddress : "") : "")</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-md-3 control-label">Comuna</label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? (Model.incidenteAmbientalDto.address.cmbCounty != null ? Model.incidenteAmbientalDto.address.cmbCounty.nombre : "") : "")</div>
+                            <label class="col-md-3 control-label">Región</label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? (Model.incidenteAmbientalDto.address.cmbCounty != null ? Model.incidenteAmbientalDto.address.cmbCounty.regionName : "") : "")</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-md-3 control-label" for="latitud"> Latitud </label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textLatitud.ToString() : "")</div>
+                            <label class="col-md-3 control-label" for="longitud"> Longitud </label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textLongitud.ToString() : "")</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-md-3 control-label" for="superficie"> Coordenada Este </label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textCoordenadaEste : "")</div>
+                            <label class="col-md-3 control-label" for="superficie"> Coordenada Norte </label>
+                            <div class="col-md-3">@(Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textCoordenadaNorte : "")</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-md-3 control-label" for="huso"> Huso </label>
+                            <div class="col-md-9">@(Model.incidenteAmbientalDto.address != null ? Model.incidenteAmbientalDto.address.textHuso : "")</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-md-3 control-label" for="Lugar">Lugar Afectado</label>
+                            <div class="col-md-9">@(Model.incidenteAmbientalDto.textAreaLugarAfectado != null ? Model.incidenteAmbientalDto.textAreaLugarAfectado[0] : "")</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="row">
-                    <div class="panel panel-default">
-                        <div class="panel-body" style="height: 90%;">
-                            <h4>Mapa</h4>
-                            <div id="mapa" style="height: 221px; padding-bottom: 10px;"></div>
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="panel panel-default">
+                            <div class="panel-body" style="height: 90%;">
+                                <h4>Mapa</h4>
+                                <div id="mapa" style="height: 221px; padding-bottom: 10px;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="row">
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <h4>Instrumentos</h4>
-            <div class="form-horizontal">
-                <div class="form-group">
-                    <ul class="fa-ul">
-                        @foreach (var item in Model.Instrumento)
-                        {
-                            if (item.TipoInstrumentoId == 1)
+}
+@if (Model.incidenteAmbientalDto.contingencyPlanRca != null)
+{
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <h4>Instrumentos</h4>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <ul class="fa-ul">
+                            @foreach (var item in Model.incidenteAmbientalDto.contingencyPlanRca.associatedRCARCA)
                             {
                                 <li>
-                                    <b>@item.SiglaInstrumento @item.Numero / @item.Año - @item.NombreProyecto</b>
+                                    <b>RCA @item.rca</b>
                                 </li>
-
                             }
-                            else
-                            {
-                                <li><b>@item.SiglaInstrumento @item.Numero/@item.Año - @item.NombreProyecto</b></li>
-                            }
-                        }
-                    </ul>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-@if (Model.Documento != null)
+}
+@if (Model.documento != null)
 {
     <div class="row">
         <div class="panel panel-default">
@@ -222,14 +220,14 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model.Documento)
+                        @foreach (var item in Model.documento)
                         {
                             <tr>
-                                <td>@item.FileName</td>
-                                <td nowrap>@item.TipoDocumento </td>
-                                <td nowrap>@((item.FechaRegistro != null && item.FechaRegistro != DateTime.MinValue) ? Convert.ToDateTime(item.FechaRegistro).ToShortDateString() : "")</td>
+                                <td>@item.original_name</td>
+                                <td nowrap>@item.type_name </td>
+                                <td nowrap>@((item.datetime != null && item.datetime != DateTime.MinValue) ? Convert.ToDateTime(item.datetime).ToShortDateString() : "")</td>
                                 <td>
-                                    <a href="@urlDescargaIncidente@item.DocumentoId" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                    <a href="@urlDescargaIncidente@item.id" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
                                 </td>
                             </tr>
                         }
@@ -241,10 +239,13 @@
 }
 
 <script>
-    $(document).ready(function () {
-        @if (@Model.Latitud != null && @Model.Longitud != null)
+           $(document).ready(function () {
+        @if (@Model.incidenteAmbientalDto.address != null)
         {
-            @:añadirPuntoMapa('@Model.Latitud', '@Model.Longitud', 'Coordenadas', 'http://www.sma.gob.cl/images/iconos/maker/icon-marker.png', 0);
+            if (@Model.incidenteAmbientalDto.address.textLatitud != null && @Model.incidenteAmbientalDto.address.textLongitud != null)
+        {
+            @:añadirPuntoMapa('@Model.incidenteAmbientalDto.address.textLatitud', '@Model.incidenteAmbientalDto.address.textLongitud', 'Coordenadas', 'http://www.sma.gob.cl/images/iconos/maker/icon-marker.png', 0);
+        }
         }
     });
 </script>

@@ -12,12 +12,18 @@ using System.Threading.Tasks;
 using LibreriaBaseSma.Servicios;
 using LibreriaBaseSma.BusquedaService;
 using Instrumento = LibreriaBaseSma.Servicios.Instrumento;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Configuration;
+using DataTransferObject.General;
+using DataTransferObject.Dto;
 
 namespace Sipros.Controllers.Universal
 {
     [AccesoSma]
     public class FichaController : Controller
     {
+        private static readonly HttpClient client = new HttpClient();
         private readonly IDenunciaService _denunciaService;
 
         public FichaController(IDenunciaService denunciaService)
@@ -154,11 +160,18 @@ namespace Sipros.Controllers.Universal
             }
         }
 
-        public PartialViewResult _IncidenteAmbiental(int id = 0)
+        public async Task<PartialViewResult> _IncidenteAmbiental(int id = 0)
         {
             try
             {
-                IncidenteAmbiental incidente = Busqueda.ObtenerIncidentePorId(id);
+                var _id = id.ToString().PadLeft(12, '0');
+                byte[] idCast = System.Text.Encoding.UTF8.GetBytes(_id);
+                string idR = Convert.ToBase64String(idCast);
+
+                // IncidenteAmbiental incidente = Busqueda.ObtenerIncidentePorId(id);
+                EnviromentIncident incidente = new EnviromentIncident();
+                incidente = await GetIncidenteAmbientalById(idR);
+
                 if (incidente != null)
                 {
                     ViewBag.IncidenteId = id;
@@ -171,6 +184,44 @@ namespace Sipros.Controllers.Universal
             {
                 ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
                 return PartialView("Error");
+            }
+        }
+
+        public static async Task<EnviromentIncident> GetIncidenteAmbientalById(string id)
+        {
+            try
+            {
+                // Resultado buscado.
+                EnviromentIncident resultado = new EnviromentIncident();
+
+                // Llamada al rest
+                client.DefaultRequestHeaders.Accept.Clear();
+                string url = ConfigurationManager.AppSettings["GetIncidenteAmbiental"].Replace("{id}", id);
+                var strTask = await client.GetAsync(url);
+                var msg = strTask;
+
+                // Se obtiene el resultado
+                if (msg.IsSuccessStatusCode)
+                {
+                    var strdata = await msg.Content.ReadAsStringAsync();
+                    var data = JsonConvert.DeserializeObject<Response>((strdata)).Data.data;
+                    if (data != null)
+                    {
+                        var doc = JsonConvert.DeserializeObject<Response>((strdata)).Data.documents;
+                        IncidenteAmbientalDto r = JsonConvert.DeserializeObject<IncidenteAmbientalDto>(Convert.ToString(data));
+                        List<IncidenteDocumento> d = JsonConvert.DeserializeObject<List<IncidenteDocumento>>(Convert.ToString(doc));
+                        resultado.incidenteAmbientalDto = r;
+                        resultado.documento = d;
+                    }
+                }
+
+                // Se retorna el resultado.
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
             }
         }
 
@@ -452,7 +503,15 @@ namespace Sipros.Controllers.Universal
                 var rutaArchivoCompartido = LibreriaBaseSma.Servicios.SeguimientoAmbiental.CopiaArchivo(id, 1);
                 Thread.Sleep(1000);
                 var rutaTemporal = Functions.ObtenerValorAppSettings("ruta-temp");
+                // Modificación dado que viscachaz cambió los documentos de lugar
                 var documento = LibreriaBaseSma.Servicios.SeguimientoAmbiental.ObtenerDocumentoSeguimientoAmbientalPorId(id);
+               // var _id = id.ToString().PadLeft(12, '0');
+               // byte[] idCast = System.Text.Encoding.UTF8.GetBytes(_id);
+               // string idR = Convert.ToBase64String(idCast);
+
+                //var documentoT = GetIncidenteAmbientalNormaEmisionById(_id);
+               // retorna IncidenteDocument
+               // var documento = documentoT.Result;
 
 
                 if (rutaArchivoCompartido.Contains("DFSRoots") && documento != null)
@@ -511,6 +570,43 @@ namespace Sipros.Controllers.Universal
                 return View("Error");
             }
         }
+
+
+        public static async Task<IncidenteDocumento> GetIncidenteAmbientalNormaEmisionById(string id)
+        {
+            try
+            {
+                // Resultado buscado.
+                IncidenteDocumento resultado = new IncidenteDocumento();
+
+                // Llamada al rest
+                client.DefaultRequestHeaders.Accept.Clear();
+                string url = ConfigurationManager.AppSettings["GetIncidenteAmbNormaEmision"].Replace("{id}", id);
+                var strTask = await client.GetAsync(url);
+                var msg = strTask;
+
+                // Se obtiene el resultado
+                if (msg.IsSuccessStatusCode)
+                {
+                    var strdata = await msg.Content.ReadAsStringAsync();
+                    var data = JsonConvert.DeserializeObject<Response>((strdata)).Data.data;
+                    if (data != null)
+                    {
+                        var doc = JsonConvert.DeserializeObject<Response>((strdata)).Data.documents;
+                        IncidenteDocumento d = JsonConvert.DeserializeObject<List<IncidenteDocumento>>(Convert.ToString(doc));
+                        resultado = d;
+                    }
+                }
+                // Se retorna el resultado.
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                ControlExcepcion.Save(ex, System.Reflection.Assembly.GetExecutingAssembly().GetName().Name, (new StackTrace().GetFrame(0).GetMethod().ReflectedType).FullName, new StackTrace().GetFrame(0).GetMethod().Name);
+                throw;
+            }
+        }
+
 
         public ActionResult DescargarDocumentoIncidente(int id)
         {

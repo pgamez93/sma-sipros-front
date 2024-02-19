@@ -4,11 +4,30 @@
 
 <div class="container contenido">
     <div class="row">
-        <div class="col-md-12">
-
-            @{ Html.RenderAction("_IncidenteAmbiental", "Ficha", new { id = ViewBag.Id }); }
+        <div class="col-md-12" id="divIncidenteAmbiental">
 
         </div>
     </div>
 </div>
 
+<script>
+
+    $(document).ready(function () {
+        abrirCargando();
+        var id = '@ViewBag.Id';
+        $.ajax({
+            url: '@Url.Action("_IncidenteAmbiental", "Ficha")',
+            type: 'GET',
+            data: { id: id },
+            success: function (data) {
+                $("#divIncidenteAmbiental ").html(data);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                modalGeneric("Error", "Error al realizar la acción", "warning");
+               cerrarCargando();
+            }
+        });
+
+    });
+
+</script>
