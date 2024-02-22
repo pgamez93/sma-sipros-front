@@ -44,8 +44,6 @@ namespace Sipros.Controllers.Universal
         }
         public async System.Threading.Tasks.Task<ActionResult> IncidenteAmbiental(int id = 0)
         {
-            // var existeIncidente = await ExisteIncidenteAmbiental(id);  //TODO Descomentar cuando nos pasenel TOKEN de la api SSA
-            // if (id > 0 && existeIncidente) //TODO Descomentar cuando nos pasenel TOKEN de la api SSA
             if (id > 0)
             {
                 TempData["title"] = "Incidente Ambiental";
