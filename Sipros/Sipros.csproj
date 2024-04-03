@@ -1582,6 +1582,7 @@
     <Content Include="Views\Propuesta\DetallePropuestaCreacion.cshtml" />
     <Content Include="Views\Propuesta\MisPropuestasPendientes.cshtml" />
     <Content Include="Views\Propuesta\DetallePropuesta.cshtml" />
+    <Content Include="Views\Shared\_MensajeMantencion.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

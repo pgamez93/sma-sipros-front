@@ -1,0 +1,32 @@
+﻿@using System.Web.Configuration
+@{
+    var mantencion = Convert.ToBoolean(WebConfigurationManager.AppSettings["Mantencion"]);
+    var mantencionUrl = WebConfigurationManager.AppSettings["MantencionUrl"];
+}
+
+@if (mantencion)
+{
+    <div class="modal fade" id="dialog-mantencion" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" style="width: 50%; min-height: 50%" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Notificación SMA</h4>
+                </div>
+                <div class="modal-body" style="height: 700px;">
+                    <iframe src="@mantencionUrl" frameborder="0" style="overflow:hidden;height:100%;width:100%"></iframe>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal"> Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        $(function () {
+            setTimeout(() => {
+                $("#dialog-mantencion").modal("show");
+            }, 1500);
+        });
+    </script>
+}
