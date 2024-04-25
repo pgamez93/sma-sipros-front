@@ -2229,8 +2229,8 @@ namespace Sipros.Controllers
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Resolución que tiene por incorporados los antecedentes que indica", "Se dictó resolución que incorpora nuevos antecedentes", true);
                         actualizarSancionatorio = false;
                         break;
-                   case (byte)EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC:
-                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.ResolucionTieneIncorporadoAntecedentesQueIndica, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
+                    case (byte)EnumProcesoSancionTipoDocumento.NotificacionRechazoPDC:
+                        IngresarProcesoSancionFecha(procesoSancionDto.ProcesoSancionId, (byte)EnumProcesoSancionTipoFecha.NotificacionRechazoPDC, procesoSancionVersion.ProcesoSancionVersionId, fechaDocumento);
                         IngresarBitacoraProcesoSancion(procesoSancionDto.ProcesoSancionId, fechaDocumento, "Notificación del Rechazo de PDC", "Se notifica al titular que se rechaza el programa de cumplimiento presentado", true);
                         actualizarSancionatorio = false;
                         break;
