@@ -1389,8 +1389,8 @@ namespace Sipros
         /// <returns></returns>
         public static List<SelectListItem> ObtenerFiscalYSubrogante()
         {
-            var fiscal = new SelectListItem() { Value = "13897", Text = "EMANUEL IBARRA SOTO" };
-            var subrogante = new SelectListItem() { Value = "13836", Text = "BENJAMIN MUHR ALTAMIRANO (S)" };
+            var fiscal = new SelectListItem() { Value = "27820", Text = "BRUNO RAGLIANTI SEPULVEDA" };
+            var subrogante = new SelectListItem() { Value = "13895", Text = "JORGE ALVIÑA AGUAYO (S)" };
             var lstFiscalSubrogante = new List<SelectListItem>
             {
                 fiscal,
@@ -1405,9 +1405,9 @@ namespace Sipros
         /// <returns></returns>
         public static List<SelectListItem> ObtenerJefacturaYSubrogante()
         {
-            var jefatura = new SelectListItem() { Value = "13794", Text = "DANISA FABIOLA ESTAY VEGA (S)" };
-            var subrogante = new SelectListItem() { Value = "13843", Text = "DANIEL ISAAC GARCES PAREDES (S)" };
-            var subroganteSuplente = new SelectListItem() { Value = "13876", Text = "ROMINA VALERIA CHAVEZ FICA (S)" };
+            var jefatura = new SelectListItem() { Value = "13843", Text = "DANIEL GARCÉS PAREDES" };
+            var subrogante = new SelectListItem() { Value = "13794", Text = "DÁNISA ESTAY VEGA (S)" };
+            var subroganteSuplente = new SelectListItem() { Value = "14091", Text = "IVONNE MIRANDA MUÑOZ (S)" };
             var lstJefaturaSubrogante = new List<SelectListItem>
             {
                 jefatura,
