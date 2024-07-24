@@ -216,6 +216,11 @@ namespace Sipros.Controllers
                         }
                     }
                 }
+
+                ViewBag.ddlInstructorAnterior = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
+                ViewBag.ddlInstructorTitular = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancionResumen.EncargadoSancion.TitularId);
+                ViewBag.ddlInstructorSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancionResumen.EncargadoSancion.SuplenteId);
+
                 ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(procesoSancionResumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), procesoSancionResumen.Antecedentes.ToList());
                 ViewBag.esFaenaConstruccion = esFaenaConstruccion;
                 ViewBag.UnidadesFiscalizables = procesoSancionResumen.UnidadesFiscalizables.ToArray();
