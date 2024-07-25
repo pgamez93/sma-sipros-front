@@ -3350,6 +3350,16 @@
                         @Html.DropDownList("ddlInstructorSuplente", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
+                <div id="div-memo-gfia" class="form-group" style="display:none;">
+                    @Html.Label("ddlGenero", "Indique el género del/la fiscal instructor/a que se mantiene asignado/a", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        <select id="ddlGenero" name="ddlGenero" class="form-control">
+                            <option>-</option>
+                            <option value="1">Masculino</option>
+                            <option value="2">Femenino</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="form-group">
                     @Html.Label("#modalMemoReasignacion #ddlJefaturaYSubrogante", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
                     <div class="col-sm-7">
@@ -4206,9 +4216,11 @@
         });
 
         function limpiarModalMemoReasignacion() {
+            $("#ddlGenero").val('-');
             $("#div-memo-fis").hide('slow');
             $("#div-memo-fit").hide('slow');
             $("#div-memo-fisa").hide('slow');
+            $("#div-memo-gfia").hide('slow');
             $("#txtNumeroMemoAnterior").val('');
             $("#ddlInstructorAnterior").val('');
             $("#ddlCambioReasignacion").val('-');
@@ -4222,6 +4234,7 @@
         }
 
         function limpiarTooltipMemoReasignacion() {
+            mensajeErrorTooltip('ddlGenero', '', false);
             mensajeErrorTooltip('txtFechaMemoAnterior', '', false);
             mensajeErrorTooltip('txtNumeroMemoAnterior', '', false);
             mensajeErrorTooltip('ddlCambioReasignacion', '', false);
@@ -4244,21 +4257,25 @@
                 case "1":
                     $("#div-memo-fit").show('fast');
                     $("#div-memo-fis").hide('fast');
+                    $("#div-memo-gfia").show('fast');
                     $("#div-memo-fisa").hide('fast');
                     break;
                 case "2":
                     $("#div-memo-fit").hide('fast');
                     $("#div-memo-fis").show('fast');
+                    $("#div-memo-gfia").show('fast');
                     $("#div-memo-fisa").hide('fast');
                     break;
                 case "3":
                     $("#div-memo-fit").show('fast');
                     $("#div-memo-fis").show('fast');
+                    $("#div-memo-gfia").hide('fast');
                     $("#div-memo-fisa").show('fast');
                     break;
                 default:
                     $("#div-memo-fis").hide('fast');
                     $("#div-memo-fit").hide('fast');
+                    $("#div-memo-gfia").hide('fast');
                     $("#div-memo-fisa").hide('fast');
                     break;
             }
@@ -4326,6 +4343,12 @@
             } else {
                 mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', '', false);
             }
+            if (($('#ddlCambioReasignacion').val() == "1" || $('#ddlCambioReasignacion').val() == "2") && isNaN(parseInt($('#ddlGenero').val()))) {
+                mensajeErrorTooltip('ddlGenero', 'Seleccione el género de(la) fiscal instructor(a) que se mantiene', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlGenero', '', false);
+            }
             if (isNaN(parseInt($('#modalMemoReasignacion #ddlJefaturaYSubrogante').val()))) {
                 mensajeErrorTooltip('modalMemoReasignacion #ddlJefaturaYSubrogante', 'Seleccione la jefatura', true);
                 resp = false;
@@ -4353,13 +4376,14 @@
                 var fiscalInstructorId = $('#modalMemoReasignacion #ddlInstructorTitular').val();
                 var fiscalInstructorSuplenteId = parseInt($('#modalMemoReasignacion #ddlInstructorSuplente').val());
                 var jefaturaPersonaId = parseInt($('#modalMemoReasignacion #ddlJefaturaYSubrogante').val());
+                var generoInstructorContinuaAsignado = $("#ddlGenero").val();
                 let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarMemoReasignacion")';
                 var strUrl = urlAppSetting.replace("{id}", procesoSancionId.toString()) + `?numeroMemo=${numeroMemo}&fechaMemo=${finalDateMemo}&numeroMemoAnterior=${numeroMemoAnterior}&fechaMemoAnterior=${finalDateMemoAnterior}&fiscalInstructorIdAnterior=${fiscalInstructorIdAnterior}&tipoInstructor=${tipoInstructor}&jefaturaPersonaId=${jefaturaPersonaId}`;
 
                 if (tipoInstructor == "1") {
-                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}`;
+                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}&generoInstructorContinuaAsignado=${generoInstructorContinuaAsignado}`;
                 } else if (tipoInstructor == "2") {
-                    strUrl += `&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}`;
+                    strUrl += `&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&generoInstructorContinuaAsignado=${generoInstructorContinuaAsignado}`;
                 } else {
                     strUrl += `&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&fiscalInstructorSuplenteIdAnterior=${fiscalInstructorSuplenteIdAnterior}`;
                 }
