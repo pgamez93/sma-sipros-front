@@ -3338,6 +3338,12 @@
                         @Html.DropDownList("ddlInstructorTitular", null, "-", new { @class = "form-control" })
                     </div>
                 </div>
+                <div id="div-memo-fisa" class="form-group" style="display:none;">
+                    @Html.Label("ddlInstructorSuplenteAnterior", "Fiscal Instructor/a Suplente Anterior", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorSuplenteAnterior", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
                 <div id="div-memo-fis" class="form-group" style="display:none;">
                     @Html.Label("#modalMemoReasignacion #ddlInstructorSuplente", "Fiscal Instructor/a Suplente", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
@@ -4181,11 +4187,20 @@
                 modalGeneric('Confirmación', '¿Está seguro(a) que desea enviar la solicitud de propuesta?', '', "enviarPropuestaPlanificacion()");
         });
 
+        $('#dtpMemoReasignacion').datetimepicker({
+            format: 'DD-MM-YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
         $('#dtpMemoAnterior').datetimepicker({
             format: 'DD-MM-YYYY',
             ignoreReadonly: true,
             daysOfWeekDisabled: [0, 6],
-            minDate: new Date('2013-06-01'),
+            minDate: fechaFdc,
             maxDate: Date.now(),
             locale: 'es'
         });
@@ -4193,10 +4208,12 @@
         function limpiarModalMemoReasignacion() {
             $("#div-memo-fis").hide('slow');
             $("#div-memo-fit").hide('slow');
+            $("#div-memo-fisa").hide('slow');
             $("#txtNumeroMemoAnterior").val('');
             $("#ddlInstructorAnterior").val('');
             $("#ddlCambioReasignacion").val('-');
             $("#txtNumeroMemoReasignacion").val('');
+            $("#ddlInstructorSuplenteAnterior").val('');
             $("#modalMemoReasignacion #ddlInstructorTitular").val('');
             $("#modalMemoReasignacion #ddlInstructorSuplente").val('');
             $("#modalMemoReasignacion #ddlJefaturaYSubrogante").val('');
@@ -4211,6 +4228,7 @@
             mensajeErrorTooltip('ddlInstructorAnterior', '', false);
             mensajeErrorTooltip('txtFechaMemoReasignacion', '', false);
             mensajeErrorTooltip('txtNumeroMemoReasignacion', '', false);
+            mensajeErrorTooltip('ddlInstructorSuplenteAnterior', '', false);
             mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorTitular', '', false);
             mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', '', false);
             mensajeErrorTooltip('modalMemoReasignacion #ddlJefaturaYSubrogante', '', false);
@@ -4226,18 +4244,22 @@
                 case "1":
                     $("#div-memo-fit").show('fast');
                     $("#div-memo-fis").hide('fast');
+                    $("#div-memo-fisa").hide('fast');
                     break;
                 case "2":
                     $("#div-memo-fit").hide('fast');
                     $("#div-memo-fis").show('fast');
+                    $("#div-memo-fisa").hide('fast');
                     break;
                 case "3":
                     $("#div-memo-fit").show('fast');
                     $("#div-memo-fis").show('fast');
+                    $("#div-memo-fisa").show('fast');
                     break;
                 default:
                     $("#div-memo-fis").hide('fast');
                     $("#div-memo-fit").hide('fast');
+                    $("#div-memo-fisa").hide('fast');
                     break;
             }
         });
@@ -4292,6 +4314,12 @@
             } else {
                 mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorTitular', '', false);
             }
+            if ($('#ddlCambioReasignacion').val() == "3" && isNaN(parseInt($('#ddlInstructorSuplenteAnterior').val()))) {
+                mensajeErrorTooltip('ddlInstructorSuplenteAnterior', 'Seleccione un(a) fiscal instructor(a) suplente anterior', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorSuplenteAnterior', '', false);
+            }
             if (($('#ddlCambioReasignacion').val() == "2" || $('#ddlCambioReasignacion').val() == "3") && isNaN(parseInt($('#modalMemoReasignacion #ddlInstructorSuplente').val()))) {
                 mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', 'Seleccione un(a) fiscal instructor(a) suplente', true);
                 resp = false;
@@ -4320,6 +4348,7 @@
                 var fechaMemoAnterior = $("#txtFechaMemoAnterior").val().split('-');
                 var finalDateMemoAnterior = `${fechaMemoAnterior[2]}-${fechaMemoAnterior[1]}-${fechaMemoAnterior[0]}`;
                 var fiscalInstructorIdAnterior = $('#ddlInstructorAnterior').val();
+                var fiscalInstructorSuplenteIdAnterior = $('#ddlInstructorSuplenteAnterior').val();
                 var tipoInstructor = $("#ddlCambioReasignacion").val();
                 var fiscalInstructorId = $('#modalMemoReasignacion #ddlInstructorTitular').val();
                 var fiscalInstructorSuplenteId = parseInt($('#modalMemoReasignacion #ddlInstructorSuplente').val());
@@ -4332,7 +4361,7 @@
                 } else if (tipoInstructor == "2") {
                     strUrl += `&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}`;
                 } else {
-                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}`;
+                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&fiscalInstructorSuplenteIdAnterior=${fiscalInstructorSuplenteIdAnterior}`;
                 }
 
                 var resp = await downloadDocumentByUrl(strUrl, `memo_reasigna_fiscal_instructor_${procesoSancionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
@@ -4611,14 +4640,5 @@
             $(".col-pl-actual").css("height", $(".col-pl-form").height());
             $(".flsPlanificacion").attr("style", "height:-webkit-fill-available;");
         }, 200);
-    });
-
-    $('#dtpMemoReasignacion').datetimepicker({
-        format: 'DD-MM-YYYY',
-        ignoreReadonly: true,
-        daysOfWeekDisabled: [0, 6],
-        minDate: new Date('2013-06-01'),
-        maxDate: Date.now(),
-        locale: 'es'
     });
 </script>
