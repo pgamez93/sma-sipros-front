@@ -252,6 +252,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 IMedidaProvisionalDocumento medidaProvisionalDocumentoRepository = new RMedidaProvisionalDocumento(); // Se crea una instancia al repositorio de la tabla MP.
                 IMedidaProvisional medidaProvisionalRepository = new RMedidaProvisional(); // Se crea una instancia al repositorio de la tabla MP.
                 if (!medidaProvisionalDocumentoRepository.Exists(id)) // No existe el documento.
