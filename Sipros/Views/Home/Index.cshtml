@@ -16,7 +16,7 @@
     var esJefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
 }
 
-@if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita })) == false)
+@if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita, (int)EnumPerfil.Consultor })) == false)
 {
     <div class="container contenido">
         <div class="row">
