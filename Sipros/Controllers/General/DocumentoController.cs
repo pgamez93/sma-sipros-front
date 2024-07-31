@@ -173,7 +173,9 @@ namespace Sipros.Controllers.General
                 if (SmaSeguridad.IsAuthenticated)
                 {
                     procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(id);
-                    if (procesoSancionDocumento.Reservado && !SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId))
+                    var esEncargado = SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId);
+                    if ((procesoSancionDocumento.Reservado && !esEncargado) ||
+                        (!procesoSancionDocumento.ProcesoPublico && !esEncargado && SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))                        )
                     {
                         TempData["Error"] = "El usuario no está asignado como encargado del Procedimiento Sancionatorio, por lo que no es posible visualizar el documento.";
                         return View("Error");
@@ -293,6 +295,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 var documento = SolicitudActividad.ObtenerDocumentoPorId(documentoId);
 
                 if (documento == null)
