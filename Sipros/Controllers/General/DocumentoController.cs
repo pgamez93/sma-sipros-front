@@ -101,6 +101,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 PreInstruccionDocumentoDto preInstruccionDocumento;
                 if (!_preInstruccionDocumento.Exists(id)) // No existe el documento.
                 {
