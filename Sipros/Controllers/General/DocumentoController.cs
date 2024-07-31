@@ -77,8 +77,7 @@ namespace Sipros.Controllers.General
                         RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.PreInstrucción, (byte)EnumDestino.Sipros); // Se registra la descarga del documento.
                         return RedirectToAction("DescargarDocumentoPreInstruccion", new { id = id }); // Se procede a descargar el documento.
                     case 2: // Proceso Sancionatorio
-                        RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros); // Se registra la descarga del documento.
-                        return RedirectToAction("DescargarDocumentoProcesoSancion", new { id = id }); // Se procede a descargar el documento.
+                        return RedirectToAction("DescargarDocumentoProcesoSancion", new { id = id });
                     case 4: // Medida Provisional
                         RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.MedidaProvisional, (byte)EnumDestino.Sif); // Se registra la descarga del documento.
                         return RedirectToAction("DescargarDocumentoMedidaProvisional", new { id = id }); // Se procede a descargar el documento.
@@ -212,11 +211,14 @@ namespace Sipros.Controllers.General
                     {
                         case "application/zip":
                         case "application/x-zip-compressed":
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.zip");
                         case "application/rar":
                         case "application/octet-stream":
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar");
                         default:
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, downloadFileName);
                     }
                 }
@@ -228,11 +230,14 @@ namespace Sipros.Controllers.General
                     {
                         case "application/zip":
                         case "application/x-zip-compressed":
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.zip");
                         case "application/rar":
                         case "application/octet-stream":
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, $"{downloadFileName}.rar"); ;
                         default:
+                            RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                             return File(dataBytes, procesoSancionDocumento.ContentType, downloadFileName);
                     }
                 }
