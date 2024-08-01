@@ -3,6 +3,7 @@
 @model FichaUnidadFiscalizable
 @{
     int sistemaId = ViewBag.SistemaId;
+    bool esConsultor = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor }));
 }
 
 <div class="row">
@@ -337,7 +338,14 @@
                                             <td>@s.FechaTermino</td>
                                             <td nowrap>@Html.Raw(s.InstrumentoCortoHtml)</td>
                                             <td>
-                                                <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                @if (sistemaId == (int)EnumSistema.Sipros && esConsultor)
+                                                {
+                                                    <a href='@Url.Action("Ficha", "ProcesoSancion", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                }
+                                                else
+                                                {
+                                                    <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                }
                                             </td>
                                         </tr>
                                     }

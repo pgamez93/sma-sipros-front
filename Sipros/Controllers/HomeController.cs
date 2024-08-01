@@ -35,11 +35,13 @@ namespace Sipros.Controllers
         {
             try
             {
-                var jefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Visita, (int)EnumPerfil.Consultor })))
+                    return View();
                 ViewBag.ListadoPreInstruccion = preInstruccionRepository.ListadoPreInstruccionAsignado(SmaSeguridad.UserId);
                 ViewBag.ListadoSancionatorio = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 1);
                 ViewBag.ListadoSancionatorioTerminado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 2);
                 ViewBag.ListadoSancionatorioPdcAprobado = procesoSancionRepository.FetchAllByUsuarioId(SmaSeguridad.UserId, 3);
+                var jefatura = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Jefatura, (int)EnumPerfil.Administrador }));
                 ViewBag.ListadoControlDilacion = procesoSancionRepository.ProcesosSancionatoriosPorDilacion(3, jefatura ? (int?)null : SmaSeguridad.UserId);
                 ViewBag.Notificacion = notificacionPersonaRepository.ListarNotificacionPendiente(SmaSeguridad.UserId);
                 if (jefatura)

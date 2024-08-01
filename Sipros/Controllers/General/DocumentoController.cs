@@ -74,14 +74,11 @@ namespace Sipros.Controllers.General
                 switch (t) // Se valida el tipo de documento a descargar.
                 {
                     case 1: // Pre-Instrucción.
-                        RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.PreInstrucción, (byte)EnumDestino.Sipros); // Se registra la descarga del documento.
-                        return RedirectToAction("DescargarDocumentoPreInstruccion", new { id = id }); // Se procede a descargar el documento.
+                        return RedirectToAction("DescargarDocumentoPreInstruccion", new { id = id });
                     case 2: // Proceso Sancionatorio
-                        RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros); // Se registra la descarga del documento.
-                        return RedirectToAction("DescargarDocumentoProcesoSancion", new { id = id }); // Se procede a descargar el documento.
+                        return RedirectToAction("DescargarDocumentoProcesoSancion", new { id = id });
                     case 4: // Medida Provisional
-                        RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.MedidaProvisional, (byte)EnumDestino.Sif); // Se registra la descarga del documento.
-                        return RedirectToAction("DescargarDocumentoMedidaProvisional", new { id = id }); // Se procede a descargar el documento.
+                        return RedirectToAction("DescargarDocumentoMedidaProvisional", new { id = id });
                     default:
                         return View("Error");
                 }
@@ -101,6 +98,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 PreInstruccionDocumentoDto preInstruccionDocumento;
                 if (!_preInstruccionDocumento.Exists(id)) // No existe el documento.
                 {
@@ -131,6 +131,7 @@ namespace Sipros.Controllers.General
                         throw new Exception(); // En caso de error genera una expeción.
                     var pathOriginal = Path.Combine(pathDocumentoTemp, preInstruccionDocumento.InternalFileName); // Se genera el path del archivo comprimido.
                     System.IO.File.Move(pathOriginal, pathNewFileName); // Se cambia de nombre el archivo.
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.PreInstrucción, (byte)EnumDestino.Sipros);
                     if (preInstruccionDocumento.ContentType == "application/zip" || preInstruccionDocumento.ContentType == "application/x-zip-compressed" || preInstruccionDocumento.ContentType == "application/octet-stream" || preInstruccionDocumento.ContentType == "application/rar")
                         return File(System.IO.File.OpenRead(pathNewFileName), "application/x-zip-compressed", downloadFileName + ".zip");
                     else
@@ -139,6 +140,7 @@ namespace Sipros.Controllers.General
                 else // Archivo normal.
                 {
                     System.IO.File.Copy(documentoFilePath, pathNewFileName); // Se cambia de nombre el archivo.
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.PreInstrucción, (byte)EnumDestino.Sipros);
                     if (preInstruccionDocumento.ContentType == "application/zip" || preInstruccionDocumento.ContentType == "application/x-zip-compressed")
                         return File(System.IO.File.OpenRead(pathNewFileName), preInstruccionDocumento.ContentType, downloadFileName + ".zip");
                     else if (preInstruccionDocumento.ContentType == "application/octet-stream" || preInstruccionDocumento.ContentType == "application/rar")
@@ -173,7 +175,9 @@ namespace Sipros.Controllers.General
                 if (SmaSeguridad.IsAuthenticated)
                 {
                     procesoSancionDocumento = await procesoSancionDocumentoRepository.GetById(id);
-                    if (procesoSancionDocumento.Reservado && !SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId))
+                    var esEncargado = SmaHelper.ValidarAccesoProcesoSancion(procesoSancionDocumento.ProcesoSancionId);
+                    if ((procesoSancionDocumento.Reservado && !esEncargado) ||
+                        (!procesoSancionDocumento.ProcesoPublico && !esEncargado && SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))                        )
                     {
                         TempData["Error"] = "El usuario no está asignado como encargado del Procedimiento Sancionatorio, por lo que no es posible visualizar el documento.";
                         return View("Error");
@@ -203,6 +207,7 @@ namespace Sipros.Controllers.General
                     var pathOriginal = Path.Combine(pathDocumentoTemp, procesoSancionDocumento.InternalFileName);
                     await Task.Run(() => { System.IO.File.Move(pathOriginal, pathNewFileName); });
                     var dataBytes = System.IO.File.ReadAllBytes(pathNewFileName);
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                     switch (procesoSancionDocumento.ContentType)
                     {
                         case "application/zip":
@@ -219,6 +224,7 @@ namespace Sipros.Controllers.General
                 {
                     await Task.Run(() => { System.IO.File.Copy(documentoFilePath, pathNewFileName, true); });
                     var dataBytes = System.IO.File.ReadAllBytes(pathNewFileName);
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.ProcesoSancionatorio, (byte)EnumDestino.Sipros);
                     switch (procesoSancionDocumento.ContentType)
                     {
                         case "application/zip":
@@ -247,6 +253,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 IMedidaProvisionalDocumento medidaProvisionalDocumentoRepository = new RMedidaProvisionalDocumento(); // Se crea una instancia al repositorio de la tabla MP.
                 IMedidaProvisional medidaProvisionalRepository = new RMedidaProvisional(); // Se crea una instancia al repositorio de la tabla MP.
                 if (!medidaProvisionalDocumentoRepository.Exists(id)) // No existe el documento.
@@ -267,6 +276,7 @@ namespace Sipros.Controllers.General
                         throw new Exception(); // En caso de error genera una expeción.
                     var pathOriginal = Path.Combine(pathDocumentoTemp, medidaProvisionalDocumento.InternalFileName); // Se genera el path del archivo comprimido.
                     System.IO.File.Move(pathOriginal, pathNewFileName); // Se cambia de nombre el archivo.
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.MedidaProvisional, (byte)EnumDestino.Sif);
                     if (medidaProvisionalDocumento.ContentType == "application/zip" || medidaProvisionalDocumento.ContentType == "application/x-zip-compressed" || medidaProvisionalDocumento.ContentType == "application/octet-stream" || medidaProvisionalDocumento.ContentType == "application/rar")
                         return File(System.IO.File.OpenRead(pathNewFileName), "application/x-zip-compressed", downloadFileName + ".zip");
                     else
@@ -275,6 +285,7 @@ namespace Sipros.Controllers.General
                 else // Archivo normal.
                 {
                     System.IO.File.Copy(documentoFilePath, pathNewFileName, true); // Se cambia de nombre el archivo.
+                    RegistrarDescargaDocumento(id, (byte)EnumModuloTipoDocumento.MedidaProvisional, (byte)EnumDestino.Sif);
                     if (medidaProvisionalDocumento.ContentType == "application/zip" || medidaProvisionalDocumento.ContentType == "application/x-zip-compressed")
                         return File(System.IO.File.OpenRead(pathNewFileName), medidaProvisionalDocumento.ContentType, downloadFileName + ".zip");
                     else if (medidaProvisionalDocumento.ContentType == "application/octet-stream" || medidaProvisionalDocumento.ContentType == "application/rar")
@@ -293,6 +304,9 @@ namespace Sipros.Controllers.General
         {
             try
             {
+                if (SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                    return RedirectToAction("AccesoDenegado", "Account");
+
                 var documento = SolicitudActividad.ObtenerDocumentoPorId(documentoId);
 
                 if (documento == null)

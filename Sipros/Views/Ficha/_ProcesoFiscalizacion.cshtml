@@ -11,6 +11,7 @@
     var mp = 0;
     var req = 0;
     int sistemaId = ViewBag.SistemaId;
+    bool esConsultor = SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor }));
 }
 
 <div class="row">
@@ -125,7 +126,7 @@
                         <li class="active"><a href="#p_1" data-toggle="tab"><i class="fa fa-file-text-o"></i> Expediente</a></li>
                         <li><a href="#p_2" data-toggle="tab"><i class="fa fa-file"></i> Hallazgos</a></li>
                         <li><a href="#p_3" data-toggle="tab"><i class="fa fa-eye"></i> Denuncias</a></li>
-                        @if (sistemaId == (int)EnumSistema.Sipros)
+                        @if (sistemaId == (int)EnumSistema.Sipros && !esConsultor)
                         {
                             <li><a href="#p_pi" data-toggle="tab"><i class="fa fa-book"></i> Pre-Instrucciones</a></li>
                         }
@@ -163,7 +164,25 @@
                                         <td nowrap>@((item.Fecha != null && item.Fecha != DateTime.MinValue) ? Convert.ToDateTime(item.Fecha).ToShortDateString() : "")</td>
                                         <td nowrap>@item.FileName </td>
                                         <td>
-                                            <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento"><i class="fa fa-download"></i></a>
+                                            @if (sistemaId == (int)EnumSistema.Sipros)
+                                            {
+                                                if (item.Publicado == true)
+                                                {
+                                                    <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                                }
+                                                else if (esConsultor)
+                                                {
+                                                    <a href='@Url.Action("AccesoDenegado", "Account")' title="Descargar" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-download fa-xs"></i></a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("DescargarDocumento", "Ficha", new { id = @item.DocumentoId })" class="btn btn-default btn-xs" title="Descargar documento" target="_blank"><i class="fa fa-download"></i></a>
+                                            }
                                         </td>
                                     </tr>
                                     count++;
@@ -253,7 +272,14 @@
                                             <td>@s.FechaTermino</td>
                                             <td nowrap>@Html.Raw(s.InstrumentoCortoHtml)</td>
                                             <td>
-                                                <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                @if (sistemaId == (int)EnumSistema.Sipros && esConsultor)
+                                                {
+                                                    <a href='@Url.Action("Ficha", "ProcesoSancion", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                }
+                                                else
+                                                {
+                                                    <a href='@Url.Action("ProcesoSancion", "Ficha", new {id = @s.ProcesoSancionId})' target="_blank" title='Ver Expediente' class='btn btn-default btn-xs'><i class='fa fa-search'></i></a>
+                                                }
                                             </td>
                                         </tr>
                                     }
@@ -265,7 +291,7 @@
                             <div class="alert alert-info" role="alert"><i class="fa fa-info-circle"></i> No existen procedimientos sancionatorios asociados al proceso de fiscalización</div>
                         }
                     </div>
-                    @if (sistemaId == (int)EnumSistema.Sipros)
+                    @if (sistemaId == (int)EnumSistema.Sipros && !esConsultor)
                     {
                         <div class="tab-pane fade" id="p_pi">
                             <table id="tablaPreInstruccion" class="table table-bordered table-condensed table-striped table-hover">
