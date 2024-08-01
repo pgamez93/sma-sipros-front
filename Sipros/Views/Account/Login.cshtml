@@ -35,11 +35,11 @@
                     <div class="panel panel-default box-login centrado-login">
                         <div class="panel-body text-center">
                             <img class="logo-formulario" src="~/Images/logo.svg" width="60%">
-                            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new {id = "frmLogin"}))
+                            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new {id = "frmLogin", @autocomplete="off"}))
                             {
                                 @Html.Hidden("hdnReturnUrl", (string) ViewBag.ReturnUrl)
                                 <div class="form-group">
-                                    @Html.TextBox("txtNombre", null, new {@class = "form-control", @placeholder = "Nombre de usuario"})
+                                    @Html.TextBox("txtNombre", null, new {@class = "form-control", @placeholder = "Nombre de usuario", @autofocus = "autofocus" })
                                 </div>
                                 <div class="form-group">
                                     @Html.Password("txtPassword", null, new {@class = "form-control", @placeholder = "Contraseña"})
