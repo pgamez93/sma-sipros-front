@@ -432,6 +432,9 @@
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-text-o"></i> @Html.ActionLink("Reformular Cargos", "ReformularCargos", new { id = Model.ProcesoSancion.ProcesoSancionId })
                                     </div>
+                                    <div class="col-md-@mdTamaño">
+                                        <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalMemoReasignacion" title="Generar Memo Reasignación Fiscal Instructor" class="cursor-pointer">Generar Memo Reasignación</a>
+                                    </div>
                                 }
                                 if (PermitirEdicion(Model.Estado.EstadoId) && Model.ProcesoSancion.ProcesoPublico)
                                 {
@@ -3270,6 +3273,107 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalMemoReasignacion" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 40%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Memorándum Reasignación Fiscal Instructor Titular y/o Suplente</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                <div class="form-group">
+                    @Html.Label("txtNumeroMemoReasignacion", "N° Memorándum", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.TextBox("txtNumeroMemoReasignacion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°", autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("txtFechaMemoReasignacion", "Fecha Memorándum", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpMemoReasignacion">
+                            @Html.TextBox("txtFechaMemoReasignacion", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("txtNumeroMemoAnterior", "N° Memorándum Anterior", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.TextBox("txtNumeroMemoAnterior", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°", autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("txtFechaMemoAnterior", "Fecha Memorándum Anterior", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpMemoAnterior">
+                            @Html.TextBox("txtFechaMemoAnterior", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("ddlCambioReasignacion", "Indique la reasignación realizada", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        <select id="ddlCambioReasignacion" name="ddlCambioReasignacion" class="form-control">
+                            <option>-</option>
+                            <option value="1">Fiscal Instructor/a Titular</option>
+                            <option value="2">Fiscal Instructor/a Suplente</option>
+                            <option value="3">Fiscal Instructor/a Titular y Suplente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("ddlInstructorAnterior", "Fiscal Instructor/a Anterior", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorAnterior", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div id="div-memo-fit" class="form-group" style="display:none;">
+                    @Html.Label("#modalMemoReasignacion #ddlInstructorTitular", "Fiscal Instructor/a Titular", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorTitular", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div id="div-memo-fisa" class="form-group" style="display:none;">
+                    @Html.Label("ddlInstructorSuplenteAnterior", "Fiscal Instructor/a Suplente Anterior", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorSuplenteAnterior", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div id="div-memo-fis" class="form-group" style="display:none;">
+                    @Html.Label("#modalMemoReasignacion #ddlInstructorSuplente", "Fiscal Instructor/a Suplente", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorSuplente", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div id="div-memo-gfia" class="form-group" style="display:none;">
+                    @Html.Label("ddlGenero", "Indique el género del/la fiscal instructor/a que se mantiene asignado/a", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        <select id="ddlGenero" name="ddlGenero" class="form-control">
+                            <option>-</option>
+                            <option value="1">Masculino</option>
+                            <option value="2">Femenino</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("#modalMemoReasignacion #ddlJefaturaYSubrogante", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlJefaturaYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarMemoReasignacion" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarMemoReasignacion" class="btn btn-default"><i class="fa fa-file-word-o"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @{
     Html.RenderAction("_Buscar", "Persona", new { tabla = 3 });//para mostrar buscador representante en la ficha del  proceso sancionatorio
@@ -4092,6 +4196,210 @@
             if (validarPostPlanificacion())
                 modalGeneric('Confirmación', '¿Está seguro(a) que desea enviar la solicitud de propuesta?', '', "enviarPropuestaPlanificacion()");
         });
+
+        $('#dtpMemoReasignacion').datetimepicker({
+            format: 'DD-MM-YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
+        $('#dtpMemoAnterior').datetimepicker({
+            format: 'DD-MM-YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: fechaFdc,
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
+        function limpiarModalMemoReasignacion() {
+            $("#ddlGenero").val('-');
+            $("#div-memo-fis").hide('slow');
+            $("#div-memo-fit").hide('slow');
+            $("#div-memo-fisa").hide('slow');
+            $("#div-memo-gfia").hide('slow');
+            $("#txtNumeroMemoAnterior").val('');
+            $("#ddlInstructorAnterior").val('');
+            $("#ddlCambioReasignacion").val('-');
+            $("#txtNumeroMemoReasignacion").val('');
+            $("#ddlInstructorSuplenteAnterior").val('');
+            $("#modalMemoReasignacion #ddlInstructorTitular").val('');
+            $("#modalMemoReasignacion #ddlInstructorSuplente").val('');
+            $("#modalMemoReasignacion #ddlJefaturaYSubrogante").val('');
+            $("#txtFechaMemoAnterior").val(fechaActual.replace(/-/g, '/'));
+            $("#txtFechaMemoReasignacion").val(fechaActual.replace(/-/g, '/'));
+        }
+
+        function limpiarTooltipMemoReasignacion() {
+            mensajeErrorTooltip('ddlGenero', '', false);
+            mensajeErrorTooltip('txtFechaMemoAnterior', '', false);
+            mensajeErrorTooltip('txtNumeroMemoAnterior', '', false);
+            mensajeErrorTooltip('ddlCambioReasignacion', '', false);
+            mensajeErrorTooltip('ddlInstructorAnterior', '', false);
+            mensajeErrorTooltip('txtFechaMemoReasignacion', '', false);
+            mensajeErrorTooltip('txtNumeroMemoReasignacion', '', false);
+            mensajeErrorTooltip('ddlInstructorSuplenteAnterior', '', false);
+            mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorTitular', '', false);
+            mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', '', false);
+            mensajeErrorTooltip('modalMemoReasignacion #ddlJefaturaYSubrogante', '', false);
+        }
+
+        $("#modalMemoReasignacion").on('hidden.bs.modal', function () {
+            limpiarTooltipMemoReasignacion();
+            limpiarModalMemoReasignacion();
+        });
+
+        $("#ddlCambioReasignacion").change(function () {
+            switch ($(this).val()) {
+                case "1":
+                    $("#div-memo-fit").show('fast');
+                    $("#div-memo-fis").hide('fast');
+                    $("#div-memo-gfia").show('fast');
+                    $("#div-memo-fisa").hide('fast');
+                    break;
+                case "2":
+                    $("#div-memo-fit").hide('fast');
+                    $("#div-memo-fis").show('fast');
+                    $("#div-memo-gfia").show('fast');
+                    $("#div-memo-fisa").hide('fast');
+                    break;
+                case "3":
+                    $("#div-memo-fit").show('fast');
+                    $("#div-memo-fis").show('fast');
+                    $("#div-memo-gfia").hide('fast');
+                    $("#div-memo-fisa").show('fast');
+                    break;
+                default:
+                    $("#div-memo-fis").hide('fast');
+                    $("#div-memo-fit").hide('fast');
+                    $("#div-memo-gfia").hide('fast');
+                    $("#div-memo-fisa").hide('fast');
+                    break;
+            }
+        });
+
+        function validarMemoReasignacion() {
+            var resp = true;
+            if ($("#txtNumeroMemoReasignacion").val() == "" || $("#txtNumeroMemoReasignacion").val() == null) {
+                mensajeErrorTooltip('txtNumeroMemoReasignacion', 'Ingrese el número del memorándum', true);
+                resp = false;
+            } else if (parseInt($('#txtNumeroMemoReasignacion').val()) < 1) {
+                mensajeErrorTooltip('txtNumeroMemoReasignacion', 'Solo números positivos.', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtNumeroMemoReasignacion', '', false);
+            }
+            if ($("#txtFechaMemoReasignacion").val() == "" || $("#txtFechaMemoReasignacion").val() == null) {
+                mensajeErrorTooltip('txtFechaMemoReasignacion', 'Ingrese la fecha del memorándum', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaMemoReasignacion', '', false);
+            }
+            if ($("#txtNumeroMemoAnterior").val() == "" || $("#txtNumeroMemoAnterior").val() == null) {
+                mensajeErrorTooltip('txtNumeroMemoAnterior', 'Ingrese el número del memorándum anterior', true);
+                resp = false;
+            } else if (parseInt($('#txtNumeroMemoAnterior').val()) < 1) {
+                mensajeErrorTooltip('txtNumeroMemoAnterior', 'Solo números positivos.', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtNumeroMemoAnterior', '', false);
+            }
+            if ($("#txtFechaMemoAnterior").val() == "" || $("#txtFechaMemoAnterior").val() == null) {
+                mensajeErrorTooltip('txtFechaMemoAnterior', 'Ingrese la fecha del memorándum anterior', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaMemoAnterior', '', false);
+            }
+            if (isNaN(parseInt($('#ddlInstructorAnterior').val()))) {
+                mensajeErrorTooltip('ddlInstructorAnterior', 'Seleccione un(a) fiscal instructor(a) anterior', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorAnterior', '', false);
+            }
+            if (isNaN(parseInt($('#ddlCambioReasignacion').val()))) {
+                mensajeErrorTooltip('ddlCambioReasignacion', 'Seleccione la reasignación realizada', true);
+                resp = false;
+            }  else {
+                mensajeErrorTooltip('ddlCambioReasignacion', '', false);
+            }
+            if (($('#ddlCambioReasignacion').val() == "1" || $('#ddlCambioReasignacion').val() == "3") && isNaN(parseInt($('#modalMemoReasignacion #ddlInstructorTitular').val()))) {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorTitular', 'Seleccione un(a) fiscal instructor(a) titular', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorTitular', '', false);
+            }
+            if ($('#ddlCambioReasignacion').val() == "3" && isNaN(parseInt($('#ddlInstructorSuplenteAnterior').val()))) {
+                mensajeErrorTooltip('ddlInstructorSuplenteAnterior', 'Seleccione un(a) fiscal instructor(a) suplente anterior', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlInstructorSuplenteAnterior', '', false);
+            }
+            if (($('#ddlCambioReasignacion').val() == "2" || $('#ddlCambioReasignacion').val() == "3") && isNaN(parseInt($('#modalMemoReasignacion #ddlInstructorSuplente').val()))) {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', 'Seleccione un(a) fiscal instructor(a) suplente', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlInstructorSuplente', '', false);
+            }
+            if (($('#ddlCambioReasignacion').val() == "1" || $('#ddlCambioReasignacion').val() == "2") && isNaN(parseInt($('#ddlGenero').val()))) {
+                mensajeErrorTooltip('ddlGenero', 'Seleccione el género de(la) fiscal instructor(a) que se mantiene', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('ddlGenero', '', false);
+            }
+            if (isNaN(parseInt($('#modalMemoReasignacion #ddlJefaturaYSubrogante').val()))) {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlJefaturaYSubrogante', 'Seleccione la jefatura', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoReasignacion #ddlJefaturaYSubrogante', '', false);
+            }
+            return resp;
+        }
+
+        $("#btnGenerarMemoReasignacion").click(async function (e) {
+            $('.js-loading-bar').modal('show');
+            if (!validarMemoReasignacion())
+                e.preventDefault();
+            else {
+                var procesoSancionId = '@Model.ProcesoSancion.ProcesoSancionId';
+                var numeroMemo = $("#txtNumeroMemoReasignacion").val();
+                var fechaMemo = $("#txtFechaMemoReasignacion").val().split('-');
+                var finalDateMemo = `${fechaMemo[2]}-${fechaMemo[1]}-${fechaMemo[0]}`;
+                var numeroMemoAnterior = $("#txtNumeroMemoAnterior").val();
+                var fechaMemoAnterior = $("#txtFechaMemoAnterior").val().split('-');
+                var finalDateMemoAnterior = `${fechaMemoAnterior[2]}-${fechaMemoAnterior[1]}-${fechaMemoAnterior[0]}`;
+                var fiscalInstructorIdAnterior = $('#ddlInstructorAnterior').val();
+                var fiscalInstructorSuplenteIdAnterior = $('#ddlInstructorSuplenteAnterior').val();
+                var tipoInstructor = $("#ddlCambioReasignacion").val();
+                var fiscalInstructorId = $('#modalMemoReasignacion #ddlInstructorTitular').val();
+                var fiscalInstructorSuplenteId = parseInt($('#modalMemoReasignacion #ddlInstructorSuplente').val());
+                var jefaturaPersonaId = parseInt($('#modalMemoReasignacion #ddlJefaturaYSubrogante').val());
+                var generoInstructorContinuaAsignado = $("#ddlGenero").val();
+                let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarMemoReasignacion")';
+                var strUrl = urlAppSetting.replace("{id}", procesoSancionId.toString()) + `?numeroMemo=${numeroMemo}&fechaMemo=${finalDateMemo}&numeroMemoAnterior=${numeroMemoAnterior}&fechaMemoAnterior=${finalDateMemoAnterior}&fiscalInstructorIdAnterior=${fiscalInstructorIdAnterior}&tipoInstructor=${tipoInstructor}&jefaturaPersonaId=${jefaturaPersonaId}`;
+
+                if (tipoInstructor == "1") {
+                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}&generoInstructorContinuaAsignado=${generoInstructorContinuaAsignado}`;
+                } else if (tipoInstructor == "2") {
+                    strUrl += `&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&generoInstructorContinuaAsignado=${generoInstructorContinuaAsignado}`;
+                } else {
+                    strUrl += `&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&fiscalInstructorSuplenteIdAnterior=${fiscalInstructorSuplenteIdAnterior}`;
+                }
+
+                var resp = await downloadDocumentByUrl(strUrl, `memo_reasigna_fiscal_instructor_${procesoSancionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
+                if (resp.status == 200) {
+                    $("#modalMemoReasignacion").modal('hide');
+                } else if (resp.status == 500) {
+                    mostrarVentanaError("Ha ocurrido un error al generar el memorándum. Si el problema persiste, contactar a DSI.");
+                } else if (resp.status == 400) {
+                    mostrarVentanaInformacion(resp.message);
+                }
+            }
+            $('.js-loading-bar').modal('hide');
+        });
+
     });
     @if (TempData["ModalNotificacionFdC"] != null && !existeNotificacionFallidaFdC) {
         @:setTimeout(function(){ $('#modalConfirmaEntregaNotificacionFdC').modal('show'); }, 1000);
