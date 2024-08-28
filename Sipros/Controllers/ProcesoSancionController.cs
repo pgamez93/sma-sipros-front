@@ -217,8 +217,6 @@ namespace Sipros.Controllers
                     }
                 }
 
-                ViewBag.ddlInstructorAnterior = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
-                ViewBag.ddlInstructorSuplenteAnterior = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto");
                 ViewBag.ddlInstructorTitular = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancionResumen.EncargadoSancion.TitularId);
                 ViewBag.ddlInstructorSuplente = new SelectList(listadoInstructor, "UsuarioId", "NombreCompleto", procesoSancionResumen.EncargadoSancion.SuplenteId);
 
