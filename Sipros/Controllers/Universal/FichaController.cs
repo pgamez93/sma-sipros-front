@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using DataTransferObject.General;
 using DataTransferObject.Dto;
+using Sipros.Models.Enum;
 
 namespace Sipros.Controllers.Universal
 {
@@ -386,6 +387,9 @@ namespace Sipros.Controllers.Universal
                     return HttpNotFound();
                 else
                 {
+                    if (documento.Publicado == false && SmaHelper.ValidarPerfilUsuario(new List<int>(new int[] { (int)EnumPerfil.Consultor })))
+                        return RedirectToAction("AccesoDenegado", "Account");
+
                     string docGuid = Functions.GetNombreArchivo(documento.Path);
                     string rutaDocumentoTemp = Functions.ObtenerValorAppSettings("ruta-temp");
                     string ruta = DocumentoSharp.DescargarDocumento(documento.Path, rutaDocumentoTemp, docGuid, documento.Comprimido ?? false);

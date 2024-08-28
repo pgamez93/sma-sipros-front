@@ -319,7 +319,7 @@
                                 {
                                     <div class="col-md-@mdTamaño">
                                         <i class="fa fa-file-word-o"></i><a data-toggle="modal" data-target="#modalResolucionCpp" onclick="javascript:limpiarTooltipResolucionCpp()"
-                                            style="cursor: pointer;" title="Generar Resolución de Corrección Pre-Procedimental"> Generar Res. CPP</a>
+                                                                            style="cursor: pointer;" title="Generar Resolución de Corrección Pre-Procedimental"> Generar Res. CPP</a>
                                     </div>
                                 }
 
@@ -344,6 +344,9 @@
                                                 <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalResolucionFdc" title="Generar Resolución de Formulación de Cargos">Generar Res. FDC</a>
                                             </div>
                                         }
+                                        <div class="col-md-@mdTamaño">
+                                            <i class="fa fa-file-word-o"></i> <a data-toggle="modal" data-target="#modalMemoDesignacion" title="Generar Memo Designación Fiscal Instructor">Generar Memo Designación</a>
+                                        </div>
                                         <div class="col-md-@mdTamaño">
                                             <i class="fa fa-file-text-o"></i> @Html.ActionLink("Formular Cargos", "FormularCargos", new { id = Model.PreInstruccion.PreInstruccionId })
                                         </div>
@@ -1591,6 +1594,63 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalMemoDesignacion" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+    <div class="modal-dialog" style="width: 40%" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="myModalLabel">Generar Memorándum Designación Fiscal Instructor Titular y Suplente</h4>
+            </div>
+            <div class="modal-body padding-25 form-horizontal">
+                @if (string.IsNullOrEmpty(ViewBag.ReservaRol))
+                {
+                    <div class="alert alert-info" role="alert">
+                        <i style="color: darkorange;" class="fa fa-info-circle fa-lg"></i> Es necesario reservar previamente un <b style="font-weight: 800;">Rol</b> para la creación de este memorándum.
+                    </div>
+                }
+                <div class="form-group">
+                    @Html.Label("txtNumeroMemoDesignacion", "N° Memorándum", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.TextBox("txtNumeroMemoDesignacion", null, new { @class = "form-control", onkeypress = "return vnumero(event)", onpaste = "return false", placeholder = "N°", autocomplete = "off" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("txtFechaMemoDesignacion", "Fecha Memorándum", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        <div class="input-group date" id="dtpMemoDesignacion">
+                            @Html.TextBox("txtFechaMemoDesignacion", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
+                            <span id="spanFechaDocumento" class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("#modalMemoDesignacion #ddlInstructorTitular", "Fiscal Instructor/a Titular", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorTitular", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("#modalMemoDesignacion #ddlInstructorSuplente", "Fiscal Instructor/a Suplente", new { @class = "col-md-5 control-label" })
+                    <div class="col-md-7">
+                        @Html.DropDownList("ddlInstructorSuplente", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    @Html.Label("#modalMemoDesignacion #ddlJefaturaYSubrogante", "Jefatura DSC", new { @class = "col-sm-5 control-label" })
+                    <div class="col-sm-7">
+                        @Html.DropDownList("ddlJefaturaYSubrogante", null, "-", new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarMemoDesignacion" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                <button type="button" id="btnGenerarMemoDesignacion" class="btn btn-default" @(string.IsNullOrEmpty(ViewBag.ReservaRol) ? "disabled" : "")><i class="fa fa-file-word-o"></i> Generar Documento</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @if ((esJefatura || EsEncargadoPreInstruccion()))
 {
@@ -1955,6 +2015,100 @@
         $('div.box-unidad-fiscalizable').on("click", ".eliminarUnidadFiscalizable", function () {
             $info = $(this).closest("li");
             mostrarVentanaConfirmacion('¿Desea eliminar la unidad fiscalizable <b>' + $info.find('a').text().trim() + '</b>?', "eliminarUnidadFiscalizable(" + $info.attr("id") + ")");
+        });
+
+        $('#dtpMemoDesignacion').datetimepicker({
+            format: 'DD-MM-YYYY',
+            ignoreReadonly: true,
+            daysOfWeekDisabled: [0, 6],
+            minDate: new Date('2013-06-01'),
+            maxDate: Date.now(),
+            locale: 'es'
+        });
+
+        function limpiarModalMemoDesignacion() {
+            $("#txtNumeroMemoDesignacion").val('');
+            $("#modalMemoDesignacion #ddlInstructorTitular").val('');
+            $("#modalMemoDesignacion #ddlInstructorSuplente").val('');
+            $("#modalMemoDesignacion #ddlJefaturaYSubrogante").val('');
+            $("#txtFechaMemoDesignacion").val(fechaActual.replace(/-/g, '/'));
+        }
+
+        function limpiarTooltipMemoDesignacion() {
+            mensajeErrorTooltip('txtNumeroMemoDesignacion', '', false);
+            mensajeErrorTooltip('txtFechaMemoDesignacion', '', false);
+            mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorTitular', '', false);
+            mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorSuplente', '', false);
+            mensajeErrorTooltip('modalMemoDesignacion #ddlJefaturaYSubrogante', '', false);
+        }
+
+        $("#modalMemoDesignacion").on('hidden.bs.modal', function () {
+            limpiarTooltipMemoDesignacion();
+            limpiarModalMemoDesignacion();
+        });
+
+        function validarMemoDesignacion() {
+            var resp = true;
+            if ($("#txtNumeroMemoDesignacion").val() == "" || $("#txtNumeroMemoDesignacion").val() == null) {
+                mensajeErrorTooltip('txtNumeroMemoDesignacion', 'Ingrese el número del memorándum', true);
+                resp = false;
+            } else if (parseInt($('#txtNumeroMemoDesignacion').val()) < 1) {
+                mensajeErrorTooltip('txtNumeroMemoDesignacion', 'Solo números positivos.', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtNumeroMemoDesignacion', '', false);
+            }
+            if ($("#txtFechaMemoDesignacion").val() == "" || $("#txtFechaMemoDesignacion").val() == null) {
+                mensajeErrorTooltip('txtFechaMemoDesignacion', 'Ingrese la fecha del memorándum', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('txtFechaMemoDesignacion', '', false);
+            }
+            if (isNaN(parseInt($('#modalMemoDesignacion #ddlInstructorTitular').val()))) {
+                mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorTitular', 'Seleccione un(a) fiscal instructor(a)', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorTitular', '', false);
+            }
+            if (isNaN(parseInt($('#modalMemoDesignacion #ddlInstructorSuplente').val()))) {
+                mensajeErrorTooltip('modalMemoDesignacion  #ddlInstructorSuplente', 'Seleccione un(a) fiscal instructor(a)', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorSuplente', '', false);
+            }
+            if (isNaN(parseInt($('#modalMemoDesignacion #ddlJefaturaYSubrogante').val()))) {
+                mensajeErrorTooltip('modalMemoDesignacion #ddlJefaturaYSubrogante', 'Seleccione la jefatura', true);
+                resp = false;
+            } else {
+                mensajeErrorTooltip('modalMemoDesignacion #ddlJefaturaYSubrogante', '', false);
+            }
+            return resp;
+        }
+
+        $("#btnGenerarMemoDesignacion").click(async function (e) {
+	        $('.js-loading-bar').modal('show');
+            if (!validarMemoDesignacion())
+		        e.preventDefault();
+	        else {
+                var preInstruccionId = '@Model.PreInstruccion.PreInstruccionId';
+                var numeroMemo = $("#txtNumeroMemoDesignacion").val();
+                var fechaMemo = $("#txtFechaMemoDesignacion").val().split('-');
+                var finalDateMemo = `${fechaMemo[2]}-${fechaMemo[1]}-${fechaMemo[0]}`;
+                var fiscalInstructorId = parseInt($('#modalMemoDesignacion #ddlInstructorTitular').val());
+                var fiscalInstructorSuplenteId = parseInt($('#modalMemoDesignacion #ddlInstructorSuplente').val());
+                var jefaturaPersonaId = parseInt($('#modalMemoDesignacion #ddlJefaturaYSubrogante').val());
+                let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarMemoDesignacion")';
+                var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroMemo=${numeroMemo}&fechaMemo=${finalDateMemo}&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&jefaturaPersonaId=${jefaturaPersonaId}`;
+                var resp = await downloadDocumentByUrl(strUrl, `memo_designa_fiscal_instructor_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
+                if (resp.status == 200) {
+                    $("#modalMemoDesignacion").modal('hide');
+                } else if (resp.status == 500) {
+                    mostrarVentanaError("Ha ocurrido un error al generar el memorándum. Si el problema persiste, contactar a DSI.");
+                } else if (resp.status == 400) {
+                    mostrarVentanaInformacion(resp.message);
+                }
+	        }
+	        $('.js-loading-bar').modal('hide');
         });
     });
 </script>

@@ -181,14 +181,17 @@ namespace Sipros.Controllers
                 ViewBag.ReservaRol = (preInstruccionReservaExpedienteRepository.ExistsByPreInstruccionId(id)) ? preInstruccionReservaExpedienteRepository.GetByPreInstruccionId(id).Expediente : null; // Se obtiene el rol reservado si es que existe.
                 ViewBag.DevolucionProcesoFiscalizacion = preInstruccionRepository.ListadoDevolucionProcesoFiscalizacion(id); // Se obtiene un listado de devoluciones de procesos de fiscalización asociadas a la pre-instrucción.
 
-                var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
-                ViewBag.ddlJefaturaCPP = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
-                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
-                ViewBag.ddlInstructorResolucion = new SelectList(SmaHelper.ObtenerInstructores(), "UsuarioId", "NombreCompleto"); // Se genera un dropdownlist del instructores.
-
+                var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
                 ViewBag.SinPropuestasPendientes = sinPropuestasPendientes;
 
-                var resumen = preInstruccionRepository.ResumenCompleto(id); // Se obtiene un resumen completo de la pre-instrucción.
+                var lstJefaturaYSubrogante = SmaHelper.ObtenerJefacturaYSubrogante();
+                var listadoFiscalInstructor = SmaHelper.ObtenerInstructores();
+                ViewBag.ddlJefaturaCPP = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlJefaturaYSubrogante = new SelectList(lstJefaturaYSubrogante, "Value", "Text");
+                ViewBag.ddlInstructorResolucion = new SelectList(listadoFiscalInstructor, "UsuarioId", "NombreCompleto");
+                ViewBag.ddlInstructorTitular = new SelectList(listadoFiscalInstructor, "UsuarioId", "NombreCompleto", resumen.Encargado.TitularId);
+                ViewBag.ddlInstructorSuplente = new SelectList(listadoFiscalInstructor, "UsuarioId", "NombreCompleto", resumen.Encargado.SuplenteId);
+
                 ViewBag.SuperacionNormaRuido = await SmaHelper.ObtieneMaxSuperacionNormaRuido(resumen.Antecedentes);
                 ViewBag.FlujoRuido = resumen.PreInstruccion.FlujoRuido;
                 ViewBag.OtrosAntecedentes = _commonService.ObtenerOtrosAntecedentes(resumen.UnidadesFiscalizables.Select(u => u.UnidadFiscalizableId).ToList(), resumen.Antecedentes.ToList());
