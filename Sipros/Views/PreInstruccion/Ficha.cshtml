@@ -1626,17 +1626,6 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    @Html.Label("txtFechaRecepcionAntecedente", "Fecha Recepción del Primer Antecedente", new { @class = "col-sm-5 control-label" })
-                    <div class="col-sm-7">
-                        <div class="input-group date" id="dtpRecepcionAntecedente">
-                            @Html.TextBox("txtFechaRecepcionAntecedente", DateTime.Now.ToShortDateString(), new { @class = "form-control", @readonly = "readonly" })
-                            <span id="spanFechaDocumento" class="input-group-addon">
-                                <span class="glyphicon glyphicon-calendar"></span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
                     @Html.Label("#modalMemoDesignacion #ddlInstructorTitular", "Fiscal Instructor/a Titular", new { @class = "col-md-5 control-label" })
                     <div class="col-md-7">
                         @Html.DropDownList("ddlInstructorTitular", null, "-", new { @class = "form-control" })
@@ -2037,28 +2026,17 @@
             locale: 'es'
         });
 
-        $('#dtpRecepcionAntecedente').datetimepicker({
-            format: 'DD-MM-YYYY',
-            ignoreReadonly: true,
-            daysOfWeekDisabled: [0, 6],
-            minDate: new Date('2013-06-01'),
-            maxDate: Date.now(),
-            locale: 'es'
-        });
-
         function limpiarModalMemoDesignacion() {
             $("#txtNumeroMemoDesignacion").val('');
             $("#modalMemoDesignacion #ddlInstructorTitular").val('');
             $("#modalMemoDesignacion #ddlInstructorSuplente").val('');
             $("#modalMemoDesignacion #ddlJefaturaYSubrogante").val('');
             $("#txtFechaMemoDesignacion").val(fechaActual.replace(/-/g, '/'));
-            $("#txtFechaRecepcionAntecedente").val(fechaActual.replace(/-/g, '/'));
         }
 
         function limpiarTooltipMemoDesignacion() {
             mensajeErrorTooltip('txtNumeroMemoDesignacion', '', false);
             mensajeErrorTooltip('txtFechaMemoDesignacion', '', false);
-            mensajeErrorTooltip('txtFechaRecepcionAntecedente', '', false);
             mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorTitular', '', false);
             mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorSuplente', '', false);
             mensajeErrorTooltip('modalMemoDesignacion #ddlJefaturaYSubrogante', '', false);
@@ -2085,12 +2063,6 @@
                 resp = false;
             } else {
                 mensajeErrorTooltip('txtFechaMemoDesignacion', '', false);
-            }
-            if ($("#txtFechaRecepcionAntecedente").val() == "" || $("#txtFechaRecepcionAntecedente").val() == null) {
-                mensajeErrorTooltip('txtFechaRecepcionAntecedente', 'Ingrese la fecha de recepción del primer antecedente', true);
-                resp = false;
-            } else {
-                mensajeErrorTooltip('txtFechaRecepcionAntecedente', '', false);
             }
             if (isNaN(parseInt($('#modalMemoDesignacion #ddlInstructorTitular').val()))) {
                 mensajeErrorTooltip('modalMemoDesignacion #ddlInstructorTitular', 'Seleccione un(a) fiscal instructor(a)', true);
@@ -2122,13 +2094,11 @@
                 var numeroMemo = $("#txtNumeroMemoDesignacion").val();
                 var fechaMemo = $("#txtFechaMemoDesignacion").val().split('-');
                 var finalDateMemo = `${fechaMemo[2]}-${fechaMemo[1]}-${fechaMemo[0]}`;
-                var fechaRecepcionAntecedente = $("#txtFechaRecepcionAntecedente").val().split('-');
-                var finalDatefechaRecepcionAntecedente = `${fechaRecepcionAntecedente[2]}-${fechaRecepcionAntecedente[1]}-${fechaRecepcionAntecedente[0]}`;
                 var fiscalInstructorId = parseInt($('#modalMemoDesignacion #ddlInstructorTitular').val());
                 var fiscalInstructorSuplenteId = parseInt($('#modalMemoDesignacion #ddlInstructorSuplente').val());
                 var jefaturaPersonaId = parseInt($('#modalMemoDesignacion #ddlJefaturaYSubrogante').val());
                 let urlAppSetting = '@LibreriaBaseSma.Base.Functions.ObtenerValorAppSettings("GenerarMemoDesignacion")';
-                var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroMemo=${numeroMemo}&fechaMemo=${finalDateMemo}&fechaRecepcionAntecedente=${finalDatefechaRecepcionAntecedente}&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&jefaturaPersonaId=${jefaturaPersonaId}`;
+                var strUrl = urlAppSetting.replace("{id}", preInstruccionId.toString()) + `?numeroMemo=${numeroMemo}&fechaMemo=${finalDateMemo}&fiscalInstructorId=${fiscalInstructorId}&fiscalInstructorSuplenteId=${fiscalInstructorSuplenteId}&jefaturaPersonaId=${jefaturaPersonaId}`;
                 var resp = await downloadDocumentByUrl(strUrl, `memo_designa_fiscal_instructor_${preInstruccionId}_${moment().format("YYYYMMDDTHHmm")}.docx`);
                 if (resp.status == 200) {
                     $("#modalMemoDesignacion").modal('hide');
