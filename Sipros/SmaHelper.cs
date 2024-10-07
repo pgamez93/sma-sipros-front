@@ -866,7 +866,13 @@ namespace Sipros
             sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
             sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
             sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-            var to = string.Join(",", listadoUsuario.Where(u => u.Email != null).Select(u => u.Email).Distinct());
+           
+            // Filtrar correos electrónicos que terminen con "@sma.gob.cl"
+            var to = string.Join(",", listadoUsuario
+                                            .Where(u => u.Email != null && u.Email.EndsWith("@sma.gob.cl"))
+                                            .Select(u => u.Email)
+                                            .Distinct());
+
             Functions.EnviarCorreoElectronico(subject, sb.ToString(), to);
         }
 
