@@ -866,7 +866,7 @@ namespace Sipros
             sb.Append("<tr><td><table border='0' cellpadding='0' cellspacing='0' width='100%'><tr><td width='260' valign='top'>");
             sb.Append("<table border='0' cellpadding='0' cellspacing='0' width='100%'><tr></tr></table></td><td style='font-size: 0; line-height: 0;' width='20'>&nbsp;");
             sb.Append("</td><td width='260' valign='top'><table border='0' cellpadding='0' cellspacing='0' width='100%'></table></td></tr></table></td></tr>");
-           
+
             // Filtrar correos electrónicos que terminen con "@sma.gob.cl"
             var to = string.Join(",", listadoUsuario
                                             .Where(u => u.Email != null && u.Email.EndsWith("@sma.gob.cl"))
@@ -1413,7 +1413,7 @@ namespace Sipros
         {
             var jefatura = new SelectListItem() { Value = "13843", Text = "DANIEL GARCÉS PAREDES" };
             var subrogante = new SelectListItem() { Value = "13794", Text = "DÁNISA ESTAY VEGA (S)" };
-            var subroganteSuplente = new SelectListItem() { Value = "14091", Text = "IVONNE MIRANDA MUÑOZ (S)" };
+            var subroganteSuplente = new SelectListItem() { Value = "16692", Text = "BARBARA ORELLANA LAVOZ (S)" };
             var lstJefaturaSubrogante = new List<SelectListItem>
             {
                 jefatura,
