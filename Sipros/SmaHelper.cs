@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Xml;
+using System.Net;
 using System.Web;
 using System.Linq;
 using System.Text;
@@ -16,6 +18,7 @@ using System.Globalization;
 using Newtonsoft.Json.Linq;
 using DataTransferObject.Dto;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 using DataTransferObject.Model;
 using System.Net.Http.Headers;
 using Sipros.Models.Repository;
@@ -26,9 +29,6 @@ using DataTransferObject.General;
 using System.Text.RegularExpressions;
 using AutenticacionSma.Models.ViewModel;
 using LibreriaBaseSma.InstrumentoService;
-using System.Xml.Serialization;
-using System.Xml;
-using System.Net;
 
 namespace Sipros
 {
@@ -327,7 +327,7 @@ namespace Sipros
             return infraccionList.Select(i => new SelectListItem
             {
                 Value = i.InfraccionId.ToString(CultureInfo.InvariantCulture),
-                Text = i.GlosaInfraccion.Substring(0, 60) + " ..."
+                Text = i.GlosaInfraccion.Length > 60 ? i.GlosaInfraccion.Substring(0, 60) + " ..." : i.GlosaInfraccion
             }).ToList();
         }
 
@@ -343,7 +343,7 @@ namespace Sipros
                 ).Select(i => new SelectListItem
                 {
                     Value = i.ClasificacionInfraccionId.ToString(CultureInfo.InvariantCulture),
-                    Text = i.GlosaClasificacionInfraccion.Substring(0, 70) + " ..."
+                    Text = i.GlosaClasificacionInfraccion.Length > 70 ? i.GlosaClasificacionInfraccion.Substring(0, 70) + " ..." : i.GlosaClasificacionInfraccion,
                 }).ToList();
         }
 
@@ -364,7 +364,7 @@ namespace Sipros
                                 c => c.CategoriaClasificacionInfraccionId == m.CategoriaClasificacionInfraccionId)
                                 .Select(c => c.GlosaCategoria)
                                 .FirstOrDefault(),
-                        Text = m.GlosaClasificacionInfraccion.Substring(0, 50) + " ...",
+                        Text = m.GlosaClasificacionInfraccion.Length > 50 ? m.GlosaClasificacionInfraccion.Substring(0, 50) + " ..." : m.GlosaClasificacionInfraccion,
                         Value = m.ClasificacionInfraccionId.ToString()
                     }).ToList();
         }
