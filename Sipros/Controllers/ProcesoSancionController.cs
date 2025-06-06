@@ -2924,7 +2924,7 @@ namespace Sipros.Controllers
             var rutaDocumento = Path.Combine(pathDocumentoTemp, nombreInternoDocumento); // Se obtiene la ruta del archivo.
             var procesoSancionDirectory = SmaHelper.ObtenerDirectorioDocumentoProcesoSancion(procesoSancionDto.Expediente); // Se genera el path donde se guardará el documento.
             var numeroMemorandum = await propuestaRepository.ObtenerNumeroMemorandum((int)EnumMemorandumTipo.DerivacionDictamenSuperintendente, DateTime.Now.Year);
-            GenerarDocumentoMemoDictamen(procesoSancionDto.ProcesoSancionId, rutaDocumento, (short)numeroMemorandum); // Se genera el memo del dictamen en formato pdf.
+            GenerarDocumentoMemoDictamen(procesoSancionDto.ProcesoSancionId, rutaDocumento, (short)numeroMemorandum, DateTime.Today); // Se genera el memo del dictamen en formato pdf.
             var procesoSancionDocumento = new ProcesoSancionDocumentoDto // Se crea una instancia del objeto ProcesoSancionDocumentoDto.
             {
                 ProcesoSancionId = procesoSancionDto.ProcesoSancionId, // Se asocia el identificador del proceso sancionatorio.
@@ -3006,8 +3006,9 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
         /// <param name="rutaDocumento">Ruta del documento a generar</param>
-        /// <param name="numeroMemo">Número del memo</param>
-        public void GenerarDocumentoMemoDictamen(int procesoSancionId, string rutaDocumento, short numeroMemo)
+        /// <param name="numeroMemo">Número del memorándum</param>
+        /// <param name="fechaDocumento">Fecha del memorándum</param>
+        public void GenerarDocumentoMemoDictamen(int procesoSancionId, string rutaDocumento, short numeroMemo, DateTime fechaDocumento)
         {
             #region Declaración de Variables
             var rutaLogoSma = Path.Combine(Server.MapPath(ConfigurationManager.AppSettings["RutaImagenes"]), "logoComprobante.png"); // Se obtiene la ruta de la imagen del logo de la sma.
@@ -3045,7 +3046,7 @@ namespace Sipros.Controllers
 
             #region Título
             documentoMemo.Add(new Paragraph("\n\n\n\n"));
-            Paragraph titulo = new Paragraph(new Chunk("MEMORÁNDUM D.S.C. - Dictamen Nº " + String.Format("{0} / {1}", numeroMemo, DateTime.Today.Year), arial));
+            Paragraph titulo = new Paragraph(new Chunk("MEMORÁNDUM D.S.C. - Dictamen Nº " + String.Format("{0} / {1}", numeroMemo, fechaDocumento.Year), arial));
             titulo.Alignment = Element.ALIGN_CENTER; // Se define la alineación del párrafo.
             documentoMemo.Add(titulo); // Se añade el párrafo al documento.
             documentoMemo.Add(new Paragraph(" ")); // Se añade un salto de línea.
@@ -3108,7 +3109,7 @@ namespace Sipros.Controllers
             cell8.Border = 0;
             tablaEncabezado.AddCell(cell8); // Se añade la celda a la tabla.
 
-            PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(DateTime.Today).ToUpper(), arialNegrita)));
+            PdfPCell cell9 = new PdfPCell(new Paragraph(new Chunk(Functions.ObtenerFechaFormatoEscrito(fechaDocumento).ToUpper(), arialNegrita)));
             cell9.HorizontalAlignment = 0; // Se define el alineamiento a la izquierda.
             cell9.PaddingTop = 4f; // Se define el padding top de la celda.
             cell9.PaddingBottom = 5f; // Se define el padding bottom de la celda.
