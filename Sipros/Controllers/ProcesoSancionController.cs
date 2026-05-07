@@ -920,7 +920,8 @@ namespace Sipros.Controllers
                 ViewBag.ListadoActividadEconomica = SmaHelper.ObtenerActividadEconomica();
                 ViewBag.ListadoTipoPersonaTamano = LibreriaBaseSma.Servicios.Persona.FetchAllTipoPersonaTamano();
                 ViewBag.ListadoCircunstanciaValorSeriedad = await _modeloSancionService.CircunstanciaValorSeriedadFetchAll();
-                ViewBag.ListadoAccionMeta = await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
+                var existeRechazoPdC = procesoSancionDocumentoRepository.Exists(id, procesoSancionVersion.ProcesoSancionVersionId, (byte)EnumProcesoSancionTipoDocumento.RechazoPdC);
+                ViewBag.ListadoAccionMeta = existeRechazoPdC ? new List<AccionMeta>() : await servicioSpdc.GetAccionMetaByProcesoSancionId(id);
                 ViewBag.ListadoTipoIncumplimientoPdc = new SelectList(await _modeloSancionService.ModeloSancionTipoIncumplimientoPdcFetchAll(), "ModeloSancionTipoIncumplimientoPdcId", "GlosaTipoIncumplimientoPdc");
                 var modeloSancion = modeloSancionRepository.GetAvailableForEditing(id, procesoSancionVersion.ProcesoSancionVersionId);
                 return View(modeloSancion != null ? await _modeloSancionService.GetResumenModeloSancionByIdAsync(id, modeloSancion.ModeloSancionId) : await _modeloSancionService.GetResumenModeloSancion(id, procesoSancionVersion.ProcesoSancionVersionId));
