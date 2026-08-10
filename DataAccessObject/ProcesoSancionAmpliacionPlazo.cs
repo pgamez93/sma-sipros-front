@@ -17,6 +17,8 @@ namespace DataAccessObject
         public int ProcesoSancionAmpliacionPlazoId { get; set; }
         public int ProcesoSancionId { get; set; }
         public byte ProcesoSancionAmpliacionPlazoTipoId { get; set; }
+        public Nullable<byte> DiasAmpliacionPdc { get; set; }
+        public Nullable<byte> DiasAmpliacionDescargos { get; set; }
         public System.DateTime FechaRegistro { get; set; }
         public bool EstadoRegistro { get; set; }
         public int UsuarioId { get; set; }

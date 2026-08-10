@@ -616,6 +616,8 @@
           <Property Name="ProcesoSancionAmpliacionPlazoId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="ProcesoSancionId" Type="int" Nullable="false" />
           <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="tinyint" Nullable="false" />
+          <Property Name="DiasAmpliacionPdc" Type="tinyint" Nullable="true" />
+          <Property Name="DiasAmpliacionDescargos" Type="tinyint" Nullable="true" />
           <Property Name="FechaRegistro" Type="datetime" Nullable="false" />
           <Property Name="EstadoRegistro" Type="bit" Nullable="false" />
           <Property Name="UsuarioId" Type="int" Nullable="false" />
@@ -7007,6 +7009,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <Property Name="ProcesoSancionAmpliacionPlazoId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="ProcesoSancionId" Type="Int32" Nullable="false" />
           <Property Name="ProcesoSancionAmpliacionPlazoTipoId" Type="Byte" Nullable="false" />
+          <Property Name="DiasAmpliacionPdc" Type="Byte" Nullable="true" />
+          <Property Name="DiasAmpliacionDescargos" Type="Byte" Nullable="true" />
           <Property Name="FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="EstadoRegistro" Type="Boolean" Nullable="false" />
           <Property Name="UsuarioId" Type="Int32" Nullable="false" />
@@ -8740,6 +8744,8 @@ advertencia 6002: La tabla o vista 'Sipros.dbo.VWS_ListadoReservaExpediente' no 
           <EntitySetMapping Name="ProcesoSancionAmpliacionPlazo">
             <EntityTypeMapping TypeName="SiprosModel.ProcesoSancionAmpliacionPlazo">
               <MappingFragment StoreEntitySet="ProcesoSancionAmpliacionPlazo">
+                <ScalarProperty Name="DiasAmpliacionDescargos" ColumnName="DiasAmpliacionDescargos" />
+                <ScalarProperty Name="DiasAmpliacionPdc" ColumnName="DiasAmpliacionPdc" />
                 <ScalarProperty Name="UsuarioId" ColumnName="UsuarioId" />
                 <ScalarProperty Name="EstadoRegistro" ColumnName="EstadoRegistro" />
                 <ScalarProperty Name="FechaRegistro" ColumnName="FechaRegistro" />

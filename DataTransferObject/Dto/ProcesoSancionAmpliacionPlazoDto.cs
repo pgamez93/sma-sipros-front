@@ -14,6 +14,12 @@ namespace DataTransferObject.Dto
         
         [DataMember()]
         public byte ProcesoSancionAmpliacionPlazoTipoId { get; set; }
+
+        [DataMember()]
+        public byte? DiasAmpliacionPdc { get; set; }
+
+        [DataMember()]
+        public byte? DiasAmpliacionDescargos { get; set; }
         
         [DataMember()]
         public DateTime FechaRegistro { get; set; }

@@ -36,6 +36,8 @@ namespace DataTransferObject.Assembler
             entity.ProcesoSancionAmpliacionPlazoId = dto.ProcesoSancionAmpliacionPlazoId;
             entity.ProcesoSancionId = dto.ProcesoSancionId;
             entity.ProcesoSancionAmpliacionPlazoTipoId = dto.ProcesoSancionAmpliacionPlazoTipoId;
+            entity.DiasAmpliacionPdc = dto.DiasAmpliacionPdc;
+            entity.DiasAmpliacionDescargos = dto.DiasAmpliacionDescargos;
             entity.FechaRegistro = dto.FechaRegistro;
             entity.EstadoRegistro = dto.EstadoRegistro;
             entity.UsuarioId = dto.UsuarioId;
@@ -57,6 +59,8 @@ namespace DataTransferObject.Assembler
             dto.ProcesoSancionAmpliacionPlazoId = entity.ProcesoSancionAmpliacionPlazoId;
             dto.ProcesoSancionId = entity.ProcesoSancionId;
             dto.ProcesoSancionAmpliacionPlazoTipoId = entity.ProcesoSancionAmpliacionPlazoTipoId;
+            dto.DiasAmpliacionPdc = entity.DiasAmpliacionPdc;
+            dto.DiasAmpliacionDescargos = entity.DiasAmpliacionDescargos;
             dto.FechaRegistro = entity.FechaRegistro;
             dto.EstadoRegistro = entity.EstadoRegistro;
             dto.UsuarioId = entity.UsuarioId;

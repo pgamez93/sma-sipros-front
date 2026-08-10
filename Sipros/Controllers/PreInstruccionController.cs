@@ -1101,7 +1101,12 @@ namespace Sipros.Controllers
                 IngresarBitacoraFormulacionCargos(preInstruccionId, procesoSancion.ProcesoSancionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()), procesoSancion.Expediente); // Se ingresan bitácoras de formulación de cargos en la pre-instrucción y procedimiento sancionatorio generado.
                 ActualizarEstadoPreInstruccionEnSancionatorio(preInstruccionId, procesoSancion.FechaRegistro); // Se actualiza el estado de la pre-instrucción al formular cargos.
                 CalcularPlazoDictamen(procesoSancion.ProcesoSancionId, procesoSancionVersion.ProcesoSancionVersionId, Convert.ToDateTime(formCollection["txtFechaFormulacion"].Trim()));
-                AmpliacionPlazoPdcAutomatica(procesoSancion.ProcesoSancionId, (int[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(int[])), Convert.ToBoolean(formCollection["hdnAmpliacionPlazoPdc"].Trim()));
+                AmpliacionPlazoPdcAutomatica(
+                    procesoSancion.ProcesoSancionId,
+                    (int[])formCollection.GetValue("hdnInstrumentoSmaId").ConvertTo(typeof(int[])),
+                    Convert.ToBoolean(formCollection["hdnAmpliacionPlazoPdc"].Trim()),
+                    formCollection["hdnDiasAmpliacionPdc"],
+                    formCollection["hdnDiasAmpliacionDescargos"]);
                 GenerarNotificacionFormulacionCargos(procesoSancion.ProcesoSancionId, procesoSancion.Expediente); // Se generan notificaciones a los usuarios con perfil de jefatura.
                 ActualizarDenunciaAsociadaSancionatorio(procesoSancion, preInstruccion.Antecedentes); // Se cierran las denuncias asociadas a la formulación de cargos y se envía un correo informando al equipo de denuncias.
                 ActualizarReferenciaCatastroUnidadFiscalizable(procesoSancion.ProcesoSancionId, formCollection); // Se actualiza la referencia de personas y unidades fiscalizables en el CUF.
@@ -6822,12 +6827,16 @@ namespace Sipros.Controllers
         /// </summary>
         /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
         /// <param name="procesoSancionAmpliacionPlazoTipoId">Identificador del tipo de ampliación de plazo</param>
-        private void IngresarProcesoSancionAmpliacionPlazo(int procesoSancionId, byte procesoSancionAmpliacionPlazoTipoId)
+        /// <param name="diasAmpliacionPdc">Días de ampliación PdC</param>
+        /// <param name="diasAmpliacionDescargos">Días de ampliación descargos</param>
+        private void IngresarProcesoSancionAmpliacionPlazo(int procesoSancionId, byte procesoSancionAmpliacionPlazoTipoId, byte? diasAmpliacionPdc, byte? diasAmpliacionDescargos)
         {
             var procesoSancionAmpliacionPlazoDto = new ProcesoSancionAmpliacionPlazoDto
             {
                 ProcesoSancionAmpliacionPlazoTipoId = procesoSancionAmpliacionPlazoTipoId,
                 ProcesoSancionId = procesoSancionId,
+                DiasAmpliacionPdc = diasAmpliacionPdc,
+                DiasAmpliacionDescargos = diasAmpliacionDescargos,
                 EstadoRegistro = true,
                 FechaRegistro = DateTime.Now,
                 UsuarioId = SmaSeguridad.UserId
@@ -6835,21 +6844,24 @@ namespace Sipros.Controllers
             procesoSancionAmpliacionPlazoRepository.Add(procesoSancionAmpliacionPlazoDto);
         }
 
-        /// <summary>
-        /// Método que realiza la ampliación de plazo al formular cargos para casos asociados únicamente al D.S. 38/2011
-        /// </summary>
-        /// <param name="procesoSancionId">Identificador del proceso sancionatorio</param>
-        /// <param name="hdnInstrumentoSmaId">Arreglo que contiene los instrumentos infringidos en la formulación de cargos</param>
-        /// <param name="ampliacionPlazoPdc">Indica si se realiza la ampliación de plazo </param>
-        private void AmpliacionPlazoPdcAutomatica(int procesoSancionId, int[] hdnInstrumentoSmaId, bool ampliacionPlazoPdc)
+        // US04: registra ampliación automática y días seleccionados al formular cargos
+        private void AmpliacionPlazoPdcAutomatica(int procesoSancionId, int[] hdnInstrumentoSmaId, bool ampliacionPlazoPdc, string diasAmpliacionPdc, string diasAmpliacionDescargos)
         {
-            if ((hdnInstrumentoSmaId.Distinct().All(i => i == InstrumentoSmaId.NormaEmisionRuidos) ||
-                hdnInstrumentoSmaId.Distinct().All(i => new List<int> {
-                    InstrumentoSmaId.NormaEmisionRilesEsteroCaren,
-                    InstrumentoSmaId.NormaEmisionRilesAguasSuperficiales,
-                    InstrumentoSmaId.NormaEmisionRilesAguasSubterraneas }.Contains(i)))
-                && ampliacionPlazoPdc)
-                IngresarProcesoSancionAmpliacionPlazo(procesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos);
+            if (!ampliacionPlazoPdc)
+                return;
+
+            byte? diasPdc = ObtenerDiasAmpliacionValidos(diasAmpliacionPdc, 5);
+            byte? diasDescargos = ObtenerDiasAmpliacionValidos(diasAmpliacionDescargos, 7);
+            IngresarProcesoSancionAmpliacionPlazo(procesoSancionId, (int)EnumProcesoSancionAmpliacionPlazoTipo.AmpliacionAutomaticaPDCYDescargos, diasPdc, diasDescargos);
+        }
+
+        // US04: valida días de ampliación (1-20) o retorna default
+        private byte ObtenerDiasAmpliacionValidos(string valor, byte valorDefault)
+        {
+            byte dias;
+            if (byte.TryParse(valor, out dias) && dias >= 1 && dias <= 20)
+                return dias;
+            return valorDefault;
         }
         #endregion
     }

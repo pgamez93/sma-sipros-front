@@ -795,12 +795,39 @@
                                                 </table>
                                             </fieldset>
                                             <div class="col-sm-6 form-group pull-right" style="display:none" id="divChkAmpliaPlazoPdc">
-                                                @Html.Label("", "Ampliar automáticamente el plazo para presentar PdC", new { @class = "col-sm-9 control-label" })
+                                                @Html.Label("", "Ampliación de plazo automática para PDC y descargos", new { @class = "col-sm-9 control-label" })
                                                 <div class="col-sm-3">
                                                     <input id="chkAmpliaPlazoPdc" name="chkAmpliaPlazoPdc" type="checkbox" data-toggle="toggle" data-on="SI" data-off="NO">
                                                 </div>
                                             </div>
+                                            @* US04: selectores de días ampliación PdC y descargos *@
+                                            <div class="col-sm-6 form-group pull-right" style="display:none" id="divDiasAmpliacionPlazo">
+                                                <div class="form-group" style="margin-bottom: 8px;">
+                                                    @Html.Label("ddlDiasAmpliacionPdc", "Días ampliación PdC (1 a 20)", new { @class = "col-sm-9 control-label" })
+                                                    <div class="col-sm-3">
+                                                        <select id="ddlDiasAmpliacionPdc" name="ddlDiasAmpliacionPdc" class="form-control">
+                                                            @for (var dia = 1; dia <= 20; dia++)
+                                                            {
+                                                                <option value="@dia" @(dia == 5 ? "selected=\"selected\"" : null)>@dia</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group" style="margin-bottom: 0;">
+                                                    @Html.Label("ddlDiasAmpliacionDescargos", "Días ampliación descargos (1 a 20)", new { @class = "col-sm-9 control-label" })
+                                                    <div class="col-sm-3">
+                                                        <select id="ddlDiasAmpliacionDescargos" name="ddlDiasAmpliacionDescargos" class="form-control">
+                                                            @for (var dia = 1; dia <= 20; dia++)
+                                                            {
+                                                                <option value="@dia" @(dia == 7 ? "selected=\"selected\"" : null)>@dia</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
                                             @Html.Hidden("hdnAmpliacionPlazoPdc", "false")
+                                            @Html.Hidden("hdnDiasAmpliacionPdc", "5")
+                                            @Html.Hidden("hdnDiasAmpliacionDescargos", "7")
                                             <div class="divider"></div>
                                             <button id="btnEnviar" class="btn btn-default pull-right" type="button"><i class="fa fa-file-text-o"></i> Formular Cargos</button>
                                             <div class="top-buffer">&nbsp;</div>
@@ -1040,23 +1067,48 @@
         }
     });
 
+    // US04: sincroniza checkbox + 2 selectores de días
+    function sincronizarUiAmpliacionPlazoPdc() {
+        var marcado = $("#chkAmpliaPlazoPdc").prop("checked");
+        $("#hdnAmpliacionPlazoPdc").val(marcado ? "true" : "false");
+        if (marcado) {
+            $("#divDiasAmpliacionPlazo").show();
+            $("#hdnDiasAmpliacionPdc").val($("#ddlDiasAmpliacionPdc").val());
+            $("#hdnDiasAmpliacionDescargos").val($("#ddlDiasAmpliacionDescargos").val());
+        } else {
+            $("#divDiasAmpliacionPlazo").hide();
+            $("#ddlDiasAmpliacionPdc").val("5");
+            $("#ddlDiasAmpliacionDescargos").val("7");
+            $("#hdnDiasAmpliacionPdc").val("5");
+            $("#hdnDiasAmpliacionDescargos").val("7");
+        }
+    }
+
     $("#chkAmpliaPlazoPdc").change(function () {
-        if (this.checked)
-            $("#hdnAmpliacionPlazoPdc").val('true');
-        else
-            $("#hdnAmpliacionPlazoPdc").val('false');
+        sincronizarUiAmpliacionPlazoPdc();
     });
 
+    $("#ddlDiasAmpliacionPdc").change(function () {
+        $("#hdnDiasAmpliacionPdc").val($(this).val());
+    });
+
+    $("#ddlDiasAmpliacionDescargos").change(function () {
+        $("#hdnDiasAmpliacionDescargos").val($(this).val());
+    });
+
+    // US04: ampliación automática para todas las tipologías
     function checkControlAmpliaPlazoPdc() {
-        var instrumentoRuido = "15072";
-        var instrumentosRiles = ["15073", "15075", "15091"];
-        var instrumentosInfringidos = [];
-        $('#accordion .panel.panel-default').each(function (i, row) {
-            $(row).find('table tbody tr').each(function (i, fila) {
-                instrumentosInfringidos.push($(fila).attr("id").trim());
-            });
-        });
-        return instrumentosInfringidos.every((e => e === instrumentoRuido)) || instrumentosInfringidos.every((e => instrumentosRiles.includes(e)));
+        return true;
+    }
+
+    function mostrarControlesAmpliacionPlazoPdc(visible) {
+        if (visible) {
+            $("#divChkAmpliaPlazoPdc").show();
+            sincronizarUiAmpliacionPlazoPdc();
+        } else {
+            $("#divChkAmpliaPlazoPdc").hide();
+            $("#divDiasAmpliacionPlazo").hide();
+        }
     }
 
     $(document).ready(function () {
@@ -1068,11 +1120,9 @@
         var urlUltimoExpediente = '@Url.Action("ObtenerProximoExpedienteDisponible", "PreInstruccion")';
         $("#chkAmpliaPlazoPdc").bootstrapToggle('off');
         $("#hdnApmpliaPlazoPdc").val(false);
+        sincronizarUiAmpliacionPlazoPdc();
         $('#myTab a[href="#resumen"]').click(function () {
-            if (checkControlAmpliaPlazoPdc())
-                $("#divChkAmpliaPlazoPdc").show();
-            else
-                $("#divChkAmpliaPlazoPdc").hide();
+            mostrarControlesAmpliacionPlazoPdc(checkControlAmpliaPlazoPdc());
         });
         function activateTab(selector) {
             $(selector).on('click.twbstab', function () { $(this).tab('show'); })
@@ -1619,10 +1669,7 @@
         $('#btnTabDocumento').click(function () {
             if (validarExistenciaDocumentoFdC()) {
                 activateTab('#myTab a[href="' + $(this).data('activate') + '"]');
-                if (checkControlAmpliaPlazoPdc())
-                    $("#divChkAmpliaPlazoPdc").show();
-                else
-                    $("#divChkAmpliaPlazoPdc").hide();
+                mostrarControlesAmpliacionPlazoPdc(checkControlAmpliaPlazoPdc());
             }
             else
                 mostrarVentanaInformacion("Debe ingresar obligatoriamente el documento de Formulación de Cargos.");
